@@ -172,15 +172,12 @@ export function createGame(options: AlphabetRaceGameOptions = {}): AlphabetRaceG
 
   /**
    * Get the list of player IDs eligible to vote on the current submission.
-   * Eligible voters are all participants except the submitter and ineligible players.
+   * Eligible voters are all participants except the submitter, including
+   * players serving a submission penalty for the current letter.
    * @returns Array of voter player IDs.
    */
   function getEligibleVoters(): string[] {
-    return match.participants.filter((id) => {
-      if (id === match.submittedBy) return false;
-      const penalty = match.penalties.get(id) || 0;
-      return penalty <= 0;
-    });
+    return match.participants.filter((id) => id !== match.submittedBy);
   }
 
   /**
@@ -285,12 +282,13 @@ export function createGame(options: AlphabetRaceGameOptions = {}): AlphabetRaceG
   }
 
   /**
-   * Reject the current submitted word: apply penalty to submitter, resume racing.
+   * Reject the current submitted word: apply a one-letter penalty to the
+   * submitter, then resume racing on the same letter.
    */
   function rejectWord(): void {
     clearVoteTimer();
     if (match.submittedBy) {
-      match.penalties.set(match.submittedBy, 2);
+      match.penalties.set(match.submittedBy, 1);
     }
     match.voteEndsAt = null;
     match.submittedWord = null;
@@ -302,15 +300,16 @@ export function createGame(options: AlphabetRaceGameOptions = {}): AlphabetRaceG
   }
 
   /**
-   * Resolve the vote by tallying accepts and rejects.
-   * If >=50% of eligible voters reject, the word is rejected; otherwise accepted.
+   * Resolve the vote by tallying the votes actually cast. Players who have
+   * not voted are not counted; if half or more of the cast votes reject, the
+   * word is rejected. With no votes at all, the word is accepted so the game
+   * keeps progressing.
    */
   function resolveVote(): void {
     if (match.state !== 'voting' || !match.submittedWord) return;
-    const eligibleVoters = getEligibleVoters();
     const votes = Array.from(match.votesByPlayer.values());
     const rejectCount = votes.filter((v) => v === 'reject').length;
-    if (rejectCount >= eligibleVoters.length / 2) {
+    if (votes.length > 0 && rejectCount >= votes.length / 2) {
       rejectWord();
     } else {
       acceptWord();

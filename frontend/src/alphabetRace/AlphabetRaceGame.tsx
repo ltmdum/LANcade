@@ -422,7 +422,6 @@ function PhasePanel({ match, flags, isAdmin, isParticipating, props }: PhasePane
         voteEndsAt={match.voteEndsAt}
         clockSkewMs={props.clockSkewMs}
         isSubmitter={flags.isSubmitter}
-        isIneligible={flags.isIneligible}
         isParticipating={isParticipating}
         hasVoted={flags.hasVoted}
         voteStatus={props.voteStatus}

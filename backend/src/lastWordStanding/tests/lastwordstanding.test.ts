@@ -236,7 +236,7 @@ describe('lastwordstanding', () => {
     );
   });
 
-  it('auto-accepts word when vote timeout expires', async () => {
+  it('auto-accepts word when vote timeout expires with no votes', async () => {
     await withFakeTimers((timers) =>
       withStubbedRandom(0, () => {
         const store = createPlayerStore();
@@ -262,7 +262,8 @@ describe('lastwordstanding', () => {
         timers.advance(6000);
 
         state = game.getState();
-        // Word should be auto-accepted and game should move to next turn
+        // No votes were cast, so the word is auto-accepted to keep play
+        // moving and the game should move to next turn
         expect(state.match.state).toBe('active');
         expect(state.match.usedWords.some((w) => w.word === word)).toBe(true);
         expect(state.match.currentPlayerId).not.toBe(currentPlayer);
@@ -270,7 +271,7 @@ describe('lastwordstanding', () => {
     );
   });
 
-  it('auto-accepts when partial votes and timeout expires', async () => {
+  it('auto-rejects when partial votes tie and timeout expires', async () => {
     await withFakeTimers((timers) =>
       withStubbedRandom(0, () => {
         const store = createPlayerStore();
@@ -298,9 +299,12 @@ describe('lastwordstanding', () => {
         timers.advance(6000);
 
         state = game.getState();
-        // Since only 1 of 2 voters rejected (not majority), word is accepted
+        // 1 of 2 voters rejected, which is a tie and counts as rejection.
+        // The first rejection grants a last chance rather than eliminating.
         expect(state.match.state).toBe('active');
-        expect(state.match.usedWords.some((w) => w.word === word)).toBe(true);
+        expect(state.match.lastChance).toBe(true);
+        expect(state.match.usedWords.some((w) => w.word === word)).toBe(false);
+        expect(state.match.currentPlayerId).toBe(currentPlayer);
       })
     );
   });

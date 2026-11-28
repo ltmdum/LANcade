@@ -450,18 +450,19 @@ export function createGame(options: LastWordStandingGameOptions = {}): LastWordS
   }
 
   /**
-   * Handle a vote timeout by tallying current votes.
+   * Handle a vote timeout by tallying the votes actually cast. Votes not
+   * cast before the timeout are not counted; with no votes at all, the word
+   * is accepted so the game keeps progressing.
    */
   function handleVoteTimeout(): void {
     if (match.state !== 'voting' || !match.pendingWord) {
       return;
     }
-    // When vote times out, count current votes
-    // If there's no majority rejection, accept the word
-    const eligibleVoters = getEligibleVoters();
+    // A tie among the cast votes counts as rejection: the submitter implicitly
+    // accepts their own word.
     const votes = Array.from(match.votesByPlayer.values());
     const rejectCount = votes.filter((vote) => vote === 'reject').length;
-    if (rejectCount > eligibleVoters.length / 2) {
+    if (votes.length > 0 && rejectCount >= votes.length / 2) {
       rejectWord(match.pendingWord);
     } else {
       acceptWord(match.pendingWord);
@@ -644,7 +645,8 @@ export function createGame(options: LastWordStandingGameOptions = {}): LastWordS
     if (match.votesByPlayer.size >= eligibleVoters.length) {
       const votes = Array.from(match.votesByPlayer.values());
       const rejectCount = votes.filter((vote) => vote === 'reject').length;
-      if (rejectCount > eligibleVoters.length / 2) {
+      // A tie counts as rejection: the submitter implicitly accepts their own word.
+      if (rejectCount >= eligibleVoters.length / 2) {
         rejectWord(match.pendingWord);
       } else {
         acceptWord(match.pendingWord);

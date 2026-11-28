@@ -415,7 +415,8 @@ describe('alphabetrace', () => {
           timers.advance(6000);
 
           const state = game.getState();
-          // Word auto-accepted: scores a point, advances letter
+          // No votes were cast, so the word is auto-accepted to keep play
+          // moving: scores a point, advances letter
           expect(state.match.state).toBe('racing');
           expect(state.match.scores[alice]).toBe(1);
           expect(state.match.completedCount).toBe(1);
@@ -597,7 +598,7 @@ describe('alphabetrace', () => {
   });
 
   describe('penalty system', () => {
-    it('rejected submitter is ineligible for current and next letter', async () => {
+    it('rejected submitter is ineligible for the rest of the current letter', async () => {
       await withFakeTimers(() =>
         withStubbedRandom(0, () => {
           const store = createPlayerStore();
@@ -619,22 +620,22 @@ describe('alphabetrace', () => {
           let state = game.getState();
           expect(state.match.ineligiblePlayerIds).toContain(alice);
 
-          // Bob submits and gets accepted on same letter
+          // Bob submits and gets accepted on the same letter
           // Eligible voters are Alice and Charlie (all participants minus submitter Bob)
           const sameLetter = state.match.currentLetter!;
           game.submitWord(bob, `${sameLetter}test`);
           game.submitVotes(alice, { decision: 'accept' });
           game.submitVotes(charlie, { decision: 'accept' });
 
-          // Advanced to next letter, Alice should still be ineligible
+          // The letter completed, so Alice's one-letter penalty has expired
           state = game.getState();
-          expect(state.match.ineligiblePlayerIds).toContain(alice);
+          expect(state.match.ineligiblePlayerIds).not.toContain(alice);
           expect(state.match.completedCount).toBe(1);
         })
       );
     });
 
-    it('penalty expires after the next letter', async () => {
+    it('penalized player can submit again once the letter advances', async () => {
       await withFakeTimers(() =>
         withStubbedRandom(0, () => {
           const store = createPlayerStore();
@@ -647,31 +648,22 @@ describe('alphabetrace', () => {
 
           const letter = game.getState().match.currentLetter!;
 
-          // Alice gets rejected (penalty = 2)
+          // Alice gets rejected (penalty = 1)
           game.submitWord(alice, `${letter}word`);
           game.submitVotes(bob, { decision: 'reject' });
           game.submitVotes(charlie, { decision: 'reject' });
 
-          // Bob completes letter 1 (voters: Alice + Charlie)
+          // Bob completes the current letter (voters: Alice + Charlie)
           let state = game.getState();
           game.submitWord(bob, `${state.match.currentLetter}ok`);
           game.submitVotes(alice, { decision: 'accept' });
           game.submitVotes(charlie, { decision: 'accept' });
 
-          // Alice still ineligible for letter 2
+          // On the next letter Alice is eligible and can submit again
           state = game.getState();
-          expect(state.match.completedCount).toBe(1);
-          expect(state.match.ineligiblePlayerIds).toContain(alice);
-
-          // Bob completes letter 2 (voters: Alice + Charlie)
-          game.submitWord(bob, `${state.match.currentLetter}word`);
-          game.submitVotes(alice, { decision: 'accept' });
-          game.submitVotes(charlie, { decision: 'accept' });
-
-          // After advancing past second letter, Alice's penalty should be expired
-          state = game.getState();
-          expect(state.match.completedCount).toBe(2);
           expect(state.match.ineligiblePlayerIds).not.toContain(alice);
+          const result = game.submitWord(alice, `${state.match.currentLetter}again`);
+          expect(result.ok).toBe(true);
         })
       );
     });
@@ -708,8 +700,8 @@ describe('alphabetrace', () => {
     });
   });
 
-  describe('ineligible voter exclusion', () => {
-    it('rejects votes from ineligible (penalized) players', async () => {
+  describe('penalized player voting', () => {
+    it('allows votes from penalized players', async () => {
       await withFakeTimers(() =>
         withStubbedRandom(0, () => {
           const store = createPlayerStore();
@@ -722,23 +714,23 @@ describe('alphabetrace', () => {
 
           const letter = game.getState().match.currentLetter!;
 
-          // Alice gets rejected (penalty = 2)
+          // Alice gets rejected (penalty = 1)
           game.submitWord(alice, `${letter}word`);
           game.submitVotes(bob, { decision: 'reject' });
           game.submitVotes(charlie, { decision: 'reject' });
 
-          // Bob submits next word; Alice is ineligible and should not be able to vote
+          // Bob submits next word; Alice is still serving her letter penalty
+          // but remains eligible to vote
           let state = game.getState();
           game.submitWord(bob, `${state.match.currentLetter}ok`);
 
           const aliceVote = game.submitVotes(alice, { decision: 'accept' });
-          expect(aliceVote.ok).toBe(false);
-          expect(aliceVote.reason).toBe('not_eligible');
+          expect(aliceVote.ok).toBe(true);
         })
       );
     });
 
-    it('excludes ineligible players from eligible voter count', async () => {
+    it('includes penalized players in eligible voter count', async () => {
       await withFakeTimers(() =>
         withStubbedRandom(0, () => {
           const store = createPlayerStore();
@@ -751,18 +743,17 @@ describe('alphabetrace', () => {
 
           const letter = game.getState().match.currentLetter!;
 
-          // Alice gets rejected (penalty = 2)
+          // Alice gets rejected (penalty = 1)
           game.submitWord(alice, `${letter}word`);
           game.submitVotes(bob, { decision: 'reject' });
           game.submitVotes(charlie, { decision: 'reject' });
 
-          // Bob submits; eligible voters should be only Charlie (not Alice who has penalty)
+          // Bob submits; eligible voters are Alice and Charlie
           let state = game.getState();
           game.submitWord(bob, `${state.match.currentLetter}ok`);
 
           state = game.getState();
-          // Only Charlie can vote (Bob submitted, Alice is ineligible)
-          expect(state.match.eligibleVoterCount).toBe(1);
+          expect(state.match.eligibleVoterCount).toBe(2);
         })
       );
     });

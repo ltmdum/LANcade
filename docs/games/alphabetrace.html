@@ -52,7 +52,7 @@
     </div>
 
     <h3>Voting</h3>
-    <p>Submit your word and wait for votes. If you weren't first to submit for a letter then you vote on the submission that got in first.</p>
+    <p>Submit your word and wait for votes. If you weren't first to submit for a letter then you vote on the submission that got in first. Players sitting out the current letter can still vote.</p>
     <div class="screenshot-row">
       <div class="screenshot-col">
         <img class="screenshot" src="screenshots/alphabetrace/alphabet_waiting_for_votes.jpg" alt="Alphabet Race — waiting for votes">
@@ -73,7 +73,7 @@
       </div>
       <div class="screenshot-col">
         <img class="screenshot" src="screenshots/alphabetrace/alphabet_jane_penalty_still_out.jpg" alt="Alphabet Race — Jane still out from penalty">
-        <p class="screenshot-caption">As a further penalty, Jane must sit out the next letter as well.</p>
+        <p class="screenshot-caption">As a further penalty, Jane must sit out the rest of the current letter.</p>
       </div>
     </div>
 
@@ -85,17 +85,17 @@
       </div>
       <div class="screenshot-col">
         <img class="screenshot" src="screenshots/alphabetrace/alphabet_my_wrong_word_rejected.jpg" alt="Alphabet Race — my wrong word rejected">
-        <p class="screenshot-caption">Your word was rejected and now you are sitting out of this round.</p>
+        <p class="screenshot-caption">Your word was rejected and now you are sitting out the rest of this letter.</p>
       </div>
       <div class="screenshot-col">
         <img class="screenshot" src="screenshots/alphabetrace/alphabet_my_wrong_word_penalty.jpg" alt="Alphabet Race — penalty for wrong word">
-        <p class="screenshot-caption">As a further penalty, you also sit out the next letter.</p>
+        <p class="screenshot-caption">As a further penalty, you also sit out the rest of the current letter.</p>
       </div>
     </div>
 
     <p>There are two ways that you can re-enter the game:</p>
     <ol>
-      <li>Serve your two letter penalty.</li>
+      <li>Serve the rest of the current letter.</li>
       <li>If ever there is only one active player remaining after a rejection, then all players are automatically brought back into the game.</li>
     </ol>
     <div class="screenshot-row">
@@ -119,7 +119,7 @@
       <li><strong>Start:</strong> Play starts on a random letter and progresses through the entire alphabet in random order.</li>
       <li><strong>Race:</strong> Be the first to submit a word for the current letter.</li>
       <li><strong>Vote:</strong> Players vote to accept or reject whether the word belongs to the category.</li>
-      <li><strong>Penalty:</strong> If rejected, you sit out this letter AND the next one.</li>
+      <li><strong>Penalty:</strong> If rejected, you sit out the rest of the current letter.</li>
       <li><strong>Score:</strong> Accepted words score 1 point, then play moves to the next letter.</li>
       <li><strong>Skip:</strong> The host can skip a letter if the group is stuck.</li>
       <li><strong>Winner:</strong> The player with the most points after all 26 letters wins! Ties are possible.</li>
@@ -127,7 +127,7 @@
 
     <h2>Notes</h2>
     <ul>
-      <li>Players have a configurable timeout (default 10s) to vote. Failing to vote counts as accept.</li>
+      <li>Players have a configurable timeout (default 10s) to vote. Votes not cast before the timeout are not counted.</li>
       <li>Nefarious actors can easily ruin this game by rejecting everyone else's submissions. Don't be that person.</li>
     </ul>
 

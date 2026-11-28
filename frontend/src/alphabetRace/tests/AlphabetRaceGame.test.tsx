@@ -236,20 +236,21 @@ describe('AlphabetRaceGame', () => {
       expect(screen.queryByRole('button', { name: /accept/i })).not.toBeInTheDocument();
     });
 
-    it('shows ineligible message for penalized players during voting', () => {
+    it('lets penalized players keep voting', () => {
       const state = createBaseState();
       state.match.state = 'voting';
       state.match.currentLetter = 'A';
       state.match.submittedWord = 'Antelope';
       state.match.submittedBy = 'player-2';
       state.match.submittedByName = 'Bob';
-      state.match.eligibleVoterCount = 1;
+      state.match.eligibleVoterCount = 2;
       state.match.ineligiblePlayerIds = ['player-1'];
 
       render(<AlphabetRaceGame {...createDefaultProps(state)} />);
 
-      expect(screen.getByText(/sitting out/i)).toBeInTheDocument();
-      expect(screen.queryByRole('button', { name: /accept/i })).not.toBeInTheDocument();
+      expect(screen.queryByText(/sitting out/i)).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /accept/i })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /reject/i })).toBeInTheDocument();
     });
 
     it('shows vote counts', () => {

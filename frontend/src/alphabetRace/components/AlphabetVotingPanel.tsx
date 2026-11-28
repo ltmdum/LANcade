@@ -8,7 +8,6 @@ interface AlphabetVotingPanelProps {
   voteEndsAt: number | null;
   clockSkewMs: number;
   isSubmitter: boolean;
-  isIneligible: boolean;
   isParticipating?: boolean;
   hasVoted: boolean;
   voteStatus: string;
@@ -21,6 +20,7 @@ interface AlphabetVotingPanelProps {
 /**
  * Voting panel for Alphabet Race word decisions.
  * Shows the submitted word and accept/reject buttons.
+ * Players serving a submission penalty can still vote.
  * @param props Voting panel props.
  * @returns Voting panel element.
  */
@@ -30,7 +30,6 @@ export function AlphabetVotingPanel({
   voteEndsAt,
   clockSkewMs,
   isSubmitter,
-  isIneligible,
   isParticipating = true,
   hasVoted,
   voteStatus,
@@ -39,14 +38,6 @@ export function AlphabetVotingPanel({
   eligibleVoterCount,
   onVote,
 }: AlphabetVotingPanelProps) {
-  if (isParticipating && isIneligible) {
-    return (
-      <Panel title="Vote on the Word">
-        <p className="alphabet-vote-sitting-out">You are sitting out this letter.</p>
-      </Panel>
-    );
-  }
-
   const totalVotes = votesAccept + votesReject;
 
   return (
