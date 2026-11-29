@@ -71,7 +71,6 @@ function createBaseState(): LastWordStandingState {
 function createDefaultProps(serverState: LastWordStandingState) {
   return {
     serverState,
-    connection: 'connected' as const,
     playerId: 'player-1',
     playerName: 'Alice',
     accessKey: 'KEY123',

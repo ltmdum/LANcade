@@ -7,11 +7,6 @@
   color: var(--text-secondary);
 }
 
-.categoryclash2-connection {
-  @apply text-sm;
-  color: var(--text-muted);
-}
-
 .categoryclash2-categories {
   @apply space-y-3 text-left;
 }

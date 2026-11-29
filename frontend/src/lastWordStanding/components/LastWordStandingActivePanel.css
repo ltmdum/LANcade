@@ -16,11 +16,6 @@
   color: var(--text-secondary);
 }
 
-.wordrush-active-connection {
-  @apply text-sm;
-  color: var(--text-muted);
-}
-
 .wordrush-active-eliminated {
   color: var(--text-secondary);
   background-color: var(--bg-input);

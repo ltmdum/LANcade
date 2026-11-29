@@ -62,7 +62,6 @@ function createBaseState(): TelepathyState {
 function createDefaultProps(state: TelepathyState) {
   return {
     serverState: state,
-    connection: 'connected' as const,
     playerId: 'p1',
     playerName: 'Alice',
     accessKey: 'KEY123',

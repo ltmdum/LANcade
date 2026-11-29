@@ -43,7 +43,6 @@ function render(props: GameComponentProps) {
   return (
     <FiveLetterWordGame
       serverState={props.serverState as FiveLetterWordState}
-      connection={props.connection}
       playerId={props.playerId}
       playerName={props.playerName}
       accessKey={props.accessKey}

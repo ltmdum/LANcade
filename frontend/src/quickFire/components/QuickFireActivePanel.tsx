@@ -10,7 +10,6 @@ interface QuickFireActivePanelProps {
   letter: string | null;
   countdown: string;
   statusMessage: string;
-  connection: string;
   playerName?: string;
   myScore: number;
   isAdmin: boolean;
@@ -32,7 +31,6 @@ export function QuickFireActivePanel({
   letter,
   countdown,
   statusMessage,
-  connection,
   playerName,
   myScore,
   isAdmin,
@@ -65,7 +63,6 @@ export function QuickFireActivePanel({
         onConfirm={() => { setShowConfirm(false); onNewLetter(); }}
         onCancel={() => setShowConfirm(false)}
       />
-      <div className="categoryclash1-connection">{connection}</div>
       {isParticipating && !timeUp && (
         <WordSubmitForm
           value={wordInput}

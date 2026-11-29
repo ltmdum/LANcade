@@ -1,11 +1,13 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
+import { CONNECTION_LOSS_GRACE_MS } from './shared/hooks/useSustainedConnectionLoss';
 import App from './App';
 import type { GamePluginConfig } from './plugins/types';
 
 // Mock useServerState to control server state in tests
 const mockUseServerState = vi.fn();
-vi.mock('./shared/hooks/useServerState', () => ({
+vi.mock('./shared/hooks/useServerState', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./shared/hooks/useServerState')>()),
   useServerState: (...args: unknown[]) => mockUseServerState(...args),
 }));
 
@@ -249,6 +251,176 @@ describe('App', () => {
 
     render(<App />);
     expect(screen.queryByText(/Enjoying the games/i)).toBeNull();
+  });
+
+  describe('connection lost banner', () => {
+    const BANNER = 'Lost connection to the host. Reconnecting...';
+
+    /**
+     * Render App mid-game with the given access path and connection status.
+     * @param pathname Invite path (player or admin).
+     * @param connection Connection status from the server state hook.
+     */
+    function renderMidGame(pathname: string, connection: string) {
+      setPathname(pathname);
+      localStorage.setItem('playerId', 'player-1');
+      mockPhase = 'playing';
+      mockUseServerState.mockReturnValue({ serverState: createFinishedServerState(), connection });
+      return render(<App />);
+    }
+
+    it('shows a banner above the game when a player loses the connection mid-game', () => {
+      renderMidGame('/p/ABCDEFGH', 'Connection lost. Reconnecting...');
+
+      expect(screen.getByRole('alert')).toHaveTextContent(BANNER);
+      expect(screen.getByTestId('game-view')).toBeInTheDocument();
+    });
+
+    it('shows the banner to the host as well', () => {
+      renderMidGame('/admin/ABCDEFGH', 'Connection lost. Reconnecting...');
+
+      expect(screen.getByRole('alert')).toHaveTextContent(BANNER);
+    });
+
+    it('does not show the banner while connected', () => {
+      renderMidGame('/p/ABCDEFGH', 'Connected');
+
+      expect(screen.queryByText(BANNER)).toBeNull();
+    });
+
+    it('removes the banner once the connection comes back', () => {
+      const { rerender } = renderMidGame('/p/ABCDEFGH', 'Connection lost. Reconnecting...');
+
+      mockUseServerState.mockReturnValue({ serverState: createFinishedServerState(), connection: 'Connected' });
+      rerender(<App />);
+
+      expect(screen.queryByText(BANNER)).toBeNull();
+    });
+
+    it('does not show the banner when the first connection attempt fails', () => {
+      setPathname('/p/ABCDEFGH');
+      mockUseServerState.mockReturnValue({ serverState: null, connection: 'Unable to connect.' });
+
+      render(<App />);
+
+      expect(screen.queryByText(BANNER)).toBeNull();
+    });
+  });
+
+  describe('after the connection to the server is lost', () => {
+    const LOST = 'Connection lost. Reconnecting...';
+
+    beforeEach(() => {
+      vi.useFakeTimers();
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    /**
+     * Render App for a player in the given phase with the given connection status.
+     * @param phase Plugin phase to report.
+     * @param connection Connection status from the server state hook.
+     */
+    function renderPlayer(phase: string, connection: string) {
+      setPathname('/p/ABCDEFGH');
+      localStorage.setItem('playerId', 'player-1');
+      mockPhase = phase;
+      mockUseServerState.mockReturnValue({ serverState: createFinishedServerState(), connection });
+      return render(<App />);
+    }
+
+    /**
+     * Move fake time forward, flushing React updates.
+     * @param ms Milliseconds to advance.
+     */
+    function advance(ms: number) {
+      act(() => {
+        vi.advanceTimersByTime(ms);
+      });
+    }
+
+    it.each(['finished', 'results', 'idle'])(
+      'shows only the app download links once the connection has stayed lost between games (%s phase)',
+      (phase) => {
+        renderPlayer(phase, LOST);
+        expect(screen.queryByText('Did you enjoy the games?')).toBeNull();
+
+        advance(CONNECTION_LOSS_GRACE_MS);
+
+        expect(screen.getByRole('heading', { name: 'Did you enjoy the games?' })).toBeInTheDocument();
+        expect(screen.queryByText(/Enjoying the games/i)).toBeNull();
+        expect(screen.queryByTestId('game-view')).toBeNull();
+        expect(screen.queryByRole('heading', { name: 'Test Game' })).toBeNull();
+        expect(screen.queryByLabelText('How to play Test Game')).toBeNull();
+      }
+    );
+
+    it('waits out the grace period before showing the ad', () => {
+      renderPlayer('finished', LOST);
+
+      advance(CONNECTION_LOSS_GRACE_MS - 1);
+
+      expect(screen.queryByText('Did you enjoy the games?')).toBeNull();
+      expect(screen.getByTestId('game-view')).toBeInTheDocument();
+    });
+
+    it('never shows the ad while a game is in progress', () => {
+      renderPlayer('playing', LOST);
+
+      advance(CONNECTION_LOSS_GRACE_MS * 10);
+
+      expect(screen.queryByText('Did you enjoy the games?')).toBeNull();
+      expect(screen.getByTestId('game-view')).toBeInTheDocument();
+    });
+
+    it('does not show the ad when the connection recovers within the grace period', () => {
+      const { rerender } = renderPlayer('finished', LOST);
+      advance(CONNECTION_LOSS_GRACE_MS / 2);
+
+      mockUseServerState.mockReturnValue({ serverState: createFinishedServerState(), connection: 'Connected' });
+      rerender(<App />);
+      advance(CONNECTION_LOSS_GRACE_MS);
+
+      expect(screen.queryByText('Did you enjoy the games?')).toBeNull();
+      expect(screen.getByTestId('game-view')).toBeInTheDocument();
+    });
+
+    it('restores the game when the connection comes back after the ad is shown', () => {
+      const { rerender } = renderPlayer('finished', LOST);
+      advance(CONNECTION_LOSS_GRACE_MS);
+
+      mockUseServerState.mockReturnValue({ serverState: createFinishedServerState(), connection: 'Connected' });
+      rerender(<App />);
+
+      expect(screen.getByTestId('game-view')).toBeInTheDocument();
+      expect(screen.queryByText('Did you enjoy the games?')).toBeNull();
+    });
+
+    it('keeps the admin console visible to the host', () => {
+      setPathname('/admin/ABCDEFGH');
+      localStorage.setItem('playerId', 'player-1');
+      mockPhase = 'finished';
+      mockUseServerState.mockReturnValue({ serverState: createFinishedServerState(), connection: LOST });
+      render(<App />);
+
+      advance(CONNECTION_LOSS_GRACE_MS);
+
+      expect(screen.queryByText('Did you enjoy the games?')).toBeNull();
+      expect(screen.getByText('Admin Console')).toBeInTheDocument();
+    });
+
+    it('does not show the ad when the first connection attempt fails', () => {
+      setPathname('/p/ABCDEFGH');
+      mockUseServerState.mockReturnValue({ serverState: null, connection: 'Unable to connect.' });
+      render(<App />);
+
+      advance(CONNECTION_LOSS_GRACE_MS);
+
+      expect(screen.queryByText('Did you enjoy the games?')).toBeNull();
+      expect(screen.getByText('Unable to connect.')).toBeInTheDocument();
+    });
   });
 
   it('recreates a fresh instance of the same game when going back to the menu after finishing', async () => {

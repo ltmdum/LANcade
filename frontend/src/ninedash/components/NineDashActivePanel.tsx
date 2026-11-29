@@ -14,7 +14,6 @@ interface NineDashActivePanelProps {
   letters: string[];
   countdown: string;
   statusMessage: string;
-  connection: string;
   playerName?: string;
   myScore: number;
   myWords: AcceptedWord[];
@@ -36,7 +35,6 @@ export function NineDashActivePanel({
   letters,
   countdown,
   statusMessage,
-  connection,
   playerName,
   myScore,
   myWords,
@@ -60,7 +58,6 @@ export function NineDashActivePanel({
       {isParticipating && <PlayerScoreTags playerName={playerName} score={myScore} />}
       <div className="ninedash-countdown">{countdown}</div>
       <div className={statusClass}>{statusMessage}</div>
-      <div className="ninedash-connection">{connection}</div>
       {isParticipating && !timeUp && (
         <form onSubmit={onWordSubmit} className="ninedash-input-form">
           <div className="ninedash-input-row">

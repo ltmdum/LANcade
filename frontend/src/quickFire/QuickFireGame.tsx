@@ -37,7 +37,6 @@ interface QuickFireGameProps extends GameProps {
  */
 export function QuickFireGame({
   serverState,
-  connection,
   playerId,
   playerName,
   accessKey,
@@ -250,7 +249,6 @@ export function QuickFireGame({
           letter={round.letter}
           countdown={countdown}
           statusMessage={statusMessage}
-          connection={connection}
           playerName={playerName}
           myScore={myScore}
           isAdmin={isAdmin}

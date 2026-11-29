@@ -8,14 +8,21 @@ const GOOGLE_PLAY_URL = 'https://play.google.com/store/apps/details?id=com.lanca
 const GITHUB_URL = 'https://github.com/ltmdum/LANcade';
 const FEEDBACK_URL = 'https://ltmdum.github.io/LANcade/feedback.html';
 
+interface AppLinksProps {
+  /** Heading shown above the links. */
+  heading?: string;
+}
+
 /**
- * Download/feedback links panel shown when no game is in progress or after a game finishes.
+ * Download/feedback links panel shown when no game is in progress, after a game
+ * finishes, or once a player's connection to the server has been lost.
  * Aims to convert players into app downloaders.
+ * @param props Optional heading override.
  */
-export function AppLinks() {
+export function AppLinks({ heading = 'Enjoying the games?' }: AppLinksProps) {
   return (
     <div className="app-links">
-      <h2 className="app-links-heading">Enjoying the games?</h2>
+      <h2 className="app-links-heading">{heading}</h2>
       <p className="app-links-subheading">Host your own LANcade parties</p>
       <div className="app-links-badges">
         <a

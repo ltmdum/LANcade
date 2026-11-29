@@ -5,6 +5,13 @@
   padding-top: 1.5rem;
 }
 
+/* Standing alone (e.g. after losing the connection), there is nothing above to separate from. */
+.app-links:first-child {
+  border-top: 0;
+  margin-top: 0;
+  padding-top: 0;
+}
+
 .app-links-heading {
   font-size: 1.5rem;
   font-weight: 700;

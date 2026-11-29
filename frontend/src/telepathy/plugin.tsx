@@ -33,7 +33,6 @@ function render(props: GameComponentProps) {
   return (
     <TelepathyGame
       serverState={props.serverState as TelepathyState}
-      connection={props.connection}
       playerId={props.playerId}
       playerName={props.playerName}
       accessKey={props.accessKey}

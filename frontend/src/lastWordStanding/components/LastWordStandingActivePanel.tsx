@@ -11,7 +11,6 @@ interface LastWordStandingActivePanelProps {
   letter: string | null;
   countdown: string;
   statusMessage: string;
-  connection: string;
   isCurrentPlayer: boolean;
   isEliminated: boolean;
   canComeBack?: boolean;
@@ -34,7 +33,6 @@ export function LastWordStandingActivePanel({
   letter,
   countdown,
   statusMessage,
-  connection,
   isCurrentPlayer,
   isEliminated,
   canComeBack = false,
@@ -55,7 +53,6 @@ export function LastWordStandingActivePanel({
       </div>
       <LetterDisplay letter={letter} countdown={countdown} showCountdown />
       <div className={statusClass}>{statusMessage}</div>
-      <div className="wordrush-active-connection">{connection}</div>
       {isParticipating && isCurrentPlayer && !isEliminated && (
         <WordSubmitForm
           value={wordInput}

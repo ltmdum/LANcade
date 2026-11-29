@@ -31,7 +31,6 @@ interface LastWordStandingGameProps extends GameProps {
  */
 export function LastWordStandingGame({
   serverState,
-  connection,
   playerId,
   playerName,
   accessKey,
@@ -269,7 +268,6 @@ export function LastWordStandingGame({
           letter={match.currentLetter}
           countdown={countdown}
           statusMessage={statusMessage}
-          connection={connection}
           isCurrentPlayer={!!isCurrentPlayer}
           isEliminated={!!isEliminated}
           canComeBack={canComeBack}

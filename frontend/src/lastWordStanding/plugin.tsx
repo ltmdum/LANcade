@@ -47,7 +47,6 @@ function render(props: GameComponentProps) {
   return (
     <LastWordStandingGame
       serverState={props.serverState as LastWordStandingState}
-      connection={props.connection}
       playerId={props.playerId}
       playerName={props.playerName}
       accessKey={props.accessKey}

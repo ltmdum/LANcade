@@ -85,7 +85,6 @@ export function JoinPanel({
             className="input"
             value={playerName}
             onChange={(e) => setPlayerName(e.target.value)}
-            placeholder="e.g. Sam"
             maxLength={30}
           />
         </div>

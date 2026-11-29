@@ -59,7 +59,6 @@ function render(props: GameComponentProps) {
   return (
     <MindMatchGame
       serverState={props.serverState as MindMatchState}
-      connection={props.connection}
       playerId={props.playerId}
       playerName={props.playerName}
       accessKey={props.accessKey}

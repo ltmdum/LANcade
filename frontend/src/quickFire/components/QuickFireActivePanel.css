@@ -6,8 +6,3 @@
 .categoryclash1-status-message {
   color: var(--text-secondary);
 }
-
-.categoryclash1-connection {
-  @apply text-sm;
-  color: var(--text-muted);
-}

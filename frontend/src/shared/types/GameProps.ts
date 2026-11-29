@@ -2,8 +2,6 @@
  * Common props passed to all game components from plugins.
  */
 export interface GameProps {
-  /** Current connection status message */
-  connection: string;
   /** Current player's ID */
   playerId: string;
   /** Current player's name */

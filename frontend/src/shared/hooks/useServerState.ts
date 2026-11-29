@@ -17,6 +17,9 @@ interface UseServerStateReturn {
 
 const ADMIN_CONFLICT_RETRY_MS = 500;
 
+/** Connection status reported when a live connection to the server drops. */
+export const CONNECTION_LOST_MESSAGE = 'Connection lost. Reconnecting...';
+
 /**
  * Subscribe to server state updates via SSE and HTTP fallback.
  * @param options Hook configuration options.
@@ -67,7 +70,7 @@ export function useServerState(options: UseServerStateOptions): UseServerStateRe
 
       eventSource.onerror = () => {
         if (cancelled) return;
-        setConnection('Connection lost. Reconnecting...');
+        setConnection(CONNECTION_LOST_MESSAGE);
       };
     }
 

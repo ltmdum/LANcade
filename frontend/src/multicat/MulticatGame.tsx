@@ -37,7 +37,6 @@ interface MulticatGameProps extends GameProps {
  */
 export function MulticatGame({
   serverState,
-  connection,
   playerId,
   playerName,
   accessKey,
@@ -287,7 +286,6 @@ export function MulticatGame({
           letter={round.letter}
           countdown={countdown}
           statusMessage={statusMessage}
-          connection={connection}
           myScore={myScore}
           isAdmin={isAdmin}
           isParticipating={isParticipating}

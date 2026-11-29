@@ -7,16 +7,18 @@ export default defineConfig({
     include: ['src/**/*.test.ts'],
     coverage: {
       provider: 'v8',
+      // Derive coverage from the source AST so merged results are stable across runs.
+      experimentalAstAwareRemapping: true,
       include: ['src/**/*.ts'],
       exclude: ['src/**/tests/**', 'src/**/*.test.ts', 'src/**/*.d.ts'],
       reporter: ['text-summary', 'html'],
       thresholds: {
         // Raised automatically by local coverage runs; CI only enforces them.
         autoUpdate: !process.env.CI,
-        statements: 84.25,
-        branches: 87.4,
-        functions: 82.7,
-        lines: 84.25,
+        statements: 71.99,
+        branches: 65.02,
+        functions: 73.49,
+        lines: 73.07,
       },
     },
   },

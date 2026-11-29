@@ -74,7 +74,6 @@ function createBaseState(): FiveLetterWordState {
 function createDefaultProps(serverState: FiveLetterWordState) {
   return {
     serverState,
-    connection: 'connected' as const,
     playerId: 'player-1',
     playerName: 'Alice',
     accessKey: 'KEY123',

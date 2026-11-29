@@ -67,7 +67,6 @@ function createBaseState(): TradingExchangeState {
 function createDefaultProps(serverState: TradingExchangeState) {
   return {
     serverState,
-    connection: 'connected' as const,
     playerId: 'player-1',
     playerName: 'Alice',
     accessKey: 'KEY123',

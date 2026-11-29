@@ -26,7 +26,6 @@ function render(props: GameComponentProps) {
   return (
     <DoubleBluffGame
       serverState={props.serverState as DoubleBluffState}
-      connection={props.connection}
       playerId={props.playerId}
       playerName={props.playerName}
       accessKey={props.accessKey}

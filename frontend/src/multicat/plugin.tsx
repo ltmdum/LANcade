@@ -51,7 +51,6 @@ function render(props: GameComponentProps) {
   return (
     <MulticatGame
       serverState={props.serverState as CategoryClashState}
-      connection={props.connection}
       playerId={props.playerId}
       playerName={props.playerName}
       accessKey={props.accessKey}

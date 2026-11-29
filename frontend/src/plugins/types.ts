@@ -7,8 +7,6 @@ import type { GameState } from '@lancade/shared';
 export interface GameComponentProps {
   /** Current server state */
   serverState: GameState;
-  /** Connection status message */
-  connection: string;
   /** Current player's ID */
   playerId: string;
   /** Current player's name */

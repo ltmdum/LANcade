@@ -15,6 +15,12 @@ describe('AppLinks', () => {
     expect(heading.tagName).toBe('H2');
   });
 
+  it('renders a custom heading when one is given', () => {
+    render(<AppLinks heading="Did you enjoy the games?" />);
+    expect(screen.getByRole('heading', { name: 'Did you enjoy the games?' })).toBeInTheDocument();
+    expect(screen.queryByText('Enjoying the games?')).toBeNull();
+  });
+
   it('renders both store badge links with the right destinations', () => {
     render(<AppLinks />);
     const appStore = screen.getByLabelText('Download LANcade from the Apple App Store');

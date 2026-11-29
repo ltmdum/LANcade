@@ -22,7 +22,6 @@ function render(props: GameComponentProps) {
   return (
     <NineDashGame
       serverState={props.serverState as CategoryClashState}
-      connection={props.connection}
       playerId={props.playerId}
       playerName={props.playerName}
       accessKey={props.accessKey}

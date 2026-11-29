@@ -1,5 +1,7 @@
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
-import { useServerState } from './shared/hooks/useServerState';
+import { useServerState, CONNECTION_LOST_MESSAGE } from './shared/hooks/useServerState';
+import { ConnectionLostBanner } from './shared/components/ConnectionLostBanner';
+import { useSustainedConnectionLoss } from './shared/hooks/useSustainedConnectionLoss';
 import { AdminPanel } from './shared/components/AdminPanel';
 import { JoinPanel } from './shared/components/JoinPanel';
 import { GameSelector } from './shared/components/GameSelector';
@@ -200,6 +202,9 @@ function App() {
     return () => window.clearTimeout(timer);
   }, [localCountdownKey]);
 
+  const isBetweenGames = !gameId || phase === 'idle' || phase === 'results' || phase === 'finished';
+  const connectionLost = useSustainedConnectionLoss(connection);
+
   const isParticipating = isAdmin ? adminIsPlaying && isKnownPlayer : isKnownPlayer;
   const canSeeGame = isParticipating || (isAdmin && !adminIsPlaying);
 
@@ -208,7 +213,6 @@ function App() {
 
     return activePlugin.render({
       serverState,
-      connection,
       playerId,
       playerName,
       accessKey,
@@ -270,6 +274,21 @@ function App() {
     );
   }
 
+  // Once a player's connection has stayed lost between games (most likely the
+  // host stopping the server), show only the app download links. Mid-game drops
+  // keep the game on screen so a brief blip never interrupts play.
+  if (!isAdmin && isBetweenGames && connectionLost) {
+    return (
+      <div className="app-container">
+        <div className="app-content">
+          <div className="card">
+            <AppLinks heading="Did you enjoy the games?" />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   if (isAdmin && connection === 'Admin already connected. Only one admin at a time.') {
     return (
       <div className="app-container">
@@ -294,6 +313,8 @@ function App() {
   return (
     <div className="app-container">
       <div className="app-content">
+        {/* Shared notice for every game while the live connection is down */}
+        {serverState && connection === CONNECTION_LOST_MESSAGE && <ConnectionLostBanner />}
         <div className="card">
           {/* Game Info Button */}
           {pluginConfig && !showConfig && (
@@ -464,7 +485,7 @@ function App() {
           )}
 
           {/* App Links — shown when connected but no game in progress, or after a game finishes (e.g. with the medal tally) */}
-          {serverState && (!gameId || phase === 'idle' || phase === 'results' || phase === 'finished') && (
+          {serverState && isBetweenGames && (
             <AppLinks />
           )}
 

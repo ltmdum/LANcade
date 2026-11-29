@@ -63,7 +63,6 @@ function createBaseState(): UndercoverAgentState {
 function createDefaultProps(serverState: UndercoverAgentState) {
   return {
     serverState,
-    connection: 'connected' as const,
     playerId: 'player-1',
     playerName: 'Alice',
     accessKey: 'KEY123',

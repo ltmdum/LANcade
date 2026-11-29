@@ -10,7 +10,6 @@ interface MulticatActivePanelProps {
   letter: string | null;
   countdown: string;
   statusMessage: string;
-  connection: string;
   myScore: number;
   isAdmin: boolean;
   isParticipating?: boolean;
@@ -34,7 +33,6 @@ export function MulticatActivePanel({
   letter,
   countdown,
   statusMessage,
-  connection,
   myScore,
   isAdmin,
   isParticipating = true,
@@ -63,7 +61,6 @@ export function MulticatActivePanel({
       {isParticipating && <PlayerScoreTags score={myScore} />}
       <LetterDisplay letter={letter} countdown={countdown} showCountdown />
       <div className={statusClass}>{statusMessage}</div>
-      <div className="categoryclash2-connection">{connection}</div>
       {isAdmin && (
         <button type="button" className="btn btn-secondary" onClick={() => setShowConfirm(true)}>
           New Letter

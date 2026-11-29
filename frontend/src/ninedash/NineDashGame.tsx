@@ -81,7 +81,6 @@ function useRoundTimer(
 /** Main game component for Nine Dash. */
 export function NineDashGame({
   serverState,
-  connection,
   playerId,
   playerName,
   accessKey,
@@ -295,7 +294,6 @@ export function NineDashGame({
           letters={letters}
           countdown={countdown}
           statusMessage={statusMessage}
-          connection={connection}
           playerName={playerName}
           myScore={myScore}
           myWords={myWords}

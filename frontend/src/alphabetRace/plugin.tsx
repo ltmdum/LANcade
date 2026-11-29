@@ -47,7 +47,6 @@ function render(props: GameComponentProps) {
   return (
     <AlphabetRaceGame
       serverState={props.serverState as AlphabetRaceState}
-      connection={props.connection}
       playerId={props.playerId}
       playerName={props.playerName}
       accessKey={props.accessKey}

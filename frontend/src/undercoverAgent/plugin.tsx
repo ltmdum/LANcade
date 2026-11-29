@@ -26,7 +26,6 @@ function render(props: GameComponentProps) {
   return (
     <UndercoverAgentGame
       serverState={props.serverState as UndercoverAgentState}
-      connection={props.connection}
       playerId={props.playerId}
       playerName={props.playerName}
       accessKey={props.accessKey}
