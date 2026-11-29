@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { MulticatGame } from '../MulticatGame';
+import { describeRoundTimer } from '../../categoryclashshared/tests/roundTimerSuite';
 import type { CategoryClashState } from '@lancade/shared';
 
 // Mock fetch globally to prevent API calls
@@ -500,5 +501,15 @@ describe('MulticatGame', () => {
 
       expect(playWinSound).not.toHaveBeenCalled();
     });
+  });
+
+  describeRoundTimer({
+    createActiveState: () => {
+      const state = createBaseState();
+      state.round.state = 'active';
+      state.round.letter = 'A';
+      return state;
+    },
+    renderGame: (state) => <MulticatGame {...createDefaultProps(state)} />,
   });
 });

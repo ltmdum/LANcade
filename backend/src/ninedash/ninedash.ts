@@ -81,9 +81,15 @@ export function createGame(options: NineDashGameOptions = {}): NineDashGame {
     }
   })();
 
+  /**
+   * Score a word at one point per letter, doubled for the round's source word.
+   * Compares the uppercased key so the bonus does not depend on input case.
+   * @param word Accepted word entry.
+   * @returns Points earned by the word.
+   */
   function scoreByLength(word: WordEntry): number {
     const base = word.word.length;
-    if (currentSourceWord && word.word === currentSourceWord) {
+    if (currentSourceWord && word.key === currentSourceWord) {
       return base * 2;
     }
     return base;

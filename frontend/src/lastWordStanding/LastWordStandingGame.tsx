@@ -12,6 +12,7 @@ import { handleVoteSubmit } from '../shared/utils/voting';
 import { handlePlayAgain } from '../shared/utils/roundActions';
 import { useTimerRefs, useFlashTrigger, useClearCountdown } from '../shared/hooks/useGameUtils';
 import { useCountdownTick } from '../shared/hooks/useCountdownTick';
+import { useClockSkew } from '../shared/hooks/useClockSkew';
 import { playOkaySound, playWarningSound, playWinSound, warmupAudio } from '../shared/utils/sounds';
 import { buildWinnerMessage } from '../shared/utils/winnerMessage';
 import confetti from 'canvas-confetti';
@@ -46,7 +47,7 @@ export function LastWordStandingGame({
   const [remainingMs, setRemainingMs] = useState<number | null>(null);
   const [timeUp, setTimeUp] = useState(false);
   const [flash, setFlash] = useState('');
-  const [clockSkewMs, setClockSkewMs] = useState(0);
+  const clockSkewMs = useClockSkew(serverState.serverTime);
   const [adminStatus, setAdminStatus] = useState('');
 
   const { flashTimerRef, countdownTimerRef } = useTimerRefs();
@@ -77,11 +78,6 @@ export function LastWordStandingGame({
   const pendingWord = match.pendingWord?.word || '';
   const pendingWordPlayer = match.pendingWord ? playerLookup[match.pendingWord.playerId] || 'Unknown' : '';
   const hasVoted = match.votes?.submittedIds?.includes(playerId) || false;
-
-  useEffect(() => {
-    if (!serverState.serverTime) return;
-    setClockSkewMs(Date.now() - serverState.serverTime);
-  }, [serverState.serverTime]);
 
   useEffect(() => {
     if (match.state !== 'active' || !match.turnEndsAt) {

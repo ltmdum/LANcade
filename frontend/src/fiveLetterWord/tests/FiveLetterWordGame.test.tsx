@@ -246,6 +246,19 @@ describe('FiveLetterWordGame', () => {
       expect(screen.getByText('Someone solved it! Solve before the countdown finishes!')).toBeInTheDocument();
     });
 
+    it('corrects the countdown banner for client clock skew', () => {
+      // The client clock runs 5 seconds ahead of the server clock.
+      const serverNow = Date.now() - 5000;
+      const state = createBaseState();
+      state.serverTime = serverNow;
+      state.match.state = 'grace';
+      state.match.graceEndsAt = serverNow + 30000;
+
+      render(<FiveLetterWordGame {...createDefaultProps(state)} />);
+
+      expect(screen.getByText('30s')).toBeInTheDocument();
+    });
+
     it('does not render the countdown banner for non-participants', () => {
       const state = createBaseState();
       state.match.state = 'grace';

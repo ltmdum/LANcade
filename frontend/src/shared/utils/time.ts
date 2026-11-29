@@ -12,6 +12,27 @@ export function formatMs(ms: number): string {
 }
 
 /**
+ * Work out when a round ends on this client's clock. Uses the server's
+ * deadline, shifted by the clock skew, so a client that first sees the round
+ * late (reload, reconnect) counts down to the same moment as everyone else.
+ * Falls back to a full duration from now when the server sent no deadline.
+ * @param serverEndsAt Round deadline in server time (ms), if known.
+ * @param durationMs Round duration in milliseconds.
+ * @param clockSkewMs Client clock minus server clock (ms).
+ * @returns Round deadline in client time (ms).
+ */
+export function getLocalRoundEnd(
+  serverEndsAt: number | null,
+  durationMs: number,
+  clockSkewMs: number,
+): number {
+  if (serverEndsAt === null) {
+    return Date.now() + durationMs;
+  }
+  return serverEndsAt + clockSkewMs;
+}
+
+/**
  * Parse minutes/seconds strings into milliseconds.
  * @param minutesValue Minutes string.
  * @param secondsValue Seconds string.

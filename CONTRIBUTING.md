@@ -5,7 +5,7 @@
 - Use `npm install` (yarn is not used in this project).
 - Start the dev server with `npm run dev` — this runs both the backend (`localhost:<port>`) and frontend (`localhost:5173`) with hot reload. The backend port is randomised between 3000–3100; check the console output for the URL.
 - Build all packages with `npm run build`.
-- Run tests with `npm test`.
+- Run tests with `npm test`, or `npm run test:coverage` to also measure test coverage.
 
 ## Architecture
 
@@ -456,6 +456,13 @@ Run the full test suite with:
 ```bash
 npm test
 ```
+
+Run the suite with coverage with:
+```bash
+npm run test:coverage
+```
+
+Coverage minimums live in `coverage.thresholds` in `backend/vitest.config.ts` and `frontend/vitest.config.ts`. A run fails when coverage drops below them. When a local run beats them, vitest raises them automatically in the config file, so commit the updated config with your change. CI enforces the minimums without changing them. The HTML report is written to `backend/coverage/` and `frontend/coverage/`.
 
 ## Git Workflow
 

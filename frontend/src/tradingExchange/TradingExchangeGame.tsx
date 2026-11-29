@@ -1,4 +1,5 @@
 import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
+import { useClockSkew } from '../shared/hooks/useClockSkew';
 import type { TradingExchangeState } from '@lancade/shared';
 import type { GameComponentProps } from '../plugins/types';
 import { startRound, gameAction } from '../shared/utils/api';
@@ -76,7 +77,7 @@ export function TradingExchangeGame(props: GameComponentProps) {
   const ex = state.exchange;
 
   const isParticipant = isParticipating && ex.participants.includes(playerId);
-  const clockSkewMs = Date.now() - state.serverTime;
+  const clockSkewMs = useClockSkew(state.serverTime);
   const [orderStatus, setOrderStatus] = useState('');
 
   const prevExchangeStateRef = useRef(ex.state);

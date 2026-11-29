@@ -13,6 +13,7 @@ import confetti from 'canvas-confetti';
 import { playWarningSound, playWinSound, warmupAudio } from '../shared/utils/sounds';
 import { buildWinnerMessage } from '../shared/utils/winnerMessage';
 import { useTimerRefs, useFlashTrigger } from '../shared/hooks/useGameUtils';
+import { useClockSkew } from '../shared/hooks/useClockSkew';
 import type { GameProps } from '../shared/types/GameProps';
 import type { AlphabetRaceState, AlphabetRaceMatchState, PlayerInfo } from '@lancade/shared';
 import './AlphabetRaceGame.css';
@@ -62,7 +63,7 @@ export function AlphabetRaceGame({
   }
   const [flash, setFlash] = useState('');
   const [adminStatus, setAdminStatus] = useState('');
-  const [clockSkewMs, setClockSkewMs] = useState(0);
+  const clockSkewMs = useClockSkew(serverState.serverTime);
 
   const { flashTimerRef } = useTimerRefs();
   const triggerFlash = useFlashTrigger(flashTimerRef, setFlash);
@@ -70,11 +71,6 @@ export function AlphabetRaceGame({
   const match = serverState.match;
   const players = serverState.players || [];
   const flags = deriveMatchFlags(match, playerId);
-
-  useEffect(() => {
-    if (!serverState.serverTime) return;
-    setClockSkewMs(Date.now() - serverState.serverTime);
-  }, [serverState.serverTime]);
 
   const prevStateRef = useRef<string | null>(null);
   const prevLetterIndexRef = useRef<number | null>(null);

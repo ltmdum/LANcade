@@ -135,6 +135,36 @@ describe('Nine Dash', () => {
     });
   });
 
+  it('awards double points for the source word regardless of letter case', async () => {
+    await withFakeTimers(() => {
+      const store = createPlayerStore();
+      const alice = store.joinPlayer({ name: 'Alice' }).playerId!;
+      const bob = store.joinPlayer({ name: 'Bob' }).playerId!;
+      const game = createGame({ playerStore: store, clientGraceMs: 0, gridOptions: { word: 'NOTEBOOKS' } });
+      game.startRound(2000);
+
+      expect(game.submitWord(alice, 'notebooks').ok).toBe(true);
+      expect(game.submitWord(bob, 'note').ok).toBe(true);
+
+      const scores = game.getState().round.scoresByPlayer;
+      expect(scores[alice]).toBe(18);
+      expect(scores[bob]).toBe(4);
+    });
+  });
+
+  it('does not award double points for an anagram of the source word', async () => {
+    await withFakeTimers(() => {
+      const store = createPlayerStore();
+      const alice = store.joinPlayer({ name: 'Alice' }).playerId!;
+      const game = createGame({ playerStore: store, clientGraceMs: 0, gridOptions: { word: 'ADULATION' } });
+      game.startRound(2000);
+
+      expect(game.submitWord(alice, 'LAUDATION').ok).toBe(true);
+
+      expect(game.getState().round.scoresByPlayer[alice]).toBe(9);
+    });
+  });
+
   it('runs a full round with voting, length-based scoring, and double points for the source word', async () => {
     await withFakeTimers(() => {
       const store = createPlayerStore();

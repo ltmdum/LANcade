@@ -8,5 +8,24 @@ export default defineConfig({
     environment: 'happy-dom',
     include: ['src/**/*.test.ts', 'src/**/*.test.tsx'],
     setupFiles: ['./src/test-setup.ts'],
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.{ts,tsx}'],
+      exclude: [
+        'src/**/tests/**',
+        'src/**/*.test.{ts,tsx}',
+        'src/**/*.d.ts',
+        'src/test-setup.ts',
+      ],
+      reporter: ['text-summary', 'html'],
+      thresholds: {
+        // Raised automatically by local coverage runs; CI only enforces them.
+        autoUpdate: !process.env.CI,
+        statements: 75.17,
+        branches: 79.94,
+        functions: 58.18,
+        lines: 75.17,
+      },
+    },
   },
 });

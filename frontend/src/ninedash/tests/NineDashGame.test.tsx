@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { NineDashGame } from '../NineDashGame';
+import { describeRoundTimer } from '../../categoryclashshared/tests/roundTimerSuite';
 import type { CategoryClashState } from '@lancade/shared';
 
 vi.stubGlobal('fetch', vi.fn());
@@ -219,6 +220,30 @@ describe('NineDashGame', () => {
       expect(input).toHaveValue('');
     });
 
+    it('resets the tile selection when a submitted word is rejected', async () => {
+      const state = createBaseState();
+      state.round.state = 'active';
+      state.round.letters = TILES;
+      state.round.durationMs = 120000;
+
+      vi.mocked(fetch).mockResolvedValue({
+        ok: false,
+        status: 400,
+        json: () => Promise.resolve({ ok: false, reason: 'duplicate', blockedByName: 'Bob' }),
+      } as Response);
+
+      render(<NineDashGame {...createDefaultProps(state)} />);
+
+      fireEvent.click(screen.getByText('T'));
+      fireEvent.click(screen.getByText('R'));
+      fireEvent.click(screen.getByText('I'));
+      fireEvent.submit(screen.getByRole('button', { name: /submit/i }));
+
+      expect(await screen.findByText('Already used by Bob.')).toBeInTheDocument();
+      expect(screen.getByPlaceholderText(/tap letters to make a word/i)).toHaveValue('');
+      expect(document.querySelector('.letter-grid-tile-selected')).toBeNull();
+    });
+
     it('shows error when submitting with empty input', async () => {
       const state = createBaseState();
       state.round.state = 'active';
@@ -345,5 +370,15 @@ describe('NineDashGame', () => {
 
       expect(playWinSound).not.toHaveBeenCalled();
     });
+  });
+
+  describeRoundTimer({
+    createActiveState: () => {
+      const state = createBaseState();
+      state.round.state = 'active';
+      state.round.letters = TILES;
+      return state;
+    },
+    renderGame: (state) => <NineDashGame {...createDefaultProps(state)} />,
   });
 });

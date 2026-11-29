@@ -3,7 +3,7 @@ import { NineDashActivePanel } from './components/NineDashActivePanel';
 import { NineDashResults } from './components/NineDashResults';
 import { VotingPanel } from '../categoryclashshared/components/VotingPanel';
 import { toggleVoteSelection } from '../categoryclashshared/utils/voting';
-import { formatMs } from '../shared/utils/time';
+import { formatMs, getLocalRoundEnd } from '../shared/utils/time';
 import { handleWordSubmission } from '../shared/utils/wordSubmission';
 import { handleVoteSubmit } from '../shared/utils/voting';
 import { handlePlayAgain } from '../shared/utils/roundActions';
@@ -14,6 +14,7 @@ import {
   useNotifyFinish,
 } from '../shared/hooks/useGameUtils';
 import { useCountdownTick } from '../shared/hooks/useCountdownTick';
+import { useClockSkew } from '../shared/hooks/useClockSkew';
 import { playWarningSound, playOkaySound, playWinSound } from '../shared/utils/sounds';
 import confetti from 'canvas-confetti';
 import { Panel } from '../shared/components/Panel';
@@ -26,10 +27,14 @@ interface NineDashGameProps extends GameProps {
   serverState: CategoryClashState;
 }
 
-/** Round timer effect for Nine Dash. Updates countdown display and timeUp flag. */
+/**
+ * Round timer effect for Nine Dash. Counts down to the server's round deadline
+ * (adjusted for clock skew) and updates the countdown display and timeUp flag.
+ */
 function useRoundTimer(
   round: CategoryClashState['round'],
   playerId: string,
+  clockSkewMs: number,
   clearCountdown: () => void,
   countdownTimerRef: React.MutableRefObject<ReturnType<typeof setInterval> | null>,
   notifyFinish: (roundId: number) => void,
@@ -49,10 +54,11 @@ function useRoundTimer(
     if (roundId !== round.id) {
       setRoundId(round.id);
       setTimeUp(false);
-      const endsAt = Date.now() + round.durationMs;
+      const endsAt = getLocalRoundEnd(round.endsAt, round.durationMs, clockSkewMs);
+      const initialMs = Math.max(0, endsAt - Date.now());
       clearCountdown();
-      setCountdown(formatMs(round.durationMs));
-      setRemainingMs(round.durationMs);
+      setCountdown(formatMs(initialMs));
+      setRemainingMs(initialMs);
       countdownTimerRef.current = setInterval(() => {
         const remaining = endsAt - Date.now();
         if (remaining <= 0) {
@@ -67,7 +73,7 @@ function useRoundTimer(
         setRemainingMs(remaining);
       }, 250);
     }
-  }, [round.id, round.state, round.durationMs, playerId, roundId, clearCountdown, countdownTimerRef, notifyFinish, setCountdown]);
+  }, [round.id, round.state, round.durationMs, round.endsAt, clockSkewMs, playerId, roundId, clearCountdown, countdownTimerRef, notifyFinish, setCountdown]);
 
   return { timeUp, setTimeUp, remainingMs };
 }
@@ -100,8 +106,9 @@ export function NineDashGame({
   const clearCountdown = useClearCountdown(countdownTimerRef, setCountdown);
   const notifyFinish = useNotifyFinish(playerId, accessKey, finishSentRef);
 
+  const clockSkewMs = useClockSkew(serverState.serverTime);
   const { timeUp, remainingMs } = useRoundTimer(
-    serverState.round, playerId, clearCountdown, countdownTimerRef, notifyFinish, setCountdown,
+    serverState.round, playerId, clockSkewMs, clearCountdown, countdownTimerRef, notifyFinish, setCountdown,
   );
 
   useCountdownTick(remainingMs);
@@ -241,9 +248,9 @@ export function NineDashGame({
     result.success ? playOkaySound() : playWarningSound();
     setStatus(result.success ? 'Word accepted.' : result.statusMessage);
     setSubmitStatus(result.success ? 'success' : 'error');
-    if (result.success) {
-      setSelectedIndices([]);
-    }
+    // Reset the board whether the word was accepted or rejected, so the next
+    // word starts from a clean selection.
+    setSelectedIndices([]);
   }, [timeUp, triggerFlash, playerId, accessKey, wordInput, letters]);
 
   const onToggleVote = useCallback((wordId: string) => {

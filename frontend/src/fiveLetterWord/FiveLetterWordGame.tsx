@@ -9,6 +9,7 @@ import { Panel } from '../shared/components/Panel';
 import { VolumeNotice } from '../shared/components/VolumeNotice';
 import confetti from 'canvas-confetti';
 import { playWinSound } from '../shared/utils/sounds';
+import { useClockSkew } from '../shared/hooks/useClockSkew';
 import type { GameProps } from '../shared/types/GameProps';
 import type { FiveLetterWordState } from '@lancade/shared';
 import './FiveLetterWordGame.css';
@@ -72,6 +73,7 @@ export function FiveLetterWordGame({
   const submittingRef = useRef(false);
 
   const match = serverState.match;
+  const clockSkewMs = useClockSkew(serverState.serverTime);
   const hardMode = (serverState as FiveLetterWordState).gameSettings?.hardMode === 1;
 
   const myState = useMemo(() => {
@@ -241,7 +243,7 @@ export function FiveLetterWordGame({
       {/* Grace state — someone solved */}
       {match.state === 'grace' && isParticipating && myState?.solved && (
         <>
-          <GraceCountdown graceEndsAt={match.graceEndsAt ?? 0} solved />
+          <GraceCountdown graceEndsAt={match.graceEndsAt ?? 0} clockSkewMs={clockSkewMs} solved />
           <GuessGrid
             grid={myState.grid}
             currentRow={myState.grid.length}
@@ -254,7 +256,7 @@ export function FiveLetterWordGame({
       )}
       {match.state === 'grace' && isParticipating && !myState?.solved && (
         <>
-          <GraceCountdown graceEndsAt={match.graceEndsAt ?? 0} solved={false} />
+          <GraceCountdown graceEndsAt={match.graceEndsAt ?? 0} clockSkewMs={clockSkewMs} solved={false} />
           <PlayerGuess
             playerState={myState}
             rowBests={match.rowBests}

@@ -21,3 +21,6 @@ shared/dist/
 # OS
 .DS_Store
 Thumbs.db
+
+# Test coverage reports
+coverage/

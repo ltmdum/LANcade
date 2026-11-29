@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { QuickFireGame } from '../QuickFireGame';
+import { describeRoundTimer } from '../../categoryclashshared/tests/roundTimerSuite';
 import type { CategoryClashState } from '@lancade/shared';
 
 // Mock fetch globally to prevent API calls
@@ -519,5 +520,15 @@ describe('QuickFireGame', () => {
 
       expect(playWinSound).not.toHaveBeenCalled();
     });
+  });
+
+  describeRoundTimer({
+    createActiveState: () => {
+      const state = createBaseState();
+      state.round.state = 'active';
+      state.round.letter = 'A';
+      return state;
+    },
+    renderGame: (state) => <QuickFireGame {...createDefaultProps(state)} />,
   });
 });

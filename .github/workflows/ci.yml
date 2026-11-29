@@ -28,5 +28,5 @@ jobs:
       - name: Build (extract word lists, validate config, compile all packages)
         run: npm run build
 
-      - name: Run tests
-        run: npm test
+      - name: Run tests with coverage minimums
+        run: npm run test:coverage

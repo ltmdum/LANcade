@@ -7,7 +7,7 @@ import { QuickFireActivePanel } from './components/QuickFireActivePanel';
 import { PlayerResults } from '../categoryclashshared/components/PlayerResults';
 import { VotingPanel } from '../categoryclashshared/components/VotingPanel';
 import { toggleVoteSelection } from '../categoryclashshared/utils/voting';
-import { formatMs } from '../shared/utils/time';
+import { formatMs, getLocalRoundEnd } from '../shared/utils/time';
 import { handleWordSubmission } from '../shared/utils/wordSubmission';
 import { handleVoteSubmit } from '../shared/utils/voting';
 import { handlePlayAgain } from '../shared/utils/roundActions';
@@ -21,6 +21,7 @@ import {
   useNotifyFinish,
 } from '../shared/hooks/useGameUtils';
 import { useCountdownTick } from '../shared/hooks/useCountdownTick';
+import { useClockSkew } from '../shared/hooks/useClockSkew';
 import type { GameProps } from '../shared/types/GameProps';
 import type { CategoryClashState } from '@lancade/shared';
 import './QuickFireGame.css';
@@ -109,6 +110,8 @@ export function QuickFireGame({
     [round.anonymousWords, myWordIds]
   );
 
+  const clockSkewMs = useClockSkew(serverState.serverTime);
+
   useEffect(() => {
     if (!playerId || round.state !== 'active' || !round.durationMs) {
       clearCountdown();
@@ -121,9 +124,11 @@ export function QuickFireGame({
     if (roundId !== round.id) {
       setRoundId(round.id);
       setTimeUp(false);
-      const endsAt = Date.now() + round.durationMs;
+      const endsAt = getLocalRoundEnd(round.endsAt, round.durationMs, clockSkewMs);
+      const initialMs = Math.max(0, endsAt - Date.now());
       clearCountdown();
-      setCountdown(formatMs(round.durationMs));
+      setCountdown(formatMs(initialMs));
+      setRemainingMs(initialMs);
       countdownTimerRef.current = setInterval(() => {
         const remaining = endsAt - Date.now();
         if (remaining <= 0) {
@@ -138,7 +143,7 @@ export function QuickFireGame({
         setRemainingMs(remaining);
       }, 250);
     }
-  }, [round.id, round.state, round.durationMs, playerId, roundId, clearCountdown, notifyFinish, countdownTimerRef]);
+  }, [round.id, round.state, round.durationMs, round.endsAt, clockSkewMs, playerId, roundId, clearCountdown, notifyFinish, countdownTimerRef]);
 
   useEffect(() => {
     setStatus('');
