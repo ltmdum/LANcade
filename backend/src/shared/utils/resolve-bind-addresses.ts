@@ -1,27 +1,38 @@
+import net from 'net';
+import { isPrivateIp } from './private-ip.js';
+
+/** Code at the start of the error thrown when no LAN is available. */
+export const NO_LAN_NETWORK = 'NO_LAN_NETWORK';
+
 /**
- * Determine which address the server should bind to.
- * Always restricts to a private LAN address unless an explicit HOST is set.
- * When multiple LAN addresses are available, the first entry is used (callers
- * should sort by preference before passing).
- * @param explicitHost HOST env var value, or null if not set.
+ * Determine which address the server should bind to. The server only ever
+ * listens on a single private LAN (or loopback) address, never on every
+ * network, and refuses to start when there is no LAN.
+ * @param explicitHost HOST env var value, or null if not set. Must be a
+ *   private or loopback IP address.
  * @param lanAddresses Private IPv4 addresses discovered on the machine, best first.
  * @returns Address to bind to.
+ * @throws When HOST isn't a private/loopback IP, or no LAN address exists.
  */
 export function resolveBindAddress(
   explicitHost: string | null,
   lanAddresses: string[]
 ): string {
   if (explicitHost) {
+    if (net.isIP(explicitHost) === 0 || !isPrivateIp(explicitHost)) {
+      throw new Error(
+        `HOST must be a private network or loopback IP address (got "${explicitHost}"). ` +
+        'LANcade never listens on every network or on public addresses.'
+      );
+    }
     return explicitHost;
   }
 
   if (lanAddresses.length === 0) {
-    console.warn(
-      'No Wi-Fi network detected. Other devices cannot join over the network, ' +
-      'but single-player games will still work. To play with others, connect to ' +
-      'a Wi-Fi network or set the HOST environment variable to the device\'s IP address.'
+    throw new Error(
+      `${NO_LAN_NETWORK}: No local network found, so the server did not start. ` +
+      'Connect to Wi-Fi or turn on a hotspot, then start the server again.'
     );
-    return '0.0.0.0';
   }
   return lanAddresses[0];
 }

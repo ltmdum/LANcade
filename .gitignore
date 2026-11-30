@@ -8,6 +8,7 @@ certs/
 *Zone.Identifier
 AGENTS.md
 CLAUDE.md
+docs/agents/
 
 # Build outputs
 frontend/dist/

@@ -3,13 +3,19 @@
  * Enforces per-IP and global limits to prevent resource exhaustion.
  */
 
+/** Default maximum concurrent live-update connections from one IP address. */
+export const SSE_MAX_PER_IP = 5;
+
+/** Default maximum concurrent live-update connections in total. */
+export const SSE_MAX_GLOBAL = 25;
+
 /**
  * Create a connection tracker instance.
  * @param maxPerIp Maximum concurrent connections per IP address.
  * @param maxGlobal Maximum total concurrent connections.
  * @returns Connection tracker with add, remove, and canConnect methods.
  */
-export function createConnectionTracker(maxPerIp = 5, maxGlobal = 50) {
+export function createConnectionTracker(maxPerIp = SSE_MAX_PER_IP, maxGlobal = SSE_MAX_GLOBAL) {
   const countsPerIp = new Map<string, number>();
   let globalCount = 0;
 

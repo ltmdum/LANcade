@@ -200,28 +200,26 @@ export async function gameAction(playerId: string, action: unknown, key: string)
 }
 
 /**
- * Read session data for a given key.
- * @param key Session key.
- * @param accessKey Player or admin access key.
- * @returns Response and parsed payload.
+ * Read whether words from previous games may be reused.
+ * @param accessKey Admin access key.
+ * @returns Response and parsed payload (`{ enabled: boolean }`).
  */
-export async function getSessionData(key: string, accessKey: string) {
-  const response = await fetch(`/api/session/${encodeURIComponent(key)}?key=${encodeURIComponent(accessKey)}`);
+export async function getWordReuse(accessKey: string) {
+  const response = await fetch(`/api/admin/word-reuse?key=${encodeURIComponent(accessKey)}`);
   return { response, data: await response.json() };
 }
 
 /**
- * Write session data for a given key.
- * @param key Session key.
- * @param value Arbitrary JSON-serializable value.
- * @param accessKey Player or admin access key.
+ * Set whether words from previous games may be reused.
+ * @param enabled True to allow reuse.
+ * @param accessKey Admin access key.
  * @returns Response and parsed payload.
  */
-export async function setSessionData(key: string, value: unknown, accessKey: string) {
-  const response = await fetch(`/api/session/${encodeURIComponent(key)}`, {
+export async function setWordReuse(enabled: boolean, accessKey: string) {
+  const response = await fetch('/api/admin/word-reuse', {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ value, key: accessKey }),
+    body: JSON.stringify({ enabled, key: accessKey }),
   });
   return { response, data: await response.json() };
 }

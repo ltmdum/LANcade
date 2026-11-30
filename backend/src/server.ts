@@ -13,8 +13,12 @@ import { awardMedals, mergeMedalTallies, type MedalTally, type PlayerInfo } from
 import { START_COUNTDOWN_TAIL_MS, type StartPending } from '@lancade/shared';
 import { createRateLimiter } from './shared/utils/rate-limiter.js';
 import { resolveBindAddress } from './shared/utils/resolve-bind-addresses.js';
+import { isPrivateIp } from './shared/utils/private-ip.js';
+import { ROOT_STATIC_FILES } from './shared/utils/root-static-files.js';
 import { validatePlayerName, validateWord, validateCategory } from './shared/utils/input-validation.js';
 import { createConnectionTracker } from './shared/utils/connection-tracker.js';
+import { securityHeaders } from './shared/utils/security-headers.js';
+import { registerWordReuseRoutes } from './shared/routes/word-reuse.js';
 import { classifyAccessKey, AccessLevel } from './shared/utils/access-key.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -54,7 +58,7 @@ let selectedGameId = gameRegistry.getDefaultGameId() || '';
 let gameInstance: BaseGame | null = null;
 const sseClients = new Set<Response>();
 let currentAdminClient: Response | null = null;
-const sseTracker = createConnectionTracker(5, 50);
+const sseTracker = createConnectionTracker();
 const authRateLimiter = createRateLimiter(10, 60_000);
 const sharedPlayerStore = createPlayerStore();
 const sharedSessionStore = createSessionStore();
@@ -120,34 +124,6 @@ function loadTlsConfig(): { key: Buffer; cert: Buffer } | null {
   } catch {
     return null;
   }
-}
-
-/**
- * Check if an IP address is private/LAN.
- * @param address IP address string.
- * @returns True if the address is private.
- */
-function isPrivateIp(address: string | undefined): boolean {
-  if (!address) {
-    return false;
-  }
-  let ip = address;
-  if (ip.startsWith('::ffff:')) {
-    ip = ip.slice(7);
-  }
-  if (ip === '127.0.0.1' || ip === '::1') {
-    return true;
-  }
-  if (ip.startsWith('fd') || ip.startsWith('fc') || ip.startsWith('fe80:')) {
-    return true;
-  }
-  const parts = ip.split('.').map((part) => parseInt(part, 10));
-  if (parts.length === 4) {
-    if (parts[0] === 10) return true;
-    if (parts[0] === 192 && parts[1] === 168) return true;
-    if (parts[0] === 172 && parts[1] >= 16 && parts[1] <= 31) return true;
-  }
-  return false;
 }
 
 /**
@@ -360,15 +336,7 @@ const app = express();
 app.use(express.json({ limit: '10kb' }));
 
 // Security headers
-app.use((_req: Request, res: Response, next: NextFunction) => {
-  res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('X-Frame-Options', 'DENY');
-  res.setHeader('X-XSS-Protection', '0');
-  if (HTTPS_REQUIRED) {
-    res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
-  }
-  next();
-});
+app.use(securityHeaders(HTTPS_REQUIRED));
 
 // Reject requests from non-private IPs
 app.use((req: Request, res: Response, next: NextFunction) => {
@@ -781,16 +749,9 @@ app.post('/api/admin/end', (req: Request, res: Response) => {
   res.json({ ok: true });
 });
 
-app.get('/api/session/:key', (req: Request, res: Response) => {
-  if (rejectIfUnauthorized(req, res, 'player')) return;
-  const value = sharedSessionStore.get(req.params.key);
-  res.json(value !== undefined ? value : null);
-});
-
-app.put('/api/session/:key', (req: Request, res: Response) => {
-  if (rejectIfUnauthorized(req, res, 'player')) return;
-  sharedSessionStore.set(req.params.key, req.body.value);
-  res.json({ ok: true });
+registerWordReuseRoutes(app, {
+  sessionStore: sharedSessionStore,
+  rejectUnlessAdmin: (req, res) => rejectIfUnauthorized(req, res, 'admin'),
 });
 
 app.post('/api/admin/settings', (req: Request, res: Response) => {
@@ -838,8 +799,7 @@ if (fs.existsSync(frontendDistPath)) {
   app.use('/assets', express.static(path.join(frontendDistPath, 'assets')));
 
   // Common root-level static files
-  const rootStatics = ['/favicon.ico', '/favicon.svg', '/robots.txt', '/manifest.json'];
-  app.get(rootStatics, (req: Request, res: Response, next: NextFunction) => {
+  app.get(ROOT_STATIC_FILES, (req: Request, res: Response, next: NextFunction) => {
     res.sendFile(path.join(frontendDistPath, req.path.slice(1)), (err) => {
       if (err) next();
     });

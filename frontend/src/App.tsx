@@ -17,7 +17,7 @@ import { AppLinks } from './shared/components/AppLinks';
 import { StartCountdown } from './shared/components/StartCountdown';
 import type { StartPending } from '@lancade/shared';
 import { parseAccess } from './shared/utils/accessMode';
-import { getSessionData, selectGame, setSessionData } from './shared/utils/api';
+import { getWordReuse, selectGame, setWordReuse } from './shared/utils/api';
 import { gamePluginRegistry } from './plugins';
 import type { GameState, MedalCounts } from '@lancade/shared';
 import iconImg from './assets/icon.png';
@@ -43,9 +43,9 @@ function App() {
     if (!isAdmin || !accessKey) return;
     (async () => {
       try {
-        const { data } = await getSessionData('shared:reuse-enabled', accessKey);
-        if (typeof data === 'boolean') {
-          setReuseEnabled(data);
+        const { data } = await getWordReuse(accessKey);
+        if (typeof data?.enabled === 'boolean') {
+          setReuseEnabled(data.enabled);
         }
       } catch {
         // fallback to default
@@ -57,7 +57,7 @@ function App() {
     setReuseEnabled(next);
     if (accessKey) {
       try {
-        await setSessionData('shared:reuse-enabled', next, accessKey);
+        await setWordReuse(next, accessKey);
       } catch {
         // revert silently
       }

@@ -111,9 +111,8 @@ Games that use categories (Category Clash: Quick Fire, Category Clash: Multicat,
 ## Configuration
 
 Environment variables:
-- `HOST` (optional): bind address. When not set and `LAN_ONLY` is true, the server auto-discovers private network interfaces and binds to each one. Set this explicitly to override (e.g., `HOST=192.168.1.5`).
+- `HOST` (optional): bind address. When not set, the server discovers the private network interfaces and binds to the most likely one. Set this to choose a specific address (e.g., `HOST=192.168.1.5`, or `HOST=127.0.0.1` for local-only testing). It must be a private network or loopback IP address; anything else (including `0.0.0.0`, `::`, hostnames and public addresses) stops the server from starting.
 - `PORT` (default: randomised between 3000–3100 on each startup)
-- `LAN_ONLY` (default `true`): set to `false` to allow non-LAN clients.
 - `CLIENT_GRACE_MS` (default `5000`): wait time after the timer ends if a client never reports completion.
 - `KEY_LENGTH` (default `8`, minimum `6`): length of the generated admin and player access keys (the random part of the invite URLs).
 - `HTTPS_REQUIRED` (default `false`): set to `true` to require HTTPS.
@@ -143,7 +142,7 @@ To avoid browser warnings, generate a trusted LAN certificate and install the lo
 
 ### LAN-Only Safety
 
-When `LAN_ONLY=true` (the default), the server binds only to private network interfaces discovered at startup. If no private interface is found, startup fails with a clear error. The `isPrivateIp` request-level middleware is kept as defence in depth. If you need to bind to a specific address, set `HOST` explicitly.
+The server only ever listens on a single private network (or loopback) address, never on every network. It binds to the best private interface discovered at startup, or to `HOST` when set (which must itself be a private or loopback IP). If there is no private network, the server refuses to start with a `NO_LAN_NETWORK` error asking you to connect to Wi-Fi or turn on a hotspot. Requests from non-private addresses are also rejected, as defence in depth.
 
 ### Rate Limiting
 
@@ -151,4 +150,12 @@ The server tracks failed access attempts per IP address — both visits to inval
 
 ### Connection Limits
 
-SSE (Server-Sent Events) connections are capped at 5 per IP and 50 globally. A heartbeat is sent every 30 seconds to detect and clean up dead connections. Clients exceeding the per-IP limit receive HTTP 429; when the global limit is reached, new connections receive HTTP 503.
+SSE (Server-Sent Events) connections are capped at 5 per IP and 25 globally. A heartbeat is sent every 30 seconds to detect and clean up dead connections. Clients exceeding the per-IP limit receive HTTP 429; when the global limit is reached, new connections receive HTTP 503.
+
+### Security Headers
+
+Every response carries a `Content-Security-Policy` that only allows scripts, styles, fonts and network requests from the LANcade server itself (images may also be inline `data:` URIs), with no plugins, no `<base>` rewriting and no framing. `Referrer-Policy: no-referrer` stops page addresses (which contain access keys) being sent to other sites. `X-Content-Type-Options: nosniff` and `X-Frame-Options: DENY` are also set, plus HSTS when `HTTPS_REQUIRED=true`.
+
+### Admin-Only Settings
+
+Clients can't write arbitrary data to the server. The only shared setting outside a game, "allow words from previous games", is read and written through the admin-only `GET`/`PUT /api/admin/word-reuse` endpoint, which accepts only `{ "enabled": true | false }`.

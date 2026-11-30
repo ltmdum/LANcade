@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { createConnectionTracker } from '../utils/connection-tracker.js';
+import { createConnectionTracker, SSE_MAX_GLOBAL, SSE_MAX_PER_IP } from '../utils/connection-tracker.js';
 
 describe('connection-tracker', () => {
   it('allows connections below per-IP limit', () => {
@@ -101,5 +101,13 @@ describe('connection-tracker', () => {
     if (!result.allowed) {
       expect(result.reason).toBe('server_busy');
     }
+  });
+
+  it('defaults to 5 connections per IP and 25 in total', () => {
+    expect(SSE_MAX_PER_IP).toBe(5);
+    expect(SSE_MAX_GLOBAL).toBe(25);
+    const tracker = createConnectionTracker();
+    for (let i = 0; i < 25; i += 1) tracker.add(`10.0.0.${i}`);
+    expect(tracker.canConnect('10.0.1.1')).toEqual({ allowed: false, reason: 'server_busy' });
   });
 });

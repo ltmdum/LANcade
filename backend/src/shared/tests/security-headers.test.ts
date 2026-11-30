@@ -1,22 +1,16 @@
 import { describe, it, expect } from 'vitest';
 import express from 'express';
 import request from 'supertest';
+import { securityHeaders, CONTENT_SECURITY_POLICY } from '../utils/security-headers.js';
 
 /**
- * Create a minimal Express app with the same security headers middleware
- * used in the main server, for isolated testing.
+ * Create a minimal Express app using the server's security headers middleware.
+ * @param httpsRequired Whether the server requires HTTPS.
+ * @returns Express app with a single /test route.
  */
 function createAppWithHeaders(httpsRequired = false) {
   const app = express();
-  app.use((_req, res, next) => {
-    res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.setHeader('X-Frame-Options', 'DENY');
-    res.setHeader('X-XSS-Protection', '0');
-    if (httpsRequired) {
-      res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
-    }
-    next();
-  });
+  app.use(securityHeaders(httpsRequired));
   app.get('/test', (_req, res) => res.json({ ok: true }));
   return app;
 }
@@ -45,5 +39,22 @@ describe('security headers', () => {
   it('sets HSTS when HTTPS is required', async () => {
     const res = await request(createAppWithHeaders(true)).get('/test');
     expect(res.headers['strict-transport-security']).toBe('max-age=31536000; includeSubDomains');
+  });
+
+  it('sets a Content-Security-Policy that only allows the server itself', async () => {
+    const res = await request(createAppWithHeaders()).get('/test');
+    const csp = res.headers['content-security-policy'];
+    expect(csp).toBe(CONTENT_SECURITY_POLICY);
+    expect(csp).toContain("default-src 'self'");
+    expect(csp).toContain("script-src 'self'");
+    expect(csp).toContain("object-src 'none'");
+    expect(csp).toContain("frame-ancestors 'none'");
+    expect(csp).not.toContain('unsafe-inline');
+    expect(csp).not.toContain('unsafe-eval');
+  });
+
+  it('sets Referrer-Policy to no-referrer', async () => {
+    const res = await request(createAppWithHeaders()).get('/test');
+    expect(res.headers['referrer-policy']).toBe('no-referrer');
   });
 });
