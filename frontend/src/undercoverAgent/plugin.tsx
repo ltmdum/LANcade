@@ -7,17 +7,6 @@ function canRender(serverState: GameState, gameId: string): boolean {
   return serverState !== null && typeof serverState === 'object' && 'match' in serverState;
 }
 
-function getPhase(serverState: GameState): string {
-  if (!serverState || typeof serverState !== 'object' || !('match' in serverState)) {
-    return 'idle';
-  }
-  const match = (serverState as UndercoverAgentState).match;
-  if (match.winnerIds?.length > 0) return 'finished';
-  // Keep EndGameButton visible while showing round results between rounds
-  if (match.state === 'idle' && match.finishReason !== null) return 'active';
-  return match.state;
-}
-
 function getHeaderCategory(_serverState: GameState): string {
   return 'Undercover Agent';
 }
@@ -73,7 +62,6 @@ export const plugin: GamePlugin = {
     olympics: true,
   },
   canRender,
-  getPhase,
   getHeaderCategory,
   render,
 };

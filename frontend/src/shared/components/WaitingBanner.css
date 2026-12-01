@@ -1,0 +1,9 @@
+.waiting-banner {
+  @apply text-center text-sm font-semibold;
+  margin-bottom: 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--accent);
+  border-radius: 0.75rem;
+  background: var(--accent-muted);
+  color: var(--accent);
+}

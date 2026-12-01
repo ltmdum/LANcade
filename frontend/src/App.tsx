@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useServerState, CONNECTION_LOST_MESSAGE } from './shared/hooks/useServerState';
 import { ConnectionLostBanner } from './shared/components/ConnectionLostBanner';
+import { WaitingBanner } from './shared/components/WaitingBanner';
 import { useSustainedConnectionLoss } from './shared/hooks/useSustainedConnectionLoss';
 import { AdminPanel } from './shared/components/AdminPanel';
 import { JoinPanel } from './shared/components/JoinPanel';
@@ -15,11 +16,12 @@ import { Panel } from './shared/components/Panel';
 import { OlympicsMedals } from './shared/components/OlympicsMedals';
 import { AppLinks } from './shared/components/AppLinks';
 import { StartCountdown } from './shared/components/StartCountdown';
+import { useBetweenRoundsCountdown } from './shared/hooks/useBetweenRoundsCountdown';
 import type { StartPending } from '@lancade/shared';
 import { parseAccess } from './shared/utils/accessMode';
 import { getWordReuse, selectGame, setWordReuse } from './shared/utils/api';
 import { gamePluginRegistry } from './plugins';
-import type { GameState, MedalCounts } from '@lancade/shared';
+import type { GameState, LifecycleStage, MedalCounts } from '@lancade/shared';
 import iconImg from './assets/icon.png';
 import './App.css';
 
@@ -134,28 +136,32 @@ function App() {
     return serverState.players.some((player) => player.id === playerId);
   }, [playerId, serverState?.players]);
 
+  const waitingPlayers = useMemo(() => serverState?.waitingPlayers ?? [], [serverState?.waitingPlayers]);
+  const isWaiting = useMemo(
+    () => !!playerId && waitingPlayers.some((player) => player.id === playerId),
+    [playerId, waitingPlayers]
+  );
+
   const needsToJoinAsPlayer = isAdmin && adminIsPlaying && !isKnownPlayer;
 
-  const phase = useMemo(() => {
-    if (!serverState || !activePlugin) return 'idle';
-    return activePlugin.getPhase(serverState);
-  }, [serverState, activePlugin]);
+  const stage: LifecycleStage = serverState?.lifecycleStage ?? 'lobby';
+  const gameUnderway = stage === 'playing' || stage === 'between-rounds';
 
   useEffect(() => {
-    if (isAdmin && showConfig && phase !== 'idle' && phase !== 'finished' && phase !== 'results') {
+    if (isAdmin && showConfig && gameUnderway) {
       setShowConfig(false);
     }
-  }, [isAdmin, phase, showConfig]);
+  }, [isAdmin, gameUnderway, showConfig]);
 
   /**
-   * Show/hide the config panel. Returning to the config after a game has
-   * finished wipes that game and opens a fresh instance of the same game,
+   * Show/hide the config panel. Returning to the config once a game is
+   * complete wipes that game and opens a fresh instance of the same game,
    * exactly as if the admin had re-selected it from the menu.
    * @param show Whether the config panel should be shown.
    */
   const requestShowConfig = useCallback(
     (show: boolean) => {
-      if (show && isAdmin && (phase === 'finished' || phase === 'won') && gameId && accessKey) {
+      if (show && isAdmin && stage === 'complete' && gameId && accessKey) {
         selectGame(gameId, accessKey)
           .then(({ response }) => {
             if (response.status === 401) {
@@ -167,46 +173,24 @@ function App() {
       }
       setShowConfig(show);
     },
-    [isAdmin, phase, gameId, accessKey, handleUnauthorized, setShowConfig]
+    [isAdmin, stage, gameId, accessKey, handleUnauthorized, setShowConfig]
   );
 
-  const prevPhaseRef = useMemo(() => ({ current: phase }), []);
-  const lastPendingStartAtRef = useRef<number | null>(null);
-  const [localCountdownKey, setLocalCountdownKey] = useState<number | null>(null);
-
+  const prevStageRef = useRef(stage);
   useEffect(() => {
-    if (pendingStart) {
-      lastPendingStartAtRef.current = Date.now();
-    }
-  }, [pendingStart]);
-
-  useEffect(() => {
-    if (showGameInfo && prevPhaseRef.current === 'idle' && phase !== 'idle') {
+    if (showGameInfo && prevStageRef.current === 'lobby' && stage !== 'lobby') {
       setShowGameInfo(false);
     }
-    const prev = prevPhaseRef.current;
-    if (
-      pluginConfig?.countdownPhases?.includes(phase) &&
-      prev !== phase &&
-      !pendingStart &&
-      (lastPendingStartAtRef.current === null || Date.now() - lastPendingStartAtRef.current > 6000)
-    ) {
-      setLocalCountdownKey(Date.now());
-    }
-    prevPhaseRef.current = phase;
-  }, [phase, showGameInfo, pluginConfig, pendingStart]);
+    prevStageRef.current = stage;
+  }, [stage, showGameInfo]);
 
-  useEffect(() => {
-    if (localCountdownKey === null) return;
-    const timer = window.setTimeout(() => setLocalCountdownKey(null), 4600);
-    return () => window.clearTimeout(timer);
-  }, [localCountdownKey]);
+  const localCountdownKey = useBetweenRoundsCountdown(stage, pluginConfig?.countdownBetweenRounds ?? false);
 
-  const isBetweenGames = !gameId || phase === 'idle' || phase === 'results' || phase === 'finished';
+  const isBetweenGames = !gameId || stage === 'lobby' || stage === 'complete';
   const connectionLost = useSustainedConnectionLoss(connection);
 
   const isParticipating = isAdmin ? adminIsPlaying && isKnownPlayer : isKnownPlayer;
-  const canSeeGame = isParticipating || (isAdmin && !adminIsPlaying);
+  const canSeeGame = isParticipating || isWaiting || isAdmin;
 
   const renderGameView = () => {
     if (!serverState || !canSeeGame || !activePlugin) return null;
@@ -244,9 +228,7 @@ function App() {
     return { name: config.name, description: config.description, instructions: config.instructions };
   }, []);
 
-  const showPlayHeader = (phase === 'active' || phase === 'voting' || phase === 'results' || phase === 'finished')
-    && canSeeGame
-    && !showConfig;
+  const showPlayHeader = stage !== 'lobby' && canSeeGame && !showConfig;
 
   const headerCategory = useMemo(() => {
     if (!serverState || !activePlugin) return 'Category';
@@ -440,7 +422,7 @@ function App() {
           )}
 
           {/* Join View for Players (player-only URL — admin uses the panel above) */}
-          {!isAdmin && !isKnownPlayer && (
+          {!isAdmin && !isKnownPlayer && !isWaiting && (
             <JoinPanel
               accessKey={accessKey}
               playerName={playerName}
@@ -451,21 +433,34 @@ function App() {
             />
           )}
 
-          {/* Olympics Medal Tally — during idle, shown above game view */}
-          {olympics && phase === 'idle' && (
+          {/* Olympics Medal Tally — in the lobby, shown above game view */}
+          {olympics && stage === 'lobby' && (
             <OlympicsMedals tally={olympics} players={serverState?.players || []} playerName={playerName} />
           )}
+
+          {/* Waiting players watch the round they joined during */}
+          {!isAdmin && isWaiting && <WaitingBanner />}
 
           {/* Game View */}
           {(!showConfig || !isAdmin) && renderGameView()}
 
-          {/* Olympics Medal Tally — during results/finished, shown below game view */}
-          {olympics && (phase === 'results' || phase === 'finished') && (
+          {/* Olympics Medal Tally — once a medal game is complete, shown below game view */}
+          {olympics && stage === 'complete' && pluginConfig?.olympics && (
             <OlympicsMedals tally={olympics} players={serverState?.players || []} playerName={playerName} />
           )}
 
-          {/* Admin End Game Button - shown during any active game phase (not idle, finished, or results) */}
-          {isAdmin && !showConfig && phase !== 'idle' && phase !== 'finished' && phase !== 'results' && (
+          {/* Players waiting to join, which only the admin sees */}
+          {isAdmin && !showConfig && waitingPlayers.length > 0 && (
+            <PlayerList
+              title="Waiting to Join"
+              players={waitingPlayers}
+              accessKey={accessKey}
+              onUnauthorized={handleUnauthorized}
+            />
+          )}
+
+          {/* Admin End Game Button - shown while a game is underway (Playing or Between rounds) */}
+          {isAdmin && !showConfig && gameUnderway && (
             <EndGameButton
               accessKey={accessKey}
               onUnauthorized={handleUnauthorized}
@@ -473,8 +468,8 @@ function App() {
             />
           )}
 
-          {/* How to Play link — shown during idle phase for players */}
-          {pluginConfig && phase === 'idle' && !isAdmin && isKnownPlayer && (
+          {/* How to Play link — shown in the lobby for players */}
+          {pluginConfig && stage === 'lobby' && !isAdmin && isKnownPlayer && (
             <button
               type="button"
               className="app-how-to-play"
@@ -509,8 +504,8 @@ function App() {
         />
       )}
 
-      {/* Pre-round 3-2-1-GO Countdown */}
-      {((pendingStart && Date.now() < pendingStart.startsAt) || localCountdownKey !== null) && (
+      {/* Pre-round 3-2-1-GO Countdown, for players in the round only */}
+      {isParticipating && ((pendingStart && Date.now() < pendingStart.startsAt) || localCountdownKey !== null) && (
         <StartCountdown key={localCountdownKey ?? pendingStart?.startsAt} />
       )}
     </div>

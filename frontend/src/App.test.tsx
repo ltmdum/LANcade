@@ -3,6 +3,7 @@ import { render, screen, fireEvent, waitFor, act } from '@testing-library/react'
 import { CONNECTION_LOSS_GRACE_MS } from './shared/hooks/useSustainedConnectionLoss';
 import App from './App';
 import type { GamePluginConfig } from './plugins/types';
+import type { LifecycleStage } from '@lancade/shared';
 
 // Mock useServerState to control server state in tests
 const mockUseServerState = vi.fn();
@@ -24,7 +25,7 @@ const mockRender = vi.fn(
     </div>
   )
 );
-let mockPhase = 'active';
+let mockStage: LifecycleStage = 'playing';
 const baseConfig: GamePluginConfig = {
   id: 'testgame',
   name: 'Test Game',
@@ -37,7 +38,6 @@ const baseConfig: GamePluginConfig = {
 const mockPlugin = {
   config: { ...baseConfig },
   canRender: () => true,
-  getPhase: () => mockPhase,
   getHeaderCategory: () => 'Category',
   render: mockRender,
 };
@@ -51,10 +51,12 @@ vi.mock('./plugins', () => ({
 }));
 
 /**
- * Create a finished-phase server state for testing.
+ * Create a server state for testing, in the current mock lifecycle stage.
+ * @param stage Lifecycle stage the server reports.
  */
-function createFinishedServerState() {
+function createServerState(stage: LifecycleStage = mockStage) {
   return {
+    lifecycleStage: stage,
     serverTime: Date.now(),
     players: [
       { id: 'player-1', name: 'Alice' },
@@ -66,6 +68,7 @@ function createFinishedServerState() {
     game: { id: 'testgame', name: 'Test Game' },
     games: [{ id: 'testgame', name: 'Test Game' }],
     match: { state: 'finished', winnerId: 'player-1' },
+    waitingPlayers: [] as { id: string; name: string }[],
   };
 }
 
@@ -85,7 +88,7 @@ describe('App', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    mockPhase = 'active';
+    mockStage = 'playing';
     mockPlugin.config = { ...baseConfig };
     originalPathname = window.location.pathname;
     localStorage.clear();
@@ -103,7 +106,7 @@ describe('App', () => {
     localStorage.setItem('playerId', 'player-1');
 
     mockUseServerState.mockReturnValue({
-      serverState: createFinishedServerState(),
+      serverState: createServerState(),
       connection: 'Connected',
     });
 
@@ -120,7 +123,7 @@ describe('App', () => {
     localStorage.setItem('adminIsPlaying', 'false');
 
     mockUseServerState.mockReturnValue({
-      serverState: createFinishedServerState(),
+      serverState: createServerState(),
       connection: 'Connected',
     });
 
@@ -135,7 +138,7 @@ describe('App', () => {
     setPathname('/');
 
     mockUseServerState.mockReturnValue({
-      serverState: createFinishedServerState(),
+      serverState: createServerState(),
       connection: 'Connected',
     });
 
@@ -150,7 +153,7 @@ describe('App', () => {
     localStorage.setItem('playerId', 'player-1');
     mockUseServerState.mockReturnValue({
       serverState: {
-        ...createFinishedServerState(),
+        ...createServerState(),
         pendingStart: { startedAt: Date.now(), startsAt: Date.now() + 3000 },
       },
       connection: 'Connected',
@@ -166,9 +169,9 @@ describe('App', () => {
   it('does not show the countdown without a pending start', () => {
     setPathname('/admin/ABCDEFGH');
     localStorage.setItem('playerId', 'player-1');
-    mockPhase = 'active';
+    mockStage = 'playing';
     mockUseServerState.mockReturnValue({
-      serverState: createFinishedServerState(),
+      serverState: createServerState(),
       connection: 'Connected',
     });
 
@@ -177,22 +180,22 @@ describe('App', () => {
     expect(document.querySelector('.start-countdown-overlay')).toBeNull();
   });
 
-  it('plays the countdown when entering a configured phase mid-session', () => {
+  it('plays the countdown when the next round starts from Between rounds', () => {
     setPathname('/admin/ABCDEFGH');
     localStorage.setItem('playerId', 'player-1');
-    mockPlugin.config = { ...baseConfig, countdownPhases: ['playing'] };
-    mockPhase = 'round_complete';
+    mockPlugin.config = { ...baseConfig, countdownBetweenRounds: true };
+    mockStage = 'between-rounds';
     mockUseServerState.mockReturnValue({
-      serverState: createFinishedServerState(),
+      serverState: createServerState(),
       connection: 'Connected',
     });
 
     const { rerender } = render(<App />);
     expect(document.querySelector('.start-countdown-overlay')).toBeNull();
 
-    mockPhase = 'playing';
+    mockStage = 'playing';
     mockUseServerState.mockReturnValue({
-      serverState: createFinishedServerState(),
+      serverState: createServerState(),
       connection: 'Connected',
     });
     rerender(<App />);
@@ -202,14 +205,67 @@ describe('App', () => {
     expect(overlay?.textContent).toBe('3');
   });
 
+  describe('who sees the countdown', () => {
+    /**
+     * Render App while a round start is pending.
+     * @param pathname Invite path (player or admin).
+     */
+    function renderPendingStart(pathname: string) {
+      setPathname(pathname);
+      mockStage = 'lobby';
+      mockUseServerState.mockReturnValue({
+        serverState: {
+          ...createServerState(),
+          pendingStart: { startedAt: Date.now(), startsAt: Date.now() + 3000 },
+        },
+        connection: 'Connected',
+      });
+      return render(<App />);
+    }
+
+    it('shows the countdown to a player in the round', () => {
+      localStorage.setItem('playerId', 'player-1');
+      renderPendingStart('/p/ABCDEFGH');
+
+      expect(document.querySelector('.start-countdown-overlay')).not.toBeNull();
+    });
+
+    it('does not show the countdown to someone who has not joined', () => {
+      renderPendingStart('/p/ABCDEFGH');
+
+      expect(document.querySelector('.start-countdown-overlay')).toBeNull();
+    });
+
+    it('does not show the countdown to an admin who is only watching', () => {
+      localStorage.setItem('adminIsPlaying', 'false');
+      renderPendingStart('/admin/ABCDEFGH');
+
+      expect(document.querySelector('.start-countdown-overlay')).toBeNull();
+    });
+
+    it('does not play the between-rounds countdown for someone who has not joined', () => {
+      setPathname('/p/ABCDEFGH');
+      mockPlugin.config = { ...baseConfig, countdownBetweenRounds: true };
+      mockStage = 'between-rounds';
+      mockUseServerState.mockReturnValue({ serverState: createServerState(), connection: 'Connected' });
+      const { rerender } = render(<App />);
+
+      mockStage = 'playing';
+      mockUseServerState.mockReturnValue({ serverState: createServerState(), connection: 'Connected' });
+      rerender(<App />);
+
+      expect(document.querySelector('.start-countdown-overlay')).toBeNull();
+    });
+  });
+
   it('does not replay the countdown when a round starts after an admin start', () => {
     setPathname('/admin/ABCDEFGH');
     localStorage.setItem('playerId', 'player-1');
-    mockPlugin.config = { ...baseConfig, countdownPhases: ['playing'] };
-    mockPhase = 'idle';
+    mockPlugin.config = { ...baseConfig, countdownBetweenRounds: true };
+    mockStage = 'lobby';
     mockUseServerState.mockReturnValue({
       serverState: {
-        ...createFinishedServerState(),
+        ...createServerState(),
         pendingStart: { startedAt: Date.now(), startsAt: Date.now() + 3000 },
       },
       connection: 'Connected',
@@ -218,9 +274,9 @@ describe('App', () => {
     const { rerender } = render(<App />);
     expect(document.querySelector('.start-countdown-overlay')).not.toBeNull();
 
-    mockPhase = 'playing';
+    mockStage = 'playing';
     mockUseServerState.mockReturnValue({
-      serverState: createFinishedServerState(),
+      serverState: createServerState(),
       connection: 'Connected',
     });
     rerender(<App />);
@@ -229,11 +285,11 @@ describe('App', () => {
     expect(document.querySelector('.start-countdown-overlay')).toBeNull();
   });
 
-  it.each(['results', 'finished'])('shows the app download links when the medal tally is displayed (%s phase)', (phase) => {
+  it('shows the app download links once the game is complete', () => {
     setPathname('/p/ABCDEFGH');
-    mockPhase = phase;
+    mockStage = 'complete';
     mockUseServerState.mockReturnValue({
-      serverState: createFinishedServerState(),
+      serverState: createServerState(),
       connection: 'Connected',
     });
 
@@ -241,11 +297,11 @@ describe('App', () => {
     expect(screen.getByText(/Enjoying the games/i)).toBeDefined();
   });
 
-  it('does not show the app download links during an active game phase', () => {
+  it('does not show the app download links while a game is being played', () => {
     setPathname('/p/ABCDEFGH');
-    mockPhase = 'playing';
+    mockStage = 'playing';
     mockUseServerState.mockReturnValue({
-      serverState: createFinishedServerState(),
+      serverState: createServerState(),
       connection: 'Connected',
     });
 
@@ -264,8 +320,8 @@ describe('App', () => {
     function renderMidGame(pathname: string, connection: string) {
       setPathname(pathname);
       localStorage.setItem('playerId', 'player-1');
-      mockPhase = 'playing';
-      mockUseServerState.mockReturnValue({ serverState: createFinishedServerState(), connection });
+      mockStage = 'playing';
+      mockUseServerState.mockReturnValue({ serverState: createServerState(), connection });
       return render(<App />);
     }
 
@@ -291,7 +347,7 @@ describe('App', () => {
     it('removes the banner once the connection comes back', () => {
       const { rerender } = renderMidGame('/p/ABCDEFGH', 'Connection lost. Reconnecting...');
 
-      mockUseServerState.mockReturnValue({ serverState: createFinishedServerState(), connection: 'Connected' });
+      mockUseServerState.mockReturnValue({ serverState: createServerState(), connection: 'Connected' });
       rerender(<App />);
 
       expect(screen.queryByText(BANNER)).toBeNull();
@@ -319,15 +375,15 @@ describe('App', () => {
     });
 
     /**
-     * Render App for a player in the given phase with the given connection status.
-     * @param phase Plugin phase to report.
+     * Render App for a player in the given stage with the given connection status.
+     * @param stage Lifecycle stage the server reports.
      * @param connection Connection status from the server state hook.
      */
-    function renderPlayer(phase: string, connection: string) {
+    function renderPlayer(stage: LifecycleStage, connection: string) {
       setPathname('/p/ABCDEFGH');
       localStorage.setItem('playerId', 'player-1');
-      mockPhase = phase;
-      mockUseServerState.mockReturnValue({ serverState: createFinishedServerState(), connection });
+      mockStage = stage;
+      mockUseServerState.mockReturnValue({ serverState: createServerState(), connection });
       return render(<App />);
     }
 
@@ -341,10 +397,10 @@ describe('App', () => {
       });
     }
 
-    it.each(['finished', 'results', 'idle'])(
-      'shows only the app download links once the connection has stayed lost between games (%s phase)',
-      (phase) => {
-        renderPlayer(phase, LOST);
+    it.each<LifecycleStage>(['complete', 'lobby'])(
+      'shows only the app download links once the connection has stayed lost between games (%s)',
+      (stage) => {
+        renderPlayer(stage, LOST);
         expect(screen.queryByText('Did you enjoy the games?')).toBeNull();
 
         advance(CONNECTION_LOSS_GRACE_MS);
@@ -358,7 +414,7 @@ describe('App', () => {
     );
 
     it('waits out the grace period before showing the ad', () => {
-      renderPlayer('finished', LOST);
+      renderPlayer('complete', LOST);
 
       advance(CONNECTION_LOSS_GRACE_MS - 1);
 
@@ -376,10 +432,10 @@ describe('App', () => {
     });
 
     it('does not show the ad when the connection recovers within the grace period', () => {
-      const { rerender } = renderPlayer('finished', LOST);
+      const { rerender } = renderPlayer('complete', LOST);
       advance(CONNECTION_LOSS_GRACE_MS / 2);
 
-      mockUseServerState.mockReturnValue({ serverState: createFinishedServerState(), connection: 'Connected' });
+      mockUseServerState.mockReturnValue({ serverState: createServerState(), connection: 'Connected' });
       rerender(<App />);
       advance(CONNECTION_LOSS_GRACE_MS);
 
@@ -388,10 +444,10 @@ describe('App', () => {
     });
 
     it('restores the game when the connection comes back after the ad is shown', () => {
-      const { rerender } = renderPlayer('finished', LOST);
+      const { rerender } = renderPlayer('complete', LOST);
       advance(CONNECTION_LOSS_GRACE_MS);
 
-      mockUseServerState.mockReturnValue({ serverState: createFinishedServerState(), connection: 'Connected' });
+      mockUseServerState.mockReturnValue({ serverState: createServerState(), connection: 'Connected' });
       rerender(<App />);
 
       expect(screen.getByTestId('game-view')).toBeInTheDocument();
@@ -401,8 +457,8 @@ describe('App', () => {
     it('keeps the admin console visible to the host', () => {
       setPathname('/admin/ABCDEFGH');
       localStorage.setItem('playerId', 'player-1');
-      mockPhase = 'finished';
-      mockUseServerState.mockReturnValue({ serverState: createFinishedServerState(), connection: LOST });
+      mockStage = 'complete';
+      mockUseServerState.mockReturnValue({ serverState: createServerState(), connection: LOST });
       render(<App />);
 
       advance(CONNECTION_LOSS_GRACE_MS);
@@ -423,7 +479,7 @@ describe('App', () => {
     });
   });
 
-  it('recreates a fresh instance of the same game when going back to the menu after finishing', async () => {
+  it('recreates a fresh instance of the same game when going back to the menu once it is complete', async () => {
     setPathname('/admin/ABCDEFGH');
     localStorage.setItem('playerId', 'player-1');
 
@@ -432,18 +488,18 @@ describe('App', () => {
       .mockResolvedValue({ ok: true, status: 200, json: async () => ({ ok: true }) });
     vi.stubGlobal('fetch', fetchMock);
 
-    // Mount during an active phase so the config auto-closes and the game view shows.
-    mockPhase = 'active';
+    // Mount while playing so the config auto-closes and the game view shows.
+    mockStage = 'playing';
     mockUseServerState.mockReturnValue({
-      serverState: createFinishedServerState(),
+      serverState: createServerState(),
       connection: 'Connected',
     });
     const { rerender } = render(<App />);
 
-    // The game finishes and the admin returns to the menu.
-    mockPhase = 'finished';
+    // The game completes and the admin returns to the menu.
+    mockStage = 'complete';
     mockUseServerState.mockReturnValue({
-      serverState: { ...createFinishedServerState() },
+      serverState: { ...createServerState() },
       connection: 'Connected',
     });
     rerender(<App />);
@@ -461,12 +517,12 @@ describe('App', () => {
     );
   });
 
-  it('does not wipe the game when going back to the menu before it has finished', async () => {
+  it('does not wipe the game when going back to the menu before it is complete', async () => {
     setPathname('/admin/ABCDEFGH');
     localStorage.setItem('playerId', 'player-1');
-    mockPhase = 'active';
+    mockStage = 'playing';
     mockUseServerState.mockReturnValue({
-      serverState: createFinishedServerState(),
+      serverState: createServerState(),
       connection: 'Connected',
     });
 
@@ -488,5 +544,200 @@ describe('App', () => {
         body: JSON.stringify({ gameId: 'testgame', key: 'ABCDEFGH' }),
       })
     );
+  });
+
+  describe('by lifecycle stage', () => {
+    /**
+     * Render App in the given stage.
+     * @param pathname Invite path (player or admin).
+     * @param stage Lifecycle stage the server reports.
+     */
+    function renderInStage(pathname: string, stage: LifecycleStage) {
+      setPathname(pathname);
+      localStorage.setItem('playerId', 'player-1');
+      mockStage = stage;
+      mockUseServerState.mockReturnValue({ serverState: createServerState(), connection: 'Connected' });
+      return render(<App />);
+    }
+
+    /**
+     * Move the rendered App to a new stage.
+     * @param rerender The render result's rerender function.
+     * @param stage Lifecycle stage the server now reports.
+     * @param extra Extra server state fields.
+     */
+    function moveToStage(rerender: (ui: React.ReactElement) => void, stage: LifecycleStage, extra = {}) {
+      mockStage = stage;
+      mockUseServerState.mockReturnValue({ serverState: { ...createServerState(), ...extra }, connection: 'Connected' });
+      rerender(<App />);
+    }
+
+    it.each<LifecycleStage>(['playing', 'between-rounds', 'complete'])(
+      'shows the compact game header while the game is %s',
+      (stage) => {
+        renderInStage('/p/ABCDEFGH', stage);
+
+        expect(screen.getByRole('heading', { name: 'Category' })).toBeInTheDocument();
+      }
+    );
+
+    it('shows the full game title in the lobby', () => {
+      renderInStage('/p/ABCDEFGH', 'lobby');
+
+      expect(screen.getByRole('heading', { name: 'Test Game' })).toBeInTheDocument();
+      expect(screen.queryByRole('heading', { name: 'Category' })).toBeNull();
+    });
+
+    it.each<LifecycleStage>(['playing', 'between-rounds'])('shows End Game to the admin while the game is %s', (stage) => {
+      renderInStage('/admin/ABCDEFGH', stage);
+
+      expect(screen.getByRole('button', { name: 'End Game' })).toBeInTheDocument();
+    });
+
+    it('shows End Game to an admin who is not playing', () => {
+      localStorage.setItem('adminIsPlaying', 'false');
+      setPathname('/admin/ABCDEFGH');
+      mockStage = 'playing';
+      mockUseServerState.mockReturnValue({ serverState: createServerState(), connection: 'Connected' });
+      render(<App />);
+
+      expect(screen.getByRole('button', { name: 'End Game' })).toBeInTheDocument();
+    });
+
+    it('shows End Game to an admin with Play on who has not joined', () => {
+      setPathname('/admin/ABCDEFGH');
+      mockStage = 'playing';
+      mockUseServerState.mockReturnValue({ serverState: createServerState(), connection: 'Connected' });
+      render(<App />);
+
+      expect(screen.getByRole('button', { name: 'End Game' })).toBeInTheDocument();
+    });
+
+    it('shows an admin with Play on who has not joined the game as a spectator, without a banner', () => {
+      setPathname('/admin/ABCDEFGH');
+      mockStage = 'playing';
+      mockUseServerState.mockReturnValue({ serverState: createServerState(), connection: 'Connected' });
+      render(<App />);
+
+      expect(screen.getByTestId('game-view')).toBeInTheDocument();
+      expect(mockRender).toHaveBeenLastCalledWith(expect.objectContaining({ isParticipating: false }));
+      expect(screen.queryByRole('status')).toBeNull();
+    });
+
+    it('hides End Game once the game is complete', () => {
+      const { rerender } = renderInStage('/admin/ABCDEFGH', 'playing');
+
+      moveToStage(rerender, 'complete');
+
+      expect(screen.queryByRole('button', { name: 'End Game' })).toBeNull();
+    });
+
+    it('shows the medal tally under a complete game that awards medals', () => {
+      mockPlugin.config = { ...baseConfig, olympics: true };
+      const { rerender } = renderInStage('/p/ABCDEFGH', 'playing');
+
+      moveToStage(rerender, 'complete', { olympics: { Alice: { gold: 1, silver: 0, bronze: 0, total: 1 } } });
+
+      expect(screen.getByText('Medal Tally')).toBeInTheDocument();
+    });
+
+    it('does not show the medal tally under a complete game that awards no medals', () => {
+      mockPlugin.config = { ...baseConfig, olympics: false };
+      const { rerender } = renderInStage('/p/ABCDEFGH', 'playing');
+
+      moveToStage(rerender, 'complete', { olympics: { Alice: { gold: 1, silver: 0, bronze: 0, total: 1 } } });
+
+      expect(screen.queryByText('Medal Tally')).toBeNull();
+    });
+  });
+
+  describe('waiting players', () => {
+    const WAITING_MESSAGE = "You'll join at the start of the next round.";
+
+    /**
+     * Render App during a round in which Bob (player-2) is waiting to join.
+     * @param pathname Invite path (player or admin).
+     * @param playerId Id of the person viewing; Bob by default.
+     */
+    function renderWaiting(pathname = '/p/ABCDEFGH', playerId = 'player-2') {
+      setPathname(pathname);
+      localStorage.setItem('playerId', playerId);
+      mockStage = 'playing';
+      mockUseServerState.mockReturnValue({
+        serverState: { ...createServerState(), waitingPlayers: [{ id: 'player-2', name: 'Bob' }] },
+        connection: 'Connected',
+      });
+      return render(<App />);
+    }
+
+    it('shows a waiting player the game as a spectator, with a banner', () => {
+      renderWaiting();
+
+      expect(screen.getByText(WAITING_MESSAGE)).toBeInTheDocument();
+      expect(screen.getByTestId('game-view')).toBeInTheDocument();
+      expect(mockRender).toHaveBeenLastCalledWith(expect.objectContaining({ isParticipating: false }));
+    });
+
+    it('does not show a waiting player the Join form', () => {
+      renderWaiting();
+
+      expect(screen.queryByLabelText('Your Name')).toBeNull();
+    });
+
+    it('stops showing the banner once the waiting player has joined', () => {
+      const { rerender } = renderWaiting();
+
+      mockStage = 'between-rounds';
+      mockUseServerState.mockReturnValue({
+        serverState: {
+          ...createServerState(),
+          players: [{ id: 'player-1', name: 'Alice' }, { id: 'player-2', name: 'Bob' }],
+        },
+        connection: 'Connected',
+      });
+      rerender(<App />);
+
+      expect(screen.queryByText(WAITING_MESSAGE)).toBeNull();
+      expect(mockRender).toHaveBeenLastCalledWith(expect.objectContaining({ isParticipating: true }));
+    });
+
+    it('does not show the admin the banner', () => {
+      renderWaiting('/admin/ABCDEFGH');
+
+      expect(screen.queryByText(WAITING_MESSAGE)).toBeNull();
+    });
+
+    it('lists waiting players for the admin, with a button to eject each one', async () => {
+      const fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({ ok: true }) });
+      vi.stubGlobal('fetch', fetchMock);
+      renderWaiting('/admin/ABCDEFGH', 'player-1');
+
+      expect(screen.getByRole('heading', { name: 'Waiting to Join' })).toBeInTheDocument();
+      expect(screen.getByText('Bob')).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: 'Eject' }));
+
+      await waitFor(() => {
+        expect(fetchMock).toHaveBeenCalledWith(
+          '/api/admin/eject',
+          expect.objectContaining({ body: JSON.stringify({ playerId: 'player-2', key: 'ABCDEFGH' }) })
+        );
+      });
+    });
+
+    it('does not list waiting players for players', () => {
+      renderWaiting('/p/ABCDEFGH', 'player-1');
+
+      expect(screen.queryByRole('heading', { name: 'Waiting to Join' })).toBeNull();
+    });
+
+    it('does not show the admin the waiting list while nobody is waiting', () => {
+      setPathname('/admin/ABCDEFGH');
+      localStorage.setItem('playerId', 'player-1');
+      mockStage = 'playing';
+      mockUseServerState.mockReturnValue({ serverState: createServerState(), connection: 'Connected' });
+      render(<App />);
+
+      expect(screen.queryByRole('heading', { name: 'Waiting to Join' })).toBeNull();
+    });
   });
 });

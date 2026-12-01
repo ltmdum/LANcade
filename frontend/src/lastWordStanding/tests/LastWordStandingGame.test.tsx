@@ -96,6 +96,19 @@ describe('LastWordStandingGame', () => {
     });
   });
 
+  describe('watching a game in progress', () => {
+    it('tells someone outside the match that they join in the next game', () => {
+      const state = createBaseState();
+      state.match.state = 'active';
+
+      render(<LastWordStandingGame {...createDefaultProps(state)} playerId="player-9" isParticipating={false} />);
+
+      expect(screen.getByText('Game in Progress')).toBeInTheDocument();
+      expect(screen.getByText('Waiting for next game...')).toBeInTheDocument();
+      expect(screen.queryByText('Waiting for the game to start...')).toBeNull();
+    });
+  });
+
   describe('active state', () => {
     it('renders the active panel with current letter', () => {
       const state = createBaseState();

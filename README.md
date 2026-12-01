@@ -99,8 +99,9 @@ Target words for **5 Letter Word** and seed words for **Nine Dash** are drawn fr
 - Each server start generates a random admin key and a random player key, and prints both as invite URLs to the console.
 - Visiting `/admin/<admin-key>` grants admin access. Visiting `/p/<player-key>` grants player access. Both are LAN-only.
 - Players pick a unique display name when they join.
-- The admin panel has a "Play this game" toggle (default on). With it on, the admin joins as a player and participates in the round. With it off, the admin spectates: the round UI is visible (current letter, voting, results) but submit and vote controls are hidden.
-- The admin selects which game to run, changes game settings, and ejects players from the admin panel.
+- Someone who joins while a round is being played watches it with a "You'll join at the start of the next round" banner, and joins the game when the round ends. Only players in the round see the 3-2-1-GO countdown before it starts. In Telepathy each level is a round, so newcomers are dealt in from the next level, and the final level adjusts to the number of players.
+- The admin panel has a "Play this game" toggle (default on). With it on, the admin joins as a player and participates in the round. With it off, the admin spectates: the round UI is visible (current letter, voting, results) but submit and vote controls are hidden. An admin who leaves it on without joining spectates in the same way.
+- The admin selects which game to run, changes game settings, and ejects players from the admin panel. The game can only be changed before it starts or once it is complete; End Game stops a game that is underway. While a game is underway, the admin sees who is waiting to join above End Game and can eject them.
 - Player identity persists across game switches via localStorage (`playerId`, `playerName`).
 - Rate limiting: 10 failed access attempts from the same IP within 60 seconds block that IP for 60 seconds. A failed attempt is a visit to an invalid invite URL (`/p/<wrong>`, `/admin/<wrong>`, or any unknown path) or an API request with a missing or wrong key.
 

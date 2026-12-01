@@ -1,5 +1,14 @@
-import type { TelepathyState, TelepathyGameState } from '@lancade/shared';
+import type { TelepathyState, TelepathyGameState, LifecycleStage } from '@lancade/shared';
 import { createGameBase } from '../shared/stores/game-base.js';
+
+/** Lifecycle stage for each phase. Each level is a round. */
+const STAGE_BY_PHASE: Record<TelepathyGameState['phase'], LifecycleStage> = {
+  idle: 'lobby',
+  playing: 'playing',
+  lost: 'between-rounds',
+  round_complete: 'between-rounds',
+  won: 'complete',
+};
 
 interface TelepathyOptions {
   onStateChange?: () => void;
@@ -44,7 +53,6 @@ export function createGame(options: TelepathyOptions) {
   let lossDetails: LossDetails | null = null;
 
   function computeDefaultStartingRound(playerCount: number): number {
-    if (playerCount > 50) return 1;
     return Math.max(2, 10 - playerCount);
   }
 
@@ -55,6 +63,16 @@ export function createGame(options: TelepathyOptions) {
 
   function notify() {
     onStateChange?.();
+  }
+
+  /**
+   * The final level: the highest at which every player can be dealt that
+   * many cards from the deck. Players may join between levels, so this is
+   * worked out again at the start of every level.
+   * @returns Final level for the current number of players.
+   */
+  function computeTargetRound(): number {
+    return Math.floor(TOTAL_CARDS / base.playerStore.listPlayers().length);
   }
 
   function dealCards(r: number) {
@@ -77,8 +95,12 @@ export function createGame(options: TelepathyOptions) {
     return newHands;
   }
 
-  function getPhase() {
-    return phase;
+  /**
+   * Get the game's lifecycle stage.
+   * @returns Lifecycle stage for the current phase state.
+   */
+  function getLifecycleStage(): LifecycleStage {
+    return STAGE_BY_PHASE[phase];
   }
 
   function getState(): Omit<TelepathyState, 'game' | 'games'> {
@@ -102,29 +124,14 @@ export function createGame(options: TelepathyOptions) {
     };
   }
 
+  /**
+   * Join a player. Players only ever join between levels or outside a game,
+   * so they are dealt in from the next level.
+   * @param payload Name and the player's ID.
+   * @returns Join result.
+   */
   function joinPlayer(payload: { name?: string; playerId?: string }) {
-    const players = base.playerStore.listPlayers();
-    if (players.length >= 20) {
-      return { ok: false as const, error: 'game_full' };
-    }
-
-    const name = (payload.name || '').trim();
-    if (!name) {
-      return { ok: false as const, error: 'name_required' };
-    }
-
-    const existing = players.find(
-      (p) => p.name.toLowerCase() === name.toLowerCase() && p.id !== payload.playerId
-    );
-    if (existing) {
-      return { ok: false as const, error: 'name_taken' };
-    }
-
-    const result = base.playerStore.joinPlayer({ name, playerId: payload.playerId });
-    if (result.ok && phase === 'playing') {
-      const newHand = dealCards(round);
-      hands = { ...newHand };
-    }
+    const result = base.playerStore.joinPlayer(payload);
     if (result.ok) notify();
     return result;
   }
@@ -135,7 +142,7 @@ export function createGame(options: TelepathyOptions) {
       return { ok: false as const, reason: 'Need at least 2 players.' };
     }
 
-    targetRound = Math.floor(TOTAL_CARDS / players.length);
+    targetRound = computeTargetRound();
     round = Math.max(1, Math.min(getStartingRound(), targetRound));
     lossDetails = null;
     lastPlaced = null;
@@ -212,11 +219,9 @@ export function createGame(options: TelepathyOptions) {
         return { ok: false as const, reason: 'not_lost' };
       }
 
-      if (phase === 'round_complete') {
-        round++;
-      } else {
-        round = Math.max(1, round - 1);
-      }
+      const nextRound = phase === 'round_complete' ? round + 1 : round - 1;
+      targetRound = computeTargetRound();
+      round = Math.max(1, Math.min(nextRound, targetRound));
 
       lossDetails = null;
       lastPlaced = null;
@@ -266,7 +271,7 @@ export function createGame(options: TelepathyOptions) {
   }
 
   return {
-    getPhase,
+    getLifecycleStage,
     getState,
     joinPlayer,
     startRound,

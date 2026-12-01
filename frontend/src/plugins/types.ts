@@ -60,11 +60,11 @@ export interface GamePluginConfig {
   /** Whether this game participates in the session olympics medal system */
   olympics?: boolean;
   /**
-   * Phases that begin a new round when entered mid-session (games that
-   * advance rounds on their own, without the admin Start button). The
-   * pre-round countdown plays locally when one of these is entered.
+   * Play the pre-round countdown locally when a new round starts from the
+   * Between rounds stage. For games whose later rounds start without the
+   * admin Start button (and so without the server's countdown).
    */
-  countdownPhases?: string[];
+  countdownBetweenRounds?: boolean;
 }
 
 /** An option within a select-type game setting. */
@@ -114,12 +114,6 @@ export interface GamePlugin {
    * Used to match the correct game plugin to the current game state.
    */
   canRender: (serverState: GameState, gameId: string) => boolean;
-  
-  /**
-   * Get the current game phase from the server state.
-   * Returns 'idle', 'active', 'voting', 'results', 'finished', etc.
-   */
-  getPhase: (serverState: GameState) => string;
   
   /**
    * Get the header category text to display during active play.

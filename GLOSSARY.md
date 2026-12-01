@@ -1,0 +1,60 @@
+# LANcade
+
+A party game server for a local network: one device runs it, everyone else joins the games from a browser.
+
+## Language
+
+### People and devices
+
+**Admin**:
+The person running the games from the admin page. They choose and start games, and may also play.
+_Avoid_: host (that's the device)
+
+**Host**:
+The device running the LANcade server, often the admin's phone.
+_Avoid_: server (in player-facing text), admin (that's the person)
+
+**Player**:
+Someone who has joined and takes part in the games.
+_Avoid_: user, participant (except for "in the current round")
+
+**Waiting player**:
+Someone who joined while a round was being played. They become a player when that round ends.
+_Avoid_: late joiner, queued player, pending player
+
+**Spectator**:
+Someone who can watch the game but isn't in the current round: an admin who isn't playing, or a waiting player.
+_Avoid_: observer, viewer
+
+### Game flow
+
+**Round**:
+One stretch of play. Players can only become part of it at its start. In Telepathy, a level is a round.
+_Avoid_: turn
+
+**Lifecycle stage**:
+Where the current game is in its run, in terms every game shares: Lobby, Playing, Between rounds or Complete.
+_Avoid_: state, status, phase
+
+**Phase**:
+A game's own step, such as Telepathy's "lost" or Mind Match's "claiming". Only that game understands it; each phase belongs to one lifecycle stage.
+_Avoid_: stage
+
+**Lobby**:
+The lifecycle stage before the game starts, while players gather and the admin picks settings.
+
+**Playing**:
+The lifecycle stage while a round is being played, including any voting within it.
+
+**Between rounds**:
+The lifecycle stage after a round ends and before the next one starts, in games with several rounds.
+
+**Complete**:
+The lifecycle stage once the game has finished and its results are showing.
+_Avoid_: over, finished, results, ended
+
+### Categories
+
+**Custom category**:
+A category the admin adds during a session. It's offered in every category game until the server stops.
+_Avoid_: user category, extra category

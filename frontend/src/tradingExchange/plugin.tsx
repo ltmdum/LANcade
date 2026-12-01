@@ -56,13 +56,6 @@ export const plugin: GamePlugin = {
       typeof serverState === 'object' && 'exchange' in serverState;
   },
 
-  getPhase: (serverState: GameState): string => {
-    const state = serverState as TradingExchangeState;
-    const phase = state.exchange.state;
-    if (phase === 'auction' || phase === 'trading') return 'active';
-    return phase;
-  },
-
   getHeaderCategory: (serverState: GameState): string => {
     const state = serverState as TradingExchangeState;
     const ex = state.exchange;

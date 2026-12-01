@@ -29,6 +29,18 @@ describe('PlayerList component', () => {
     expect(screen.getByText('Charlie')).toBeInTheDocument();
   });
 
+  it('is titled "Players" by default', () => {
+    render(<PlayerList players={defaultPlayers} />);
+
+    expect(screen.getByRole('heading', { name: 'Players' })).toBeInTheDocument();
+  });
+
+  it('shows the title it is given', () => {
+    render(<PlayerList players={defaultPlayers} title="Waiting to Join" />);
+
+    expect(screen.getByRole('heading', { name: 'Waiting to Join' })).toBeInTheDocument();
+  });
+
   it('shows "no players" message when list is empty', () => {
     render(<PlayerList players={[]} />);
 

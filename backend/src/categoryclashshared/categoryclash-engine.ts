@@ -6,6 +6,7 @@ import type {
   PlayerResult,
   PlayerInfo,
   CategorySettings,
+  LifecycleStage,
 } from '@lancade/shared';
 import { buildPodiumFromScores } from '@lancade/shared';
 import { createGameBase } from '../shared/stores/game-base.js';
@@ -15,6 +16,14 @@ import { CategoryManager } from '../shared/stores/category-manager.js';
 import { MultiCategoryManager } from './stores/multi-category-manager.js';
 
 type AnyCategoryManager = CategoryManager | MultiCategoryManager;
+
+/** Lifecycle stage for each round state. A Category Clash game is one round. */
+const STAGE_BY_ROUND_STATE: Record<CategoryClashRoundState['state'], LifecycleStage> = {
+  idle: 'lobby',
+  active: 'playing',
+  voting: 'playing',
+  results: 'complete',
+};
 
 export interface CategoryClashEngineOptions {
   categories?: string[];
@@ -161,6 +170,7 @@ export interface WordSubmissionStrategy {
 
 export interface CategoryClashEngine {
   getPhase(): string;
+  getLifecycleStage(): LifecycleStage;
   getState(): Omit<CategoryClashState, 'game' | 'games'>;
   startRound(durationMs: number): StartRoundResult;
   submitWord(playerId: string, wordInput: string, categoryInput?: string): SubmitWordResult;
@@ -437,6 +447,14 @@ export function createCategoryClashEngine(
    */
   function getPhase(): string {
     return round.state;
+  }
+
+  /**
+   * Get the game's lifecycle stage.
+   * @returns Lifecycle stage for the current round state.
+   */
+  function getLifecycleStage(): LifecycleStage {
+    return STAGE_BY_ROUND_STATE[round.state];
   }
 
   /**
@@ -862,6 +880,7 @@ export function createCategoryClashEngine(
 
   const engine: CategoryClashEngine = {
     getPhase,
+    getLifecycleStage,
     getState,
     startRound,
     submitWord,

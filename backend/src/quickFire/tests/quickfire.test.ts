@@ -456,4 +456,34 @@ describe('quickfire', () => {
       expect(resultsState.round.winnerNames).toEqual(['Alice', 'Bob']);
     });
   });
+
+  describe('getLifecycleStage', () => {
+    it('is lobby before the round, playing through play and voting, then complete at the results', async () => {
+      await withFakeTimers((_timers) => {
+        const store = createPlayerStore();
+        const alice = store.joinPlayer({ name: 'Alice' }).playerId!;
+        const bob = store.joinPlayer({ name: 'Bob' }).playerId!;
+        const game = createGame({ playerStore: store, clientGraceMs: 0 });
+        expect(game.getLifecycleStage()).toBe('lobby');
+
+        const start = game.startRound(5000);
+        expect(game.getState().round.state).toBe('active');
+        expect(game.getLifecycleStage()).toBe('playing');
+
+        game.submitWord(alice, `${start.letter!}lpha`);
+        const roundId = game.getState().round.id;
+        game.finishRound(alice, roundId);
+        game.finishRound(bob, roundId);
+        const voting = game.getState();
+        expect(voting.round.state).toBe('voting');
+        expect(game.getLifecycleStage()).toBe('playing');
+
+        const wordId = voting.round.wordsByPlayer.find((group) => group.playerId === alice)!.words[0].id;
+        game.submitVotes(alice, [wordId]);
+        game.submitVotes(bob, [wordId]);
+        expect(game.getState().round.state).toBe('results');
+        expect(game.getLifecycleStage()).toBe('complete');
+      });
+    });
+  });
 });

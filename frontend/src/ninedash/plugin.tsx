@@ -7,13 +7,6 @@ function canRender(serverState: GameState, gameId: string): boolean {
   return serverState !== null && typeof serverState === 'object' && 'round' in serverState;
 }
 
-function getPhase(serverState: GameState): string {
-  if (!serverState || typeof serverState !== 'object' || !('round' in serverState)) {
-    return 'idle';
-  }
-  return (serverState as CategoryClashState).round.state;
-}
-
 function getHeaderCategory(): string {
   return '';
 }
@@ -56,7 +49,6 @@ export const plugin: GamePlugin = {
     olympics: true,
   },
   canRender,
-  getPhase,
   getHeaderCategory,
   render,
 };

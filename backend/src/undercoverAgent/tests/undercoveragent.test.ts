@@ -1109,4 +1109,75 @@ describe('undercoverAgent', () => {
       );
     });
   });
+
+  describe('getLifecycleStage', () => {
+    it('is lobby before the first round and playing through every phase of a round', async () => {
+      await withFakeTimers(() =>
+        withStubbedRandom(0, () => {
+          const { game } = setupThreePlayerGame();
+          expect(game.getLifecycleStage()).toBe('lobby');
+
+          game.startRound(1000);
+          expect(game.getState().match.state).toBe('reveal');
+          expect(game.getLifecycleStage()).toBe('playing');
+
+          const players = game.getState().match.participants;
+          revealAndReadyAll(game, players);
+          expect(game.getState().match.state).toBe('submitting');
+          expect(game.getLifecycleStage()).toBe('playing');
+
+          submitAllInTurnOrder(game, (i) => `w${i}`);
+          expect(game.getState().match.state).toBe('voting');
+          expect(game.getLifecycleStage()).toBe('playing');
+
+          const undercover = game.getState().match.undercoverPlayerId!;
+          voteAllFor(game, undercover);
+          expect(game.getState().match.state).toBe('guessing');
+          expect(game.getLifecycleStage()).toBe('playing');
+        })
+      );
+    });
+
+    it('is between rounds once a round ends without a winner, and lobby again after the game is ended', async () => {
+      await withFakeTimers(() =>
+        withStubbedRandom(0, () => {
+          const { game } = setupThreePlayerGame();
+          game.startRound(1000);
+          const players = game.getState().match.participants;
+          revealAndReadyAll(game, players);
+          submitAllInTurnOrder(game, (i) => `w${i}`);
+          const undercover = game.getState().match.undercoverPlayerId!;
+          voteAllFor(game, undercover);
+          game.submitWord(undercover, 'wrongguess');
+
+          const state = game.getState();
+          expect(state.match.state).toBe('idle');
+          expect(state.match.winnerIds).toEqual([]);
+          expect(game.getLifecycleStage()).toBe('between-rounds');
+
+          game.endGame();
+          expect(game.getLifecycleStage()).toBe('lobby');
+        })
+      );
+    });
+
+    it('is complete once someone reaches the winning score', async () => {
+      await withFakeTimers(() =>
+        withStubbedRandom(0, () => {
+          const { game } = setupThreePlayerGame();
+          game.updateSettings({ winningScore: 2 });
+          game.startRound(1000);
+          const players = game.getState().match.participants;
+          revealAndReadyAll(game, players);
+          submitAllInTurnOrder(game, (i) => `w${i}`);
+          const undercover = game.getState().match.undercoverPlayerId!;
+          voteAllFor(game, undercover);
+          game.submitWord(undercover, 'wrongguess');
+
+          expect(game.getState().match.winnerIds.length).toBeGreaterThan(0);
+          expect(game.getLifecycleStage()).toBe('complete');
+        })
+      );
+    });
+  });
 });

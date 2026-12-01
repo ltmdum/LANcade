@@ -293,6 +293,67 @@ describe('Telepathy', () => {
     });
   });
 
+  describe('joining between levels', () => {
+    /**
+     * Put a game between levels at the given level, as if it had just been
+     * completed or lost.
+     * @param phase Between-levels phase.
+     * @param level Level just played.
+     * @returns The game.
+     */
+    function betweenLevels(phase: 'round_complete' | 'lost', level: number) {
+      const { game } = createDefaultGame();
+      game.startRound(0);
+      game.round = level;
+      game.phase = phase;
+      return game;
+    }
+
+    it('deals a player who joins between levels into the next level', () => {
+      const game = betweenLevels('round_complete', 1);
+      const carol = game.joinPlayer({ name: 'Carol' }).playerId!;
+
+      game.handleAction(carol, { type: 'progress' });
+
+      const tp = getState(game).telepathy;
+      expect(tp.round).toBe(2);
+      expect(tp.hands![carol]).toHaveLength(2);
+      expect(tp.totalCardsInRound).toBe(6);
+    });
+
+    it('recalculates the final level for the new number of players', () => {
+      const game = betweenLevels('round_complete', 1);
+      const carol = game.joinPlayer({ name: 'Carol' }).playerId!;
+
+      game.handleAction(carol, { type: 'progress' });
+
+      expect(getState(game).telepathy.targetRound).toBe(33);
+    });
+
+    it('does not let someone outside the level place a card', () => {
+      const { game } = createDefaultGame();
+      game.startRound(0);
+
+      expect(game.handleAction('waiting-player', { type: 'place' })).toEqual({ ok: false, reason: 'no_cards' });
+    });
+
+    it.each<['round_complete' | 'lost', number]>([
+      ['round_complete', 40],
+      ['lost', 30],
+    ])('never deals more cards than the deck holds after %s at level %i', (phase, level) => {
+      const game = betweenLevels(phase, level);
+      game.joinPlayer({ name: 'Carol' });
+      const dave = game.joinPlayer({ name: 'Dave' }).playerId!;
+
+      game.handleAction(dave, { type: 'progress' });
+
+      const tp = getState(game).telepathy;
+      expect(tp.round).toBe(25);
+      expect(tp.totalCardsInRound).toBe(100);
+      expect(Object.values(tp.hands!).every((hand) => hand.length === 25)).toBe(true);
+    });
+  });
+
   describe('win condition', () => {
     it('wins when reaching target round', () => {
       const game = createGame({});
@@ -453,6 +514,61 @@ describe('Telepathy', () => {
       const { game } = createDefaultGame();
       expect(game.submitWord('x', 'test').reason).toBe('not_supported');
       expect(game.submitVotes('x', []).reason).toBe('not_supported');
+    });
+  });
+
+  describe('getLifecycleStage', () => {
+    it('is lobby before the game and playing during a level', () => {
+      const { game } = createDefaultGame();
+      expect(game.getLifecycleStage()).toBe('lobby');
+
+      game.startRound(0);
+      expect(getState(game).telepathy.phase).toBe('playing');
+      expect(game.getLifecycleStage()).toBe('playing');
+    });
+
+    it('is between rounds once a level is complete', () => {
+      const { game } = createDefaultGame();
+      game.updateSettings({ startingRound: 1 });
+      game.startRound(0);
+      const [alice, bob] = getState(game).players.map((p) => p.id);
+      game.hands = { [alice]: [3], [bob]: [7] };
+
+      game.handleAction(alice, { type: 'place' });
+      game.handleAction(bob, { type: 'place' });
+
+      expect(getState(game).telepathy.phase).toBe('round_complete');
+      expect(game.getLifecycleStage()).toBe('between-rounds');
+    });
+
+    it('is between rounds once a level is lost', () => {
+      const { game } = createDefaultGame();
+      game.startRound(0);
+      const [alice, bob] = getState(game).players.map((p) => p.id);
+      game.hands = { [alice]: [5], [bob]: [3] };
+
+      game.handleAction(alice, { type: 'place' });
+
+      expect(getState(game).telepathy.phase).toBe('lost');
+      expect(game.getLifecycleStage()).toBe('between-rounds');
+    });
+
+    it('is complete once the final level is won, and lobby again after the game is ended', () => {
+      const { game } = createDefaultGame();
+      game.targetRound = 2;
+      game.round = 2;
+      game.phase = 'playing';
+      game.hands = { a: [1], b: [2] };
+      game.totalPlaced = 2;
+      game.totalCardsInRound = 4;
+
+      game.handleAction('a', { type: 'place' });
+      game.handleAction('b', { type: 'place' });
+      expect(getState(game).telepathy.phase).toBe('won');
+      expect(game.getLifecycleStage()).toBe('complete');
+
+      game.endGame();
+      expect(game.getLifecycleStage()).toBe('lobby');
     });
   });
 });

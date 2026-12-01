@@ -515,6 +515,20 @@ export interface TelepathyState {
 // Union type for any game state
 export type GameState = CategoryClashState | LastWordStandingState | FiveLetterWordState | MindMatchState | AlphabetRaceState | UndercoverAgentState | DoubleBluffState | TradingExchangeState | TelepathyState;
 
+/**
+ * Where the current game is in its run, in terms every game shares. Each game
+ * maps its own phases onto one of these; host code reads only the stage.
+ */
+export type LifecycleStage = 'lobby' | 'playing' | 'between-rounds' | 'complete';
+
+/** A game's state as broadcast by the server, plus the fields the host adds. */
+export type ServerState = GameState & {
+  /** The current game's lifecycle stage. */
+  lifecycleStage: LifecycleStage;
+  /** Players who joined mid-round and join the game when the round ends. */
+  waitingPlayers: PlayerInfo[];
+};
+
 // API response types
 export interface ApiResult {
   ok: boolean;

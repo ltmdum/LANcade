@@ -2,6 +2,8 @@ import type {
   UndercoverAgentState,
   UndercoverSubmission,
   UndercoverVoteRound,
+  UndercoverAgentMatchState,
+  LifecycleStage,
 } from '@lancade/shared';
 import { PlayerStore } from '../shared/stores/player-store.js';
 import type { SessionStore } from '../shared/stores/session-store.js';
@@ -29,6 +31,19 @@ import type {
 const USED_WORDS_KEY = 'undercoveragent:used-words';
 const DEFAULT_WINNING_SCORE = 5;
 
+/**
+ * Lifecycle stage for each match state. An Undercover Agent game has several rounds; an
+ * idle match that has finished a round is between rounds (see getLifecycleStage).
+ */
+const STAGE_BY_MATCH_STATE: Record<UndercoverAgentMatchState['state'], LifecycleStage> = {
+  idle: 'lobby',
+  reveal: 'playing',
+  submitting: 'playing',
+  voting: 'playing',
+  guessing: 'playing',
+  finished: 'complete',
+};
+
 export interface UndercoverAgentGameOptions {
   onStateChange?: () => void;
   playerStore?: PlayerStore;
@@ -52,6 +67,7 @@ export interface UndercoverAgentGame {
   id: string;
   name: string;
   getPhase(): string;
+  getLifecycleStage(): LifecycleStage;
   getState(): Omit<UndercoverAgentState, 'game' | 'games'>;
   startRound(durationMs: number): StartRoundResult;
   submitWord(playerId: string, wordInput: string): SubmitWordResult;
@@ -182,6 +198,16 @@ export function createGame(options: UndercoverAgentGameOptions = {}) {
   function getPhase(): string {
     if (winnerIds.length > 0) return 'finished';
     return match.state;
+  }
+
+  /**
+   * Get the game's lifecycle stage.
+   * @returns Lifecycle stage for the current match state.
+   */
+  function getLifecycleStage(): LifecycleStage {
+    if (winnerIds.length > 0) return 'complete';
+    if (match.state === 'idle' && match.finishReason !== null) return 'between-rounds';
+    return STAGE_BY_MATCH_STATE[match.state];
   }
 
   /**
@@ -615,6 +641,7 @@ export function createGame(options: UndercoverAgentGameOptions = {}) {
     id: 'undercoveragent',
     name: 'Undercover Agent',
     getPhase,
+    getLifecycleStage,
     getState,
     startRound,
     submitWord,

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { TradingExchangeGame } from '../TradingExchangeGame';
 import type { TradingExchangeState } from '@lancade/shared';
 
@@ -79,6 +79,19 @@ function createDefaultProps(serverState: TradingExchangeState) {
 describe('TradingExchangeGame', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+  });
+
+  describe('watching a game in progress', () => {
+    it('tells someone outside the exchange that they join in the next game', () => {
+      const state = createBaseState();
+      state.exchange.state = 'auction';
+
+      render(<TradingExchangeGame {...createDefaultProps(state)} playerId="player-9" isParticipating={false} />);
+
+      expect(screen.getByText('Game in Progress')).toBeInTheDocument();
+      expect(screen.getByText('Waiting for next game...')).toBeInTheDocument();
+      expect(screen.queryByText('Waiting for the game to start...')).toBeNull();
+    });
   });
 
   describe('win celebration', () => {

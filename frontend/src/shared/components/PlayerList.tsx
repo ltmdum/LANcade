@@ -6,6 +6,8 @@ import './PlayerList.css';
 
 interface PlayerListProps {
   players: PlayerInfo[];
+  /** Panel heading; "Players" by default. */
+  title?: string;
   accessKey?: string;
   onUnauthorized?: () => void;
 }
@@ -15,7 +17,7 @@ interface PlayerListProps {
  * @param props Player list props.
  * @returns Player list element.
  */
-export function PlayerList({ players, accessKey, onUnauthorized }: PlayerListProps) {
+export function PlayerList({ players, title = 'Players', accessKey, onUnauthorized }: PlayerListProps) {
   const [ejecting, setEjecting] = useState<string | null>(null);
 
   /**
@@ -38,7 +40,7 @@ export function PlayerList({ players, accessKey, onUnauthorized }: PlayerListPro
   }
 
   return (
-    <Panel title="Players">
+    <Panel title={title}>
       {players.length > 0 ? (
         <ul className="player-list">
           {players.map((player) => (

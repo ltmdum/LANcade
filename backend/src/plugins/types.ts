@@ -1,5 +1,6 @@
 import { PlayerStore } from '../shared/stores/player-store.js';
 import type { SessionStore } from '../shared/stores/session-store.js';
+import type { LifecycleStage } from '@lancade/shared';
 
 /**
  * Options passed to a game factory when creating a new game instance.
@@ -19,9 +20,12 @@ export interface BaseGame {
   /** Get the current game state for broadcasting to clients */
   getState(): unknown;
   
-  /** Get the current game phase (e.g., 'idle', 'active', 'voting', 'results', 'finished') */
-  getPhase?: () => string;
-  
+  /**
+   * Get the game's lifecycle stage: where it is in its run, in terms every
+   * game shares. The host reads this, never the game's own phase names.
+   */
+  getLifecycleStage(): LifecycleStage;
+
   /** Handle a player joining the game */
   joinPlayer(payload: { name?: string; playerId?: string }): {
     ok: boolean;
@@ -137,6 +141,8 @@ export interface GameDefinition {
    * starts. Absent or 0 starts rounds immediately.
    */
   startCountdownMs?: number;
+  /** Most players the game takes, counting waiting players. Absent means no limit. */
+  maxPlayers?: number;
   /** Factory function to create a new game instance */
   factory: (options: GameFactoryOptions) => BaseGame;
 }

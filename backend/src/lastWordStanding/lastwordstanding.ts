@@ -5,8 +5,18 @@ import {
   type LastWordStandingRevival,
   type UsedWord,
   type LastOutcome,
+  type LifecycleStage,
 } from '@lancade/shared';
 import { createGameBase } from '../shared/stores/game-base.js';
+
+/** Lifecycle stage for each match state. A Last Word Standing game is one round. */
+const STAGE_BY_MATCH_STATE: Record<LastWordStandingMatchState['state'], LifecycleStage> = {
+  idle: 'lobby',
+  active: 'playing',
+  voting: 'playing',
+  'revival-ready': 'playing',
+  finished: 'complete',
+};
 import type { SessionStore } from '../shared/stores/session-store.js';
 import { randomLetter } from '../shared/utils/letters.js';
 import { PlayerStore } from '../shared/stores/player-store.js';
@@ -79,6 +89,7 @@ export interface LastWordStandingGame {
   name: string;
   categories: string[];
   getPhase(): string;
+  getLifecycleStage(): LifecycleStage;
   getState(): Omit<LastWordStandingState, 'game' | 'games'>;
   startRound(durationMs: number): StartRoundResult;
   submitWord(playerId: string, wordInput: string): SubmitWordResult;
@@ -729,6 +740,14 @@ export function createGame(options: LastWordStandingGameOptions = {}): LastWordS
   }
 
   /**
+   * Get the game's lifecycle stage.
+   * @returns Lifecycle stage for the current match state.
+   */
+  function getLifecycleStage(): LifecycleStage {
+    return STAGE_BY_MATCH_STATE[match.state];
+  }
+
+  /**
    * End the current game early, returning to idle state.
    * @returns Result payload for the end game attempt.
    */
@@ -749,6 +768,7 @@ export function createGame(options: LastWordStandingGameOptions = {}): LastWordS
     name: 'Last Word Standing',
     categories,
     getPhase,
+    getLifecycleStage,
     getState,
     startRound,
     submitWord,

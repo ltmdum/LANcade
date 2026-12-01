@@ -6,11 +6,11 @@ import os from 'os';
 import path from 'path';
 import crypto from 'crypto';
 import { fileURLToPath } from 'url';
-import { gameRegistry, initializeGames, BaseGame } from './plugins/index.js';
+import { gameRegistry, initializeGames, canSwitchGames, createWaitingPlayers, BaseGame } from './plugins/index.js';
 import { createPlayerStore, PlayerStore } from './shared/stores/player-store.js';
 import { createSessionStore } from './shared/stores/session-store.js';
 import { awardMedals, mergeMedalTallies, type MedalTally, type PlayerInfo } from '@lancade/shared';
-import { START_COUNTDOWN_TAIL_MS, type StartPending } from '@lancade/shared';
+import { START_COUNTDOWN_TAIL_MS, type LifecycleStage, type StartPending } from '@lancade/shared';
 import { createRateLimiter } from './shared/utils/rate-limiter.js';
 import { resolveBindAddress } from './shared/utils/resolve-bind-addresses.js';
 import { isPrivateIp } from './shared/utils/private-ip.js';
@@ -62,6 +62,7 @@ const sseTracker = createConnectionTracker();
 const authRateLimiter = createRateLimiter(10, 60_000);
 const sharedPlayerStore = createPlayerStore();
 const sharedSessionStore = createSessionStore();
+const waitingPlayers = createWaitingPlayers({ playerStore: sharedPlayerStore, onChange: broadcastState });
 
 let pendingStart: StartPending | null = null;
 let pendingStartTimer: ReturnType<typeof setTimeout> | null = null;
@@ -247,6 +248,8 @@ interface PublicState {
   games: { id: string; name: string }[];
   olympics?: MedalTally;
   pendingStart: StartPending | null;
+  lifecycleStage: LifecycleStage;
+  waitingPlayers: PlayerInfo[];
 }
 
 /**
@@ -268,20 +271,9 @@ function buildPublicState(): PublicState {
     games: gameRegistry.listEnabledGames(),
     olympics: sharedSessionStore.get<MedalTally>('olympics:tally') || undefined,
     pendingStart,
+    lifecycleStage: gameInstance ? gameInstance.getLifecycleStage() : 'lobby',
+    waitingPlayers: waitingPlayers.list(),
   };
-}
-
-/**
- * Determine if a game is currently in an active phase.
- * @param game Game instance to evaluate.
- * @returns True if a round is active or voting.
- */
-function isGameInProgress(game: BaseGame | null): boolean {
-  if (game && typeof game.getPhase === 'function') {
-    const phase = game.getPhase();
-    return phase === 'active' || phase === 'voting';
-  }
-  return false;
 }
 
 let lastRecordedOlympics = '';
@@ -315,6 +307,15 @@ function broadcastState(): void {
       removeSseClient(client);
     }
   }
+  queueMicrotask(admitWaitingPlayers);
+}
+
+/**
+ * Admit waiting players if the round they were waiting for has ended. Runs
+ * after the broadcast, so never in the middle of a game's own state change.
+ */
+function admitWaitingPlayers(): void {
+  if (gameInstance) waitingPlayers.admit(gameInstance);
 }
 
 /**
@@ -503,10 +504,14 @@ app.post('/api/players/join', (req: Request, res: Response) => {
     return;
   }
 
-  const result = game.joinPlayer({
-    name: nameCheck.value,
-    playerId: payload.playerId,
-  });
+  const result = waitingPlayers.join(
+    game,
+    {
+      name: nameCheck.value,
+      playerId: typeof payload.playerId === 'string' ? payload.playerId : undefined,
+    },
+    gameRegistry.getGame(selectedGameId)?.maxPlayers
+  );
 
   if (!result.ok) {
     const status = result.error === 'name_taken' ? 409 : 400;
@@ -514,7 +519,7 @@ app.post('/api/players/join', (req: Request, res: Response) => {
     return;
   }
 
-  res.json({ playerId: result.playerId, name: result.name });
+  res.json({ playerId: result.playerId, name: result.name, waiting: result.waiting });
 });
 
 app.post('/api/round/submit', (req: Request, res: Response) => {
@@ -698,7 +703,7 @@ app.post('/api/admin/game', (req: Request, res: Response) => {
     return;
   }
 
-  if (isGameInProgress(gameInstance)) {
+  if (!canSwitchGames(gameInstance)) {
     res.status(409).json({ error: 'round_active' });
     return;
   }
@@ -719,13 +724,11 @@ app.post('/api/admin/eject', (req: Request, res: Response) => {
     return;
   }
 
-  if (!sharedPlayerStore.hasPlayer(playerId)) {
+  if (!waitingPlayers.remove(playerId)) {
     res.status(404).json({ error: 'player_not_found' });
     return;
   }
 
-  sharedPlayerStore.removePlayer(playerId);
-  broadcastState();
   res.json({ ok: true });
 });
 

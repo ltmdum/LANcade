@@ -1179,4 +1179,46 @@ describe('alphabetrace', () => {
       );
     });
   });
+
+  describe('getLifecycleStage', () => {
+    it('is lobby before the race and playing while racing and voting', async () => {
+      await withFakeTimers(() =>
+        withStubbedRandom(0, () => {
+          const store = createPlayerStore();
+          const alice = store.joinPlayer({ name: 'Alice' }).playerId!;
+          store.joinPlayer({ name: 'Bob' });
+          const game = createGame({ playerStore: store });
+          expect(game.getLifecycleStage()).toBe('lobby');
+
+          game.startRound(10000);
+          expect(game.getPhase()).toBe('racing');
+          expect(game.getLifecycleStage()).toBe('playing');
+
+          game.submitWord(alice, `${game.getState().match.currentLetter!}pple`);
+          expect(game.getPhase()).toBe('voting');
+          expect(game.getLifecycleStage()).toBe('playing');
+        })
+      );
+    });
+
+    it('is complete once every letter is done', async () => {
+      await withFakeTimers(() =>
+        withStubbedRandom(0, () => {
+          const store = createPlayerStore();
+          const alice = store.joinPlayer({ name: 'Alice' }).playerId!;
+          const game = createGame({ playerStore: store });
+          game.startRound(10000);
+
+          for (let i = 0; i < 26; i++) {
+            const state = game.getState();
+            if (state.match.state === 'finished') break;
+            game.submitWord(alice, `${state.match.currentLetter!}word`);
+          }
+
+          expect(game.getPhase()).toBe('finished');
+          expect(game.getLifecycleStage()).toBe('complete');
+        })
+      );
+    });
+  });
 });

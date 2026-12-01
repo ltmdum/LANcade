@@ -522,4 +522,27 @@ describe('tradingexchange', () => {
       expect(Array.isArray(finalState.exchange.winnerNames)).toBe(true);
     });
   });
+
+  describe('getLifecycleStage', () => {
+    it('is lobby before the game, playing through the auction and trading, then complete', async () => {
+      await withFakeTimers((timers) => {
+        const { game, ids } = setupGame(['Alice', 'Bob']);
+        expect(game.getLifecycleStage()).toBe('lobby');
+
+        game.updateSettings({ cardsPerPlayer: 1 });
+        game.startRound(5000);
+        expect(game.getPhase()).toBe('auction');
+        expect(game.getLifecycleStage()).toBe('playing');
+
+        for (const id of ids) submitOrders(game, id, 1, 100);
+        expect(game.getPhase()).toBe('trading');
+        expect(game.getLifecycleStage()).toBe('playing');
+
+        timers.advance(5001);
+        timers.advance(5001);
+        expect(game.getPhase()).toBe('finished');
+        expect(game.getLifecycleStage()).toBe('complete');
+      });
+    });
+  });
 });

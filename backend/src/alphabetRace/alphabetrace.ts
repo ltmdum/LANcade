@@ -2,8 +2,17 @@ import {
   categories,
   type AlphabetRaceState,
   type AlphabetRaceMatchState,
+  type LifecycleStage,
 } from '@lancade/shared';
 import { createGameBase } from '../shared/stores/game-base.js';
+
+/** Lifecycle stage for each match state. An Alphabet Race game is one round. */
+const STAGE_BY_MATCH_STATE: Record<AlphabetRaceMatchState['state'], LifecycleStage> = {
+  idle: 'lobby',
+  racing: 'playing',
+  voting: 'playing',
+  finished: 'complete',
+};
 import type { SessionStore } from '../shared/stores/session-store.js';
 import { PlayerStore } from '../shared/stores/player-store.js';
 
@@ -46,6 +55,7 @@ export interface AlphabetRaceGame {
   name: string;
   categories: string[];
   getPhase(): string;
+  getLifecycleStage(): LifecycleStage;
   getState(): Omit<AlphabetRaceState, 'game' | 'games'>;
   startRound(durationMs: number): StartRoundResult;
   submitWord(playerId: string, wordInput: string): SubmitWordResult;
@@ -508,6 +518,14 @@ export function createGame(options: AlphabetRaceGameOptions = {}): AlphabetRaceG
   }
 
   /**
+   * Get the game's lifecycle stage.
+   * @returns Lifecycle stage for the current match state.
+   */
+  function getLifecycleStage(): LifecycleStage {
+    return STAGE_BY_MATCH_STATE[match.state];
+  }
+
+  /**
    * Build the list of currently ineligible player IDs.
    * @returns Array of player IDs with active penalties.
    */
@@ -605,6 +623,7 @@ export function createGame(options: AlphabetRaceGameOptions = {}): AlphabetRaceG
     name: 'Alphabet Race',
     categories,
     getPhase,
+    getLifecycleStage,
     getState,
     startRound,
     submitWord,

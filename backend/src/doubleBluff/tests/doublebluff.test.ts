@@ -1045,4 +1045,67 @@ describe('doubleBluff', () => {
       );
     });
   });
+
+  describe('getLifecycleStage', () => {
+    it('is lobby before the first round and playing through every phase of a round', async () => {
+      await withFakeTimers(() =>
+        withStubbedRandom(0, () => {
+          const { game, alice, bob, charlie } = setupThreePlayerGame();
+          const players = [alice, bob, charlie];
+          expect(game.getLifecycleStage()).toBe('lobby');
+
+          game.startRound(1000);
+          expect(game.getState().match.state).toBe('reveal');
+          expect(game.getLifecycleStage()).toBe('playing');
+
+          revealAndReadyAll(game, players);
+          expect(game.getState().match.state).toBe('submitting');
+          expect(game.getLifecycleStage()).toBe('playing');
+
+          submitWaveAll(game, players, (i) => `first${i}`);
+          submitWaveAll(game, players, (i) => `second${i}`);
+          expect(game.getState().match.state).toBe('voting');
+          expect(game.getLifecycleStage()).toBe('playing');
+
+          voteAllFor(game, alice);
+          expect(game.getState().match.state).toBe('guessing');
+          expect(game.getLifecycleStage()).toBe('playing');
+        })
+      );
+    });
+
+    it('is between rounds once a round ends without a winner, and lobby again after the game is ended', async () => {
+      await withFakeTimers(() =>
+        withStubbedRandom(0, () => {
+          const { game, alice, bob, charlie } = setupThreePlayerGame();
+          game.startRound(1000);
+          advanceToVoting(game, [alice, bob, charlie]);
+          voteAllFor(game, bob);
+
+          const state = game.getState();
+          expect(state.match.state).toBe('idle');
+          expect(state.match.finishReason).not.toBeNull();
+          expect(game.getLifecycleStage()).toBe('between-rounds');
+
+          game.endGame();
+          expect(game.getLifecycleStage()).toBe('lobby');
+        })
+      );
+    });
+
+    it('is complete once someone reaches the winning score', async () => {
+      await withFakeTimers(() =>
+        withStubbedRandom(0, () => {
+          const { game, alice, bob, charlie } = setupThreePlayerGame();
+          game.updateSettings({ winningScore: 1 });
+          game.startRound(1000);
+          advanceToVoting(game, [alice, bob, charlie]);
+          voteAllFor(game, bob);
+
+          expect(game.getState().match.state).toBe('finished');
+          expect(game.getLifecycleStage()).toBe('complete');
+        })
+      );
+    });
+  });
 });

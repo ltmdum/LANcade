@@ -28,6 +28,17 @@ describe('player store', () => {
     expect(store.getPlayerName(result.playerId!)).toBe('Sammy');
   });
 
+  it('gives a new player the ID the server assigned', () => {
+    const store = createPlayerStore();
+    const result = store.joinPlayer({ name: 'Sam', playerId: 'abc123' });
+    expect(result.playerId).toBe('abc123');
+    expect(store.hasPlayer('abc123')).toBe(true);
+  });
+
+  it('names an unknown player "Unknown"', () => {
+    expect(createPlayerStore().getPlayerName('nobody')).toBe('Unknown');
+  });
+
   it('prevents duplicate names (case-insensitive)', () => {
     const store = createPlayerStore();
     const first = store.joinPlayer({ name: 'Alex' });

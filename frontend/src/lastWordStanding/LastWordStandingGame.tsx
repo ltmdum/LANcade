@@ -250,7 +250,7 @@ export function LastWordStandingGame({
   if (!isInMatch && !isAdmin) {
     return (
       <Panel title="Game in Progress">
-        <VolumeNotice />
+        <VolumeNotice message="Waiting for next game..." />
       </Panel>
     );
   }

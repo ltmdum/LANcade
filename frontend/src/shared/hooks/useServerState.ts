@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import type { GameState } from '@lancade/shared';
+import type { ServerState } from '@lancade/shared';
 
 interface UseServerStateOptions {
   /** Access key from the invite URL, or empty when no link is present. */
@@ -11,7 +11,7 @@ interface UseServerStateOptions {
 }
 
 interface UseServerStateReturn {
-  serverState: GameState | null;
+  serverState: ServerState | null;
   connection: string;
 }
 
@@ -29,7 +29,7 @@ export function useServerState(options: UseServerStateOptions): UseServerStateRe
   const { accessKey, onUnauthorized } = options;
   const waitingMessage = options.waitingMessage || 'Waiting for an invite link...';
 
-  const [serverState, setServerState] = useState<GameState | null>(null);
+  const [serverState, setServerState] = useState<ServerState | null>(null);
   const [connection, setConnection] = useState('Disconnected');
   const eventSourceRef = useRef<EventSource | null>(null);
 

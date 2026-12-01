@@ -14,18 +14,6 @@ function canRender(serverState: GameState, gameId: string): boolean {
 }
 
 /**
- * Get the match phase from server state.
- * @param serverState Current server state.
- * @returns Phase string.
- */
-function getPhase(serverState: GameState): string {
-  if (!serverState || typeof serverState !== 'object' || !('match' in serverState)) {
-    return 'idle';
-  }
-  return (serverState as AlphabetRaceState).match.state;
-}
-
-/**
  * Get header category text for the UI.
  * @param serverState Current server state.
  * @returns Header category label.
@@ -83,7 +71,6 @@ export const plugin: GamePlugin = {
     olympics: true,
   },
   canRender,
-  getPhase,
   getHeaderCategory,
   render,
 };

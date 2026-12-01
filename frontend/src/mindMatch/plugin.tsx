@@ -14,24 +14,6 @@ function canRender(serverState: GameState, gameId: string): boolean {
 }
 
 /**
- * Get the round phase from server state.
- * @param serverState Current server state.
- * @returns Phase string.
- */
-function getPhase(serverState: GameState): string {
-  if (!serverState || typeof serverState !== 'object') {
-    return 'idle';
-  }
-  const state = serverState as MindMatchState;
-  if (state.winnerIds?.length > 0) {
-    return 'finished';
-  }
-  // Keep EndGameButton visible while showing interim results between rounds
-  if (state.round?.state === 'results') return 'active';
-  return state.round?.state || 'idle';
-}
-
-/**
  * Get header category text for the UI.
  * @param serverState Current server state.
  * @returns Header category label.
@@ -105,7 +87,6 @@ export const plugin: GamePlugin = {
     olympics: true,
   },
   canRender,
-  getPhase,
   getHeaderCategory,
   render,
 };

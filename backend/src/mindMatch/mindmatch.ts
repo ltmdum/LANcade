@@ -7,6 +7,7 @@ import type {
   MindMatchWordGroup,
   MindMatchRoundResult,
   PlayerInfo,
+  LifecycleStage,
 } from '@lancade/shared';
 import { PlayerStore } from '../shared/stores/player-store.js';
 import type { SessionStore } from '../shared/stores/session-store.js';
@@ -18,6 +19,16 @@ const DEFAULT_WINNING_SCORE = 25;
 const POINTS_FOR_PAIR = 3;
 const POINTS_FOR_GROUP = 1;
 const SIMILARITY_THRESHOLD = 0.6; // Minimum similarity ratio (0-1) for claim eligibility
+
+/** Lifecycle stage for each round state. Once someone has won, the game is complete. */
+const STAGE_BY_ROUND_STATE: Record<MindMatchRoundState['state'], LifecycleStage> = {
+  idle: 'lobby',
+  submitting: 'playing',
+  claiming: 'playing',
+  voting: 'playing',
+  voting_results: 'playing',
+  results: 'between-rounds',
+};
 
 export interface MindMatchGameOptions {
   onStateChange?: () => void;
@@ -83,6 +94,7 @@ export interface MindMatchGame {
   id: string;
   name: string;
   getPhase(): string;
+  getLifecycleStage(): LifecycleStage;
   getState(): Omit<MindMatchState, 'game' | 'games'>;
   startRound(durationMs: number): StartRoundResult;
   submitWord(playerId: string, word: string): SubmitWordResult;
@@ -283,6 +295,15 @@ export function createGame(options: MindMatchGameOptions = {}): MindMatchGame {
       return 'finished';
     }
     return round.state;
+  }
+
+  /**
+   * Get the game's lifecycle stage.
+   * @returns Lifecycle stage for the current round state.
+   */
+  function getLifecycleStage(): LifecycleStage {
+    if (winnerIds.length > 0) return 'complete';
+    return STAGE_BY_ROUND_STATE[round.state];
   }
 
   /**
@@ -965,6 +986,7 @@ export function createGame(options: MindMatchGameOptions = {}): MindMatchGame {
     id: 'mindmatch',
     name: 'Mind Match',
     getPhase,
+    getLifecycleStage,
     getState,
     startRound,
     submitWord,

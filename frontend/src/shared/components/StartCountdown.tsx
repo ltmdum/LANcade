@@ -7,6 +7,9 @@ const GO_MS = 1000;
 const FADE_MS = 400;
 const STEPS = ['3', '2', '1', 'GO'] as const;
 
+/** How long the countdown overlay stays on screen, from the first digit to the end of the fade. */
+export const START_COUNTDOWN_OVERLAY_MS = 3 * DIGIT_MS + GO_MS + FADE_MS;
+
 /**
  * Full-screen 3-2-1-GO countdown shown before a round starts.
  *
@@ -36,9 +39,7 @@ export function StartCountdown() {
       );
     }
     timeouts.push(window.setTimeout(() => setFading(true), 3 * DIGIT_MS + GO_MS));
-    timeouts.push(
-      window.setTimeout(() => setHidden(true), 3 * DIGIT_MS + GO_MS + FADE_MS)
-    );
+    timeouts.push(window.setTimeout(() => setHidden(true), START_COUNTDOWN_OVERLAY_MS));
     return () => {
       for (const t of timeouts) {
         window.clearTimeout(t);

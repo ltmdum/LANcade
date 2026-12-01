@@ -10,6 +10,11 @@ export interface Player {
 
 export interface JoinPlayerPayload {
   name?: string;
+  /**
+   * An existing player's ID to update, or the ID to give a new player. Only
+   * the server assigns IDs to new players; it never passes on one a device
+   * made up.
+   */
   playerId?: string;
 }
 
@@ -20,6 +25,14 @@ export interface PlayerStore {
   getPlayerIds(): string[];
   joinPlayer(payload: JoinPlayerPayload): JoinPlayerResult;
   removePlayer(playerId: string): boolean;
+}
+
+/**
+ * Create a new random player ID.
+ * @returns A 16-character hex ID.
+ */
+export function createPlayerId(): string {
+  return crypto.randomBytes(8).toString('hex');
 }
 
 /**
@@ -100,7 +113,7 @@ export function createPlayerStore(): PlayerStore {
       return { ok: true, playerId: player.id, name: player.name };
     }
 
-    const playerId = crypto.randomBytes(8).toString('hex');
+    const playerId = payload.playerId ?? createPlayerId();
     const player: Player = {
       id: playerId,
       name,

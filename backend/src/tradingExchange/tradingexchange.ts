@@ -4,6 +4,8 @@ import type {
   TradingExchangeTrade,
   TradingExchangeLeaderboardEntry,
   Card,
+  TradingExchangeMatchState,
+  LifecycleStage,
 } from '@lancade/shared';
 import { createGameBase } from '../shared/stores/game-base.js';
 import { PlayerStore } from '../shared/stores/player-store.js';
@@ -14,6 +16,14 @@ import {
   matchOfferAgainstBids,
   type OrderEntry,
 } from './matching.js';
+
+/** Lifecycle stage for each match state. A Trading Exchange game is one round. */
+const STAGE_BY_MATCH_STATE: Record<TradingExchangeMatchState['state'], LifecycleStage> = {
+  idle: 'lobby',
+  auction: 'playing',
+  trading: 'playing',
+  finished: 'complete',
+};
 
 const PLAYER_COLOURS = [
   '#FF6B6B', '#4ECDC4', '#FFE66D', '#A8E6CF', '#FF8A5C',
@@ -645,6 +655,14 @@ export function createGame(options: TradingExchangeGameOptions = {}) {
     return match.state;
   }
 
+  /**
+   * Get the game's lifecycle stage.
+   * @returns Lifecycle stage for the current match state.
+   */
+  function getLifecycleStage(): LifecycleStage {
+    return STAGE_BY_MATCH_STATE[match.state];
+  }
+
   /** End the game early. */
   function endGame() {
     if (match.state === 'idle' || match.state === 'finished') {
@@ -665,6 +683,7 @@ export function createGame(options: TradingExchangeGameOptions = {}) {
 
   return {
     getPhase,
+    getLifecycleStage,
     getState,
     startRound,
     submitWord,

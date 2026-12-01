@@ -7,13 +7,6 @@ function canRender(serverState: GameState, gameId: string): boolean {
   return serverState !== null && typeof serverState === 'object' && 'telepathy' in serverState;
 }
 
-function getPhase(serverState: GameState): string {
-  if (!serverState || typeof serverState !== 'object' || !('telepathy' in serverState)) {
-    return 'idle';
-  }
-  return (serverState as TelepathyState).telepathy.phase;
-}
-
 function getHeaderCategory(serverState: GameState): string {
   if (!serverState || typeof serverState !== 'object') return '';
   const tp = (serverState as TelepathyState).telepathy;
@@ -76,10 +69,9 @@ export const plugin: GamePlugin = {
       },
     ],
     olympics: false,
-    countdownPhases: ['playing'],
+    countdownBetweenRounds: true,
   },
   canRender,
-  getPhase,
   getHeaderCategory,
   render,
 };

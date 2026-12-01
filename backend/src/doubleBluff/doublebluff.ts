@@ -2,6 +2,8 @@ import type {
   DoubleBluffState,
   DoubleBluffSubmission,
   UndercoverVoteRound,
+  DoubleBluffMatchState,
+  LifecycleStage,
 } from '@lancade/shared';
 import { PlayerStore } from '../shared/stores/player-store.js';
 import type { SessionStore } from '../shared/stores/session-store.js';
@@ -29,6 +31,19 @@ import type {
 const USED_WORDS_KEY = 'doublebluff:used-words';
 const DEFAULT_WINNING_SCORE = 5;
 
+/**
+ * Lifecycle stage for each match state. A Double Bluff game has several rounds; an
+ * idle match that has finished a round is between rounds (see getLifecycleStage).
+ */
+const STAGE_BY_MATCH_STATE: Record<DoubleBluffMatchState['state'], LifecycleStage> = {
+  idle: 'lobby',
+  reveal: 'playing',
+  submitting: 'playing',
+  voting: 'playing',
+  guessing: 'playing',
+  finished: 'complete',
+};
+
 export interface DoubleBluffGameOptions {
   onStateChange?: () => void;
   playerStore?: PlayerStore;
@@ -52,6 +67,7 @@ export interface DoubleBluffGame {
   id: string;
   name: string;
   getPhase(): string;
+  getLifecycleStage(): LifecycleStage;
   getState(): Omit<DoubleBluffState, 'game' | 'games'>;
   startRound(durationMs: number): StartRoundResult;
   submitWord(playerId: string, wordInput: string): SubmitWordResult;
@@ -204,6 +220,16 @@ export function createGame(options: DoubleBluffGameOptions = {}) {
   function getPhase(): string {
     if (winnerIds.length > 0) return 'finished';
     return match.state;
+  }
+
+  /**
+   * Get the game's lifecycle stage.
+   * @returns Lifecycle stage for the current match state.
+   */
+  function getLifecycleStage(): LifecycleStage {
+    if (winnerIds.length > 0) return 'complete';
+    if (match.state === 'idle' && match.finishReason !== null) return 'between-rounds';
+    return STAGE_BY_MATCH_STATE[match.state];
   }
 
   /**
@@ -780,6 +806,7 @@ export function createGame(options: DoubleBluffGameOptions = {}) {
     id: 'doublebluff',
     name: 'Undercover Agent: Double Bluff',
     getPhase,
+    getLifecycleStage,
     getState,
     startRound,
     submitWord,

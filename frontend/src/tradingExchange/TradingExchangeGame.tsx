@@ -153,7 +153,7 @@ export function TradingExchangeGame(props: GameComponentProps) {
   if (!isParticipant && !isAdmin) {
     return (
       <Panel title="Game in Progress">
-        <VolumeNotice />
+        <VolumeNotice message="Waiting for next game..." />
       </Panel>
     );
   }

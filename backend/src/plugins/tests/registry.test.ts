@@ -15,6 +15,7 @@ function createMockPlugin(id: string, name: string): GamePlugin {
       name,
       factory: () => ({
         getState: () => ({}),
+        getLifecycleStage: () => 'lobby' as const,
         joinPlayer: () => ({ ok: true, playerId: '123', name: 'Test' }),
         submitWord: () => ({ ok: true }),
         submitVotes: () => ({ ok: true }),

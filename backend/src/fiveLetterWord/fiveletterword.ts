@@ -1,8 +1,16 @@
-import type { PlayerInfo, PlayerFinishInfo } from '@lancade/shared';
+import type { PlayerInfo, PlayerFinishInfo, LifecycleStage } from '@lancade/shared';
 import { createPlayerStore, PlayerStore } from '../shared/stores/player-store.js';
 import type { SessionStore } from '../shared/stores/session-store.js';
 import { loadValidGuesses, loadAnswerWords, pickRandomWord } from './word-list.js';
 import { evaluateGuess, type GuessResult, type LetterStatus } from './scoring.js';
+
+/** Lifecycle stage for each match state. A 5 Letter Word game is one round. */
+const STAGE_BY_MATCH_STATE: Record<FiveLetterWordMatchState['state'], LifecycleStage> = {
+  idle: 'lobby',
+  active: 'playing',
+  grace: 'playing',
+  finished: 'complete',
+};
 
 export interface FiveLetterWordGameOptions {
   onStateChange?: () => void;
@@ -488,6 +496,14 @@ export function createGame(options: FiveLetterWordGameOptions = {}) {
   }
 
   /**
+   * Get the game's lifecycle stage.
+   * @returns Lifecycle stage for the current match state.
+   */
+  function getLifecycleStage(): LifecycleStage {
+    return STAGE_BY_MATCH_STATE[match.state];
+  }
+
+  /**
    * End the current game early.
    * @returns Result payload for the end game attempt.
    */
@@ -532,6 +548,7 @@ export function createGame(options: FiveLetterWordGameOptions = {}) {
     id: 'fiveletterword',
     name: '5 Letter Word',
     getPhase,
+    getLifecycleStage,
     getState,
     startRound,
     submitWord,

@@ -718,4 +718,78 @@ describe('lastwordstanding', () => {
       );
     });
   });
+
+  describe('getLifecycleStage', () => {
+    it('is lobby before the game and playing through turns and votes', async () => {
+      await withFakeTimers((_timers) =>
+        withStubbedRandom(0, () => {
+          const store = createPlayerStore();
+          store.joinPlayer({ name: 'P0' });
+          store.joinPlayer({ name: 'P1' });
+          store.joinPlayer({ name: 'P2' });
+          const game = createGame({ playerStore: store });
+          expect(game.getLifecycleStage()).toBe('lobby');
+
+          game.startRound(5000);
+          expect(game.getPhase()).toBe('active');
+          expect(game.getLifecycleStage()).toBe('playing');
+
+          const state = game.getState();
+          game.submitWord(state.match.currentPlayerId!, `${state.match.currentLetter}pple`);
+          expect(game.getPhase()).toBe('voting');
+          expect(game.getLifecycleStage()).toBe('playing');
+        })
+      );
+    });
+
+    it('is playing while tied players wait to be revived', async () => {
+      await withFakeTimers((_timers) =>
+        withStubbedRandom(0, () => {
+          const store = createPlayerStore();
+          store.joinPlayer({ name: 'P0' });
+          store.joinPlayer({ name: 'P1' });
+          store.joinPlayer({ name: 'P2' });
+          const game = createGame({ playerStore: store });
+          game.startRound(5000);
+
+          for (let round = 0; round < 3; round += 1) {
+            for (let i = 0; i < 3; i += 1) acceptCurrentTurn(game);
+          }
+          eliminateCurrentPlayer(game);
+          acceptCurrentTurn(game);
+          acceptCurrentTurn(game);
+          eliminateCurrentPlayer(game);
+          eliminateCurrentPlayer(game);
+
+          expect(game.getPhase()).toBe('revival-ready');
+          expect(game.getLifecycleStage()).toBe('playing');
+        })
+      );
+    });
+
+    it('is complete once one player is left standing', async () => {
+      await withFakeTimers((_timers) =>
+        withStubbedRandom(0, () => {
+          const store = createPlayerStore();
+          store.joinPlayer({ name: 'P0' });
+          store.joinPlayer({ name: 'P1' });
+          store.joinPlayer({ name: 'P2' });
+          const game = createGame({ playerStore: store });
+          game.startRound(5000);
+
+          for (let round = 0; round < 3; round += 1) {
+            for (let i = 0; i < 3; i += 1) acceptCurrentTurn(game);
+          }
+          eliminateCurrentPlayer(game);
+          acceptCurrentTurn(game);
+          acceptCurrentTurn(game);
+          acceptCurrentTurn(game);
+          eliminateCurrentPlayer(game);
+
+          expect(game.getPhase()).toBe('finished');
+          expect(game.getLifecycleStage()).toBe('complete');
+        })
+      );
+    });
+  });
 });

@@ -9,7 +9,7 @@ function factory(options: GameFactoryOptions): BaseGame {
   });
   return {
     getState: () => game.getState(),
-    getPhase: () => game.getPhase(),
+    getLifecycleStage: () => game.getLifecycleStage(),
     joinPlayer: (payload) => game.joinPlayer(payload),
     submitWord: () => game.submitWord(),
     submitVotes: () => game.submitVotes(),

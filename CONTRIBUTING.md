@@ -191,7 +191,7 @@ export interface YourGameOptions {
 export function createGame(options: YourGameOptions) {
   return {
     getState: () => ({ /* game state */ }),
-    getPhase: () => 'idle',
+    getLifecycleStage: () => 'lobby',
     joinPlayer: (payload) => ({ ok: true, playerId: '...', name: '...' }),
     submitWord: (playerId, word) => ({ ok: true }),
     submitVotes: (playerId, votes) => ({ ok: true }),
@@ -207,6 +207,34 @@ The game engine must implement `BaseGame` methods. Optional interfaces include:
 - `updateSettings(settings)` — for games with admin-configurable options
 - `getOlympicsResult()` — for session olympics support
 - `dispose()` — for games with timers that need cleanup
+
+#### Lifecycle stage
+
+Every game must implement `getLifecycleStage()`. It reports where the game is in its run, in four stages every game shares (see `GLOSSARY.md`):
+
+| Stage | Meaning |
+|---|---|
+| `lobby` | Before the game starts, while players gather and the admin picks settings |
+| `playing` | A round is being played, including any voting within it |
+| `between-rounds` | A round has ended and the next one hasn't started (games with several rounds) |
+| `complete` | The game has finished and its results are showing |
+
+The server sends the stage to every client, and the server and `App.tsx` decide what to show (End Game, the compact header, the medal tally) and whether the admin can switch games from the stage alone. They never read a game's own phase names. Map each of your game's phases onto a stage with a `Record`, so adding a phase without mapping it is a type error:
+
+```typescript
+const STAGE_BY_PHASE: Record<YourGameState['phase'], LifecycleStage> = {
+  idle: 'lobby',
+  active: 'playing',
+  voting: 'playing',
+  finished: 'complete',
+};
+```
+
+Add a test that drives a real game through its phases and checks the stage at each step.
+
+#### Joining
+
+Your game never has to handle a player arriving mid-round. Someone who joins while the game is `playing` becomes a waiting player: the server holds them back and calls your `joinPlayer` once the stage leaves `playing` (between rounds, once complete, or after End Game). The `playerId` passed to `joinPlayer` is either a current player's ID (they're changing their name) or the ID the server has assigned a new player; pass it on to the player store unchanged. Anything your game sets up per round (hands, turn order, roles) can treat the player list as fixed until the stage leaves `playing`.
 
 ### 2. Create the Backend Plugin
 
@@ -231,6 +259,10 @@ export const plugin: GamePlugin = {
   },
 };
 ```
+
+Optional definition fields:
+- `startCountdownMs` — milliseconds of 3-2-1-GO countdown before the round clock starts when the admin starts a round; only players in the round see it
+- `maxPlayers` — the most players the game takes, counting waiting players; further joins are refused with `game_full`
 
 If your game supports categories (selecting / adding categories) you must also forward those methods from the game instance to the server route handler. See existing category-based plugins for the pattern used in the factory function. Categories are managed via the `/api/admin/category` route in `server.ts` which calls `selectCategory`, `selectRandomCategory`, and `addCategory` on the active game.
 
@@ -285,7 +317,6 @@ export const plugin: GamePlugin = {
   canRender: (serverState, gameId) => {
     return gameId === 'yourgame' && /* check state shape */;
   },
-  getPhase: (serverState) => /* extract phase from state */,
   render: (props) => <YourGame {...props} />,
 };
 ```
@@ -297,6 +328,7 @@ The `config` object supports these optional fields:
 - `minPlayers` — minimum players required to start (defaults to 1)
 - `hideTimer` — hide the timer config in the admin panel
 - `customDuration` — custom duration selector replacing minutes/seconds dropdowns
+- `countdownBetweenRounds` (`boolean`) — play the 3-2-1 countdown when a new round starts from the `between-rounds` stage, for games whose later rounds start without the admin Start button (and so without the server's countdown)
 
 ### 6. Register the Frontend Plugin
 
@@ -386,8 +418,8 @@ Display the medal emoji **before** the player name: `🥇 Alice`. Use `medalEmoj
 ### Medal Tally
 
 The `OlympicsMedals` component in `frontend/src/shared/components/OlympicsMedals.tsx` displays the session-wide medal tally. It is rendered in `App.tsx`:
-- During idle phase: above the game view
-- During results/finished: below the game view
+- In the `lobby` stage: above the game view
+- Once the game is `complete`: below the game view, for games with `olympics: true`
 
 The tally is wrapped in a `<Panel title="Medal Tally">` and shows all session players.
 

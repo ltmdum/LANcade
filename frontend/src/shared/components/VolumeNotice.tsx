@@ -1,8 +1,13 @@
 import './VolumeNotice.css';
 
-export function VolumeNotice() {
+/**
+ * A waiting message with a reminder to turn the sound on.
+ * @param props.message What the player is waiting for.
+ * @returns The notice.
+ */
+export function VolumeNotice({ message = 'Waiting for the game to start...' }: { message?: string }) {
   return ( <>
-      <p className="idle">Waiting for the game to start...</p>
+      <p className="idle">{message}</p>
       <p className="volume-notice">Sound On!</p>
     </>
   );

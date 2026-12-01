@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { gameRegistry } from '../games.js';
 import { normalizeEntry, getEnabledGameIds } from '../config.js';
+import { createPlayerStore } from '../../shared/stores/player-store.js';
+import { createSessionStore } from '../../shared/stores/session-store.js';
 
 describe('Game Plugins', () => {
   it('should have all games registered', () => {
@@ -75,6 +77,21 @@ describe('Game Plugins', () => {
     
     expect(categoryclashInstance.getState).toBeDefined();
     expect(wordrushInstance.getState).toBeDefined();
+  });
+
+  it('starts every game in the lobby', () => {
+    const ids = gameRegistry.getAllRegisteredIds();
+    gameRegistry.setEnabledGames(ids);
+
+    for (const id of ids) {
+      const game = gameRegistry.getGame(id)!.factory({
+        clientGraceMs: 0,
+        onStateChange: () => {},
+        playerStore: createPlayerStore(),
+        sessionStore: createSessionStore(),
+      });
+      expect(game.getLifecycleStage(), id).toBe('lobby');
+    }
   });
 
   describe('normalizeEntry', () => {

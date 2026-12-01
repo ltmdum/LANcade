@@ -1449,4 +1449,70 @@ describe('mindmatch', () => {
       });
     });
   });
+
+  describe('getLifecycleStage', () => {
+    it('is lobby before a round, playing while words are submitted, and between rounds at the results', async () => {
+      await withFakeTimers(() => {
+        const store = createPlayerStore();
+        const alice = store.joinPlayer({ name: 'Alice' }).playerId!;
+        const bob = store.joinPlayer({ name: 'Bob' }).playerId!;
+        const charlie = store.joinPlayer({ name: 'Charlie' }).playerId!;
+        const game = createGame({ playerStore: store });
+
+        expect(game.getLifecycleStage()).toBe('lobby');
+
+        game.startRound(1000);
+        expect(game.getState().round.state).toBe('submitting');
+        expect(game.getLifecycleStage()).toBe('playing');
+
+        game.submitWord(alice, 'match');
+        game.submitWord(bob, 'match');
+        game.submitWord(charlie, 'zebra');
+        expect(game.getState().round.state).toBe('results');
+        expect(game.getLifecycleStage()).toBe('between-rounds');
+      });
+    });
+
+    it('is playing while claims are made', async () => {
+      await withFakeTimers(() => {
+        const store = createPlayerStore();
+        const alice = store.joinPlayer({ name: 'Alice' }).playerId!;
+        const bob = store.joinPlayer({ name: 'Bob' }).playerId!;
+        const charlie = store.joinPlayer({ name: 'Charlie' }).playerId!;
+        const game = createGame({ playerStore: store });
+        game.startRound(1000);
+
+        game.submitWord(alice, 'same');
+        game.submitWord(bob, 'same');
+        game.submitWord(charlie, 'sane');
+
+        expect(game.getState().round.state).toBe('claiming');
+        expect(game.getLifecycleStage()).toBe('playing');
+      });
+    });
+
+    it('is complete once someone wins, and lobby again after the game is ended', async () => {
+      await withFakeTimers(() => {
+        const store = createPlayerStore();
+        const alice = store.joinPlayer({ name: 'Alice' }).playerId!;
+        const bob = store.joinPlayer({ name: 'Bob' }).playerId!;
+        const charlie = store.joinPlayer({ name: 'Charlie' }).playerId!;
+        const game = createGame({ playerStore: store });
+        game.updateSettings({ winningScore: 5 });
+
+        // Alice and Bob score 3 points per round, so they win after two rounds.
+        for (let i = 0; i < 2; i++) {
+          game.startRound(1000);
+          game.submitWord(alice, 'match');
+          game.submitWord(bob, 'match');
+          game.submitWord(charlie, 'zebra');
+        }
+        expect(game.getState().winnerIds).toContain(alice);
+        expect(game.getLifecycleStage()).toBe('complete');
+
+        game.endGame();
+        expect(game.getLifecycleStage()).toBe('lobby');
+      });
+    });
+  });
 });

@@ -493,4 +493,28 @@ describe('fiveletterword', () => {
       });
     });
   });
+
+  describe('getLifecycleStage', () => {
+    it('is lobby before the game, playing through the grace period, then complete', async () => {
+      await withFakeTimers(() => {
+        const store = createPlayerStore();
+        const alice = store.joinPlayer({ name: 'Alice' }).playerId!;
+        store.joinPlayer({ name: 'Bob' });
+        const game = createGame({ playerStore: store, validWords: new Set(['APPLE', 'BERRY']), answerWords: ['APPLE'] });
+        expect(game.getLifecycleStage()).toBe('lobby');
+
+        game.startRound(0);
+        expect(game.getPhase()).toBe('active');
+        expect(game.getLifecycleStage()).toBe('playing');
+
+        game.submitWord(alice, 'APPLE');
+        expect(game.getPhase()).toBe('grace');
+        expect(game.getLifecycleStage()).toBe('playing');
+
+        game.endGame();
+        expect(game.getPhase()).toBe('finished');
+        expect(game.getLifecycleStage()).toBe('complete');
+      });
+    });
+  });
 });
