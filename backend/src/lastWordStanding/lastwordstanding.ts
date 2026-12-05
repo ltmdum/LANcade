@@ -94,6 +94,10 @@ export interface LastWordStandingGame {
   startRound(durationMs: number): StartRoundResult;
   submitWord(playerId: string, wordInput: string): SubmitWordResult;
   submitVotes(playerId: string, payload: unknown): SubmitVotesResult;
+  /** The players the game can't move on without right now. */
+  getWaitingOn(): string[];
+  /** Take an ejected player out of the game. */
+  removePlayer(playerId: string): boolean;
   joinPlayer(payload: { name?: string; playerId?: string }): { ok: boolean; playerId?: string; name?: string; error?: string };
   selectCategory(category: string): { ok: boolean; category?: string; reason?: string };
   selectRandomCategory(): { ok: boolean; category?: string; reason?: string };
@@ -669,6 +673,45 @@ export function createGame(options: LastWordStandingGameOptions = {}): LastWordS
   }
 
   /**
+   * Who the game can't move on without: revived players who haven't said
+   * they're ready. Turns and votes have their own timers.
+   * @returns Player identifiers.
+   */
+  function getWaitingOn(): string[] {
+    if (match.state !== 'revival-ready' || !match.lastRevival) return [];
+    return match.lastRevival.revivedPlayerIds.filter((id) => !match.revivalReadyPlayerIds.has(id));
+  }
+
+  /**
+   * Take an ejected player out of the turn order and carry on without them.
+   * If they were a revived player who wasn't ready, play resumes once every
+   * other revived player is.
+   * @param playerId The ejected player's identifier.
+   * @returns False: the game carries on, so the round never ends early.
+   */
+  function removePlayer(playerId: string): boolean {
+    const index = match.order.indexOf(playerId);
+    if (index !== -1) {
+      match.order.splice(index, 1);
+      if (index <= match.currentIndex) {
+        match.currentIndex = (match.currentIndex - 1 + match.order.length) % Math.max(match.order.length, 1);
+      }
+    }
+    match.activePlayerIds.delete(playerId);
+    match.eliminatedPlayerIds.delete(playerId);
+    match.revivalReadyPlayerIds.delete(playerId);
+    delete match.scores[playerId];
+    if (match.state !== 'revival-ready' || !match.lastRevival) return false;
+    match.lastRevival.revivedPlayerIds = match.lastRevival.revivedPlayerIds.filter((id) => id !== playerId);
+    if (match.activePlayerIds.size === 0) {
+      finishMatch([]);
+    } else if (match.revivalReadyPlayerIds.size >= match.lastRevival.revivedPlayerIds.length) {
+      advanceToNextPlayer();
+    }
+    return false;
+  }
+
+  /**
    * Join a player and broadcast updated state.
    * @param payload Player join payload.
    * @returns Result payload from the player store.
@@ -774,6 +817,8 @@ export function createGame(options: LastWordStandingGameOptions = {}): LastWordS
     submitWord,
     submitVotes,
     joinPlayer,
+    removePlayer,
+    getWaitingOn,
     selectCategory: categoryManager.selectCategory,
     selectRandomCategory: categoryManager.selectRandomCategory,
     addCategory: categoryManager.addCategory,

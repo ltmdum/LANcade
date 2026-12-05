@@ -143,4 +143,46 @@ describe('PlayerList component', () => {
       expect(screen.queryByText('...')).not.toBeInTheDocument();
     });
   });
+
+  describe('confirming before an ejection', () => {
+    const confirmEject = (name: string) => ({ title: `Eject ${name}?`, message: `Ejecting ${name} will end the round.` });
+
+    it('asks first, and ejects on Confirm', async () => {
+      mockFetch.mockResolvedValueOnce({ ok: true, status: 200, json: () => Promise.resolve({ ok: true }) });
+      render(<PlayerList players={defaultPlayers} accessKey="admin-123" confirmEject={confirmEject} />);
+
+      fireEvent.click(screen.getAllByRole('button', { name: 'Eject' })[1]);
+
+      expect(screen.getByRole('heading', { name: 'Eject Bob?' })).toBeInTheDocument();
+      expect(screen.getByText('Ejecting Bob will end the round.')).toBeInTheDocument();
+      expect(mockFetch).not.toHaveBeenCalled();
+
+      fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
+
+      await waitFor(() => {
+        expect(mockFetch).toHaveBeenCalledWith('/api/admin/eject', expect.objectContaining({
+          body: JSON.stringify({ playerId: 'player-2', key: 'admin-123' }),
+        }));
+      });
+      expect(screen.queryByRole('heading', { name: 'Eject Bob?' })).toBeNull();
+    });
+
+    it('does not eject when cancelled', () => {
+      render(<PlayerList players={defaultPlayers} accessKey="admin-123" confirmEject={confirmEject} />);
+
+      fireEvent.click(screen.getAllByRole('button', { name: 'Eject' })[1]);
+      fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+
+      expect(mockFetch).not.toHaveBeenCalled();
+      expect(screen.queryByRole('heading', { name: 'Eject Bob?' })).toBeNull();
+    });
+  });
+
+  it('marks offline players', () => {
+    render(<PlayerList players={defaultPlayers} offlineIds={['player-2']} />);
+
+    expect(screen.getByText('Bob').closest('li')).toHaveTextContent('Offline');
+    expect(screen.getByText('Alice').closest('li')).not.toHaveTextContent('Offline');
+  });
 });
+

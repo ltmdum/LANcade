@@ -10,6 +10,8 @@ interface JoinPanelProps {
   playerId: string;
   setPlayerId: (id: string) => void;
   title?: string;
+  /** Text on the submit button. */
+  submitLabel?: string;
 }
 
 /**
@@ -25,6 +27,7 @@ export function JoinPanel({
   playerId,
   setPlayerId,
   title = 'Join the Game',
+  submitLabel = 'Join Game',
 }: JoinPanelProps) {
   const [joinError, setJoinError] = useState('');
   const [joinStatus, setJoinStatus] = useState('');
@@ -90,7 +93,7 @@ export function JoinPanel({
         </div>
         {joinError && <p className="join-panel-error">{joinError}</p>}
         <button type="submit" className="join-panel-submit">
-          Join Game
+          {submitLabel}
         </button>
         {joinStatus && <p className="join-panel-status">{joinStatus}</p>}
       </form>

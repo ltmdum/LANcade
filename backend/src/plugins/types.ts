@@ -34,6 +34,31 @@ export interface BaseGame {
     error?: string;
   };
   
+  /**
+   * The players the game can't move on without right now: those who still
+   * have to act before the current step can end, such as the player whose
+   * turn it is or those who haven't voted. Leave out anyone a timer will
+   * move past, and anyone whose waiting is part of play. The host marks a
+   * player inactive once the game has waited on them for a while, and only
+   * then lets the admin eject them mid-round.
+   * @returns Player identifiers, empty when the game waits on nobody.
+   */
+  getWaitingOn(): string[];
+
+  /**
+   * Take an ejected player out of the game. The host has already removed
+   * them from the player store, so the game sees only the players who remain.
+   * Drop every trace of them that would otherwise show as "Unknown", such as
+   * their score. During a round, the host only ejects a player the game has
+   * been waiting on; carry on without them, or end the round if the game
+   * can't continue.
+   * @param playerId The ejected player's identifier.
+   * @returns True only if ejecting them ended the round early, with no
+   *   points. A round that simply finishes because nobody else is left to
+   *   wait on doesn't count.
+   */
+  removePlayer(playerId: string): boolean;
+
   /** Submit a word during gameplay */
   submitWord(playerId: string, word: string, category?: string): {
     ok: boolean;

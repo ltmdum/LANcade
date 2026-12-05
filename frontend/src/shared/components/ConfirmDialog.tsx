@@ -3,7 +3,8 @@ import './ConfirmDialog.css';
 interface ConfirmDialogProps {
   isOpen: boolean;
   title: string;
-  message: string;
+  /** Text under the title; left out when not given. */
+  message?: string;
   confirmLabel?: string;
   cancelLabel?: string;
   danger?: boolean;
@@ -29,7 +30,7 @@ export function ConfirmDialog({
     <div className="confirm-overlay" onClick={onCancel}>
       <div className="confirm-popup" onClick={(e) => e.stopPropagation()}>
         <h3 className="confirm-popup-title">{title}</h3>
-        <p className="confirm-popup-message">{message}</p>
+        {message && <p className="confirm-popup-message">{message}</p>}
         <div className="confirm-popup-actions">
           <button
             type="button"

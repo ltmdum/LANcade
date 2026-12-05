@@ -24,9 +24,12 @@ function setup(gameId: string, names: string[]) {
     playerStore,
     sessionStore: createSessionStore(),
   });
-  const waiting = createWaitingPlayers({ playerStore, onChange });
+  const inactive = new Set<string>();
+  const offline = new Set<string>();
+  const presence = { isInactive: (id: string) => inactive.has(id), isOffline: (id: string) => offline.has(id) };
+  const waiting = createWaitingPlayers({ playerStore, onChange, presence });
   const ids = names.map((name) => joinedId(waiting.join(game, { name })));
-  return { game, playerStore, waiting, onChange, ids };
+  return { game, playerStore, waiting, onChange, ids, inactive, offline };
 }
 
 /**
@@ -228,30 +231,195 @@ describe('waiting players', () => {
     });
   });
 
-  describe('removing', () => {
-    it('removes a waiting player', () => {
+  describe('ejecting', () => {
+    it('ejects a waiting player', () => {
       const { game, waiting, onChange } = setup('telepathy', ['Alice', 'Bob']);
       game.startRound(0);
       const carol = joinedId(waiting.join(game, { name: 'Carol' }));
       onChange.mockClear();
 
-      expect(waiting.remove(carol)).toBe(true);
+      expect(waiting.eject(game, carol)).toEqual({ ok: true });
       expect(waiting.list()).toEqual([]);
       expect(onChange).toHaveBeenCalled();
     });
 
-    it('removes a current player', () => {
-      const { waiting, playerStore, ids } = setup('telepathy', ['Alice', 'Bob']);
+    it('ejects a current player', () => {
+      const { game, waiting, playerStore, ids } = setup('telepathy', ['Alice', 'Bob']);
 
-      expect(waiting.remove(ids[0])).toBe(true);
+      expect(waiting.eject(game, ids[0])).toEqual({ ok: true });
       expect(playerStore.hasPlayer(ids[0])).toBe(false);
     });
 
-    it('reports an unknown player', () => {
-      const { waiting, onChange } = setup('telepathy', []);
+    it('tells the game once the player has left the player store', () => {
+      const { game, waiting, playerStore, ids } = setup('telepathy', ['Alice', 'Bob']);
+      const stillStored: boolean[] = [];
+      const removePlayer = vi.spyOn(game, 'removePlayer').mockImplementation((id) => {
+        stillStored.push(playerStore.hasPlayer(id));
+        return false;
+      });
 
-      expect(waiting.remove('nobody')).toBe(false);
+      waiting.eject(game, ids[0]);
+
+      expect(removePlayer).toHaveBeenCalledWith(ids[0]);
+      expect(stillStored).toEqual([false]);
+    });
+
+    it('does not tell the game about a waiting player', () => {
+      const { game, waiting } = setup('telepathy', ['Alice', 'Bob']);
+      game.startRound(0);
+      const carol = joinedId(waiting.join(game, { name: 'Carol' }));
+      const removePlayer = vi.spyOn(game, 'removePlayer');
+
+      waiting.eject(game, carol);
+
+      expect(removePlayer).not.toHaveBeenCalled();
+    });
+
+    it('reports an unknown player', () => {
+      const { game, waiting, onChange } = setup('telepathy', []);
+
+      expect(waiting.eject(game, 'nobody')).toEqual({ ok: false, error: 'player_not_found' });
       expect(onChange).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('who the admin may eject', () => {
+    it('refuses to eject a player mid-round unless they are holding the game up', async () => {
+      await withFakeTimers(() => {
+        const { game, waiting, playerStore, ids } = setup('mindmatch', ['Alice', 'Bob', 'Carol', 'Dave']);
+        game.startRound(30000);
+
+        expect(waiting.eject(game, ids[3])).toEqual({ ok: false, error: 'not_ejectable_now' });
+        expect(playerStore.hasPlayer(ids[3])).toBe(true);
+      });
+    });
+
+    it('ejects an inactive player mid-round', async () => {
+      await withFakeTimers(() => {
+        const { game, waiting, playerStore, ids, inactive } = setup('mindmatch', ['Alice', 'Bob', 'Carol', 'Dave']);
+        game.startRound(30000);
+        inactive.add(ids[3]);
+
+        expect(waiting.eject(game, ids[3])).toEqual({ ok: true });
+        expect(playerStore.hasPlayer(ids[3])).toBe(false);
+      });
+    });
+
+    it('ejects a waiting player mid-round', () => {
+      const { game, waiting } = setup('telepathy', ['Alice', 'Bob']);
+      game.startRound(0);
+      const carol = joinedId(waiting.join(game, { name: 'Carol' }));
+
+      expect(waiting.eject(game, carol)).toEqual({ ok: true });
+    });
+
+    it('refuses to eject a player between rounds unless they are offline', () => {
+      const { game, waiting, ids, offline } = setup('telepathy', ['Alice', 'Bob', 'Carol']);
+      game.startRound(0);
+      finishTelepathyLevel(game, ids);
+      expect(game.getLifecycleStage()).toBe('between-rounds');
+
+      expect(waiting.eject(game, ids[2])).toEqual({ ok: false, error: 'not_ejectable_now' });
+      offline.add(ids[2]);
+      expect(waiting.eject(game, ids[2])).toEqual({ ok: true });
+    });
+
+    it('ejects anyone once the game is complete', async () => {
+      await withFakeTimers(() => {
+        const { game, waiting, ids } = setup('mindmatch', ['Alice', 'Bob', 'Carol']);
+        game.updateSettings?.({ winningScore: 5 });
+        while (game.getLifecycleStage() !== 'complete') {
+          game.startRound(30000);
+          ids.forEach((id, i) => game.submitWord(id, i < 2 ? 'match' : 'other'));
+        }
+
+        expect(waiting.eject(game, ids[2])).toEqual({ ok: true });
+      });
+    });
+  });
+
+  describe('ejection notice', () => {
+    it('tells everyone who was ejected mid-round, until the stage changes', async () => {
+      await withFakeTimers(() => {
+        const { game, waiting, ids, inactive } = setup('mindmatch', ['Alice', 'Bob', 'Carol', 'Dave']);
+        game.startRound(30000);
+        game.submitWord(ids[0], 'apple');
+        inactive.add(ids[3]);
+
+        waiting.eject(game, ids[3]);
+        expect(waiting.ejection(game)).toEqual({ name: 'Dave', roundEnded: false });
+
+        game.submitWord(ids[1], 'apple');
+        game.submitWord(ids[2], 'zebra');
+        expect(game.getLifecycleStage()).toBe('between-rounds');
+        expect(waiting.ejection(game)).toBeNull();
+      });
+    });
+
+    it('does not say the round ended when the game carried on and the round simply finished', async () => {
+      await withFakeTimers(() => {
+        const { game, waiting, ids, inactive } = setup('mindmatch', ['Alice', 'Bob', 'Carol', 'Dave']);
+        game.startRound(30000);
+        game.submitWord(ids[0], 'apple');
+        game.submitWord(ids[1], 'apple');
+        game.submitWord(ids[2], 'zebra');
+        inactive.add(ids[3]);
+
+        waiting.eject(game, ids[3]);
+
+        expect(game.getLifecycleStage()).toBe('between-rounds');
+        expect(waiting.ejection(game)).toEqual({ name: 'Dave', roundEnded: false });
+      });
+    });
+
+    it('says when the ejection ended the round, and keeps saying so until the next round', async () => {
+      await withFakeTimers(() => {
+        const { game, waiting, ids, inactive } = setup('undercoveragent', ['Alice', 'Bob', 'Carol', 'Dave']);
+        game.startRound(30000);
+        inactive.add(ids[3]);
+
+        waiting.eject(game, ids[3]);
+        expect(waiting.ejection(game)).toEqual({ name: 'Dave', roundEnded: true });
+        expect(waiting.ejection(game)).toEqual({ name: 'Dave', roundEnded: true });
+
+        game.startRound(30000);
+        expect(waiting.ejection(game)).toBeNull();
+      });
+    });
+
+    it('gives no notice for ejections in the lobby or of waiting players', () => {
+      const { game, waiting, ids } = setup('telepathy', ['Alice', 'Bob', 'Carol']);
+      waiting.eject(game, ids[2]);
+      expect(waiting.ejection(game)).toBeNull();
+
+      game.startRound(0);
+      const dave = joinedId(waiting.join(game, { name: 'Dave' }));
+      waiting.eject(game, dave);
+      expect(waiting.ejection(game)).toBeNull();
+    });
+  });
+
+  describe.each(gameRegistry.getAllRegisteredIds())('ejecting from %s', (gameId) => {
+    it('leaves no trace of the player in the lobby', async () => {
+      await withFakeTimers(() => {
+        const { game, waiting, ids } = setup(gameId, ['Alice', 'Bob', 'Carol', 'Dave']);
+
+        waiting.eject(game, ids[3]);
+
+        expect(JSON.stringify(game.getState())).not.toContain(ids[3]);
+      });
+    });
+
+    it('starts the next round without them', async () => {
+      await withFakeTimers(() => {
+        const { game, waiting, ids } = setup(gameId, ['Alice', 'Bob', 'Carol', 'Dave']);
+
+        waiting.eject(game, ids[3]);
+        game.startRound(60_000);
+
+        expect(game.getLifecycleStage()).toBe('playing');
+        expect(JSON.stringify(game.getState())).not.toContain(ids[3]);
+      });
     });
   });
 });

@@ -1,5 +1,6 @@
-import type { PlayerInfo } from '@lancade/shared';
+import type { EjectionNotice, LifecycleStage, PlayerInfo } from '@lancade/shared';
 import { createPlayerId, type PlayerStore } from '../shared/stores/player-store.js';
+import type { Presence } from './presence.js';
 import type { BaseGame } from './types.js';
 
 /** A join request whose name has already been validated. */
@@ -13,6 +14,11 @@ export interface JoinRequest {
 export type JoinOutcome =
   | { ok: true; playerId: string; name: string; waiting: boolean }
   | { ok: false; error: string };
+
+/** The outcome of an ejection. */
+export type EjectOutcome =
+  | { ok: true }
+  | { ok: false; error: 'player_not_found' | 'not_ejectable_now' };
 
 /**
  * Who may join the current game, and who is waiting to. Someone who joins
@@ -40,11 +46,25 @@ export interface WaitingPlayers {
   admit(game: BaseGame): void;
 
   /**
-   * Remove a current or waiting player.
+   * Eject a current or waiting player. A waiting player can always be
+   * ejected. A current player can be ejected by anyone in the lobby or once
+   * the game is complete; while a round is being played, only if they are
+   * inactive; and between rounds, only if they are offline. A current player
+   * leaves the player store first, and then the game is told, so it sees
+   * only the players who remain.
+   * @param game The current game.
    * @param playerId Player identifier.
-   * @returns False if no such player exists.
+   * @returns Whether they were ejected, or why not.
    */
-  remove(playerId: string): boolean;
+  eject(game: BaseGame, playerId: string): EjectOutcome;
+
+  /**
+   * The last player ejected while the game was underway, until the game's
+   * lifecycle stage next changes.
+   * @param game The current game.
+   * @returns Who was ejected and whether it ended the round, or null.
+   */
+  ejection(game: BaseGame): EjectionNotice | null;
 
   /**
    * List the waiting players, sorted by name.
@@ -55,16 +75,18 @@ export interface WaitingPlayers {
 
 /**
  * Create the waiting list for a server session.
- * @param options The shared player store, and a callback for when the
- *   waiting list or the players change.
+ * @param options The shared player store, a callback for when the waiting
+ *   list or the players change, and who is inactive or offline.
  * @returns Waiting players module.
  */
 export function createWaitingPlayers(options: {
   playerStore: PlayerStore;
   onChange: () => void;
+  presence: Pick<Presence, 'isInactive' | 'isOffline'>;
 }): WaitingPlayers {
-  const { playerStore, onChange } = options;
+  const { playerStore, onChange, presence } = options;
   const waiting = new Map<string, string>();
+  let lastEjection: (EjectionNotice & { stage: LifecycleStage }) | null = null;
 
   function list(): PlayerInfo[] {
     return Array.from(waiting, ([id, name]) => ({ id, name })).sort((a, b) => a.name.localeCompare(b.name));
@@ -132,11 +154,40 @@ export function createWaitingPlayers(options: {
     }
   }
 
-  function remove(playerId: string): boolean {
-    if (!waiting.delete(playerId) && !playerStore.removePlayer(playerId)) return false;
-    onChange();
+  /**
+   * Whether a current player may be ejected at this stage of the game.
+   * @param stage The game's lifecycle stage.
+   * @param playerId Player identifier.
+   * @returns True if the admin may eject them now.
+   */
+  function mayEject(stage: LifecycleStage, playerId: string): boolean {
+    if (stage === 'playing') return presence.isInactive(playerId);
+    if (stage === 'between-rounds') return presence.isOffline(playerId);
     return true;
   }
 
-  return { join, admit, remove, list };
+  function eject(game: BaseGame, playerId: string): EjectOutcome {
+    if (waiting.delete(playerId)) {
+      onChange();
+      return { ok: true };
+    }
+    if (!playerStore.hasPlayer(playerId)) return { ok: false, error: 'player_not_found' };
+    const stage = game.getLifecycleStage();
+    if (!mayEject(stage, playerId)) return { ok: false, error: 'not_ejectable_now' };
+
+    const name = playerStore.getPlayerName(playerId);
+    playerStore.removePlayer(playerId);
+    const roundEnded = game.removePlayer(playerId);
+    const underway = stage === 'playing' || stage === 'between-rounds';
+    lastEjection = underway ? { name, roundEnded, stage: game.getLifecycleStage() } : null;
+    onChange();
+    return { ok: true };
+  }
+
+  function ejection(game: BaseGame): EjectionNotice | null {
+    if (lastEjection && lastEjection.stage !== game.getLifecycleStage()) lastEjection = null;
+    return lastEjection && { name: lastEjection.name, roundEnded: lastEjection.roundEnded };
+  }
+
+  return { join, admit, eject, ejection, list };
 }

@@ -13,6 +13,8 @@ function factory(options: GameFactoryOptions): BaseGame {
     getState: () => game.getState(),
     getLifecycleStage: () => game.getLifecycleStage(),
     joinPlayer: (payload) => game.joinPlayer(payload),
+    removePlayer: (playerId) => game.removePlayer(playerId),
+    getWaitingOn: () => game.getWaitingOn(),
     submitWord: (playerId, word) => game.submitWord(playerId, word),
     submitVotes: (playerId, votes) => game.submitVotes(playerId, votes),
     startRound: (durationMs) => game.startRound(durationMs),

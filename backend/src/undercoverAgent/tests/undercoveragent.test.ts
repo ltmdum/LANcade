@@ -1180,4 +1180,101 @@ describe('undercoverAgent', () => {
       );
     });
   });
+
+  describe('holding the game up', () => {
+    /**
+     * Eject a player the way the host does: player store first, then the game.
+     * @param setup The game and its store.
+     * @param playerId The player to eject.
+     */
+    function eject(setup: { game: ReturnType<typeof createGame>; store: ReturnType<typeof createPlayerStore> }, playerId: string) {
+      setup.store.removePlayer(playerId);
+      setup.game.removePlayer(playerId);
+    }
+
+    it('waits on nobody in the lobby', () => {
+      const { game } = setupFourPlayerGame();
+      expect(game.getWaitingOn()).toEqual([]);
+    });
+
+    it('waits on players who are not ready in the reveal', async () => {
+      await withFakeTimers(() => {
+        const { game, alice, bob, charlie, dave } = setupFourPlayerGame();
+        game.startRound(0);
+        revealAndReadyAll(game, [alice, bob]);
+
+        expect(game.getWaitingOn().sort()).toEqual([charlie, dave].sort());
+      });
+    });
+
+    it('waits on the player whose clue turn it is', async () => {
+      await withFakeTimers(() => {
+        const { game, alice, bob, charlie, dave } = setupFourPlayerGame();
+        game.startRound(0);
+        revealAndReadyAll(game, [alice, bob, charlie, dave]);
+
+        expect(game.getWaitingOn()).toEqual([game.getState().match.currentTurnPlayerId]);
+      });
+    });
+
+    it('waits on players who have not voted, then on the agent to guess', async () => {
+      await withFakeTimers(() => {
+        const { game, alice, bob, charlie, dave } = setupFourPlayerGame();
+        game.startRound(0);
+        revealAndReadyAll(game, [alice, bob, charlie, dave]);
+        submitAllInTurnOrder(game, (i) => `clue${i}`);
+        const agent = game.getState().match.undercoverPlayerId!;
+        const others = [alice, bob, charlie, dave].filter((id) => id !== agent);
+        game.submitVotes(others[0], { targetPlayerId: agent });
+
+        expect(game.getWaitingOn().sort()).toEqual([agent, others[1], others[2]].sort());
+
+        game.submitVotes(others[1], { targetPlayerId: agent });
+        game.submitVotes(others[2], { targetPlayerId: agent });
+        game.submitVotes(agent, { targetPlayerId: others[0] });
+
+        expect(game.getState().match.state).toBe('guessing');
+        expect(game.getWaitingOn()).toEqual([agent]);
+      });
+    });
+
+    it('ends the round with no points when the player whose turn it is is ejected', async () => {
+      await withFakeTimers(() => {
+        const setup = setupFourPlayerGame();
+        const { game, alice, bob, charlie, dave } = setup;
+        game.startRound(0);
+        revealAndReadyAll(game, [alice, bob, charlie, dave]);
+        const stuck = game.getState().match.currentTurnPlayerId!;
+
+        eject(setup, stuck);
+
+        const state = game.getState();
+        expect(game.getLifecycleStage()).toBe('between-rounds');
+        expect(state.match.finishReason).toBe('player_ejected');
+        expect(Object.values(state.match.roundPoints).every((points) => points === 0)).toBe(true);
+        expect(game.getWaitingOn()).toEqual([]);
+        expect(Object.keys(state.match.scores)).not.toContain(stuck);
+      });
+    });
+
+    it('ends the round when the agent is ejected while guessing, and the next round goes ahead without them', async () => {
+      await withFakeTimers(() => {
+        const setup = setupFourPlayerGame();
+        const { game, alice, bob, charlie, dave } = setup;
+        game.startRound(0);
+        revealAndReadyAll(game, [alice, bob, charlie, dave]);
+        submitAllInTurnOrder(game, (i) => `clue${i}`);
+        const agent = game.getState().match.undercoverPlayerId!;
+        voteAllFor(game, agent);
+        expect(game.getState().match.state).toBe('guessing');
+
+        eject(setup, agent);
+
+        expect(game.getLifecycleStage()).toBe('between-rounds');
+        expect(game.startRound(0).ok).toBe(true);
+        expect(game.getState().match.participants).not.toContain(agent);
+      });
+    });
+  });
 });
+

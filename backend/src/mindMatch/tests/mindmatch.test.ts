@@ -1515,4 +1515,107 @@ describe('mindmatch', () => {
       });
     });
   });
+
+  describe('holding the game up', () => {
+    /**
+     * Start a round with Alice, Bob, Carol and Dave.
+     * @returns The game, its store, the player ids and the round id.
+     */
+    function startFourPlayerRound() {
+      const store = createPlayerStore();
+      const [alice, bob, carol, dave] = ['Alice', 'Bob', 'Carol', 'Dave'].map((name) => store.joinPlayer({ name }).playerId!);
+      const game = createGame({ playerStore: store });
+      game.startRound(30000);
+      const eject = (playerId: string) => {
+        store.removePlayer(playerId);
+        game.removePlayer(playerId);
+      };
+      return { game, eject, alice, bob, carol, dave, roundId: game.getState().round.id };
+    }
+
+    it('waits on players who have not submitted', async () => {
+      await withFakeTimers(() => {
+        const { game, alice, bob, carol, dave } = startFourPlayerRound();
+        game.submitWord(alice, 'apple');
+        game.submitWord(bob, 'apple');
+
+        expect(game.getWaitingOn().sort()).toEqual([carol, dave].sort());
+      });
+    });
+
+    it('carries on without an ejected player who had not submitted, who scores nothing', async () => {
+      await withFakeTimers(() => {
+        const { game, eject, alice, bob, carol, dave } = startFourPlayerRound();
+        game.submitWord(alice, 'apple');
+        game.submitWord(bob, 'apple');
+        game.submitWord(carol, 'zebra');
+
+        eject(dave);
+
+        const state = game.getState();
+        expect(state.round.state).toBe('results');
+        expect(state.scores[alice]).toBe(3);
+        expect(state.scores[dave]).toBeUndefined();
+      });
+    });
+
+    it('waits on players who still have to act on a claim', async () => {
+      await withFakeTimers(() => {
+        const { game, alice, bob, carol, dave, roundId } = startFourPlayerRound();
+        game.submitWord(alice, 'apple');
+        game.submitWord(dave, 'apple');
+        game.submitWord(bob, 'apples');
+        game.submitWord(carol, 'zebra');
+        expect(game.getState().round.state).toBe('claiming');
+        expect(game.getWaitingOn().sort()).toEqual([alice, bob, dave].sort());
+
+        game.finishRound(alice, roundId);
+        game.finishRound(bob, roundId);
+
+        expect(game.getWaitingOn()).toEqual([dave]);
+      });
+    });
+
+    it("still counts an ejected player's word for the others", async () => {
+      await withFakeTimers(() => {
+        const { game, eject, alice, bob, carol, dave, roundId } = startFourPlayerRound();
+        game.submitWord(alice, 'apple');
+        game.submitWord(dave, 'apple');
+        game.submitWord(bob, 'apples');
+        game.submitWord(carol, 'zebra');
+        game.finishRound(alice, roundId);
+        game.finishRound(bob, roundId);
+
+        eject(dave);
+
+        const state = game.getState();
+        expect(state.round.state).toBe('results');
+        expect(state.scores[alice]).toBe(3);
+        expect(state.scores[dave]).toBeUndefined();
+        const apple = state.round.result!.groups.find((group) => group.word === 'apple');
+        expect(apple?.playerNames).toEqual(['Alice', 'Dave']);
+      });
+    });
+
+    it('waits on players who have not voted on a claim, and settles it without an ejected one', async () => {
+      await withFakeTimers(() => {
+        const { game, eject, alice, bob, carol, dave, roundId } = startFourPlayerRound();
+        game.submitWord(alice, 'apple');
+        game.submitWord(bob, 'apples');
+        game.submitWord(carol, 'zebra');
+        game.submitWord(dave, 'mango');
+        game.submitWord(bob, 'apple');
+        game.finishRound(alice, roundId);
+        expect(game.getState().round.state).toBe('voting');
+        expect(game.getWaitingOn().sort()).toEqual([carol, dave].sort());
+
+        game.submitVotes(carol, { decision: 'accept' });
+        eject(dave);
+
+        expect(game.getState().round.state).toBe('voting_results');
+        expect(game.getWaitingOn()).toEqual([]);
+      });
+    });
+  });
 });
+

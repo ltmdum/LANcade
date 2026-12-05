@@ -41,6 +41,8 @@ export function createPlayerId(): string {
  */
 export function createPlayerStore(): PlayerStore {
   const players = new Map<string, Player>();
+  /** Names of removed players, so a round's results can still name them. */
+  const removedNames = new Map<string, string>();
 
   /**
    * List players sorted by name for display.
@@ -53,13 +55,12 @@ export function createPlayerStore(): PlayerStore {
   }
 
   /**
-   * Get a player's name or a fallback string.
+   * Get a player's name, or a removed player's last name, or a fallback.
    * @param playerId Player identifier.
    * @returns Player name or "Unknown".
    */
   function getPlayerName(playerId: string): string {
-    const player = players.get(playerId);
-    return player ? player.name : 'Unknown';
+    return players.get(playerId)?.name ?? removedNames.get(playerId) ?? 'Unknown';
   }
 
   /**
@@ -80,11 +81,14 @@ export function createPlayerStore(): PlayerStore {
   }
 
   /**
-   * Remove a player from the store.
+   * Remove a player from the store, remembering their name.
    * @param playerId Player identifier.
    * @returns True if a player was removed.
    */
   function removePlayer(playerId: string): boolean {
+    const player = players.get(playerId);
+    if (!player) return false;
+    removedNames.set(playerId, player.name);
     return players.delete(playerId);
   }
 

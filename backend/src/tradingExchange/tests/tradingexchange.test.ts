@@ -545,4 +545,35 @@ describe('tradingexchange', () => {
       });
     });
   });
+
+  describe('holding the game up', () => {
+    it('waits on players who have not submitted auction orders', async () => {
+      await withFakeTimers(() => {
+        const { game, ids } = setupGame(['Alice', 'Bob', 'Carol']);
+        expect(game.getWaitingOn()).toEqual([]);
+        game.startRound(30000);
+        submitOrders(game, ids[0], 10, 20);
+
+        expect(game.getWaitingOn().sort()).toEqual([ids[1], ids[2]].sort());
+      });
+    });
+
+    it('starts trading without an ejected player who had not submitted', async () => {
+      await withFakeTimers(() => {
+        const { game, store, ids } = setupGame(['Alice', 'Bob', 'Carol']);
+        game.startRound(30000);
+        submitOrders(game, ids[0], 10, 20);
+        submitOrders(game, ids[1], 12, 22);
+
+        store.removePlayer(ids[2]);
+        game.removePlayer(ids[2]);
+
+        const state = getExchangeState(game);
+        expect(state.exchange.state).toBe('trading');
+        expect(state.exchange.participants).not.toContain(ids[2]);
+        expect(game.getWaitingOn()).toEqual([]);
+      });
+    });
+  });
 });
+

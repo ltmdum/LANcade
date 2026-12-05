@@ -46,6 +46,12 @@ describe('JoinPanel component', () => {
     expect(screen.getByRole('button', { name: /join game/i })).toBeInTheDocument();
   });
 
+  it('uses a custom button label when provided', () => {
+    render(<JoinPanel {...defaultProps} submitLabel="Save" />);
+
+    expect(screen.getByRole('button', { name: 'Save' })).toBeInTheDocument();
+  });
+
   it('uses custom title when provided', () => {
     render(<JoinPanel {...defaultProps} title="Join the Round" />);
 

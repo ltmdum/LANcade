@@ -61,6 +61,10 @@ export interface AlphabetRaceGame {
   submitWord(playerId: string, wordInput: string): SubmitWordResult;
   submitVotes(playerId: string, payload: unknown): SubmitVotesResult;
   handleAction(playerId: string, action: unknown): HandleActionResult;
+  /** The players the game can't move on without right now. */
+  getWaitingOn(): string[];
+  /** Take an ejected player out of the game. */
+  removePlayer(playerId: string): boolean;
   joinPlayer(payload: { name?: string; playerId?: string }): { ok: boolean; playerId?: string; name?: string; error?: string };
   selectCategory(category: string): { ok: boolean; category?: string; reason?: string };
   selectRandomCategory(): { ok: boolean; category?: string; reason?: string };
@@ -498,6 +502,26 @@ export function createGame(options: AlphabetRaceGameOptions = {}): AlphabetRaceG
   }
 
   /**
+   * Alphabet Race never waits on anyone: votes time out and the admin can
+   * skip a letter.
+   * @returns No players.
+   */
+  function getWaitingOn(): string[] {
+    return [];
+  }
+
+  /**
+   * Take an ejected player out of the game. Nothing to drop: each race starts
+   * from the players who remain, and nobody is ejected mid-race because the
+   * game never waits on anyone.
+   * @param _playerId The ejected player's identifier.
+   * @returns False: the round never ends early.
+   */
+  function removePlayer(_playerId: string): boolean {
+    return false;
+  }
+
+  /**
    * Join a player and broadcast updated state.
    * @param payload Player join payload.
    * @returns Result payload from the player store.
@@ -630,6 +654,8 @@ export function createGame(options: AlphabetRaceGameOptions = {}): AlphabetRaceG
     submitVotes,
     handleAction,
     joinPlayer,
+    removePlayer,
+    getWaitingOn,
     selectCategory: categoryManager.selectCategory,
     selectRandomCategory: categoryManager.selectRandomCategory,
     addCategory: categoryManager.addCategory,

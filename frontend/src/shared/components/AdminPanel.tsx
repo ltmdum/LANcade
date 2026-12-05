@@ -11,8 +11,22 @@ interface AdminPanelProps {
   setIsPlaying: (next: boolean) => void;
   /** Current player ID, if the admin has joined. */
   playerId: string;
+  /** The name the admin is playing as, once they have joined. */
+  playingAs?: string;
   /** Clear the local player identity (e.g. after self-eject). */
   clearPlayerIdentity: () => void;
+}
+
+/**
+ * What the Play toggle currently means for the admin.
+ * @param isPlaying Whether Play is on.
+ * @param playingAs The name the admin is playing as, once they have joined.
+ * @returns Status line under the toggle.
+ */
+function playStatus(isPlaying: boolean, playingAs: string | undefined): string {
+  if (!isPlaying) return 'You will spectate. Toggle on to play the next game.';
+  if (playingAs) return `You're playing as ${playingAs}.`;
+  return 'You will join as a player. Enter your name below.';
 }
 
 /**
@@ -27,6 +41,7 @@ export function AdminPanel({
   isPlaying,
   setIsPlaying,
   playerId,
+  playingAs,
   clearPlayerIdentity,
 }: AdminPanelProps) {
   /**
@@ -63,9 +78,7 @@ export function AdminPanel({
         </span>
       </label>
       <p className="admin-panel-status">
-        {isPlaying
-          ? 'You will join as a player. Enter your name below.'
-          : 'You will spectate. Toggle on to play the next game.'}
+        {playStatus(isPlaying, playingAs)}
       </p>
     </Panel>
   );

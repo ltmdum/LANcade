@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { createGame } from '../telepathy.js';
+import { createPlayerStore } from '../../shared/stores/player-store.js';
 import type { TelepathyState } from '@lancade/shared';
 
 function createDefaultGame() {
@@ -121,6 +122,23 @@ describe('Telepathy', () => {
   });
 
   describe('round loss', () => {
+    it('still names both players after one of them is ejected between levels', () => {
+      const store = createPlayerStore();
+      const game = createGame({ playerStore: store });
+      const alice = game.joinPlayer({ name: 'Alice' }).playerId!;
+      const bob = game.joinPlayer({ name: 'Bob' }).playerId!;
+      game.startRound(0);
+      game.hands = { [alice]: [5], [bob]: [3] };
+      game.handleAction(alice, { type: 'place' });
+
+      store.removePlayer(bob);
+      game.removePlayer(bob);
+
+      const details = getState(game).telepathy.lossDetails!;
+      expect(details.placedByName).toBe('Alice');
+      expect(details.blockedByName).toBe('Bob');
+    });
+
     it('detects when a placed card is higher than another player unplayed card', () => {
       const game = createGame({});
       game.joinPlayer({ name: 'Alice' });

@@ -484,8 +484,12 @@ export interface TradingExchangeState {
 // Telepathy types
 export interface TelepathyLossDetails {
   placedByPlayerId: string;
+  /** Name of the player who placed the card, even if they have since been ejected. */
+  placedByName: string;
   placedCard: number;
   blockedByPlayerId: string;
+  /** Name of the player holding the lower card, even if they have since been ejected. */
+  blockedByName: string;
   blockedCard: number;
   round: number;
 }
@@ -527,7 +531,32 @@ export type ServerState = GameState & {
   lifecycleStage: LifecycleStage;
   /** Players who joined mid-round and join the game when the round ends. */
   waitingPlayers: PlayerInfo[];
+  /** Players holding the game up: it has been waiting on them for a while. */
+  inactivePlayerIds: string[];
+  /** Players and waiting players whose device has gone quiet for a while. */
+  offlinePlayerIds: string[];
+  /** The last player ejected while the game was underway, until the stage next changes. */
+  ejection: EjectionNotice | null;
+  /** Whether players may take over as admin, and any request waiting for the admin. */
+  takeover: AdminTakeoverState;
 };
+
+/** Players taking over as admin when the admin may be offline. */
+export interface AdminTakeoverState {
+  /** Whether a current player may ask to take over now. */
+  available: boolean;
+  /** Whether no admin has connected yet, so whoever asks becomes admin straight away. */
+  noAdminYet: boolean;
+  /** The first request, waiting for the admin's answer until endsAt. */
+  request: { playerId: string; name: string; endsAt: number } | null;
+}
+
+/** Who was ejected while the game was underway, for everyone to see. */
+export interface EjectionNotice {
+  name: string;
+  /** Whether ejecting them ended the round. */
+  roundEnded: boolean;
+}
 
 // API response types
 export interface ApiResult {

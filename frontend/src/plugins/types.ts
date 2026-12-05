@@ -60,6 +60,11 @@ export interface GamePluginConfig {
   /** Whether this game participates in the session olympics medal system */
   olympics?: boolean;
   /**
+   * Whether ejecting a player mid-round ends the round, so the admin is
+   * warned before they eject. Games that carry on without them leave it out.
+   */
+  ejectingEndsRound?: boolean;
+  /**
    * Play the pre-round countdown locally when a new round starts from the
    * Between rounds stage. For games whose later rounds start without the
    * admin Start button (and so without the server's countdown).

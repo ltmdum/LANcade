@@ -193,6 +193,8 @@ export function createGame(options: YourGameOptions) {
     getState: () => ({ /* game state */ }),
     getLifecycleStage: () => 'lobby',
     joinPlayer: (payload) => ({ ok: true, playerId: '...', name: '...' }),
+    removePlayer: (playerId) => false,
+    getWaitingOn: () => [],
     submitWord: (playerId, word) => ({ ok: true }),
     submitVotes: (playerId, votes) => ({ ok: true }),
     startRound: (durationMs) => ({ ok: true }),
@@ -235,6 +237,22 @@ Add a test that drives a real game through its phases and checks the stage at ea
 #### Joining
 
 Your game never has to handle a player arriving mid-round. Someone who joins while the game is `playing` becomes a waiting player: the server holds them back and calls your `joinPlayer` once the stage leaves `playing` (between rounds, once complete, or after End Game). The `playerId` passed to `joinPlayer` is either a current player's ID (they're changing their name) or the ID the server has assigned a new player; pass it on to the player store unchanged. Anything your game sets up per round (hands, turn order, roles) can treat the player list as fixed until the stage leaves `playing`.
+
+#### Waiting on players
+
+Every game must implement `getWaitingOn()`. It returns the players your game can't move on without right now: those who still have to act before the current step can end, such as the player whose turn it is, or those who haven't voted. Leave out anyone a timer will move past, and anyone whose waiting is part of play (Telepathy's card holders). Return an empty list in the lobby, between rounds and once complete.
+
+The server marks a player **inactive** once your game has waited on them for 15 seconds (see `GLOSSARY.md`), and shows them to the admin in an Inactive panel. Only then can the admin eject them during a round, so a game that waits on nobody never has a player ejected mid-round.
+
+#### Ejecting
+
+Every game must implement `removePlayer(playerId)`. When the admin ejects a player, the server removes them from the player store first and then calls `removePlayer`, so your game already sees only the players who remain. The player store still knows their name, so results can name them. Drop every trace of them that would otherwise show as "Unknown", such as their score. The server broadcasts the new state afterwards, so `removePlayer` doesn't need to.
+
+The admin can eject anyone in the lobby or once the game is complete. During a round they can only eject an inactive player, and between rounds only an offline one. When `removePlayer` is called during a round, carry on without the player and re-check whatever was waiting on them (Mind Match counts a word they already submitted for the others, but gives them no points). If your game can't carry on, end the round with no points and go between rounds, as the two Undercover Agent games do, and set `ejectingEndsRound: true` in the frontend config so the admin is warned first. `removePlayer` returns `true` only when it ended the round early like this, so everyone is told "Dave was ejected, so the round ended."; return `false` otherwise, even if the round then finishes because nobody else is left to wait on.
+
+Only current players and the admin can act in a game: the server refuses submissions, votes and actions from anyone else, including waiting players and ejected players, before they reach your game.
+
+A test in `backend/src/plugins/tests/waiting-players.test.ts` ejects a player from every registered game in the lobby and checks that no trace of them is left, and that the next round starts without them. Add tests of your own for `getWaitingOn()` in each phase and for ejecting a player your game is waiting on.
 
 ### 2. Create the Backend Plugin
 
@@ -323,6 +341,7 @@ export const plugin: GamePlugin = {
 
 The `config` object supports these optional fields:
 - `olympics` (`boolean`) — set `true` for games that participate in the session-wide medal tally
+- `ejectingEndsRound` (`boolean`) — set `true` if ejecting a player mid-round ends the round, so the admin's confirmation warns "Ejecting Dave will end the round."
 - `sharesWordPool` (`boolean`) — set `true` if the game contributes to / reads from the shared word pool
 - `gameSettings` — declarative admin controls rendered as a settings panel; handled on the backend via `updateSettings()`
 - `minPlayers` — minimum players required to start (defaults to 1)
@@ -398,6 +417,8 @@ Implement `getOlympicsResult()` on the game engine. It must return `{ podium: st
 - `podium` — array of up to 3 groups: `[[1st place names], [2nd place names], [3rd place names]]`. Tied players share a group.
 - `playerCount` — total number of players who participated (including those with 0 score).
 - Return `null` if the game has not finished or does not support olympics.
+
+The host adds the podium's medals to the tally once each time the game's lifecycle stage becomes `complete`. Ejecting or renaming a player on the results screen can change the podium, but never awards medals again or takes them back.
 
 Use `buildPodiumFromScores(scores)` from `shared/src/olympics.ts` to build a podium from a `Record<string, number>` of player scores. This function includes all players regardless of score (no score filtering).
 

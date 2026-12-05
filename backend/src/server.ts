@@ -6,19 +6,25 @@ import os from 'os';
 import path from 'path';
 import crypto from 'crypto';
 import { fileURLToPath } from 'url';
-import { gameRegistry, initializeGames, canSwitchGames, createWaitingPlayers, BaseGame } from './plugins/index.js';
+import {
+  gameRegistry, initializeGames, canSwitchGames, createWaitingPlayers, createMedalRecorder, createPresence,
+  createAdminRole, MEDAL_TALLY_KEY, BaseGame,
+} from './plugins/index.js';
 import { createPlayerStore, PlayerStore } from './shared/stores/player-store.js';
 import { createSessionStore } from './shared/stores/session-store.js';
-import { awardMedals, mergeMedalTallies, type MedalTally, type PlayerInfo } from '@lancade/shared';
+import type { AdminTakeoverState, EjectionNotice, MedalTally, PlayerInfo } from '@lancade/shared';
 import { START_COUNTDOWN_TAIL_MS, type LifecycleStage, type StartPending } from '@lancade/shared';
 import { createRateLimiter } from './shared/utils/rate-limiter.js';
 import { resolveBindAddress } from './shared/utils/resolve-bind-addresses.js';
 import { isPrivateIp } from './shared/utils/private-ip.js';
 import { ROOT_STATIC_FILES } from './shared/utils/root-static-files.js';
-import { validatePlayerName, validateWord, validateCategory } from './shared/utils/input-validation.js';
+import { validatePlayerName, validateCategory } from './shared/utils/input-validation.js';
 import { createConnectionTracker } from './shared/utils/connection-tracker.js';
 import { securityHeaders } from './shared/utils/security-headers.js';
 import { registerWordReuseRoutes } from './shared/routes/word-reuse.js';
+import { registerRoundRoutes } from './plugins/round-routes.js';
+import { registerHeartbeatRoute } from './plugins/heartbeat-route.js';
+import { registerTakeoverRoutes } from './plugins/takeover-routes.js';
 import { classifyAccessKey, AccessLevel } from './shared/utils/access-key.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -51,8 +57,12 @@ function randomKey(length = KEY_LENGTH): string {
   return value;
 }
 
-const ADMIN_KEY = randomKey(KEY_LENGTH);
 const PLAYER_KEY = randomKey(KEY_LENGTH);
+const adminRole = createAdminRole({
+  newKey: () => randomKey(KEY_LENGTH),
+  firstPlayerAdmin: process.env.FIRST_PLAYER_ADMIN === 'true',
+  onHandover: endAdminConnection,
+});
 
 let selectedGameId = gameRegistry.getDefaultGameId() || '';
 let gameInstance: BaseGame | null = null;
@@ -62,7 +72,9 @@ const sseTracker = createConnectionTracker();
 const authRateLimiter = createRateLimiter(10, 60_000);
 const sharedPlayerStore = createPlayerStore();
 const sharedSessionStore = createSessionStore();
-const waitingPlayers = createWaitingPlayers({ playerStore: sharedPlayerStore, onChange: broadcastState });
+const presence = createPresence();
+const waitingPlayers = createWaitingPlayers({ playerStore: sharedPlayerStore, onChange: broadcastState, presence });
+const medalRecorder = createMedalRecorder(sharedSessionStore);
 
 let pendingStart: StartPending | null = null;
 let pendingStartTimer: ReturnType<typeof setTimeout> | null = null;
@@ -230,14 +242,68 @@ function warnIfUntrustedNetwork(): void {
  * @returns Access level the key grants, or null when missing or unknown.
  */
 function classifyRequest(req: Request): AccessLevel | null {
+  return classifyAccessKey(requestKey(req), adminRole.key(), PLAYER_KEY);
+}
+
+/**
+ * The access key carried on a request (query string first, body second).
+ * @param req Express request.
+ * @returns The key, or null when there is none.
+ */
+function requestKey(req: Request): string | null {
   const fromQuery = req.query.key;
-  const candidate =
-    typeof fromQuery === 'string'
-      ? fromQuery
-      : (req.body && typeof (req.body as { key?: unknown }).key === 'string'
-          ? (req.body as { key: string }).key
-          : null);
-  return classifyAccessKey(candidate, ADMIN_KEY, PLAYER_KEY);
+  if (typeof fromQuery === 'string') return fromQuery;
+  const fromBody = (req.body as { key?: unknown } | undefined)?.key;
+  return typeof fromBody === 'string' ? fromBody : null;
+}
+
+/**
+ * The page a request comes from, which each page names when it loads, so
+ * the admin's own page can always reconnect.
+ * @param req Express request.
+ * @returns Page id, or empty when the request doesn't say.
+ */
+function requestPage(req: Request): string {
+  return typeof req.query.page === 'string' ? req.query.page : '';
+}
+
+/**
+ * Where to send someone using an admin link that was retired when another
+ * player took over as admin.
+ * @returns The player link, saying who the admin is now.
+ */
+function playerUrlAfterHandover(): string {
+  return `/p/${PLAYER_KEY}?newAdmin=${encodeURIComponent(adminRole.lastHandover() ?? '')}`;
+}
+
+/**
+ * Answer a request that uses a retired admin key by pointing it at the
+ * player link, rather than treating it as a failed access attempt.
+ * @param req Express request.
+ * @param res Express response.
+ * @returns True if the key was retired and the response was sent.
+ */
+function rejectIfHandedOver(req: Request, res: Response): boolean {
+  const key = requestKey(req);
+  if (!key || !adminRole.isRetired(key)) return false;
+  res.status(410).json({ error: 'admin_handed_over', playerUrl: playerUrlAfterHandover() });
+  return true;
+}
+
+/**
+ * Tell the admin's page, if it is still open, that another player has taken
+ * over, then close its live connection so the admin slot is free.
+ */
+function endAdminConnection(): void {
+  const client = currentAdminClient;
+  if (!client) return;
+  try {
+    client.write(`event: handover\ndata: ${JSON.stringify({ playerUrl: playerUrlAfterHandover() })}\n\n`);
+    client.end();
+  } catch {
+    // The connection is already gone.
+  }
+  removeSseClient(client);
 }
 
 interface PublicState {
@@ -250,6 +316,10 @@ interface PublicState {
   pendingStart: StartPending | null;
   lifecycleStage: LifecycleStage;
   waitingPlayers: PlayerInfo[];
+  inactivePlayerIds: string[];
+  offlinePlayerIds: string[];
+  ejection: EjectionNotice | null;
+  takeover: AdminTakeoverState;
 }
 
 /**
@@ -269,37 +339,63 @@ function buildPublicState(): PublicState {
       name: currentGame?.name || 'Unknown',
     },
     games: gameRegistry.listEnabledGames(),
-    olympics: sharedSessionStore.get<MedalTally>('olympics:tally') || undefined,
+    olympics: sharedSessionStore.get<MedalTally>(MEDAL_TALLY_KEY) || undefined,
     pendingStart,
     lifecycleStage: gameInstance ? gameInstance.getLifecycleStage() : 'lobby',
     waitingPlayers: waitingPlayers.list(),
+    inactivePlayerIds: presence.inactive(),
+    offlinePlayerIds: presence.offline(),
+    ejection: gameInstance ? waitingPlayers.ejection(gameInstance) : null,
+    takeover: adminRole.state(gameNeedsAdmin()),
   };
 }
 
-let lastRecordedOlympics = '';
+/**
+ * Whether the game is at a point only the admin can move on from: outside a
+ * round, or during one that someone is holding up.
+ * @returns True if the game needs an admin now.
+ */
+function gameNeedsAdmin(): boolean {
+  const stage = gameInstance ? gameInstance.getLifecycleStage() : 'lobby';
+  return stage !== 'playing' || presence.inactive().length > 0;
+}
 
 /**
- * Record olympics result from the current game if new.
+ * Everyone in the session: players and waiting players.
+ * @returns Player identifiers.
  */
-function recordOlympicsResult(): void {
-  if (!gameInstance || !gameInstance.getOlympicsResult) return;
-  const result = gameInstance.getOlympicsResult();
-  if (!result) return;
-  const key = `${selectedGameId}:${JSON.stringify(result.podium)}`;
-  if (key === lastRecordedOlympics) return;
-  lastRecordedOlympics = key;
-  const newMedals = awardMedals(result.podium, result.playerCount);
-  const existing = sharedSessionStore.get<MedalTally>('olympics:tally') || {};
-  const merged = mergeMedalTallies(existing, newMedals);
-  sharedSessionStore.set('olympics:tally', merged);
+function sessionPlayerIds(): string[] {
+  return [...sharedPlayerStore.getPlayerIds(), ...waitingPlayers.list().map((player) => player.id)];
 }
+
+/**
+ * Bring the inactive and offline players up to date.
+ * @returns True if anyone became, or stopped being, inactive or offline.
+ */
+function trackPresence(): boolean {
+  return gameInstance ? presence.track(gameInstance, sessionPlayerIds()) : false;
+}
+
+let lastTakeover = '';
+
+// Mark players inactive or offline, offer and grant take-overs on time,
+// broadcasting only when something changed.
+setInterval(() => {
+  const presenceChanged = trackPresence();
+  const handedOver = adminRole.tick();
+  const takeover = JSON.stringify(adminRole.state(gameNeedsAdmin()));
+  if (presenceChanged || handedOver || takeover !== lastTakeover) broadcastState();
+}, 1000).unref();
 
 /**
  * Broadcast the latest state to all SSE clients.
  */
 function broadcastState(): void {
-  recordOlympicsResult();
-  const payload = JSON.stringify(buildPublicState());
+  if (gameInstance) medalRecorder.record(gameInstance);
+  trackPresence();
+  const state = buildPublicState();
+  lastTakeover = JSON.stringify(state.takeover);
+  const payload = JSON.stringify(state);
   for (const client of sseClients) {
     try {
       client.write(`event: state\ndata: ${payload}\n\n`);
@@ -327,8 +423,9 @@ function removeSseClient(client: Response): void {
   const ip = (client as Response & { sseIp?: string }).sseIp || 'unknown';
   sseClients.delete(client);
   sseTracker.remove(ip);
-  if ((client as Response & { isAdmin?: boolean }).isAdmin) {
+  if ((client as Response & { isAdmin?: boolean }).isAdmin && currentAdminClient === client) {
     currentAdminClient = null;
+    adminRole.disconnect((client as Response & { adminPage?: string }).adminPage ?? '');
   }
 }
 
@@ -405,6 +502,7 @@ function rejectIfUnauthorized(
   required: AccessLevel,
 ): boolean {
   if (isRateLimited(req, res)) return true;
+  if (rejectIfHandedOver(req, res)) return true;
   const level = classifyRequest(req);
   if (!level || (required === 'admin' && level !== 'admin')) {
     recordAuthFailure(req);
@@ -422,7 +520,7 @@ app.get('/health', (req: Request, res: Response) => {
 // API routes
 app.get('/api/state', (req: Request, res: Response) => {
   if (rejectIfUnauthorized(req, res, 'player')) return;
-  if (currentAdminClient && classifyRequest(req) === 'admin') {
+  if (classifyRequest(req) === 'admin' && !adminRole.canConnect(requestPage(req))) {
     res.status(409).json({ error: 'admin_already_connected', message: 'Only one admin can connect at a time.' });
     return;
   }
@@ -439,6 +537,7 @@ app.get('/api/games', (req: Request, res: Response) => {
 
 app.get('/api/events', (req: Request, res: Response) => {
   if (isRateLimited(req, res)) return;
+  if (rejectIfHandedOver(req, res)) return;
   const accessLevel = classifyRequest(req);
   if (!accessLevel) {
     recordAuthFailure(req);
@@ -446,7 +545,8 @@ app.get('/api/events', (req: Request, res: Response) => {
     return;
   }
 
-  if (accessLevel === 'admin' && currentAdminClient) {
+  const page = requestPage(req);
+  if (accessLevel === 'admin' && !adminRole.canConnect(page)) {
     res.status(409).json({ error: 'admin_already_connected', message: 'Only one admin can connect at a time. The current admin must disconnect first.' });
     return;
   }
@@ -467,8 +567,15 @@ app.get('/api/events', (req: Request, res: Response) => {
 
   (res as Response & { sseIp?: string }).sseIp = clientIp;
   if (accessLevel === 'admin') {
-    (res as Response & { isAdmin?: boolean }).isAdmin = true;
+    // The admin's own page reconnecting, or another once the admin went quiet: drop the stale connection.
+    if (currentAdminClient) {
+      currentAdminClient.end();
+      removeSseClient(currentAdminClient);
+    }
+    (res as Response & { isAdmin?: boolean; adminPage?: string }).isAdmin = true;
+    (res as Response & { adminPage?: string }).adminPage = page;
     currentAdminClient = res;
+    adminRole.connect(page);
   }
   sseClients.add(res);
   sseTracker.add(clientIp);
@@ -522,100 +629,26 @@ app.post('/api/players/join', (req: Request, res: Response) => {
   res.json({ playerId: result.playerId, name: result.name, waiting: result.waiting });
 });
 
-app.post('/api/round/submit', (req: Request, res: Response) => {
-  if (rejectIfUnauthorized(req, res, 'player')) return;
-  const payload = req.body;
-
-  const game = getGameInstance(res);
-  if (!game) return;
-
-  const wordCheck = validateWord(payload.word ?? '');
-  if (!wordCheck.ok) {
-    res.status(400).json({ error: wordCheck.reason });
-    return;
-  }
-
-  const result = game.submitWord(
-    payload.playerId,
-    wordCheck.value,
-    payload.category
-  );
-  if (!result.ok) {
-    res.status(400).json(result);
-    return;
-  }
-
-  res.json({ ...result, accepted: true });
+registerHeartbeatRoute(app, {
+  presence,
+  adminRole,
+  rejectUnlessPlayer: (req, res) => rejectIfUnauthorized(req, res, 'player'),
+  isAdmin: (req) => classifyRequest(req) === 'admin',
 });
 
-app.post('/api/round/finish', (req: Request, res: Response) => {
-  if (rejectIfUnauthorized(req, res, 'player')) return;
-  const payload = req.body;
-
-  const game = getGameInstance(res);
-  if (!game) return;
-
-  const roundId = parseInt(payload.roundId, 10);
-  if (!Number.isFinite(roundId)) {
-    res.status(400).json({ error: 'invalid_round' });
-    return;
-  }
-
-  if (typeof game.finishRound !== 'function') {
-    res.status(400).json({ error: 'not_supported' });
-    return;
-  }
-
-  const result = game.finishRound(payload.playerId, roundId);
-  if (!result.ok) {
-    res.status(400).json(result);
-    return;
-  }
-
-  res.json({ ok: true });
+registerTakeoverRoutes(app, {
+  adminRole,
+  playerStore: sharedPlayerStore,
+  onChange: broadcastState,
+  rejectUnlessPlayer: (req, res) => rejectIfUnauthorized(req, res, 'player'),
+  rejectUnlessAdmin: (req, res) => rejectIfUnauthorized(req, res, 'admin'),
 });
 
-app.post('/api/round/votes', (req: Request, res: Response) => {
-  if (rejectIfUnauthorized(req, res, 'player')) return;
-  const payload = req.body;
-
-  const game = getGameInstance(res);
-  if (!game) return;
-
-  let votePayload: unknown = payload;
-  if (Object.prototype.hasOwnProperty.call(payload, 'downvotedWordIds')) {
-    votePayload = payload.downvotedWordIds;
-  } else if (Object.prototype.hasOwnProperty.call(payload, 'votes')) {
-    votePayload = payload.votes;
-  }
-  const result = game.submitVotes(payload.playerId, votePayload);
-  if (!result.ok) {
-    res.status(400).json(result);
-    return;
-  }
-
-  res.json({ ok: true });
-});
-
-app.post('/api/round/action', (req: Request, res: Response) => {
-  if (rejectIfUnauthorized(req, res, 'player')) return;
-  const payload = req.body;
-
-  const game = getGameInstance(res);
-  if (!game) return;
-
-  if (typeof game.handleAction !== 'function') {
-    res.status(400).json({ error: 'not_supported' });
-    return;
-  }
-
-  const result = game.handleAction(payload.playerId, payload.action);
-  if (!result.ok) {
-    res.status(400).json(result);
-    return;
-  }
-
-  res.json(result);
+registerRoundRoutes(app, {
+  getGame: () => gameInstance,
+  playerStore: sharedPlayerStore,
+  rejectUnlessPlayer: (req, res) => rejectIfUnauthorized(req, res, 'player'),
+  isAdmin: (req) => classifyRequest(req) === 'admin',
 });
 
 app.post('/api/admin/start', (req: Request, res: Response) => {
@@ -724,8 +757,12 @@ app.post('/api/admin/eject', (req: Request, res: Response) => {
     return;
   }
 
-  if (!waitingPlayers.remove(playerId)) {
-    res.status(404).json({ error: 'player_not_found' });
+  const game = getGameInstance(res);
+  if (!game) return;
+
+  const outcome = waitingPlayers.eject(game, playerId);
+  if (!outcome.ok) {
+    res.status(outcome.error === 'player_not_found' ? 404 : 409).json({ error: outcome.error });
     return;
   }
 
@@ -814,7 +851,7 @@ if (fs.existsSync(frontendDistPath)) {
   // Player invite link
   app.get('/p/:key', (req: Request, res: Response) => {
     if (isRateLimited(req, res)) return;
-    if (!classifyAccessKey(req.params.key, ADMIN_KEY, PLAYER_KEY)) {
+    if (!classifyAccessKey(req.params.key, adminRole.key(), PLAYER_KEY)) {
       recordAuthFailure(req);
     }
     serveSpa(req, res);
@@ -823,7 +860,11 @@ if (fs.existsSync(frontendDistPath)) {
   // Admin invite link
   app.get('/admin/:key', (req: Request, res: Response) => {
     if (isRateLimited(req, res)) return;
-    if (classifyAccessKey(req.params.key, ADMIN_KEY, PLAYER_KEY) !== 'admin') {
+    if (adminRole.isRetired(req.params.key)) {
+      res.redirect(playerUrlAfterHandover());
+      return;
+    }
+    if (classifyAccessKey(req.params.key, adminRole.key(), PLAYER_KEY) !== 'admin') {
       recordAuthFailure(req);
     }
     serveSpa(req, res);
@@ -879,5 +920,5 @@ server.listen(PORT, bindAddress, () => {
   const base = `${scheme}://${bindAddress}:${PORT}`;
   console.log(`Listening on ${base}`);
   console.log(`Player URL: ${base}/p/${PLAYER_KEY}`);
-  console.log(`Admin URL: ${base}/admin/${ADMIN_KEY}`);
+  console.log(`Admin URL: ${base}/admin/${adminRole.key()}`);
 });

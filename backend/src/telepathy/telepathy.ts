@@ -118,10 +118,34 @@ export function createGame(options: TelepathyOptions) {
         totalCardsInRound,
         hands: phase === 'playing' ? hands : null,
         lossDetails: lossDetails
-          ? { ...lossDetails, round }
+          ? {
+            ...lossDetails,
+            placedByName: base.playerStore.getPlayerName(lossDetails.placedByPlayerId),
+            blockedByName: base.playerStore.getPlayerName(lossDetails.blockedByPlayerId),
+            round,
+          }
           : null,
       },
     };
+  }
+
+  /**
+   * Telepathy never waits on anyone: holding a card is part of play.
+   * @returns No players.
+   */
+  function getWaitingOn(): string[] {
+    return [];
+  }
+
+  /**
+   * Take an ejected player out of the game. Nothing to drop: each level deals
+   * from the players who remain, and nobody is ejected mid-level because the
+   * game never waits on anyone.
+   * @param _playerId The ejected player's identifier.
+   * @returns False: the round never ends early.
+   */
+  function removePlayer(_playerId: string): boolean {
+    return false;
   }
 
   /**
@@ -274,6 +298,8 @@ export function createGame(options: TelepathyOptions) {
     getLifecycleStage,
     getState,
     joinPlayer,
+    removePlayer,
+    getWaitingOn,
     startRound,
     submitWord,
     submitVotes,

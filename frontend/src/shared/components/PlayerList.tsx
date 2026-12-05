@@ -1,8 +1,15 @@
 import { useState } from 'react';
 import { Panel } from './Panel';
+import { ConfirmDialog } from './ConfirmDialog';
 import { ejectPlayer } from '../utils/api';
 import type { PlayerInfo } from '@lancade/shared';
 import './PlayerList.css';
+
+/** What the confirmation before an ejection says. */
+export interface EjectConfirmation {
+  title: string;
+  message?: string;
+}
 
 interface PlayerListProps {
   players: PlayerInfo[];
@@ -10,6 +17,42 @@ interface PlayerListProps {
   title?: string;
   accessKey?: string;
   onUnauthorized?: () => void;
+  /**
+   * Ask the admin to confirm before ejecting someone. Without it, Eject
+   * ejects straight away.
+   */
+  confirmEject?: (name: string) => EjectConfirmation;
+  /** Ids of players to mark as offline. */
+  offlineIds?: string[];
+}
+
+interface PlayerListItemProps {
+  player: PlayerInfo;
+  offline: boolean;
+  canEject: boolean;
+  ejecting: boolean;
+  onEject: () => void;
+}
+
+/**
+ * One player in the list, with an Eject button for the admin.
+ * @param props Player list item props.
+ * @returns Player list item element.
+ */
+function PlayerListItem({ player, offline, canEject, ejecting, onEject }: PlayerListItemProps) {
+  return (
+    <li className="player-list-item">
+      <span>
+        {player.name}
+        {offline && <span className="player-list-offline">Offline</span>}
+      </span>
+      {canEject && (
+        <button type="button" className="player-list-eject" onClick={onEject} disabled={ejecting}>
+          {ejecting ? '...' : 'Eject'}
+        </button>
+      )}
+    </li>
+  );
 }
 
 /**
@@ -17,8 +60,16 @@ interface PlayerListProps {
  * @param props Player list props.
  * @returns Player list element.
  */
-export function PlayerList({ players, title = 'Players', accessKey, onUnauthorized }: PlayerListProps) {
+export function PlayerList({
+  players,
+  title = 'Players',
+  accessKey,
+  onUnauthorized,
+  confirmEject,
+  offlineIds = [],
+}: PlayerListProps) {
   const [ejecting, setEjecting] = useState<string | null>(null);
+  const [confirming, setConfirming] = useState<PlayerInfo | null>(null);
 
   /**
    * Eject a player via the admin API.
@@ -39,29 +90,46 @@ export function PlayerList({ players, title = 'Players', accessKey, onUnauthoriz
     }
   }
 
+  /**
+   * Eject a player, asking first when a confirmation is needed.
+   * @param player The player to eject.
+   */
+  function requestEject(player: PlayerInfo) {
+    if (confirmEject) setConfirming(player);
+    else handleEject(player.id);
+  }
+
+  const confirmation = confirming && confirmEject ? confirmEject(confirming.name) : null;
+
   return (
     <Panel title={title}>
       {players.length > 0 ? (
         <ul className="player-list">
           {players.map((player) => (
-            <li key={player.id} className="player-list-item">
-              <span>{player.name}</span>
-              {accessKey && (
-                <button
-                  type="button"
-                  className="player-list-eject"
-                  onClick={() => handleEject(player.id)}
-                  disabled={ejecting === player.id}
-                >
-                  {ejecting === player.id ? '...' : 'Eject'}
-                </button>
-              )}
-            </li>
+            <PlayerListItem
+              key={player.id}
+              player={player}
+              offline={offlineIds.includes(player.id)}
+              canEject={!!accessKey}
+              ejecting={ejecting === player.id}
+              onEject={() => requestEject(player)}
+            />
           ))}
         </ul>
       ) : (
         <p className="player-list-empty">No players yet.</p>
       )}
+      <ConfirmDialog
+        isOpen={!!confirmation}
+        title={confirmation?.title ?? ''}
+        message={confirmation?.message}
+        danger
+        onConfirm={() => {
+          if (confirming) handleEject(confirming.id);
+          setConfirming(null);
+        }}
+        onCancel={() => setConfirming(null)}
+      />
     </Panel>
   );
 }

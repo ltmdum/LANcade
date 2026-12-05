@@ -177,8 +177,10 @@ describe('TelepathyGame', () => {
     state.telepathy.round = 3;
     state.telepathy.lossDetails = {
       placedByPlayerId: 'p1',
+      placedByName: 'Alice',
       placedCard: 27,
       blockedByPlayerId: 'p2',
+      blockedByName: 'Bob',
       blockedCard: 23,
       round: 3,
     };
@@ -194,8 +196,10 @@ describe('TelepathyGame', () => {
     state.telepathy.round = 1;
     state.telepathy.lossDetails = {
       placedByPlayerId: 'p1',
+      placedByName: 'Alice',
       placedCard: 7,
       blockedByPlayerId: 'p2',
+      blockedByName: 'Bob',
       blockedCard: 3,
       round: 1,
     };
@@ -208,8 +212,10 @@ describe('TelepathyGame', () => {
     state.telepathy.phase = 'lost';
     state.telepathy.lossDetails = {
       placedByPlayerId: 'p1',
+      placedByName: 'Alice',
       placedCard: 27,
       blockedByPlayerId: 'p2',
+      blockedByName: 'Bob',
       blockedCard: 23,
       round: 3,
     };
@@ -225,8 +231,10 @@ describe('TelepathyGame', () => {
     state.telepathy.phase = 'lost';
     state.telepathy.lossDetails = {
       placedByPlayerId: 'p1',
+      placedByName: 'Alice',
       placedCard: 27,
       blockedByPlayerId: 'p2',
+      blockedByName: 'Bob',
       blockedCard: 23,
       round: 3,
     };
@@ -239,8 +247,10 @@ describe('TelepathyGame', () => {
     state.telepathy.phase = 'lost';
     state.telepathy.lossDetails = {
       placedByPlayerId: 'p1',
+      placedByName: 'Alice',
       placedCard: 27,
       blockedByPlayerId: 'p2',
+      blockedByName: 'Bob',
       blockedCard: 23,
       round: 3,
     };
@@ -268,8 +278,10 @@ describe('TelepathyGame', () => {
     state.telepathy.phase = 'lost';
     state.telepathy.lossDetails = {
       placedByPlayerId: 'p1',
+      placedByName: 'Alice',
       placedCard: 27,
       blockedByPlayerId: 'p2',
+      blockedByName: 'Bob',
       blockedCard: 23,
       round: 3,
     };
@@ -286,8 +298,10 @@ describe('TelepathyGame', () => {
     state.telepathy.phase = 'lost';
     state.telepathy.lossDetails = {
       placedByPlayerId: 'p2',
+      placedByName: 'Bob',
       placedCard: 27,
       blockedByPlayerId: 'p1',
+      blockedByName: 'Alice',
       blockedCard: 23,
       round: 3,
     };

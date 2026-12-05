@@ -402,6 +402,26 @@ export function createGame(options: FiveLetterWordGameOptions = {}) {
   }
 
   /**
+   * 5 Letter Word never waits on anyone: taking time over a guess is part of
+   * play.
+   * @returns No players.
+   */
+  function getWaitingOn(): string[] {
+    return [];
+  }
+
+  /**
+   * Take an ejected player out of the game. Nothing to drop: each game starts
+   * from the players who remain, and nobody is ejected mid-game because the
+   * game never waits on anyone.
+   * @param _playerId The ejected player's identifier.
+   * @returns False: the round never ends early.
+   */
+  function removePlayer(_playerId: string): boolean {
+    return false;
+  }
+
+  /**
    * Join a player and broadcast updated state.
    * @param payload Player join payload.
    * @returns Result payload from the player store.
@@ -554,6 +574,8 @@ export function createGame(options: FiveLetterWordGameOptions = {}) {
     submitWord,
     submitVotes,
     joinPlayer,
+    removePlayer,
+    getWaitingOn,
     endGame,
     updateSettings,
     dispose,

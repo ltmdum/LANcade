@@ -22,6 +22,22 @@ _Avoid_: user, participant (except for "in the current round")
 Someone who joined while a round was being played. They become a player when that round ends.
 _Avoid_: late joiner, queued player, pending player
 
+**Eject**:
+What the admin does to take a player or waiting player out of the session. Ejecting a player during a round ends that round.
+_Avoid_: remove, kick
+
+**Inactive**:
+A player who is holding the game up: the game has been waiting on them for longer than a short grace period. They stay in the game until the admin ejects them.
+_Avoid_: idle, away
+
+**Offline**:
+A player or waiting player whose device has had no connection to the host for longer than a short grace period, often just a locked phone.
+_Avoid_: disconnected, away
+
+**Take over**:
+What a player does to become the admin when the admin may be offline. The admin is asked first, and the player becomes admin if they agree or don't answer in time.
+_Avoid_: hand over, claim admin
+
 **Spectator**:
 Someone who can watch the game but isn't in the current round: an admin who isn't playing, or a waiting player.
 _Avoid_: observer, viewer

@@ -537,6 +537,34 @@ export function createGame(options: TradingExchangeGameOptions = {}) {
     };
   }
 
+  /**
+   * Who the game can't move on without: in the auction, players who haven't
+   * submitted their orders. Trading has its own inactivity timer.
+   * @returns Player identifiers.
+   */
+  function getWaitingOn(): string[] {
+    if (match.state !== 'auction') return [];
+    return match.participants.filter((id) => !match.auctionSubmittedIds.has(id));
+  }
+
+  /**
+   * Take an ejected player out of the game and carry on without them. Their
+   * cards still count towards the true value, so it doesn't change mid-game.
+   * @param playerId The ejected player's identifier.
+   * @returns False: the game carries on, so the round never ends early.
+   */
+  function removePlayer(playerId: string): boolean {
+    match.participants = match.participants.filter((id) => id !== playerId);
+    match.orders.delete(playerId);
+    clearAutoSubmitTimer(playerId);
+    if (match.state === 'auction' && match.auctionSubmittedIds.size >= match.participants.length) {
+      runAuctionMatching();
+      startTradingRound();
+      startAutoSubmitForTradedPlayers();
+    }
+    return false;
+  }
+
   /** Join a player and broadcast. */
   function joinPlayer(payload: { name?: string; playerId?: string }) {
     const result = playerStore.joinPlayer(payload);
@@ -689,6 +717,8 @@ export function createGame(options: TradingExchangeGameOptions = {}) {
     submitWord,
     submitVotes,
     joinPlayer,
+    removePlayer,
+    getWaitingOn,
     handleAction,
     updateSettings,
     endGame,

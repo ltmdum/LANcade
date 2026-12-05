@@ -2,6 +2,16 @@ import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useServerState, CONNECTION_LOST_MESSAGE } from './shared/hooks/useServerState';
 import { ConnectionLostBanner } from './shared/components/ConnectionLostBanner';
 import { WaitingBanner } from './shared/components/WaitingBanner';
+import { EjectedBanner } from './shared/components/EjectedBanner';
+import { EjectionBanner } from './shared/components/EjectionBanner';
+import type { EjectConfirmation } from './shared/components/PlayerList';
+import { useWasEjected } from './shared/hooks/useWasEjected';
+import { useHeartbeat } from './shared/hooks/useHeartbeat';
+import { useHandoverNotice, markBecameAdmin } from './shared/hooks/useHandoverNotice';
+import { useClockSkew } from './shared/hooks/useClockSkew';
+import { AdminTakeoverBanner } from './shared/components/AdminTakeoverBanner';
+import { TakeoverRequestDialog } from './shared/components/TakeoverRequestDialog';
+import { Notice } from './shared/components/Notice';
 import { useSustainedConnectionLoss } from './shared/hooks/useSustainedConnectionLoss';
 import { AdminPanel } from './shared/components/AdminPanel';
 import { JoinPanel } from './shared/components/JoinPanel';
@@ -82,8 +92,26 @@ function App() {
     clearPlayerIdentity();
   }, [clearPlayerIdentity]);
 
+  /** The admin link was retired by a take-over: carry on as a player. */
+  const handleHandedOver = useCallback((playerUrl: string) => {
+    window.location.assign(playerUrl);
+  }, []);
+
+  /**
+   * This player has taken over: keep playing, and open the new admin link.
+   * @param adminKey The new admin key.
+   */
+  const handleBecameAdmin = useCallback((adminKey: string) => {
+    localStorage.setItem('adminIsPlaying', 'true');
+    markBecameAdmin();
+    window.location.assign(`/admin/${adminKey}`);
+  }, []);
+
+  const handoverNotice = useHandoverNotice(isAdmin);
+
   const { serverState, connection } = useServerState({
     accessKey,
+    onHandedOver: handleHandedOver,
     waitingMessage:
       access.mode === 'none'
         ? 'Open this app from your invite link to continue.'
@@ -131,16 +159,24 @@ function App() {
     return gamePluginRegistry.findPluginForState(serverState, gameId);
   }, [serverState, gameId]);
 
-  const isKnownPlayer = useMemo(() => {
-    if (!playerId || !serverState?.players) return false;
-    return serverState.players.some((player) => player.id === playerId);
-  }, [playerId, serverState?.players]);
+  /** This device's player, as the server knows them, or undefined if they haven't joined. */
+  const ownPlayer = useMemo(
+    () => (playerId ? serverState?.players?.find((player) => player.id === playerId) : undefined),
+    [playerId, serverState?.players]
+  );
+  const isKnownPlayer = ownPlayer !== undefined;
 
   const waitingPlayers = useMemo(() => serverState?.waitingPlayers ?? [], [serverState?.waitingPlayers]);
   const isWaiting = useMemo(
     () => !!playerId && waitingPlayers.some((player) => player.id === playerId),
     [playerId, waitingPlayers]
   );
+
+  const wasEjected = useWasEjected(playerId, isKnownPlayer || isWaiting, !!serverState);
+  useHeartbeat(accessKey, playerId);
+  const clockSkew = useClockSkew(serverState?.serverTime);
+  const takeover = serverState?.takeover;
+  const offlinePlayerIds = serverState?.offlinePlayerIds;
 
   const needsToJoinAsPlayer = isAdmin && adminIsPlaying && !isKnownPlayer;
 
@@ -191,6 +227,29 @@ function App() {
 
   const isParticipating = isAdmin ? adminIsPlaying && isKnownPlayer : isKnownPlayer;
   const canSeeGame = isParticipating || isWaiting || isAdmin;
+
+  /**
+   * Players the admin may eject while the game is underway: those holding
+   * up the round, or between rounds, those whose device has gone quiet.
+   */
+  const inactivePlayers = useMemo(() => {
+    const ids = stage === 'playing'
+      ? serverState?.inactivePlayerIds
+      : stage === 'between-rounds' ? serverState?.offlinePlayerIds : undefined;
+    if (!ids?.length) return [];
+    return (serverState?.players ?? []).filter((player) => ids.includes(player.id));
+  }, [stage, serverState?.inactivePlayerIds, serverState?.offlinePlayerIds, serverState?.players]);
+
+  const ejectingEndsRound = pluginConfig?.ejectingEndsRound ?? false;
+  const confirmMidRoundEject = useMemo(
+    () => stage === 'playing'
+      ? (name: string): EjectConfirmation => ({
+        title: `Eject ${name}?`,
+        message: ejectingEndsRound ? `Ejecting ${name} will end the round.` : undefined,
+      })
+      : undefined,
+    [stage, ejectingEndsRound]
+  );
 
   const renderGameView = () => {
     if (!serverState || !canSeeGame || !activePlugin) return null;
@@ -334,6 +393,9 @@ function App() {
             )}
           </header>
 
+          {/* After a take-over: who the admin is now */}
+          {handoverNotice && <Notice tone="accent">{handoverNotice}</Notice>}
+
           {/* Config View for Admin */}
           {isAdmin && showConfig && (
             <>
@@ -342,6 +404,7 @@ function App() {
                 isPlaying={adminIsPlaying}
                 setIsPlaying={handleAdminIsPlaying}
                 playerId={playerId}
+                playingAs={ownPlayer?.name}
                 clearPlayerIdentity={clearPlayerIdentity}
               />
               {adminIsPlaying && (
@@ -351,7 +414,8 @@ function App() {
                   setPlayerName={setPlayerName}
                   playerId={playerId}
                   setPlayerId={setPlayerId}
-                  title="Join as Player"
+                  title={isKnownPlayer ? 'Change Name' : 'Join as Player'}
+                  submitLabel={isKnownPlayer ? 'Save' : 'Join Game'}
                 />
               )}
               <GameSelector
@@ -415,6 +479,7 @@ function App() {
               />
               <PlayerList
                 players={serverState?.players || []}
+                offlineIds={offlinePlayerIds}
                 accessKey={accessKey}
                 onUnauthorized={handleUnauthorized}
               />
@@ -422,6 +487,7 @@ function App() {
           )}
 
           {/* Join View for Players (player-only URL — admin uses the panel above) */}
+          {!isAdmin && !isKnownPlayer && !isWaiting && wasEjected && <EjectedBanner />}
           {!isAdmin && !isKnownPlayer && !isWaiting && (
             <JoinPanel
               accessKey={accessKey}
@@ -433,13 +499,24 @@ function App() {
             />
           )}
 
-          {/* Olympics Medal Tally — in the lobby, shown above game view */}
+          {/* Waiting players watch the round they joined during */}
+          {!isAdmin && isWaiting && <WaitingBanner />}
+
+          {/* Everyone hears about a player ejected while the game is underway */}
+          {serverState?.ejection && <EjectionBanner notice={serverState.ejection} />}
+
+          {/* Players may take over as admin when the admin may be offline */}
+          {!isAdmin && isKnownPlayer && takeover && (
+            <AdminTakeoverBanner takeover={takeover} playerId={playerId} accessKey={accessKey} onBecameAdmin={handleBecameAdmin} />
+          )}
+          {isAdmin && takeover?.request && (
+            <TakeoverRequestDialog request={takeover.request} clockSkew={clockSkew} accessKey={accessKey} />
+          )}
+
+          {/* Olympics Medal Tally — in the lobby, shown above game view and below any banners */}
           {olympics && stage === 'lobby' && (
             <OlympicsMedals tally={olympics} players={serverState?.players || []} playerName={playerName} />
           )}
-
-          {/* Waiting players watch the round they joined during */}
-          {!isAdmin && isWaiting && <WaitingBanner />}
 
           {/* Game View */}
           {(!showConfig || !isAdmin) && renderGameView()}
@@ -454,8 +531,21 @@ function App() {
             <PlayerList
               title="Waiting to Join"
               players={waitingPlayers}
+              offlineIds={offlinePlayerIds}
               accessKey={accessKey}
               onUnauthorized={handleUnauthorized}
+            />
+          )}
+
+          {/* Players holding the game up, which only the admin sees */}
+          {isAdmin && !showConfig && inactivePlayers.length > 0 && (
+            <PlayerList
+              title="Inactive"
+              players={inactivePlayers}
+              offlineIds={offlinePlayerIds}
+              accessKey={accessKey}
+              onUnauthorized={handleUnauthorized}
+              confirmEject={confirmMidRoundEject}
             />
           )}
 

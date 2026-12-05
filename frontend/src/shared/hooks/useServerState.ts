@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import type { ServerState } from '@lancade/shared';
+import { PAGE_ID } from '../utils/pageId';
 
 interface UseServerStateOptions {
   /** Access key from the invite URL, or empty when no link is present. */
@@ -8,6 +9,11 @@ interface UseServerStateOptions {
   waitingMessage?: string;
   /** Called when the server rejects the current key. */
   onUnauthorized?: () => void;
+  /**
+   * Called when this admin link was retired because a player took over as
+   * admin, with the player link to go to instead.
+   */
+  onHandedOver?: (playerUrl: string) => void;
 }
 
 interface UseServerStateReturn {
@@ -17,8 +23,78 @@ interface UseServerStateReturn {
 
 const ADMIN_CONFLICT_RETRY_MS = 500;
 
+/** How long to wait before starting again once the live connection has closed for good. */
+export const RECONNECT_AFTER_CLOSE_MS = 2000;
+
 /** Connection status reported when a live connection to the server drops. */
 export const CONNECTION_LOST_MESSAGE = 'Connection lost. Reconnecting...';
+
+/** What the live connection reports. */
+interface LiveConnectionHandlers {
+  onState: (state: ServerState) => void;
+  onOpen: () => void;
+  /** This admin link was retired by a take-over; go to the player link. */
+  onHandedOver: (playerUrl: string) => void;
+  /** The connection dropped; closedForGood when the browser won't retry it. */
+  onError: (closedForGood: boolean) => void;
+}
+
+/**
+ * Open the live connection to the host.
+ * @param query Query string carrying the key and the page id.
+ * @param handlers What to do with each event.
+ * @returns The live connection.
+ */
+function openLiveConnection(query: string, handlers: LiveConnectionHandlers): EventSource {
+  const eventSource = new EventSource(`/api/events?${query}`);
+  eventSource.addEventListener('state', (event) => handlers.onState(JSON.parse(event.data)));
+  eventSource.addEventListener('handover', (event) => handlers.onHandedOver(JSON.parse(event.data).playerUrl));
+  eventSource.onopen = () => handlers.onOpen();
+  eventSource.onerror = () => handlers.onError(eventSource.readyState === EventSource.CLOSED);
+  return eventSource;
+}
+
+/**
+ * Fetch the current server state. When the server's single admin slot is
+ * occupied, report it once and keep polling, so the admin, whose previous
+ * page is tearing down after a refresh, gets back in as soon as it frees.
+ * @param query Query string carrying the key and the page id.
+ * @param isCancelled Whether the caller has gone away.
+ * @param onAdminConflict Called once if the admin slot is occupied.
+ * @returns The first response that isn't an admin conflict, or null once cancelled.
+ */
+async function fetchStateOnceAdminSlotFree(
+  query: string,
+  isCancelled: () => boolean,
+  onAdminConflict: () => void,
+): Promise<Response | null> {
+  for (let attempt = 0; ; attempt += 1) {
+    const response = await fetch(`/api/state?${query}`);
+    if (isCancelled()) return null;
+    if (response.status !== 409) return response;
+    if (attempt === 0) onAdminConflict();
+    await new Promise((resolve) => setTimeout(resolve, ADMIN_CONFLICT_RETRY_MS));
+  }
+}
+
+/** What the first fetch of the server state said. */
+type InitialState =
+  | { kind: 'state'; state: ServerState }
+  | { kind: 'handed-over'; playerUrl: string }
+  | { kind: 'unauthorized' }
+  | { kind: 'failed' };
+
+/**
+ * Read the first server state response: the state, or why there isn't one.
+ * @param response The response to `/api/state`.
+ * @returns What it said.
+ */
+async function readInitialState(response: Response): Promise<InitialState> {
+  if (response.status === 410) return { kind: 'handed-over', playerUrl: (await response.json()).playerUrl };
+  if (response.status === 401) return { kind: 'unauthorized' };
+  if (!response.ok) return { kind: 'failed' };
+  return { kind: 'state', state: await response.json() };
+}
 
 /**
  * Subscribe to server state updates via SSE and HTTP fallback.
@@ -26,7 +102,7 @@ export const CONNECTION_LOST_MESSAGE = 'Connection lost. Reconnecting...';
  * @returns Current server state and connection status.
  */
 export function useServerState(options: UseServerStateOptions): UseServerStateReturn {
-  const { accessKey, onUnauthorized } = options;
+  const { accessKey, onUnauthorized, onHandedOver } = options;
   const waitingMessage = options.waitingMessage || 'Waiting for an invite link...';
 
   const [serverState, setServerState] = useState<ServerState | null>(null);
@@ -42,7 +118,8 @@ export function useServerState(options: UseServerStateOptions): UseServerStateRe
       return () => {};
     }
 
-    const query = `key=${encodeURIComponent(accessKey)}`;
+    const query = `key=${encodeURIComponent(accessKey)}&page=${PAGE_ID}`;
+    let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
 
     function closeEventSource() {
       if (eventSourceRef.current) {
@@ -53,75 +130,54 @@ export function useServerState(options: UseServerStateOptions): UseServerStateRe
 
     function connectEvents() {
       closeEventSource();
-      const eventSource = new EventSource(`/api/events?${query}`);
-      eventSourceRef.current = eventSource;
-
-      eventSource.addEventListener('state', (event) => {
-        if (cancelled) return;
-        const data = JSON.parse(event.data);
-        setServerState(data);
-        setConnection('Connected');
+      eventSourceRef.current = openLiveConnection(query, {
+        onState: (state) => {
+          if (cancelled) return;
+          setServerState(state);
+          setConnection('Connected');
+        },
+        onOpen: () => {
+          if (!cancelled) setConnection('Connected');
+        },
+        onHandedOver: (playerUrl) => {
+          if (!cancelled) onHandedOver?.(playerUrl);
+        },
+        onError: (closedForGood) => {
+          if (cancelled) return;
+          setConnection(CONNECTION_LOST_MESSAGE);
+          // A refused reconnect (e.g. a retired admin link) closes it for good; start again to find out why.
+          if (closedForGood && reconnectTimer === null) {
+            reconnectTimer = setTimeout(() => {
+              reconnectTimer = null;
+              init();
+            }, RECONNECT_AFTER_CLOSE_MS);
+          }
+        },
       });
-
-      eventSource.onopen = () => {
-        if (cancelled) return;
-        setConnection('Connected');
-      };
-
-      eventSource.onerror = () => {
-        if (cancelled) return;
-        setConnection(CONNECTION_LOST_MESSAGE);
-      };
-    }
-
-    /**
-     * Fetch the current server state. When the server's single admin slot
-     * is occupied, show the lockout immediately and keep polling so the
-     * admin, whose previous page is tearing down after a refresh, gets
-     * back in as soon as the slot frees.
-     * @returns The successful response, or null once unmounted.
-     */
-    async function fetchState(): Promise<Response | null> {
-      for (let attempt = 0; ; attempt += 1) {
-        const response = await fetch(`/api/state?${query}`);
-        if (cancelled) return null;
-        if (response.status !== 409) return response;
-        if (attempt === 0) {
-          setConnection('Admin already connected. Only one admin at a time.');
-        }
-        await new Promise((resolve) => setTimeout(resolve, ADMIN_CONFLICT_RETRY_MS));
-      }
     }
 
     async function init() {
       setConnection('Connecting...');
       try {
-        const response = await fetchState();
-        if (cancelled || !response) return;
-
-        if (response.status === 401) {
-          if (onUnauthorized) {
-            onUnauthorized();
-          }
+        const response = await fetchStateOnceAdminSlotFree(query, () => cancelled, () => {
+          setConnection('Admin already connected. Only one admin at a time.');
+        });
+        const initial = response && (await readInitialState(response));
+        if (cancelled || !initial) return;
+        if (initial.kind === 'handed-over') {
+          onHandedOver?.(initial.playerUrl);
+        } else if (initial.kind === 'unauthorized') {
+          onUnauthorized?.();
           setConnection('Unauthorized');
-          return;
-        }
-
-        if (!response.ok) {
+        } else if (initial.kind === 'failed') {
           setConnection('Unable to connect.');
-          return;
+        } else {
+          setServerState(initial.state);
+          setConnection('Connected');
+          connectEvents();
         }
-
-        const state = await response.json();
-        if (cancelled) return;
-
-        setServerState(state);
-        setConnection('Connected');
-        connectEvents();
       } catch {
-        if (!cancelled) {
-          setConnection('Unable to connect.');
-        }
+        if (!cancelled) setConnection('Unable to connect.');
       }
     }
 
@@ -129,9 +185,10 @@ export function useServerState(options: UseServerStateOptions): UseServerStateRe
 
     return () => {
       cancelled = true;
+      if (reconnectTimer !== null) clearTimeout(reconnectTimer);
       closeEventSource();
     };
-  }, [accessKey, onUnauthorized, waitingMessage]);
+  }, [accessKey, onUnauthorized, onHandedOver, waitingMessage]);
 
   return { serverState, connection };
 }

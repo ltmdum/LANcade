@@ -1,0 +1,21 @@
+.notice {
+  @apply text-center text-sm font-semibold;
+  margin-bottom: 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--bg-card);
+  color: var(--text-secondary);
+}
+
+.notice-accent {
+  border-color: var(--accent);
+  background: var(--accent-muted);
+  color: var(--accent);
+}
+
+.notice-warning {
+  border-color: var(--warning);
+  background: var(--warning-muted);
+  color: var(--warning);
+}

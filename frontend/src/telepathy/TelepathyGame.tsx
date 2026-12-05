@@ -47,15 +47,14 @@ function WonPhase({ targetRound, isAdmin, onBack }: {
 }
 
 /** Lost phase — shows who blocked whom and allows admin to continue. */
-function LostPhase({ tp, players, isAdmin, onProgress }: {
+function LostPhase({ tp, isAdmin, onProgress }: {
   tp: TelepathyState['telepathy'];
-  players: TelepathyState['players'];
   isAdmin: boolean;
   onProgress: () => void;
 }) {
   const details = tp.lossDetails;
-  const playerName = players.find((p) => p.id === details?.placedByPlayerId)?.name || 'Unknown';
-  const blockedName = players.find((p) => p.id === details?.blockedByPlayerId)?.name || 'Unknown';
+  const playerName = details?.placedByName ?? 'Unknown';
+  const blockedName = details?.blockedByName ?? 'Unknown';
 
   return (
     <div className="telepathy-lost">
@@ -182,7 +181,7 @@ export function TelepathyGame({
     case 'won':
       return <WonPhase targetRound={tp.targetRound} isAdmin={isAdmin} onBack={() => setShowConfig(true)} />;
     case 'lost':
-      return <LostPhase tp={tp} players={serverState.players} isAdmin={isAdmin} onProgress={handleProgress} />;
+      return <LostPhase tp={tp} isAdmin={isAdmin} onProgress={handleProgress} />;
     case 'round_complete':
       return <RoundCompletePhase tp={tp} isAdmin={isAdmin} onProgress={handleProgress} />;
     default:

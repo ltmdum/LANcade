@@ -101,6 +101,10 @@ export interface MindMatchGame {
   submitClaim(playerId: string, targetWord: string): SubmitClaimResult;
   submitVotes(playerId: string, payload: unknown): SubmitVotesResult;
   finishRound(playerId: string, roundId: number): FinishRoundResult;
+  /** The players the game can't move on without right now. */
+  getWaitingOn(): string[];
+  /** Take an ejected player out of the game. */
+  removePlayer(playerId: string): boolean;
   joinPlayer(payload: { name?: string; playerId?: string }): {
     ok: boolean;
     playerId?: string;
@@ -395,11 +399,14 @@ export function createGame(options: MindMatchGameOptions = {}): MindMatchGame {
   }
 
   /**
-   * Apply score changes to actual scores and check for winner.
+   * Apply score changes to current players' scores and check for winner.
+   * Ejected players score nothing, even when their word still counted.
    * @param scoreChanges Score changes to apply.
    */
   function applyScoreChanges(scoreChanges: Record<string, number>): void {
+    const players = new Set(getPlayerIds());
     for (const [playerId, points] of Object.entries(scoreChanges)) {
+      if (!players.has(playerId)) continue;
       scores[playerId] = (scores[playerId] || 0) + points;
     }
     checkForWinner();
@@ -912,6 +919,46 @@ export function createGame(options: MindMatchGameOptions = {}): MindMatchGame {
   }
 
   /**
+   * Who the round can't move on without: players still to submit, players
+   * still to act on a claim, or players still to vote on the current claim.
+   * @returns Player identifiers.
+   */
+  function getWaitingOn(): string[] {
+    if (round.state === 'submitting') {
+      return getPlayerIds().filter((id) => !round.submissions.has(id));
+    }
+    if (round.state === 'claiming') {
+      return Array.from(round.claimableTargets.keys()).filter((id) => !round.claimedOrSkippedPlayers.has(id));
+    }
+    if (round.state === 'voting') {
+      const claim = round.claims[round.currentClaimIndex];
+      return claim ? getPlayerIds().filter((id) => !claim.votes[id]) : [];
+    }
+    return [];
+  }
+
+  /**
+   * Take an ejected player out of the game and carry on without them. A word
+   * they submitted still counts for the others, but they score nothing; an
+   * unfinished claim counts as skipped.
+   * @param playerId The ejected player's identifier.
+   * @returns False: the game carries on, so the round never ends early.
+   */
+  function removePlayer(playerId: string): boolean {
+    delete scores[playerId];
+    round.finishedByPlayer.delete(playerId);
+    if (round.state === 'submitting') {
+      checkAllSubmitted();
+    } else if (round.state === 'claiming') {
+      round.claimedOrSkippedPlayers.add(playerId);
+      if (allClaimingPlayersActed()) processPendingClaims();
+    } else if (round.state === 'voting') {
+      processVoteResult();
+    }
+    return false;
+  }
+
+  /**
    * Join a player to the game.
    * @param payload Join payload with name and optional playerId.
    * @returns Join result.
@@ -994,6 +1041,8 @@ export function createGame(options: MindMatchGameOptions = {}): MindMatchGame {
     submitVotes,
     finishRound,
     joinPlayer,
+    removePlayer,
+    getWaitingOn,
     endGame,
     updateSettings,
   };

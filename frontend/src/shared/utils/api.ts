@@ -1,3 +1,4 @@
+import { PAGE_ID } from './pageId';
 /**
  * Join as a player and get an assigned id.
  * @param name Player name.
@@ -237,4 +238,60 @@ export async function updateGameSettings(settings: Record<string, number>, key: 
     body: JSON.stringify({ settings, key }),
   });
   return { response, data: await response.json() };
+}
+
+/**
+ * Tell the host this device is still there. Failures are ignored: a missed
+ * heartbeat is exactly what the host is watching for.
+ * @param key Access key (player or admin).
+ * @param playerId The id this device holds, or empty before it joins.
+ */
+export function sendHeartbeat(key: string, playerId: string): void {
+  const query = `key=${encodeURIComponent(key)}&page=${PAGE_ID}${playerId ? `&playerId=${encodeURIComponent(playerId)}` : ''}`;
+  fetch(`/api/heartbeat?${query}`, { method: 'POST', keepalive: true }).catch(() => {});
+}
+
+/**
+ * Post JSON to an endpoint.
+ * @param url Endpoint path.
+ * @param body JSON body.
+ * @returns Response and parsed payload.
+ */
+async function postJson(url: string, body: unknown) {
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  return { response, data: await response.json() };
+}
+
+/**
+ * Ask to take over as admin.
+ * @param playerId The current player asking.
+ * @param key Player access key.
+ * @returns Response and parsed payload (`{ token }` when accepted).
+ */
+export function requestTakeover(playerId: string, key: string) {
+  return postJson('/api/takeover/request', { playerId, key });
+}
+
+/**
+ * Answer a request to take over as admin.
+ * @param accept Whether to hand over.
+ * @param key Admin access key.
+ * @returns Response and parsed payload.
+ */
+export function answerTakeover(accept: boolean, key: string) {
+  return postJson('/api/takeover/answer', { accept, key });
+}
+
+/**
+ * Swap a granted request's token for the new admin key.
+ * @param token The token the request returned.
+ * @param key Player access key.
+ * @returns Response and parsed payload (`{ key }` once granted).
+ */
+export function claimTakeover(token: string, key: string) {
+  return postJson('/api/takeover/claim', { token, key });
 }

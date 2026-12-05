@@ -19,6 +19,8 @@ function getRoundResultMessage(
       return `The Undercover Agent guessed${finalGuess ? `: "${finalGuess}"` : ''} ✅`;
     case 'agent_final_guess_wrong':
       return `The Undercover Agent guessed${finalGuess ? `: "${finalGuess}"` : ''} ❌`;
+    case 'player_ejected':
+      return 'Nobody scores this round.';
     default:
       return null;
   }

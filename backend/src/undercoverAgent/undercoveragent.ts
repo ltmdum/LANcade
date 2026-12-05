@@ -22,6 +22,8 @@ import {
   shuffle,
   startNewVoteRound,
   validateAndRecordVote,
+  getUndercoverWaitingOn,
+  endRoundForEjection,
 } from '../undercovershared/index.js';
 import type {
   SubmitVotesResult,
@@ -72,6 +74,10 @@ export interface UndercoverAgentGame {
   startRound(durationMs: number): StartRoundResult;
   submitWord(playerId: string, wordInput: string): SubmitWordResult;
   submitVotes(playerId: string, payload: unknown): SubmitVotesResult;
+  /** The players the game can't move on without right now. */
+  getWaitingOn(): string[];
+  /** Take an ejected player out of the game. */
+  removePlayer(playerId: string): boolean;
   joinPlayer(payload: { name?: string; playerId?: string }): {
     ok: boolean;
     playerId?: string;
@@ -574,6 +580,29 @@ export function createGame(options: UndercoverAgentGameOptions = {}) {
   }
 
   /**
+   * Who the round can't move on without; see getUndercoverWaitingOn. Clues
+   * are given in turn, so only the player whose turn it is.
+   * @returns Player identifiers.
+   */
+  function getWaitingOn(): string[] {
+    return getUndercoverWaitingOn(match, () => (match.currentTurnPlayerId ? [match.currentTurnPlayerId] : []));
+  }
+
+  /**
+   * Take an ejected player out of the game, dropping them from the scores.
+   * During a round, the round ends with no points.
+   * @param playerId The ejected player's identifier.
+   * @returns True if a round was being played and has ended.
+   */
+  function removePlayer(playerId: string): boolean {
+    delete scores[playerId];
+    delete roundPoints[playerId];
+    if (!endRoundForEjection(match)) return false;
+    roundPoints = {};
+    return true;
+  }
+
+  /**
    * Join a player to the game.
    * @param payload Join payload with name and optional playerId.
    * @returns Join result.
@@ -647,6 +676,8 @@ export function createGame(options: UndercoverAgentGameOptions = {}) {
     submitWord,
     submitVotes,
     joinPlayer,
+    removePlayer,
+    getWaitingOn,
     updateSettings,
     endGame,
   };

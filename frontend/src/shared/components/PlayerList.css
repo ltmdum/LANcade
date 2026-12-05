@@ -8,6 +8,11 @@
   color: var(--text-primary);
 }
 
+.player-list-offline {
+  @apply ml-2 text-xs font-semibold uppercase;
+  color: var(--warning);
+}
+
 .player-list-eject {
   @apply btn btn-danger text-xs py-0.5 px-2;
 }

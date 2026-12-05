@@ -1108,4 +1108,83 @@ describe('doubleBluff', () => {
       );
     });
   });
+
+  describe('holding the game up', () => {
+    /**
+     * Eject a player the way the host does: player store first, then the game.
+     * @param setup The game and its store.
+     * @param playerId The player to eject.
+     */
+    function eject(setup: { game: ReturnType<typeof createGame>; store: ReturnType<typeof createPlayerStore> }, playerId: string) {
+      setup.store.removePlayer(playerId);
+      setup.game.removePlayer(playerId);
+    }
+
+    /**
+     * Set up a four-player game.
+     * @returns The game, its store and the player ids.
+     */
+    function setupFourPlayerGame() {
+      const { game, store, alice, bob, charlie } = setupThreePlayerGame();
+      const dave = store.joinPlayer({ name: 'Dave' }).playerId!;
+      return { game, store, ids: [alice, bob, charlie, dave] };
+    }
+
+    it('waits on nobody in the lobby', () => {
+      expect(setupFourPlayerGame().game.getWaitingOn()).toEqual([]);
+    });
+
+    it('waits on players who are not ready in the reveal', async () => {
+      await withFakeTimers(() => {
+        const { game, ids } = setupFourPlayerGame();
+        game.startRound(0);
+        revealAndReadyAll(game, ids.slice(0, 2));
+
+        expect(game.getWaitingOn().sort()).toEqual(ids.slice(2).sort());
+      });
+    });
+
+    it('waits on players who have not given a clue in this wave', async () => {
+      await withFakeTimers(() => {
+        const { game, ids } = setupFourPlayerGame();
+        game.startRound(0);
+        advanceToWaveTwo(game, ids);
+        submitWaveAll(game, ids.slice(0, 3), (i) => `second${i}`);
+
+        expect(game.getWaitingOn()).toEqual([ids[3]]);
+      });
+    });
+
+    it('waits on players who have not voted, then on the agent to guess', async () => {
+      await withFakeTimers(() => {
+        const { game, ids } = setupFourPlayerGame();
+        game.startRound(0);
+        advanceToVoting(game, ids);
+        game.submitVotes(ids[1], { targetPlayerId: ids[0] });
+
+        expect(game.getWaitingOn().sort()).toEqual([ids[0], ids[2], ids[3]].sort());
+      });
+    });
+
+    it('ends the round with no points when a player who has not given a clue is ejected', async () => {
+      await withFakeTimers(() => {
+        const setup = setupFourPlayerGame();
+        const { game, ids } = setup;
+        game.startRound(0);
+        revealAndReadyAll(game, ids);
+        submitWaveAll(game, ids.slice(0, 3), (i) => `first${i}`);
+
+        eject(setup, ids[3]);
+
+        const state = game.getState();
+        expect(game.getLifecycleStage()).toBe('between-rounds');
+        expect(state.match.finishReason).toBe('player_ejected');
+        expect(Object.values(state.match.roundPoints).every((points) => points === 0)).toBe(true);
+        expect(Object.keys(state.match.scores)).not.toContain(ids[3]);
+        expect(game.startRound(0).ok).toBe(true);
+        expect(game.getState().match.participants).not.toContain(ids[3]);
+      });
+    });
+  });
 });
+

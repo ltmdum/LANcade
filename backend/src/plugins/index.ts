@@ -4,3 +4,6 @@ export * from './config.js';
 export { gameRegistry } from './games.js';
 export * from './lifecycle.js';
 export * from './waiting-players.js';
+export * from './medal-recorder.js';
+export * from './presence.js';
+export * from './admin-role.js';

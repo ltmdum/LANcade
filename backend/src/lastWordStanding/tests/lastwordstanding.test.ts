@@ -792,4 +792,76 @@ describe('lastwordstanding', () => {
       );
     });
   });
+
+  describe('holding the game up', () => {
+    /**
+     * Play P0, P1 and P2 to a revival in which P2 and P0 come back.
+     * @returns The game, an eject function and the player ids.
+     */
+    function playToRevival() {
+      const store = createPlayerStore();
+      const [p0, p1, p2] = ['P0', 'P1', 'P2'].map((name) => store.joinPlayer({ name }).playerId!);
+      const game = createGame({ playerStore: store });
+      game.startRound(5000);
+      for (let round = 0; round < 3; round += 1) {
+        for (let i = 0; i < 3; i += 1) acceptCurrentTurn(game);
+      }
+      eliminateCurrentPlayer(game);
+      acceptCurrentTurn(game);
+      acceptCurrentTurn(game);
+      eliminateCurrentPlayer(game);
+      eliminateCurrentPlayer(game);
+      const eject = (playerId: string) => {
+        store.removePlayer(playerId);
+        game.removePlayer(playerId);
+      };
+      return { game, eject, p0, p1, p2 };
+    }
+
+    it('waits on nobody during a turn, which has its own timer', async () => {
+      await withFakeTimers(() =>
+        withStubbedRandom(0, () => {
+          const store = createPlayerStore();
+          ['P0', 'P1'].forEach((name) => store.joinPlayer({ name }));
+          const game = createGame({ playerStore: store });
+          game.startRound(5000);
+
+          expect(game.getWaitingOn()).toEqual([]);
+        })
+      );
+    });
+
+    it('waits on revived players who are not ready', async () => {
+      await withFakeTimers(() =>
+        withStubbedRandom(0, () => {
+          const { game, p0, p2 } = playToRevival();
+          expect(game.getState().match.state).toBe('revival-ready');
+          expect(game.getWaitingOn().sort()).toEqual([p0, p2].sort());
+
+          game.submitWord(p2, 'READY');
+
+          expect(game.getWaitingOn()).toEqual([p0]);
+        })
+      );
+    });
+
+    it('carries on without an ejected revived player who was not ready', async () => {
+      await withFakeTimers(() =>
+        withStubbedRandom(0, () => {
+          const { game, eject, p0, p2 } = playToRevival();
+          game.submitWord(p2, 'READY');
+
+          eject(p0);
+
+          const state = game.getState();
+          expect(state.match.state).not.toBe('revival-ready');
+          expect(state.match.order).not.toContain(p0);
+          expect(state.match.activePlayerIds).toEqual([p2]);
+          expect(state.match.scores[p0]).toBeUndefined();
+          expect(game.getWaitingOn()).toEqual([]);
+        })
+      );
+    });
+  });
 });
+

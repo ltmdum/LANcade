@@ -486,4 +486,61 @@ describe('quickfire', () => {
       });
     });
   });
+
+  describe('holding the game up', () => {
+    /**
+     * Play a round with Alice, Bob and Carol up to voting.
+     * @returns The game, an eject function and the player ids.
+     */
+    function playToVoting() {
+      const store = createPlayerStore();
+      const [alice, bob, carol] = ['Alice', 'Bob', 'Carol'].map((name) => store.joinPlayer({ name }).playerId!);
+      const game = createGame({ playerStore: store, clientGraceMs: 0 });
+      const letter = game.startRound(2000).letter!;
+      game.submitWord(alice, `${letter}lpha`);
+      game.submitWord(bob, `${letter}eta`);
+      game.submitWord(carol, `${letter}amma`);
+      const waitingWhileActive = game.getWaitingOn();
+      const roundId = game.getState().round.id;
+      for (const id of [alice, bob, carol]) game.finishRound(id, roundId);
+      const eject = (playerId: string) => {
+        store.removePlayer(playerId);
+        game.removePlayer(playerId);
+      };
+      return { game, eject, alice, bob, carol, waitingWhileActive };
+    }
+
+    it('waits on nobody while the round clock runs', async () => {
+      await withFakeTimers(() => {
+        expect(playToVoting().waitingWhileActive).toEqual([]);
+      });
+    });
+
+    it('waits on players who submitted words and have not voted', async () => {
+      await withFakeTimers(() => {
+        const { game, alice, bob, carol } = playToVoting();
+        expect(game.getState().round.state).toBe('voting');
+
+        game.submitVotes(alice, []);
+
+        expect(game.getWaitingOn().sort()).toEqual([bob, carol].sort());
+      });
+    });
+
+    it('carries on without an ejected voter, leaving them out of the results', async () => {
+      await withFakeTimers(() => {
+        const { game, eject, alice, bob, carol } = playToVoting();
+        game.submitVotes(alice, []);
+        game.submitVotes(bob, []);
+
+        eject(carol);
+
+        const state = game.getState();
+        expect(state.round.state).toBe('results');
+        expect(Object.keys(state.round.resultsByPlayer!).sort()).toEqual([alice, bob].sort());
+        expect(game.getOlympicsResult()?.podium.flat()).not.toContain(carol);
+      });
+    });
+  });
 });
+

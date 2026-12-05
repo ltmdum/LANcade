@@ -75,4 +75,15 @@ describe('player store', () => {
     expect(second.ok).toBe(true);
     expect(second.playerId).not.toBe(first.playerId);
   });
+
+  it('still knows the name of a removed player, so results can show it', () => {
+    const store = createPlayerStore();
+    const dave = store.joinPlayer({ name: 'Dave' }).playerId!;
+
+    store.removePlayer(dave);
+
+    expect(store.getPlayerName(dave)).toBe('Dave');
+    expect(store.hasPlayer(dave)).toBe(false);
+    expect(store.getPlayerIds()).toEqual([]);
+  });
 });

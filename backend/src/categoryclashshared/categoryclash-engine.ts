@@ -176,6 +176,10 @@ export interface CategoryClashEngine {
   submitWord(playerId: string, wordInput: string, categoryInput?: string): SubmitWordResult;
   submitVotes(playerId: string, downvotedWordIds: unknown): SubmitVotesResult;
   finishRound(playerId: string, roundId: number): FinishRoundResult;
+  /** The players the game can't move on without right now. */
+  getWaitingOn(): string[];
+  /** Take an ejected player out of the game. */
+  removePlayer(playerId: string): boolean;
   joinPlayer(payload: { name?: string; playerId?: string }): { ok: boolean; playerId?: string; name?: string; error?: string };
   selectCategory?: (category: string) => { ok: boolean; category?: string; reason?: string };
   selectRandomCategory?: () => { ok: boolean; category?: string; reason?: string };
@@ -733,9 +737,9 @@ export function createCategoryClashEngine(
     // strategy's prepareForNewWord) should not count toward scoring.
     const acceptedWordIds = new Set(round.acceptedWords.map((w) => w.id));
 
-    // Only include players who submitted words in results
+    // Only include current participants who submitted words in results
     const resultsByPlayer = new Map<string, PlayerResult>();
-    for (const playerId of round.submissionsByPlayer.keys()) {
+    for (const playerId of activeParticipants) {
       const submissions = round.submissionsByPlayer.get(playerId) || [];
       let rejectedCount = 0;
       let votedOutCount = 0;
@@ -832,6 +836,32 @@ export function createCategoryClashEngine(
   }
 
   /**
+   * Who the round can't move on without: while voting, players who submitted
+   * words and haven't voted. The round clock moves everyone else on.
+   * @returns Player identifiers.
+   */
+  function getWaitingOn(): string[] {
+    if (round.state !== 'voting') return [];
+    return getActiveParticipants().filter((id) => !round.votesByPlayer.has(id));
+  }
+
+  /**
+   * Take an ejected player out of the round and carry on without them. Their
+   * words still count for spotting duplicates, but they get no result.
+   * @param playerId The ejected player's identifier.
+   * @returns False: the game carries on, so the round never ends early.
+   */
+  function removePlayer(playerId: string): boolean {
+    round.participants = round.participants.filter((id) => id !== playerId);
+    round.finishedByPlayer.delete(playerId);
+    round.resultsByPlayer?.delete(playerId);
+    if (round.state === 'voting' && round.votesByPlayer.size >= getActiveParticipants().length) {
+      finalizeResults();
+    }
+    return false;
+  }
+
+  /**
    * Join a player and ensure they are tracked for the round.
    * @param payload Player join payload.
    * @returns Result payload from the player store.
@@ -887,6 +917,8 @@ export function createCategoryClashEngine(
     submitVotes,
     finishRound,
     joinPlayer,
+    removePlayer,
+    getWaitingOn,
     endGame,
     getOlympicsResult,
   };

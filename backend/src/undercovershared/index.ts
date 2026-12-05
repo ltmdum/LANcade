@@ -21,8 +21,13 @@ export type { RoundOutcome } from './scoring.js';
 export {
   handleRevealAction,
   handleReadyAction,
+  getUndercoverWaitingOn,
+  endRoundForEjection,
+  PLAYER_EJECTED,
 } from './phases.js';
 export type {
   SubmitWordResult,
   RevealSlice,
+  WaitingOnSlice,
+  EndRoundSlice,
 } from './phases.js';

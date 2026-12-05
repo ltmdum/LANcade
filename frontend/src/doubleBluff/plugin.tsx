@@ -62,6 +62,7 @@ export const plugin: GamePlugin = {
       },
     ],
     olympics: true,
+    ejectingEndsRound: true,
   },
   canRender,
   getHeaderCategory,
