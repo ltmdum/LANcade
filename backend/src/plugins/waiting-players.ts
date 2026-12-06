@@ -94,15 +94,19 @@ export interface WaitingPlayers {
 /**
  * Create the waiting list for a server session.
  * @param options The shared player store, a callback for when the waiting
- *   list or the players change, and who is inactive or offline.
+ *   list or the players change, who is inactive or offline, a callback for
+ *   when a player changes their name, and which names nobody may change to
+ *   (such as those with medals from someone who left).
  * @returns Waiting players module.
  */
 export function createWaitingPlayers(options: {
   playerStore: PlayerStore;
   onChange: () => void;
   presence: Pick<Presence, 'isInactive' | 'isOffline'>;
+  onRenamed?: (from: string, to: string) => void;
+  isNameReserved?: (name: string) => boolean;
 }): WaitingPlayers {
-  const { playerStore, onChange, presence } = options;
+  const { playerStore, onChange, presence, onRenamed, isNameReserved } = options;
   const waiting = new Map<string, string>();
   let lastEjection: (EjectionNotice & { game: BaseGame; stage: LifecycleStage }) | null = null;
 
@@ -124,6 +128,17 @@ export function createWaitingPlayers(options: {
   }
 
   /**
+   * Whether a player may not change to this name: one that is reserved,
+   * unless it's only their own name in a different case.
+   * @param before The player's current name.
+   * @param name Requested name.
+   * @returns True if the rename is refused.
+   */
+  function isRenameRefused(before: string, name: string): boolean {
+    return before.toLowerCase() !== name.toLowerCase() && (isNameReserved?.(name) ?? false);
+  }
+
+  /**
    * Join a player into the game itself.
    * @param game The current game.
    * @param name Player name.
@@ -138,6 +153,29 @@ export function createWaitingPlayers(options: {
     return { ok: true, playerId: result.playerId, name: result.name, waiting: false };
   }
 
+  /**
+   * Join someone already known, current or waiting, again: perhaps under a
+   * new name, which is refused if it's reserved.
+   * @param game The current game.
+   * @param playerId Their ID.
+   * @param isPlayer Whether they're a current player rather than waiting.
+   * @param name Requested name.
+   * @returns Join outcome.
+   */
+  function rejoin(game: BaseGame, playerId: string, isPlayer: boolean, name: string): JoinOutcome {
+    const before = isPlayer ? playerStore.getPlayerName(playerId) : waiting.get(playerId) ?? name;
+    if (isRenameRefused(before, name)) return { ok: false, error: 'name_taken' };
+    if (isPlayer) {
+      const outcome = joinGame(game, name, playerId);
+      if (outcome.ok && before !== outcome.name) onRenamed?.(before, outcome.name);
+      return outcome;
+    }
+    if (before !== name) onRenamed?.(before, name);
+    waiting.set(playerId, name);
+    onChange();
+    return { ok: true, playerId, name, waiting: true };
+  }
+
   function join(game: BaseGame, request: JoinRequest, maxPlayers = Infinity): JoinOutcome {
     const { name, playerId: deviceId } = request;
     const isPlayer = deviceId !== undefined && playerStore.hasPlayer(deviceId);
@@ -145,12 +183,7 @@ export function createWaitingPlayers(options: {
     const knownId = isPlayer || isWaiting ? deviceId : undefined;
 
     if (isNameTaken(name, knownId)) return { ok: false, error: 'name_taken' };
-    if (isPlayer) return joinGame(game, name, deviceId);
-    if (isWaiting) {
-      waiting.set(deviceId, name);
-      onChange();
-      return { ok: true, playerId: deviceId, name, waiting: true };
-    }
+    if (knownId !== undefined) return rejoin(game, knownId, isPlayer, name);
 
     if (playerStore.getPlayerIds().length + waiting.size >= maxPlayers) {
       return { ok: false, error: 'game_full' };

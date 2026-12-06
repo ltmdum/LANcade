@@ -27,9 +27,12 @@ function setup(gameId: string, names: string[]) {
   const inactive = new Set<string>();
   const offline = new Set<string>();
   const presence = { isInactive: (id: string) => inactive.has(id), isOffline: (id: string) => offline.has(id) };
-  const waiting = createWaitingPlayers({ playerStore, onChange, presence });
+  const onRenamed = vi.fn();
+  const medalNames = new Set<string>();
+  const isNameReserved = (name: string) => medalNames.has(name.toLowerCase());
+  const waiting = createWaitingPlayers({ playerStore, onChange, presence, onRenamed, isNameReserved });
   const ids = names.map((name) => joinedId(waiting.join(game, { name })));
-  return { game, playerStore, waiting, onChange, ids, inactive, offline };
+  return { game, playerStore, waiting, onChange, onRenamed, medalNames, ids, inactive, offline };
 }
 
 /**
@@ -197,6 +200,65 @@ describe('waiting players', () => {
 
       expect(outcome).toEqual({ ok: true, playerId: carol, name: 'Caz', waiting: true });
       expect(waiting.list()).toEqual([{ id: carol, name: 'Caz' }]);
+    });
+
+    it('says when a current player changes their name', () => {
+      const { game, waiting, ids, onRenamed } = setup('telepathy', ['Alice', 'Bob']);
+
+      waiting.join(game, { name: 'Ali', playerId: ids[0] });
+
+      expect(onRenamed).toHaveBeenCalledWith('Alice', 'Ali');
+    });
+
+    it('says when a waiting player changes their name', () => {
+      const { game, waiting, onRenamed } = setup('telepathy', ['Alice', 'Bob']);
+      game.startRound(0);
+      const carol = joinedId(waiting.join(game, { name: 'Carol' }));
+
+      waiting.join(game, { name: 'Caz', playerId: carol });
+
+      expect(onRenamed).toHaveBeenCalledWith('Carol', 'Caz');
+    });
+
+    it('refuses a rename to the name of someone who left with medals', () => {
+      const { game, waiting, ids, medalNames, onRenamed } = setup('telepathy', ['Alice', 'Bob']);
+      medalNames.add('priya');
+
+      expect(waiting.join(game, { name: 'Priya', playerId: ids[0] })).toEqual({ ok: false, error: 'name_taken' });
+      expect(onRenamed).not.toHaveBeenCalled();
+    });
+
+    it('refuses a waiting player a rename to the name of someone who left with medals', () => {
+      const { game, waiting, medalNames } = setup('telepathy', ['Alice', 'Bob']);
+      game.startRound(0);
+      const carol = joinedId(waiting.join(game, { name: 'Carol' }));
+      medalNames.add('priya');
+
+      expect(waiting.join(game, { name: 'PRIYA', playerId: carol })).toEqual({ ok: false, error: 'name_taken' });
+    });
+
+    it('lets someone who left with medals come back under their name', () => {
+      const { game, waiting, medalNames } = setup('telepathy', ['Alice', 'Bob']);
+      medalNames.add('priya');
+
+      expect(waiting.join(game, { name: 'Priya' })).toMatchObject({ ok: true, name: 'Priya' });
+    });
+
+    it('lets a player with medals change the case of their own name', () => {
+      const { game, waiting, ids, medalNames, onRenamed } = setup('telepathy', ['Alice', 'Bob']);
+      medalNames.add('alice');
+
+      expect(waiting.join(game, { name: 'ALICE', playerId: ids[0] })).toMatchObject({ ok: true, name: 'ALICE' });
+      expect(onRenamed).toHaveBeenCalledWith('Alice', 'ALICE');
+    });
+
+    it('says nothing when a player rejoins under the same name, or a new player joins', () => {
+      const { game, waiting, ids, onRenamed } = setup('telepathy', ['Alice', 'Bob']);
+
+      waiting.join(game, { name: 'Alice', playerId: ids[0] });
+      waiting.join(game, { name: 'Carol' });
+
+      expect(onRenamed).not.toHaveBeenCalled();
     });
 
     it('lets a current player rejoin mid-round without waiting', () => {

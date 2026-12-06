@@ -119,4 +119,37 @@ describe('medal recorder', () => {
       expect(sessionStore.get(MEDAL_TALLY_KEY)).toBeUndefined();
     });
   });
+
+  describe('renaming', () => {
+    const medals = (gold: number, silver: number, bronze: number) => ({ gold, silver, bronze, total: gold + silver + bronze });
+
+    it('moves a player\'s medals to their new name', () => {
+      const sessionStore = createSessionStore();
+      sessionStore.set(MEDAL_TALLY_KEY, { Sam: medals(2, 0, 1), Jo: medals(0, 1, 0) });
+
+      createMedalRecorder(sessionStore).rename('Sam', 'Samuel');
+
+      expect(sessionStore.get<MedalTally>(MEDAL_TALLY_KEY)).toEqual({ Samuel: medals(2, 0, 1), Jo: medals(0, 1, 0) });
+    });
+
+    it('knows which names have medals, whatever their case', () => {
+      const sessionStore = createSessionStore();
+      const recorder = createMedalRecorder(sessionStore);
+      expect(recorder.hasMedals('Priya')).toBe(false);
+
+      sessionStore.set(MEDAL_TALLY_KEY, { Priya: medals(0, 0, 1) });
+
+      expect(recorder.hasMedals('priya')).toBe(true);
+      expect(recorder.hasMedals('Jo')).toBe(false);
+    });
+
+    it('leaves the tally alone for a player with no medals', () => {
+      const sessionStore = createSessionStore();
+      sessionStore.set(MEDAL_TALLY_KEY, { Jo: medals(0, 1, 0) });
+
+      createMedalRecorder(sessionStore).rename('Sam', 'Samuel');
+
+      expect(sessionStore.get<MedalTally>(MEDAL_TALLY_KEY)).toEqual({ Jo: medals(0, 1, 0) });
+    });
+  });
 });

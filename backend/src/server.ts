@@ -78,8 +78,14 @@ const authRateLimiter = createRateLimiter(10, 60_000);
 const sharedPlayerStore = createPlayerStore();
 const sharedSessionStore = createSessionStore();
 const presence = createPresence();
-const waitingPlayers = createWaitingPlayers({ playerStore: sharedPlayerStore, onChange: broadcastState, presence });
 const medalRecorder = createMedalRecorder(sharedSessionStore);
+const waitingPlayers = createWaitingPlayers({
+  playerStore: sharedPlayerStore,
+  onChange: broadcastState,
+  presence,
+  onRenamed: medalRecorder.rename,
+  isNameReserved: medalRecorder.hasMedals,
+});
 
 let sessionId = randomKey(KEY_LENGTH);
 let pendingStart: StartPending | null = null;

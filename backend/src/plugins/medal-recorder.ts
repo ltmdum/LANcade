@@ -17,6 +17,22 @@ export interface MedalRecorder {
    * @param game The current game.
    */
   record(game: BaseGame): void;
+
+  /**
+   * Move a player's medals to their new name. Medals are kept by name, so
+   * this keeps them with a player who changes their name. Players can't take
+   * a name that already has medals, so nothing is under the new name.
+   * @param from The player's old name.
+   * @param to The player's new name.
+   */
+  rename(from: string, to: string): void;
+
+  /**
+   * Whether anyone has medals under this name, ignoring case.
+   * @param name Player name.
+   * @returns True if the name has medals.
+   */
+  hasMedals(name: string): boolean;
 }
 
 /**
@@ -41,5 +57,17 @@ export function createMedalRecorder(sessionStore: SessionStore): MedalRecorder {
     sessionStore.set(MEDAL_TALLY_KEY, mergeMedalTallies(existing, newMedals));
   }
 
-  return { record };
+  function rename(from: string, to: string): void {
+    const tally = sessionStore.get<MedalTally>(MEDAL_TALLY_KEY);
+    if (!tally?.[from]) return;
+    const { [from]: moved, ...rest } = tally;
+    sessionStore.set(MEDAL_TALLY_KEY, mergeMedalTallies(rest, { [to]: moved }));
+  }
+
+  function hasMedals(name: string): boolean {
+    const lower = name.toLowerCase();
+    return Object.keys(sessionStore.get<MedalTally>(MEDAL_TALLY_KEY) || {}).some((key) => key.toLowerCase() === lower);
+  }
+
+  return { record, rename, hasMedals };
 }
