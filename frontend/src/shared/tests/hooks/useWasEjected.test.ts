@@ -5,7 +5,7 @@ import { useWasEjected } from '../../hooks/useWasEjected';
 interface Props {
   playerId: string;
   isInGame: boolean;
-  hasState: boolean;
+  sessionId: string | undefined;
 }
 
 /**
@@ -14,48 +14,66 @@ interface Props {
  * @returns The render result.
  */
 function renderEjected(initialProps: Props) {
-  return renderHook((props: Props) => useWasEjected(props.playerId, props.isInGame, props.hasState), {
+  return renderHook((props: Props) => useWasEjected(props.playerId, props.isInGame, props.sessionId), {
     initialProps,
   });
 }
 
 describe('useWasEjected', () => {
   it('reports an ejection once someone in the game is no longer listed', () => {
-    const { result, rerender } = renderEjected({ playerId: 'p1', isInGame: true, hasState: true });
+    const { result, rerender } = renderEjected({ playerId: 'p1', isInGame: true, sessionId: 's1' });
     expect(result.current).toBe(false);
 
-    rerender({ playerId: 'p1', isInGame: false, hasState: true });
+    rerender({ playerId: 'p1', isInGame: false, sessionId: 's1' });
 
     expect(result.current).toBe(true);
   });
 
   it('does not report an ejection for someone who was never in the game', () => {
-    const { result } = renderEjected({ playerId: 'stale', isInGame: false, hasState: true });
+    const { result } = renderEjected({ playerId: 'stale', isInGame: false, sessionId: 's1' });
 
     expect(result.current).toBe(false);
   });
 
   it('ignores the time before any state has arrived', () => {
-    const { result, rerender } = renderEjected({ playerId: 'p1', isInGame: false, hasState: false });
-    rerender({ playerId: 'p1', isInGame: true, hasState: true });
+    const { result, rerender } = renderEjected({ playerId: 'p1', isInGame: false, sessionId: undefined });
+    rerender({ playerId: 'p1', isInGame: true, sessionId: 's1' });
 
     expect(result.current).toBe(false);
   });
 
   it('does not report an ejection once the device has forgotten its id', () => {
-    const { result, rerender } = renderEjected({ playerId: 'p1', isInGame: true, hasState: true });
+    const { result, rerender } = renderEjected({ playerId: 'p1', isInGame: true, sessionId: 's1' });
 
-    rerender({ playerId: '', isInGame: false, hasState: true });
+    rerender({ playerId: '', isInGame: false, sessionId: 's1' });
 
     expect(result.current).toBe(false);
   });
 
   it('clears once they join again', () => {
-    const { result, rerender } = renderEjected({ playerId: 'p1', isInGame: true, hasState: true });
-    rerender({ playerId: 'p1', isInGame: false, hasState: true });
+    const { result, rerender } = renderEjected({ playerId: 'p1', isInGame: true, sessionId: 's1' });
+    rerender({ playerId: 'p1', isInGame: false, sessionId: 's1' });
 
-    rerender({ playerId: 'p2', isInGame: true, hasState: true });
+    rerender({ playerId: 'p2', isInGame: true, sessionId: 's1' });
 
     expect(result.current).toBe(false);
+  });
+
+  it('does not report an ejection when the session resets', () => {
+    const { result, rerender } = renderEjected({ playerId: 'p1', isInGame: true, sessionId: 's1' });
+
+    rerender({ playerId: 'p1', isInGame: false, sessionId: 's2' });
+    rerender({ playerId: 'p1', isInGame: false, sessionId: 's2' });
+
+    expect(result.current).toBe(false);
+  });
+
+  it('reports an ejection from the new session after a reset', () => {
+    const { result, rerender } = renderEjected({ playerId: 'p1', isInGame: false, sessionId: 's1' });
+    rerender({ playerId: 'p2', isInGame: true, sessionId: 's2' });
+
+    rerender({ playerId: 'p2', isInGame: false, sessionId: 's2' });
+
+    expect(result.current).toBe(true);
   });
 });

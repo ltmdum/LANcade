@@ -84,6 +84,11 @@ export interface WaitingPlayers {
    * @returns Waiting players.
    */
   list(): PlayerInfo[];
+
+  /**
+   * Forget every waiting player and the last ejection, as when the session resets.
+   */
+  clear(): void;
 }
 
 /**
@@ -228,5 +233,10 @@ export function createWaitingPlayers(options: {
     return lastEjection && { name: lastEjection.name, ended: lastEjection.ended };
   }
 
-  return { join, admit, eject, ejection, list };
+  function clear(): void {
+    waiting.clear();
+    lastEjection = null;
+  }
+
+  return { join, admit, eject, ejection, list, clear };
 }

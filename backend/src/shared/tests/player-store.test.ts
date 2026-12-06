@@ -86,4 +86,17 @@ describe('player store', () => {
     expect(store.hasPlayer(dave)).toBe(false);
     expect(store.getPlayerIds()).toEqual([]);
   });
+
+  it('forgets every player, and removed names, when cleared', () => {
+    const store = createPlayerStore();
+    const alice = store.joinPlayer({ name: 'Alice' }).playerId!;
+    const bob = store.joinPlayer({ name: 'Bob' }).playerId!;
+    store.removePlayer(bob);
+
+    store.clear();
+
+    expect(store.listPlayers()).toEqual([]);
+    expect(store.getPlayerName(alice)).toBe('Unknown');
+    expect(store.getPlayerName(bob)).toBe('Unknown');
+  });
 });

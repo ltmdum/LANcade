@@ -69,6 +69,7 @@ function createServerState(stage: LifecycleStage = mockStage) {
     games: [{ id: 'testgame', name: 'Test Game' }],
     match: { state: 'finished', winnerId: 'player-1' },
     waitingPlayers: [] as { id: string; name: string }[],
+    sessionId: 'session-1',
   };
 }
 
@@ -809,6 +810,21 @@ describe('App', () => {
       renderEjection('/p/ABCDEFGH');
 
       expect(screen.getByText(EJECTED_MESSAGE)).toBeInTheDocument();
+      expect(screen.getByLabelText('Your Name')).toBeInTheDocument();
+    });
+
+    it('does not call it an ejection when the session reset', () => {
+      setPathname('/p/ABCDEFGH');
+      localStorage.setItem('playerId', 'player-1');
+      mockUseServerState.mockReturnValue({ serverState: createServerState(), connection: 'Connected' });
+      const { rerender } = render(<App />);
+      mockUseServerState.mockReturnValue({
+        serverState: { ...createServerState(), players: [], sessionId: 'session-2' },
+        connection: 'Connected',
+      });
+      rerender(<App />);
+
+      expect(screen.queryByText(EJECTED_MESSAGE)).not.toBeInTheDocument();
       expect(screen.getByLabelText('Your Name')).toBeInTheDocument();
     });
 

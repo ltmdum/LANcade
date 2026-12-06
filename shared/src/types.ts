@@ -541,6 +541,8 @@ export type ServerState = GameState & {
   minPlayers: number;
   /** Whether players may take over as Game Master, and any request waiting for the Game Master. */
   takeover: GameMasterTakeoverState;
+  /** Changes when the session resets, so a device can tell a fresh session from being ejected. */
+  sessionId: string;
 };
 
 /** Players taking over as Game Master when the Game Master may be offline. */

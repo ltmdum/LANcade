@@ -6,6 +6,7 @@ import { plugin as alphabetRace } from '../../alphabetRace/plugin.js';
 import { plugin as lastWordStanding } from '../../lastWordStanding/plugin.js';
 import { createPlayerStore } from '../stores/player-store.js';
 import { createSessionStore } from '../stores/session-store.js';
+import { clearCustomCategories } from '@lancade/shared';
 
 /**
  * Create a fresh copy of a game, as the server does when the Game Master goes back
@@ -44,5 +45,15 @@ describe('custom categories', () => {
     for (const gamePlugin of [multicat, quickFire, alphabetRace, lastWordStanding]) {
       expect(categoriesOf(freshGame(gamePlugin))).toContain('Custom: Volcanoes');
     }
+  });
+
+  it('are dropped when the session resets, keeping the built-in ones', () => {
+    const builtIn = categoriesOf(freshGame(multicat)).slice();
+    freshGame(multicat).addCategory!('Custom: Snacks');
+
+    clearCustomCategories();
+
+    expect(categoriesOf(freshGame(multicat))).toEqual(builtIn.filter((c) => !c.startsWith('Custom:')));
+    expect(categoriesOf(freshGame(multicat))).not.toContain('Custom: Snacks');
   });
 });

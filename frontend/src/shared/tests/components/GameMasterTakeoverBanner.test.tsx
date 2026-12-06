@@ -47,7 +47,7 @@ describe('GameMasterTakeoverBanner', () => {
 
   it('offers to become the Game Master when there has never been one', () => {
     renderFor({ ...offered, noGameMasterYet: true });
-    expect(screen.getByRole('button', { name: 'Tap to become the Game Master.' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: "There's no Game Master yet. Tap to become the Game Master." })).toBeInTheDocument();
   });
 
   it('shows nothing when no take-over is possible', () => {
@@ -93,7 +93,7 @@ describe('GameMasterTakeoverBanner', () => {
       .mockResolvedValueOnce(response(200, { key: 'NEWKEY' }));
     renderFor({ ...offered, noGameMasterYet: true });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Tap to become the Game Master.' }));
+    fireEvent.click(screen.getByRole('button', { name: "There's no Game Master yet. Tap to become the Game Master." }));
 
     await waitFor(() => expect(onBecameGameMaster).toHaveBeenCalledWith('NEWKEY'));
   });

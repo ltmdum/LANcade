@@ -1,0 +1,119 @@
+import { describe, it, expect, vi } from 'vitest';
+import { categories } from '@lancade/shared';
+import { createEmptySessionReset, RESET_WHEN_EMPTY_AFTER_MS, type SessionParts } from '../empty-session-reset.js';
+import { createGameMasterRole } from '../game-master-role.js';
+import { createPresence } from '../presence.js';
+import { createWaitingPlayers } from '../waiting-players.js';
+import { createPlayerStore } from '../../shared/stores/player-store.js';
+import { createSessionStore } from '../../shared/stores/session-store.js';
+
+/**
+ * A session's parts, as the server makes them, with the first-player Game
+ * Master on.
+ * @returns The session's parts.
+ */
+function sessionParts(): SessionParts & {
+  playerStore: ReturnType<typeof createPlayerStore>;
+  sessionStore: ReturnType<typeof createSessionStore>;
+  gameMasterRole: ReturnType<typeof createGameMasterRole>;
+} {
+  const playerStore = createPlayerStore();
+  const presence = createPresence();
+  let keys = 0;
+  return {
+    playerStore,
+    presence,
+    waitingPlayers: createWaitingPlayers({ playerStore, onChange: () => {}, presence }),
+    sessionStore: createSessionStore(),
+    gameMasterRole: createGameMasterRole({ newKey: () => `KEY${(keys += 1)}`, firstPlayerGameMaster: true }),
+  };
+}
+
+/**
+ * An empty-session reset on a clock the test controls.
+ * @param afterMs How long the server must be empty.
+ * @returns The reset, the clock, the session's parts and the reset callback.
+ */
+function setup(afterMs?: number) {
+  const clock = { now: 0 };
+  const onReset = vi.fn();
+  const session = sessionParts();
+  const reset = createEmptySessionReset({ now: () => clock.now, afterMs, session, onReset });
+  return { reset, clock, session, onReset };
+}
+
+describe('empty-session reset', () => {
+  it('resets once nobody has been connected for long enough', () => {
+    const { reset, clock, onReset } = setup();
+    reset.tick(2);
+    clock.now = 1000;
+    reset.tick(0);
+
+    clock.now = 1000 + RESET_WHEN_EMPTY_AFTER_MS - 1;
+    expect(reset.tick(0)).toBe(false);
+    clock.now = 1000 + RESET_WHEN_EMPTY_AFTER_MS;
+    expect(reset.tick(0)).toBe(true);
+    expect(onReset).toHaveBeenCalledTimes(1);
+  });
+
+  it('starts the wait again when someone connects', () => {
+    const { reset, clock, onReset } = setup();
+    reset.tick(1);
+    reset.tick(0);
+    clock.now = RESET_WHEN_EMPTY_AFTER_MS - 1;
+    reset.tick(1);
+    reset.tick(0);
+
+    clock.now = RESET_WHEN_EMPTY_AFTER_MS;
+    expect(reset.tick(0)).toBe(false);
+    expect(onReset).not.toHaveBeenCalled();
+  });
+
+  it('leaves a session nobody has connected to alone', () => {
+    const { reset, clock, onReset } = setup();
+    reset.tick(0);
+    clock.now = RESET_WHEN_EMPTY_AFTER_MS * 2;
+    expect(reset.tick(0)).toBe(false);
+    expect(onReset).not.toHaveBeenCalled();
+  });
+
+  it('resets only once until someone connects again', () => {
+    const { reset, clock, onReset } = setup();
+    reset.tick(1);
+    reset.tick(0);
+    clock.now = RESET_WHEN_EMPTY_AFTER_MS;
+    reset.tick(0);
+    clock.now = RESET_WHEN_EMPTY_AFTER_MS * 3;
+    expect(reset.tick(0)).toBe(false);
+    expect(onReset).toHaveBeenCalledTimes(1);
+  });
+
+  it('waits as long as it is told to', () => {
+    const { reset, clock } = setup(5000);
+    reset.tick(1);
+    reset.tick(0);
+    clock.now = 5000;
+    expect(reset.tick(0)).toBe(true);
+  });
+
+  it('forgets the players, medals, used words, custom categories and Game Master', () => {
+    const { reset, clock, session } = setup();
+    const builtIn = categories.length;
+    session.playerStore.joinPlayer({ name: 'Alice' });
+    session.sessionStore.set('olympics:tally', { Alice: 1 });
+    session.sessionStore.set('shared:used-words', new Set(['apple']));
+    categories.push('Custom: Snacks');
+    session.gameMasterRole.request({ id: 'alice-id', name: 'Alice' });
+
+    reset.tick(1);
+    reset.tick(0);
+    clock.now = RESET_WHEN_EMPTY_AFTER_MS;
+    reset.tick(0);
+
+    expect(session.playerStore.listPlayers()).toEqual([]);
+    expect(session.sessionStore.get('shared:used-words')).toBeUndefined();
+    expect(session.sessionStore.keys()).toEqual([]);
+    expect(categories).toHaveLength(builtIn);
+    expect(session.gameMasterRole.state(true).noGameMasterYet).toBe(true);
+  });
+});

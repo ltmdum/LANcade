@@ -103,6 +103,14 @@ export interface GameMasterRole {
    * @returns Their name, or null if nobody has.
    */
   lastHandover(): string | null;
+
+  /**
+   * Start again as if the server had just started: nobody has been Game Master,
+   * so the next player to ask becomes Game Master straight away. The Game Master
+   * key changes, and the old one is retired, so a former Game Master's page
+   * carries on as a player.
+   */
+  reset(): void;
 }
 
 /** The Game Master's single live connection, and which Game Master page holds it. */
@@ -111,6 +119,7 @@ interface GameMasterSlot {
   canConnect(pageId: string): boolean;
   connect(pageId: string): void;
   disconnect(pageId: string): void;
+  clear(): void;
 }
 
 /**
@@ -132,6 +141,9 @@ function createGameMasterSlot(now: () => number): GameMasterSlot {
     },
     disconnect: (pageId) => {
       if (holder?.pageId === pageId) holder = null;
+    },
+    clear: () => {
+      holder = null;
     },
   };
 }
@@ -221,6 +233,16 @@ export function createGameMasterRole(options: {
     return { ok: true, key };
   }
 
+  function reset(): void {
+    retired.add(currentKey);
+    currentKey = options.newKey();
+    lastSeen = null;
+    slot.clear();
+    pending = null;
+    granted = null;
+    handoverName = null;
+  }
+
   function state(gameNeedsGameMaster: boolean): GameMasterTakeoverState {
     return {
       available: gameNeedsGameMaster && mayAsk(),
@@ -248,5 +270,6 @@ export function createGameMasterRole(options: {
     claim,
     state,
     lastHandover: () => handoverName,
+    reset,
   };
 }

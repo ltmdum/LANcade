@@ -233,4 +233,44 @@ describe('Game Master role', () => {
       expect(role.state(true).available).toBe(false);
     });
   });
+
+  describe('resetting', () => {
+    it('lets the next player become Game Master straight away, as on a fresh start', () => {
+      const { role } = setup(true);
+      const token = tokenOf(role.request(ALICE));
+      role.claim(token);
+      role.connect('alice-page');
+
+      role.reset();
+
+      expect(role.state(true).noGameMasterYet).toBe(true);
+      expect(role.canConnect('bob-page')).toBe(true);
+      const bobToken = tokenOf(role.request(BOB));
+      expect(role.claim(bobToken)).toEqual({ ok: true, key: role.key() });
+    });
+
+    it('retires the old Game Master key without naming a new Game Master', () => {
+      const { role } = setup(true);
+      const before = role.key();
+      role.claim(tokenOf(role.request(ALICE)));
+      const alicesKey = role.key();
+
+      role.reset();
+
+      expect(role.isRetired(before)).toBe(true);
+      expect(role.isRetired(alicesKey)).toBe(true);
+      expect(role.key()).not.toBe(alicesKey);
+      expect(role.lastHandover()).toBeNull();
+    });
+
+    it('drops a request still waiting for the Game Master', () => {
+      const { role } = gameMasterAway();
+      role.request(ALICE);
+
+      role.reset();
+
+      expect(role.state(true).request).toBeNull();
+      expect(role.answer(true)).toBe(false);
+    });
+  });
 });

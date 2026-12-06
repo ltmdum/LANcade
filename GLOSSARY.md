@@ -38,6 +38,10 @@ _Avoid_: disconnected, away
 What a player does to become the Game Master when the Game Master may be offline. The Game Master is asked first, and the player becomes Game Master if they agree or don't answer in time.
 _Avoid_: hand over, claim Game Master
 
+**Session**:
+The players, their medals and any custom categories, from when the server starts until it stops. When the first player to join becomes Game Master, a session also ends once nobody has been connected for a while, and whoever arrives next starts a new one.
+_Avoid_: lobby (that's a lifecycle stage), room
+
 **Spectator**:
 Someone who can watch the game but isn't in the current round: a Game Master who isn't playing, or a waiting player.
 _Avoid_: observer, viewer
@@ -72,5 +76,5 @@ _Avoid_: over, finished, results, ended
 ### Categories
 
 **Custom category**:
-A category the Game Master adds during a session. It's offered in every category game until the server stops.
+A category the Game Master adds during a session. It's offered in every category game until the session ends.
 _Avoid_: user category, extra category

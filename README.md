@@ -125,6 +125,7 @@ Environment variables:
 - `HTTPS_KEY_PATH` (default `certs/lan-key.pem`): TLS key path.
 - `HTTPS_CERT_PATH` (default `certs/lan-cert.pem`): TLS cert path.
 - `FIRST_PLAYER_GAME_MASTER` (default `false`): set to `true` to let the first player become the Game Master straight away when no Game Master has connected yet, for a host device that nobody runs the Game Master page on. Leave it off when the Game Master shares the player link before opening the Game Master page, or a player could take the role first.
+- `RESET_WHEN_EMPTY_MS` (default `600000`, 10 minutes): with `FIRST_PLAYER_GAME_MASTER=true`, how long nobody can be connected before the session resets, as if the server had just started. Players, medals, custom categories and the Game Master are forgotten, the default game is selected, and the next person to join can become the Game Master. The player link stays the same.
 
 ## HTTPS Setup (Optional)
 

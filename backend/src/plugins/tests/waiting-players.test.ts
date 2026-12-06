@@ -540,4 +540,19 @@ describe('waiting players', () => {
       });
     });
   });
+
+  describe('clearing', () => {
+    it('forgets waiting players and the last ejection', () => {
+      const { game, waiting, ids, inactive } = setup('telepathy', ['Alice', 'Bob', 'Carol']);
+      game.startRound(0);
+      waiting.join(game, { name: 'Dave' });
+      inactive.add(ids[0]);
+      waiting.eject(game, ids[0], 2);
+
+      waiting.clear();
+
+      expect(waiting.list()).toEqual([]);
+      expect(waiting.ejection(game)).toBeNull();
+    });
+  });
 });

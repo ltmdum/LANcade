@@ -8,7 +8,7 @@ import crypto from 'crypto';
 import { fileURLToPath } from 'url';
 import {
   gameRegistry, initializeGames, canSwitchGames, createWaitingPlayers, hasEnoughPlayers, createMedalRecorder, createPresence,
-  createGameMasterRole, MEDAL_TALLY_KEY, BaseGame,
+  createGameMasterRole, createEmptySessionReset, RESET_WHEN_EMPTY_AFTER_MS, MEDAL_TALLY_KEY, BaseGame,
 } from './plugins/index.js';
 import { createPlayerStore, PlayerStore } from './shared/stores/player-store.js';
 import { createSessionStore } from './shared/stores/session-store.js';
@@ -40,6 +40,8 @@ const HTTPS_KEY_PATH = process.env.HTTPS_KEY_PATH || path.join(__dirname, '..', 
 const HTTPS_CERT_PATH = process.env.HTTPS_CERT_PATH || path.join(__dirname, '..', '..', 'certs', 'lan-cert.pem');
 const CLIENT_GRACE_MS = parseInt(process.env.CLIENT_GRACE_MS || '5000', 10);
 const KEY_LENGTH = Math.max(6, parseInt(process.env.KEY_LENGTH || '8', 10));
+const FIRST_PLAYER_GAME_MASTER = process.env.FIRST_PLAYER_GAME_MASTER === 'true';
+const RESET_WHEN_EMPTY_MS = parseInt(process.env.RESET_WHEN_EMPTY_MS || String(RESET_WHEN_EMPTY_AFTER_MS), 10);
 
 const KEY_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
@@ -60,11 +62,14 @@ function randomKey(length = KEY_LENGTH): string {
 const PLAYER_KEY = randomKey(KEY_LENGTH);
 const gameMasterRole = createGameMasterRole({
   newKey: () => randomKey(KEY_LENGTH),
-  firstPlayerGameMaster: process.env.FIRST_PLAYER_GAME_MASTER === 'true',
+  firstPlayerGameMaster: FIRST_PLAYER_GAME_MASTER,
   onHandover: endGameMasterConnection,
 });
 
-let selectedGameId = gameRegistry.getDefaultGameId() || '';
+/** The game a fresh session starts with, or empty when no game is enabled. */
+const DEFAULT_GAME_ID = gameRegistry.getDefaultGameId() || '';
+
+let selectedGameId = DEFAULT_GAME_ID;
 let gameInstance: BaseGame | null = null;
 const sseClients = new Set<Response>();
 let currentGameMasterClient: Response | null = null;
@@ -76,6 +81,7 @@ const presence = createPresence();
 const waitingPlayers = createWaitingPlayers({ playerStore: sharedPlayerStore, onChange: broadcastState, presence });
 const medalRecorder = createMedalRecorder(sharedSessionStore);
 
+let sessionId = randomKey(KEY_LENGTH);
 let pendingStart: StartPending | null = null;
 let pendingStartTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -116,7 +122,7 @@ function ensureGame(gameId: string): boolean {
  */
 function enableDefaultGame(): void {
   if (!ensureGame(selectedGameId)) {
-    selectedGameId = gameRegistry.getDefaultGameId() || '';
+    selectedGameId = DEFAULT_GAME_ID;
     if (selectedGameId) {
       ensureGame(selectedGameId);
     }
@@ -124,6 +130,28 @@ function enableDefaultGame(): void {
 }
 
 enableDefaultGame();
+
+/**
+ * Finish resetting the session, as if the server had just started: back to
+ * the default game, with a new session id. The player link stays the same.
+ */
+function resetToDefaultGame(): void {
+  cancelPendingStart();
+  selectedGameId = DEFAULT_GAME_ID;
+  enableDefaultGame();
+  sessionId = randomKey(KEY_LENGTH);
+  console.log('Nobody was connected, so the session was reset.');
+}
+
+// With no fixed Game Master, people come and go, so once everyone has left
+// the next person starts a fresh session.
+const emptySessionReset = FIRST_PLAYER_GAME_MASTER
+  ? createEmptySessionReset({
+    afterMs: RESET_WHEN_EMPTY_MS,
+    session: { playerStore: sharedPlayerStore, waitingPlayers, presence, sessionStore: sharedSessionStore, gameMasterRole },
+    onReset: resetToDefaultGame,
+  })
+  : null;
 
 /**
  * Load TLS key/cert pair if present.
@@ -321,6 +349,7 @@ interface PublicState {
   ejection: EjectionNotice | null;
   minPlayers: number;
   takeover: GameMasterTakeoverState;
+  sessionId: string;
 }
 
 /**
@@ -349,6 +378,7 @@ function buildPublicState(): PublicState {
     ejection: gameInstance ? waitingPlayers.ejection(gameInstance) : null,
     minPlayers: currentGame?.minPlayers ?? 1,
     takeover: gameMasterRole.state(gameNeedsGameMaster()),
+    sessionId,
   };
 }
 
@@ -380,9 +410,10 @@ function trackPresence(): boolean {
 
 let lastTakeover = '';
 
-// Mark players inactive or offline, offer and grant take-overs on time,
+// Reset an empty session, mark players inactive or offline, offer and grant take-overs on time,
 // broadcasting only when something changed.
 setInterval(() => {
+  emptySessionReset?.tick(sseClients.size);
   const presenceChanged = trackPresence();
   const handedOver = gameMasterRole.tick();
   const takeover = JSON.stringify(gameMasterRole.state(gameNeedsGameMaster()));

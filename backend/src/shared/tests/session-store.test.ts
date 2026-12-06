@@ -80,4 +80,14 @@ describe('session store', () => {
     expect(store1.get('shared-key')).toBe('from-one');
     expect(store2.get('shared-key')).toBe('from-two');
   });
+
+  it('forgets everything when cleared', () => {
+    const store = createSessionStore();
+    store.set('olympics:tally', { Alice: 1 });
+
+    store.clear();
+
+    expect(store.keys()).toEqual([]);
+    expect(store.get('olympics:tally')).toBeUndefined();
+  });
 });

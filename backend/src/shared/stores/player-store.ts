@@ -25,6 +25,8 @@ export interface PlayerStore {
   getPlayerIds(): string[];
   joinPlayer(payload: JoinPlayerPayload): JoinPlayerResult;
   removePlayer(playerId: string): boolean;
+  /** Forget every player, and removed players' names, as when the session resets. */
+  clear(): void;
 }
 
 /**
@@ -135,5 +137,9 @@ export function createPlayerStore(): PlayerStore {
     getPlayerIds,
     joinPlayer,
     removePlayer,
+    clear: () => {
+      players.clear();
+      removedNames.clear();
+    },
   };
 }

@@ -42,3 +42,12 @@ export const categories: string[] = [
   '7 Letter Words',
   '8 Letter Words',
 ];
+
+const BUILT_IN_COUNT = categories.length;
+
+/**
+ * Remove the custom categories added during a session, keeping the built-in ones.
+ */
+export function clearCustomCategories(): void {
+  categories.length = BUILT_IN_COUNT;
+}

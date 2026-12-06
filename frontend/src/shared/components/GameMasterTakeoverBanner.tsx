@@ -63,7 +63,7 @@ export function GameMasterTakeoverBanner({ takeover, playerId, accessKey, onBeca
 
   return (
     <button type="button" className="game-master-takeover-offer" onClick={ask}>
-      {takeover.noGameMasterYet ? 'Tap to become the Game Master.' : 'The Game Master may be offline. Tap to take over.'}
+      {takeover.noGameMasterYet ? "There's no Game Master yet. Tap to become the Game Master." : 'The Game Master may be offline. Tap to take over.'}
     </button>
   );
 }

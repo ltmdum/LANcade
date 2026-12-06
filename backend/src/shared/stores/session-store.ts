@@ -2,6 +2,8 @@ export interface SessionStore {
   get<T>(key: string): T | undefined;
   set<T>(key: string, value: T): void;
   keys(): string[];
+  /** Forget everything, as when the session resets. */
+  clear(): void;
 }
 
 export function createSessionStore(): SessionStore {
@@ -16,6 +18,9 @@ export function createSessionStore(): SessionStore {
     },
     keys(): string[] {
       return Array.from(data.keys());
+    },
+    clear(): void {
+      data.clear();
     },
   };
 }

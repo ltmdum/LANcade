@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { renderHook } from '@testing-library/react';
-import { useHandoverNotice, markBecameGameMaster } from '../../hooks/useHandoverNotice';
+import { renderHook, act } from '@testing-library/react';
+import { useHandoverNotice, markBecameGameMaster, HANDOVER_NOTICE_MS } from '../../hooks/useHandoverNotice';
 
 /**
  * Point the window at a location for the test.
@@ -47,5 +47,21 @@ describe('useHandoverNotice', () => {
   it('says nothing otherwise', () => {
     setLocation('/p/PK');
     expect(renderHook(() => useHandoverNotice(false)).result.current).toBeNull();
+  });
+
+  it('takes the notice down after a few seconds', () => {
+    vi.useFakeTimers();
+    try {
+      markBecameGameMaster();
+      setLocation('/gm/NEW');
+      const { result } = renderHook(() => useHandoverNotice(true));
+
+      act(() => { vi.advanceTimersByTime(HANDOVER_NOTICE_MS - 1); });
+      expect(result.current).toBe("You're now the Game Master.");
+      act(() => { vi.advanceTimersByTime(1); });
+      expect(result.current).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

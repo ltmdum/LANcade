@@ -139,4 +139,21 @@ describe('presence', () => {
       });
     });
   });
+
+  describe('clearing', () => {
+    it('forgets who was inactive or offline', async () => {
+      await withFakeTimers(() => {
+        const { game, presence, clock, ids } = setup();
+        presence.track(game, ids);
+        clock.now = Math.max(INACTIVE_AFTER_MS, OFFLINE_AFTER_MS);
+        presence.track(game, ids);
+
+        presence.clear();
+
+        expect(presence.inactive()).toEqual([]);
+        expect(presence.offline()).toEqual([]);
+        expect(presence.track(game, [])).toBe(false);
+      });
+    });
+  });
 });

@@ -53,6 +53,11 @@ export interface Presence {
    * @returns Player identifiers, sorted.
    */
   offline(): string[];
+
+  /**
+   * Forget everyone, as when the session resets.
+   */
+  clear(): void;
 }
 
 /**
@@ -120,5 +125,11 @@ export function createPresence(options: { now?: () => number } = {}): Presence {
     isOffline: (playerId) => offlineIds.includes(playerId),
     inactive: () => inactiveIds,
     offline: () => offlineIds,
+    clear: () => {
+      waitedOnSince.clear();
+      lastSeen.clear();
+      inactiveIds = [];
+      offlineIds = [];
+    },
   };
 }

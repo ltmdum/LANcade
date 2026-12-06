@@ -172,7 +172,7 @@ function App() {
     [playerId, waitingPlayers]
   );
 
-  const wasEjected = useWasEjected(playerId, isKnownPlayer || isWaiting, !!serverState);
+  const wasEjected = useWasEjected(playerId, isKnownPlayer || isWaiting, serverState?.sessionId);
   useHeartbeat(accessKey, playerId);
   const clockSkew = useClockSkew(serverState?.serverTime);
   const takeover = serverState?.takeover;
