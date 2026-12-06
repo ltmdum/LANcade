@@ -40,7 +40,7 @@ _Avoid_: hand over, claim Game Master
 
 **Session**:
 The players, their medals and any custom categories, from when the server starts until it stops. When the first player to join becomes Game Master, a session also ends once nobody has been connected for a while, and whoever arrives next starts a new one.
-_Avoid_: lobby (that's a lifecycle stage), room
+_Avoid_: lobby (that's a lifecycle stage), room, session in player-facing text (say party)
 
 **Spectator**:
 Someone who can watch the game but isn't in the current round: a Game Master who isn't playing, or a waiting player.
