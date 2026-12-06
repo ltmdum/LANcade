@@ -40,7 +40,7 @@ export interface BaseGame {
    * turn it is or those who haven't voted. Leave out anyone a timer will
    * move past, and anyone whose waiting is part of play. The host marks a
    * player inactive once the game has waited on them for a while, and only
-   * then lets the admin eject them mid-round.
+   * then lets the Game Master eject them mid-round.
    * @returns Player identifiers, empty when the game waits on nobody.
    */
   getWaitingOn(): string[];
@@ -119,7 +119,7 @@ export interface BaseGame {
     reason?: string;
   };
 
-  /** End the current game/round early (admin action) */
+  /** End the current game/round early (Game Master action) */
   endGame?: () => {
     ok: boolean;
     reason?: string;
@@ -131,7 +131,7 @@ export interface BaseGame {
     reason?: string;
   };
 
-  /** Update game-specific settings from the admin panel */
+  /** Update game-specific settings from the Game Master panel */
   updateSettings?: (settings: Record<string, number>) => {
     ok: boolean;
     reason?: string;
@@ -166,6 +166,11 @@ export interface GameDefinition {
    * starts. Absent or 0 starts rounds immediately.
    */
   startCountdownMs?: number;
+  /**
+   * Fewest players the game can be played with; 1 when absent. The host won't
+   * start a round with fewer, and ends the game if an ejection leaves fewer.
+   */
+  minPlayers?: number;
   /** Most players the game takes, counting waiting players. Absent means no limit. */
   maxPlayers?: number;
   /** Factory function to create a new game instance */

@@ -1,17 +1,17 @@
 import type { Express, Request, Response } from 'express';
-import type { AdminRole } from './admin-role.js';
+import type { GameMasterRole } from './game-master-role.js';
 import type { Presence } from './presence.js';
 
 export interface HeartbeatRouteOptions {
   /** Where players' heartbeats are recorded. */
   presence: Pick<Presence, 'heartbeat'>;
-  /** Where admin pages' heartbeats are recorded. */
-  adminRole: Pick<AdminRole, 'heartbeat'>;
+  /** Where Game Master pages' heartbeats are recorded. */
+  gameMasterRole: Pick<GameMasterRole, 'heartbeat'>;
   /**
-   * Whether the request carries the admin key.
-   * @returns True for the admin.
+   * Whether the request carries the Game Master key.
+   * @returns True for the Game Master.
    */
-  isAdmin: (req: Request) => boolean;
+  isGameMaster: (req: Request) => boolean;
   /**
    * Reject the request unless it carries a valid key.
    * @returns True when a rejection response was already sent.
@@ -28,14 +28,14 @@ export interface HeartbeatRouteOptions {
  * @param options Where heartbeats are recorded, and the key checks.
  */
 export function registerHeartbeatRoute(app: Express, options: HeartbeatRouteOptions): void {
-  const { presence, adminRole, rejectUnlessPlayer, isAdmin } = options;
+  const { presence, gameMasterRole, rejectUnlessPlayer, isGameMaster } = options;
 
   app.post('/api/heartbeat', (req: Request, res: Response) => {
     if (rejectUnlessPlayer(req, res)) return;
     const playerId = req.query.playerId;
     if (typeof playerId === 'string' && playerId) presence.heartbeat(playerId);
     const pageId = req.query.page;
-    if (isAdmin(req) && typeof pageId === 'string' && pageId) adminRole.heartbeat(pageId);
+    if (isGameMaster(req) && typeof pageId === 'string' && pageId) gameMasterRole.heartbeat(pageId);
     res.status(204).end();
   });
 }

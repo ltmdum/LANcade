@@ -41,11 +41,11 @@ export function DoubleBluffGame({
   playerId,
   playerName,
   accessKey,
-  isAdmin,
+  isGameMaster,
   isParticipating,
   setShowConfig,
 }: DoubleBluffGameProps) {
-  const [adminStatus, setAdminStatus] = useState('');
+  const [gameMasterStatus, setGameMasterStatus] = useState('');
   const [serverScores, setServerScores] = useState<Record<string, number> | null>(null);
 
   const match = serverState.match;
@@ -59,7 +59,7 @@ export function DoubleBluffGame({
   }, [serverState.players]);
 
   useEffect(() => {
-    setAdminStatus('');
+    setGameMasterStatus('');
     setServerScores(null);
   }, [match.id, match.state]);
 
@@ -111,19 +111,19 @@ export function DoubleBluffGame({
   }, [match.state, match.undercoverPlayerId, playerId]);
 
   async function onRestart() {
-    setAdminStatus('');
+    setGameMasterStatus('');
     const durationMs = 1000;
     const result = await handlePlayAgain(durationMs, accessKey);
-    setAdminStatus(result.statusMessage);
+    setGameMasterStatus(result.statusMessage);
     if (result.success) {
       setShowConfig(false);
     }
   }
 
   async function onNextWord() {
-    setAdminStatus('');
+    setGameMasterStatus('');
     const result = await handlePlayAgain(1000, accessKey);
-    setAdminStatus(result.statusMessage);
+    setGameMasterStatus(result.statusMessage);
   }
 
   const showScores = serverScores || match.scores;
@@ -173,20 +173,20 @@ export function DoubleBluffGame({
 
       {!roundOver && match.state === 'idle' && <Panel><VolumeNotice /></Panel>}
 
-      {isAdmin && match.state === 'idle' && match.winnerIds.length === 0 && (
-        <div className="undercover-admin-controls">
+      {isGameMaster && match.state === 'idle' && match.winnerIds.length === 0 && (
+        <div className="undercover-game-master-controls">
           <button type="button" className="btn btn-primary" onClick={onNextWord}>
             Next Word
           </button>
-          {adminStatus && <p className="undercover-turn-info">{adminStatus}</p>}
+          {gameMasterStatus && <p className="undercover-turn-info">{gameMasterStatus}</p>}
         </div>
       )}
 
-      {isAdmin && isGameOver && (
+      {isGameMaster && isGameOver && (
         <PlayAgainPanel
           onPlayAgain={onRestart}
           onBackToConfig={() => setShowConfig(true)}
-          status={adminStatus}
+          status={gameMasterStatus}
           title="Game Over"
         />
       )}

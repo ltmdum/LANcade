@@ -1,102 +1,102 @@
 import crypto from 'crypto';
-import type { AdminTakeoverState, PlayerInfo } from '@lancade/shared';
+import type { GameMasterTakeoverState, PlayerInfo } from '@lancade/shared';
 import { OFFLINE_AFTER_MS } from './presence.js';
 
-/** How long the admin must have been away before players may ask to take over. */
+/** How long the Game Master must have been away before players may ask to take over. */
 export const TAKEOVER_AFTER_MS = 30_000;
 
-/** How long the admin has to answer a request before it is granted anyway. */
+/** How long the Game Master has to answer a request before it is granted anyway. */
 export const ANSWER_WITHIN_MS = 15_000;
 
 /** The outcome of asking to take over. */
 export type TakeoverRequestOutcome =
   | { ok: true; token: string }
-  | { ok: false; error: 'admin_online' | 'already_requested' };
+  | { ok: false; error: 'game_master_online' | 'already_requested' };
 
 /**
- * Who holds the admin role, and how a player takes it over when the admin
- * may be offline. Players may ask once the admin has been away for
- * TAKEOVER_AFTER_MS; the first to ask is put to the admin, and becomes admin
- * if the admin accepts or doesn't answer within ANSWER_WITHIN_MS. The admin
- * key then changes, so the old admin link stops working and nobody can push
- * the new admin out.
+ * Who holds the Game Master role, and how a player takes it over when the Game Master
+ * may be offline. Players may ask once the Game Master has been away for
+ * TAKEOVER_AFTER_MS; the first to ask is put to the Game Master, and becomes Game Master
+ * if the Game Master accepts or doesn't answer within ANSWER_WITHIN_MS. The Game Master
+ * key then changes, so the old Game Master link stops working and nobody can push
+ * the new Game Master out.
  */
-export interface AdminRole {
+export interface GameMasterRole {
   /**
-   * The current admin key.
-   * @returns Admin key.
+   * The current Game Master key.
+   * @returns Game Master key.
    */
   key(): string;
 
   /**
-   * Whether a key was the admin key before a take-over.
+   * Whether a key was the Game Master key before a take-over.
    * @param key Key to check.
-   * @returns True for a retired admin key.
+   * @returns True for a retired Game Master key.
    */
   isRetired(key: string): boolean;
 
   /**
-   * Record a heartbeat from an admin page.
+   * Record a heartbeat from a Game Master page.
    * @param pageId The page's id, which it chose when it loaded.
    */
   heartbeat(pageId: string): void;
 
   /**
-   * Whether an admin page may open the admin's live connection. There is
+   * Whether a Game Master page may open the Game Master's live connection. There is
    * only ever one: the same page may always replace its own (stale)
    * connection, but another page only once the holder has been silent for
-   * OFFLINE_AFTER_MS, so nobody can push out an admin who is still there.
+   * OFFLINE_AFTER_MS, so nobody can push out a Game Master who is still there.
    * @param pageId The page's id.
    * @returns True if it may connect.
    */
   canConnect(pageId: string): boolean;
 
   /**
-   * Record that an admin page now holds the admin's live connection.
+   * Record that a Game Master page now holds the Game Master's live connection.
    * @param pageId The page's id.
    */
   connect(pageId: string): void;
 
   /**
-   * Record that an admin page's live connection has closed.
+   * Record that a Game Master page's live connection has closed.
    * @param pageId The page's id.
    */
   disconnect(pageId: string): void;
 
   /**
-   * Ask to take over as admin. With nobody to ask (first-player admin on and
-   * no admin yet), the role is granted straight away.
+   * Ask to take over as Game Master. With nobody to ask (first-player Game Master on and
+   * no Game Master yet), the role is granted straight away.
    * @param player The current player asking.
-   * @returns A one-time token to claim the admin key with once granted, or why not.
+   * @returns A one-time token to claim the Game Master key with once granted, or why not.
    */
   request(player: PlayerInfo): TakeoverRequestOutcome;
 
   /**
-   * The admin's answer to the pending request.
-   * @param accept Whether the admin agrees to hand over.
+   * The Game Master's answer to the pending request.
+   * @param accept Whether the Game Master agrees to hand over.
    * @returns False if nobody has asked.
    */
   answer(accept: boolean): boolean;
 
   /**
-   * Grant a request the admin hasn't answered in time. Call about once a second.
+   * Grant a request the Game Master hasn't answered in time. Call about once a second.
    * @returns True if the role was just handed over.
    */
   tick(): boolean;
 
   /**
-   * Swap a granted request's token for the new admin key. Works once.
+   * Swap a granted request's token for the new Game Master key. Works once.
    * @param token The token returned by the request.
-   * @returns The new admin key, or not ok.
+   * @returns The new Game Master key, or not ok.
    */
   claim(token: string): { ok: true; key: string } | { ok: false };
 
   /**
    * The take-over state everyone sees.
-   * @param gameNeedsAdmin Whether the game is at a point only the admin can move on from.
+   * @param gameNeedsGameMaster Whether the game is at a point only the Game Master can move on from.
    * @returns Take-over state.
    */
-  state(gameNeedsAdmin: boolean): AdminTakeoverState;
+  state(gameNeedsGameMaster: boolean): GameMasterTakeoverState;
 
   /**
    * Who took over most recently.
@@ -105,8 +105,8 @@ export interface AdminRole {
   lastHandover(): string | null;
 }
 
-/** The admin's single live connection, and which admin page holds it. */
-interface AdminSlot {
+/** The Game Master's single live connection, and which Game Master page holds it. */
+interface GameMasterSlot {
   seen(pageId: string): void;
   canConnect(pageId: string): boolean;
   connect(pageId: string): void;
@@ -114,12 +114,12 @@ interface AdminSlot {
 }
 
 /**
- * Create the admin's connection slot: the same page may always replace its
+ * Create the Game Master's connection slot: the same page may always replace its
  * own connection, another only once the holder has gone quiet.
  * @param now The clock.
- * @returns Admin slot.
+ * @returns Game Master slot.
  */
-function createAdminSlot(now: () => number): AdminSlot {
+function createGameMasterSlot(now: () => number): GameMasterSlot {
   let holder: { pageId: string; seenAt: number } | null = null;
 
   return {
@@ -137,23 +137,23 @@ function createAdminSlot(now: () => number): AdminSlot {
 }
 
 /**
- * Create the admin role for a server session.
- * @param options A clock (which tests replace), how to make a new admin key,
- *   whether the first player may become admin before any admin connects, and
+ * Create the Game Master role for a server session.
+ * @param options A clock (which tests replace), how to make a new Game Master key,
+ *   whether the first player may become Game Master before any Game Master connects, and
  *   a callback for each handover.
- * @returns Admin role.
+ * @returns Game Master role.
  */
-export function createAdminRole(options: {
+export function createGameMasterRole(options: {
   now?: () => number;
   newKey: () => string;
-  firstPlayerAdmin?: boolean;
+  firstPlayerGameMaster?: boolean;
   onHandover?: (name: string) => void;
-}): AdminRole {
+}): GameMasterRole {
   const now = options.now ?? Date.now;
   let currentKey = options.newKey();
   const retired = new Set<string>();
   let lastSeen: number | null = null;
-  const slot = createAdminSlot(now);
+  const slot = createGameMasterSlot(now);
   let pending: { player: PlayerInfo; token: string; endsAt: number } | null = null;
   let granted: { token: string; key: string } | null = null;
   let handoverName: string | null = null;
@@ -165,12 +165,12 @@ export function createAdminRole(options: {
    */
   function mayAsk(): boolean {
     if (pending) return false;
-    if (lastSeen === null) return options.firstPlayerAdmin === true;
+    if (lastSeen === null) return options.firstPlayerGameMaster === true;
     return now() - lastSeen >= TAKEOVER_AFTER_MS;
   }
 
   /**
-   * Hand the role to a player: retire the admin key and make a new one that
+   * Hand the role to a player: retire the Game Master key and make a new one that
    * only their token can claim.
    * @param player The player taking over.
    * @param token Their claim token.
@@ -187,7 +187,7 @@ export function createAdminRole(options: {
 
   function request(player: PlayerInfo): TakeoverRequestOutcome {
     if (pending) return { ok: false, error: 'already_requested' };
-    if (!mayAsk()) return { ok: false, error: 'admin_online' };
+    if (!mayAsk()) return { ok: false, error: 'game_master_online' };
     const token = crypto.randomBytes(16).toString('hex');
     if (lastSeen === null) {
       grant(player, token);
@@ -221,10 +221,10 @@ export function createAdminRole(options: {
     return { ok: true, key };
   }
 
-  function state(gameNeedsAdmin: boolean): AdminTakeoverState {
+  function state(gameNeedsGameMaster: boolean): GameMasterTakeoverState {
     return {
-      available: gameNeedsAdmin && mayAsk(),
-      noAdminYet: lastSeen === null,
+      available: gameNeedsGameMaster && mayAsk(),
+      noGameMasterYet: lastSeen === null,
       request: pending && { playerId: pending.player.id, name: pending.player.name, endsAt: pending.endsAt },
     };
   }

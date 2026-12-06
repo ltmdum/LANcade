@@ -4,6 +4,12 @@ import { createPlayerStore } from '../../shared/stores/player-store.js';
 import { createSessionStore } from '../../shared/stores/session-store.js';
 import { withFakeTimers, withStubbedRandom } from '../../shared/tests/helpers.js';
 
+// Giving the secret word as a clue ends the round, so the secret words here are
+// made up: a test's clues can never match one by chance.
+vi.mock('../../shared/data/common-words.json', () => ({
+  default: Array.from({ length: 20 }, (_, i) => `secretword${i}`),
+}));
+
 function setupThreePlayerGame() {
   const store = createPlayerStore();
   const alice = store.joinPlayer({ name: 'Alice' }).playerId!;
@@ -945,7 +951,7 @@ describe('doubleBluff', () => {
       );
     });
 
-    it('admin can end active game early', async () => {
+    it('Game Master can end active game early', async () => {
       await withFakeTimers(() => {
         const { game } = setupThreePlayerGame();
         game.startRound(1000);

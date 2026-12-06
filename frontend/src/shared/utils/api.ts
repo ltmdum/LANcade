@@ -16,13 +16,13 @@ export async function joinPlayer(name: string, playerId: string | null, key: str
 }
 
 /**
- * Select a game as admin.
+ * Select a game as Game Master.
  * @param gameId Game identifier.
- * @param key Admin access key.
+ * @param key Game Master access key.
  * @returns Response and parsed payload.
  */
 export async function selectGame(gameId: string, key: string) {
-  const response = await fetch('/api/admin/game', {
+  const response = await fetch('/api/game-master/game', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ gameId, key }),
@@ -31,13 +31,13 @@ export async function selectGame(gameId: string, key: string) {
 }
 
 /**
- * Select a category as admin.
+ * Select a category as Game Master.
  * @param category Category name.
- * @param key Admin access key.
+ * @param key Game Master access key.
  * @returns Response and parsed payload.
  */
 export async function selectCategory(category: string, key: string) {
-  const response = await fetch('/api/admin/category', {
+  const response = await fetch('/api/game-master/category', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ category, key }),
@@ -46,13 +46,13 @@ export async function selectCategory(category: string, key: string) {
 }
 
 /**
- * Select random categories as admin.
- * @param key Admin access key.
+ * Select random categories as Game Master.
+ * @param key Game Master access key.
  * @param count Optional number of categories to select.
  * @returns Response and parsed payload.
  */
 export async function selectRandomCategory(key: string, count?: number) {
-  const response = await fetch('/api/admin/category', {
+  const response = await fetch('/api/game-master/category', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ random: true, count, key }),
@@ -61,13 +61,13 @@ export async function selectRandomCategory(key: string, count?: number) {
 }
 
 /**
- * Select multiple categories as admin.
+ * Select multiple categories as Game Master.
  * @param categories Categories to select.
- * @param key Admin access key.
+ * @param key Game Master access key.
  * @returns Response and parsed payload.
  */
 export async function selectCategories(categories: string[], key: string) {
-  const response = await fetch('/api/admin/category', {
+  const response = await fetch('/api/game-master/category', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ categories, key }),
@@ -76,13 +76,13 @@ export async function selectCategories(categories: string[], key: string) {
 }
 
 /**
- * Add a custom category as admin.
+ * Add a custom category as Game Master.
  * @param category Category name to add.
- * @param key Admin access key.
+ * @param key Game Master access key.
  * @returns Response and parsed payload.
  */
 export async function addCustomCategory(category: string, key: string) {
-  const response = await fetch('/api/admin/category', {
+  const response = await fetch('/api/game-master/category', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ addCustom: category, key }),
@@ -91,13 +91,13 @@ export async function addCustomCategory(category: string, key: string) {
 }
 
 /**
- * Start a new round as admin.
+ * Start a new round as Game Master.
  * @param durationMs Round duration in milliseconds.
- * @param key Admin access key.
+ * @param key Game Master access key.
  * @returns Response and parsed payload.
  */
 export async function startRound(durationMs: number, key: string) {
-  const response = await fetch('/api/admin/start', {
+  const response = await fetch('/api/game-master/start', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ durationMs, key }),
@@ -109,7 +109,7 @@ export async function startRound(durationMs: number, key: string) {
  * Submit a word during the round.
  * @param playerId Player identifier.
  * @param word Submitted word.
- * @param key Access key (player or admin).
+ * @param key Access key (player or Game Master).
  * @param category Optional category selection.
  * @returns Response and parsed payload.
  */
@@ -126,7 +126,7 @@ export async function submitWord(playerId: string, word: string, key: string, ca
  * Mark a player finished with the round.
  * @param playerId Player identifier.
  * @param roundId Round identifier.
- * @param key Access key (player or admin).
+ * @param key Access key (player or Game Master).
  * @returns Response and parsed payload.
  */
 export async function finishRound(playerId: string, roundId: number, key: string) {
@@ -142,7 +142,7 @@ export async function finishRound(playerId: string, roundId: number, key: string
  * Submit votes for the current voting phase.
  * @param playerId Player identifier.
  * @param votes Vote payload or decision.
- * @param key Access key (player or admin).
+ * @param key Access key (player or Game Master).
  * @returns Response and parsed payload.
  */
 export async function submitVotes(playerId: string, votes: string[] | { decision: string }, key: string) {
@@ -156,13 +156,13 @@ export async function submitVotes(playerId: string, votes: string[] | { decision
 }
 
 /**
- * Eject a player as admin.
+ * Eject a player as Game Master.
  * @param playerId Player identifier.
- * @param key Admin access key.
+ * @param key Game Master access key.
  * @returns Response and parsed payload.
  */
 export async function ejectPlayer(playerId: string, key: string) {
-  const response = await fetch('/api/admin/eject', {
+  const response = await fetch('/api/game-master/eject', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ playerId, key }),
@@ -171,12 +171,12 @@ export async function ejectPlayer(playerId: string, key: string) {
 }
 
 /**
- * End the current game early as admin.
- * @param key Admin access key.
+ * End the current game early as Game Master.
+ * @param key Game Master access key.
  * @returns Response and parsed payload.
  */
 export async function endGame(key: string) {
-  const response = await fetch('/api/admin/end', {
+  const response = await fetch('/api/game-master/end', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ key }),
@@ -188,7 +188,7 @@ export async function endGame(key: string) {
  * Send a game-specific action from a player.
  * @param playerId Player identifier.
  * @param action Game-specific action payload.
- * @param key Access key (player or admin).
+ * @param key Access key (player or Game Master).
  * @returns Response and parsed payload.
  */
 export async function gameAction(playerId: string, action: unknown, key: string) {
@@ -202,22 +202,22 @@ export async function gameAction(playerId: string, action: unknown, key: string)
 
 /**
  * Read whether words from previous games may be reused.
- * @param accessKey Admin access key.
+ * @param accessKey Game Master access key.
  * @returns Response and parsed payload (`{ enabled: boolean }`).
  */
 export async function getWordReuse(accessKey: string) {
-  const response = await fetch(`/api/admin/word-reuse?key=${encodeURIComponent(accessKey)}`);
+  const response = await fetch(`/api/game-master/word-reuse?key=${encodeURIComponent(accessKey)}`);
   return { response, data: await response.json() };
 }
 
 /**
  * Set whether words from previous games may be reused.
  * @param enabled True to allow reuse.
- * @param accessKey Admin access key.
+ * @param accessKey Game Master access key.
  * @returns Response and parsed payload.
  */
 export async function setWordReuse(enabled: boolean, accessKey: string) {
-  const response = await fetch('/api/admin/word-reuse', {
+  const response = await fetch('/api/game-master/word-reuse', {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ enabled, key: accessKey }),
@@ -226,13 +226,13 @@ export async function setWordReuse(enabled: boolean, accessKey: string) {
 }
 
 /**
- * Update game-specific admin settings.
+ * Update game-specific Game Master settings.
  * @param settings Key-value settings to update.
- * @param key Admin access key.
+ * @param key Game Master access key.
  * @returns Response and parsed payload.
  */
 export async function updateGameSettings(settings: Record<string, number>, key: string) {
-  const response = await fetch('/api/admin/settings', {
+  const response = await fetch('/api/game-master/settings', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ settings, key }),
@@ -243,7 +243,7 @@ export async function updateGameSettings(settings: Record<string, number>, key: 
 /**
  * Tell the host this device is still there. Failures are ignored: a missed
  * heartbeat is exactly what the host is watching for.
- * @param key Access key (player or admin).
+ * @param key Access key (player or Game Master).
  * @param playerId The id this device holds, or empty before it joins.
  */
 export function sendHeartbeat(key: string, playerId: string): void {
@@ -267,7 +267,7 @@ async function postJson(url: string, body: unknown) {
 }
 
 /**
- * Ask to take over as admin.
+ * Ask to take over as Game Master.
  * @param playerId The current player asking.
  * @param key Player access key.
  * @returns Response and parsed payload (`{ token }` when accepted).
@@ -277,9 +277,9 @@ export function requestTakeover(playerId: string, key: string) {
 }
 
 /**
- * Answer a request to take over as admin.
+ * Answer a request to take over as Game Master.
  * @param accept Whether to hand over.
- * @param key Admin access key.
+ * @param key Game Master access key.
  * @returns Response and parsed payload.
  */
 export function answerTakeover(accept: boolean, key: string) {
@@ -287,7 +287,7 @@ export function answerTakeover(accept: boolean, key: string) {
 }
 
 /**
- * Swap a granted request's token for the new admin key.
+ * Swap a granted request's token for the new Game Master key.
  * @param token The token the request returned.
  * @param key Player access key.
  * @returns Response and parsed payload (`{ key }` once granted).

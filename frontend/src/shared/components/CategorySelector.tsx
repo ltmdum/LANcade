@@ -13,7 +13,7 @@ interface CategorySelectorProps {
 }
 
 /**
- * Admin category selector for single or multi-category modes.
+ * Game Master category selector for single or multi-category modes.
  * @param props Category selector props.
  * @returns Category selector element.
  */
@@ -29,12 +29,12 @@ export function CategorySelector({
   const [customCategory, setCustomCategory] = useState('');
 
   /**
-   * Select a specific category via the admin API.
+   * Select a specific category via the Game Master API.
    * @param category Category name.
    */
   async function handleSelectCategory(category: string) {
     if (!accessKey) {
-      setStatus('Admin access required.');
+      setStatus('Game Master access required.');
       return;
     }
     setStatus('');
@@ -60,7 +60,7 @@ export function CategorySelector({
 
   async function handleRandomCategory() {
     if (!accessKey) {
-      setStatus('Admin access required.');
+      setStatus('Game Master access required.');
       return;
     }
     setStatus('');
@@ -91,7 +91,7 @@ export function CategorySelector({
    */
   async function handleToggleCategory(category: string) {
     if (!accessKey) {
-      setStatus('Admin access required.');
+      setStatus('Game Master access required.');
       return;
     }
     const next = new Set(selectedCategories);
@@ -126,11 +126,11 @@ export function CategorySelector({
   }
 
   /**
-   * Add a custom category via the admin API.
+   * Add a custom category via the Game Master API.
    */
   async function handleAddCustomCategory() {
     if (!accessKey) {
-      setStatus('Admin access required.');
+      setStatus('Game Master access required.');
       return;
     }
     const trimmed = customCategory.trim();

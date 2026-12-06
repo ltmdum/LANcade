@@ -537,25 +537,27 @@ export type ServerState = GameState & {
   offlinePlayerIds: string[];
   /** The last player ejected while the game was underway, until the stage next changes. */
   ejection: EjectionNotice | null;
-  /** Whether players may take over as admin, and any request waiting for the admin. */
-  takeover: AdminTakeoverState;
+  /** Fewest players the current game can be played with. */
+  minPlayers: number;
+  /** Whether players may take over as Game Master, and any request waiting for the Game Master. */
+  takeover: GameMasterTakeoverState;
 };
 
-/** Players taking over as admin when the admin may be offline. */
-export interface AdminTakeoverState {
+/** Players taking over as Game Master when the Game Master may be offline. */
+export interface GameMasterTakeoverState {
   /** Whether a current player may ask to take over now. */
   available: boolean;
-  /** Whether no admin has connected yet, so whoever asks becomes admin straight away. */
-  noAdminYet: boolean;
-  /** The first request, waiting for the admin's answer until endsAt. */
+  /** Whether no Game Master has connected yet, so whoever asks becomes Game Master straight away. */
+  noGameMasterYet: boolean;
+  /** The first request, waiting for the Game Master's answer until endsAt. */
   request: { playerId: string; name: string; endsAt: number } | null;
 }
 
 /** Who was ejected while the game was underway, for everyone to see. */
 export interface EjectionNotice {
   name: string;
-  /** Whether ejecting them ended the round. */
-  roundEnded: boolean;
+  /** What ejecting them ended: the round, the whole game (too few players left), or neither. */
+  ended: 'round' | 'game' | null;
 }
 
 // API response types
@@ -582,7 +584,7 @@ export interface SubmitWordResult extends ApiResult {
   blockedByName?: string;
 }
 
-export interface AdminClaimResult {
+export interface GameMasterClaimResult {
   sessionId: string;
   expiresAt: number;
 }

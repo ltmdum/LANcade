@@ -240,7 +240,7 @@ describe('Telepathy', () => {
       const result = game.handleAction(state.players[0].id, { type: 'place' });
       expect(result.reason).toBe('round_lost');
 
-      // Admin progresses
+      // Game Master progresses
       const progressResult = game.handleAction(state.players[0].id, { type: 'progress' });
       expect(progressResult.ok).toBe(true);
 

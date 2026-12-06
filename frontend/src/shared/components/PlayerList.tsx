@@ -18,7 +18,7 @@ interface PlayerListProps {
   accessKey?: string;
   onUnauthorized?: () => void;
   /**
-   * Ask the admin to confirm before ejecting someone. Without it, Eject
+   * Ask the Game Master to confirm before ejecting someone. Without it, Eject
    * ejects straight away.
    */
   confirmEject?: (name: string) => EjectConfirmation;
@@ -35,7 +35,7 @@ interface PlayerListItemProps {
 }
 
 /**
- * One player in the list, with an Eject button for the admin.
+ * One player in the list, with an Eject button for the Game Master.
  * @param props Player list item props.
  * @returns Player list item element.
  */
@@ -56,7 +56,7 @@ function PlayerListItem({ player, offline, canEject, ejecting, onEject }: Player
 }
 
 /**
- * List players with optional admin eject controls.
+ * List players with optional Game Master eject controls.
  * @param props Player list props.
  * @returns Player list element.
  */
@@ -72,7 +72,7 @@ export function PlayerList({
   const [confirming, setConfirming] = useState<PlayerInfo | null>(null);
 
   /**
-   * Eject a player via the admin API.
+   * Eject a player via the Game Master API.
    * @param playerId Player identifier.
    */
   async function handleEject(playerId: string) {

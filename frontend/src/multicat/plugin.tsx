@@ -42,7 +42,7 @@ function render(props: GameComponentProps) {
       playerId={props.playerId}
       playerName={props.playerName}
       accessKey={props.accessKey}
-      isAdmin={props.isAdmin}
+      isGameMaster={props.isGameMaster}
       isParticipating={props.isParticipating}
       setShowConfig={props.setShowConfig}
     />
@@ -56,7 +56,7 @@ export const plugin: GamePlugin = {
     slogan: "Multiple categories, one shared letter.",
     description: "Submit one word per category, all starting with the given letter.",
     instructions: [
-      { heading: "Setup", text: "Admin chooses multiple categories, and a random letter is given." },
+      { heading: "Setup", text: "The Game Master chooses multiple categories, and a random letter is given." },
       { heading: "Submit", text: "Submit one word per category, all starting with the given letter." },
       { heading: "Update", text: "You may change your answers before the timer ends." },
       { heading: "Duplicate", text: "You cannot use a word twice or at all if another player has already used it." },
@@ -69,7 +69,6 @@ export const plugin: GamePlugin = {
     },
     roundControlTitle: 'Round Timer',
     joinPanelTitle: 'Join the Round',
-    minPlayers: 1,
     sharesWordPool: true,
     olympics: true,
   },

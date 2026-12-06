@@ -6,13 +6,13 @@ A party game server for a local network: one device runs it, everyone else joins
 
 ### People and devices
 
-**Admin**:
-The person running the games from the admin page. They choose and start games, and may also play.
-_Avoid_: host (that's the device)
+**Game Master**:
+The person running the games from the Game Master page. They choose and start games, and may also play.
+_Avoid_: admin, host (that's the device)
 
 **Host**:
-The device running the LANcade server, often the admin's phone.
-_Avoid_: server (in player-facing text), admin (that's the person)
+The device running the LANcade server, often the Game Master's phone.
+_Avoid_: server (in player-facing text), Game Master (that's the person)
 
 **Player**:
 Someone who has joined and takes part in the games.
@@ -23,11 +23,11 @@ Someone who joined while a round was being played. They become a player when tha
 _Avoid_: late joiner, queued player, pending player
 
 **Eject**:
-What the admin does to take a player or waiting player out of the session. Ejecting a player during a round ends that round.
+What the Game Master does to take a player or waiting player out of the session. The game carries on without them if it can; otherwise the round ends, or the whole game if too few players are left.
 _Avoid_: remove, kick
 
 **Inactive**:
-A player who is holding the game up: the game has been waiting on them for longer than a short grace period. They stay in the game until the admin ejects them.
+A player who is holding the game up: the game has been waiting on them for longer than a short grace period. They stay in the game until the Game Master ejects them.
 _Avoid_: idle, away
 
 **Offline**:
@@ -35,11 +35,11 @@ A player or waiting player whose device has had no connection to the host for lo
 _Avoid_: disconnected, away
 
 **Take over**:
-What a player does to become the admin when the admin may be offline. The admin is asked first, and the player becomes admin if they agree or don't answer in time.
-_Avoid_: hand over, claim admin
+What a player does to become the Game Master when the Game Master may be offline. The Game Master is asked first, and the player becomes Game Master if they agree or don't answer in time.
+_Avoid_: hand over, claim Game Master
 
 **Spectator**:
-Someone who can watch the game but isn't in the current round: an admin who isn't playing, or a waiting player.
+Someone who can watch the game but isn't in the current round: a Game Master who isn't playing, or a waiting player.
 _Avoid_: observer, viewer
 
 ### Game flow
@@ -57,7 +57,7 @@ A game's own step, such as Telepathy's "lost" or Mind Match's "claiming". Only t
 _Avoid_: stage
 
 **Lobby**:
-The lifecycle stage before the game starts, while players gather and the admin picks settings.
+The lifecycle stage before the game starts, while players gather and the Game Master picks settings.
 
 **Playing**:
 The lifecycle stage while a round is being played, including any voting within it.
@@ -72,5 +72,5 @@ _Avoid_: over, finished, results, ended
 ### Categories
 
 **Custom category**:
-A category the admin adds during a session. It's offered in every category game until the server stops.
+A category the Game Master adds during a session. It's offered in every category game until the server stops.
 _Avoid_: user category, extra category

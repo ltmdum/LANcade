@@ -14,7 +14,7 @@ interface NineDashResultsProps {
   results: PlayerResult | null;
   playerName: string | null;
   sourceWord: string;
-  isAdmin: boolean;
+  isGameMaster: boolean;
   actionStatus: string;
   onPlayAgain: () => void;
   onBackToConfig: () => void;
@@ -30,7 +30,7 @@ export function NineDashResults({
   results,
   playerName,
   sourceWord,
-  isAdmin,
+  isGameMaster,
   actionStatus,
   onPlayAgain,
   onBackToConfig,
@@ -61,7 +61,7 @@ export function NineDashResults({
           {results && <PlayerResults words={results.words} />}
         </>
       )}
-      {isAdmin && (
+      {isGameMaster && (
         <PlayAgainPanel
           onPlayAgain={onPlayAgain}
           onBackToConfig={onBackToConfig}

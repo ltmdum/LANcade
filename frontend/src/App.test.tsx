@@ -14,10 +14,10 @@ vi.mock('./shared/hooks/useServerState', async (importOriginal) => ({
 
 // Mock the game plugin registry
 const mockRender = vi.fn(
-  (props: { isAdmin?: boolean; setShowConfig: (show: boolean) => void }) => (
+  (props: { isGameMaster?: boolean; setShowConfig: (show: boolean) => void }) => (
     <div data-testid="game-view">
       Game rendered
-      {props.isAdmin && (
+      {props.isGameMaster && (
         <button type="button" onClick={() => props.setShowConfig(true)}>
           Back to Menu
         </button>
@@ -99,10 +99,10 @@ describe('App', () => {
     setPathname(originalPathname);
   });
 
-  it('calls plugin render for admin whose playerId is in serverState.players', () => {
-    // /admin/<key> path means admin mode. With a known playerId stored,
-    // the admin is participating and the game view renders.
-    setPathname('/admin/ABCDEFGH');
+  it('calls plugin render for Game Master whose playerId is in serverState.players', () => {
+    // /gm/<key> path means Game Master mode. With a known playerId stored,
+    // the Game Master is participating and the game view renders.
+    setPathname('/gm/ABCDEFGH');
     localStorage.setItem('playerId', 'player-1');
 
     mockUseServerState.mockReturnValue({
@@ -116,11 +116,11 @@ describe('App', () => {
     expect(screen.getByTestId('game-view')).toBeInTheDocument();
   });
 
-  it('calls plugin render for spectator-admin (adminIsPlaying = false)', () => {
-    // Admin who has opted out of playing should still see the game view
-    // even without a known playerId — canSeeGame is true for non-playing admin.
-    setPathname('/admin/ABCDEFGH');
-    localStorage.setItem('adminIsPlaying', 'false');
+  it('calls plugin render for a Game Master who is spectating (gameMasterIsPlaying = false)', () => {
+    // Game Master who has opted out of playing should still see the game view
+    // even without a known playerId — canSeeGame is true for non-playing Game Master.
+    setPathname('/gm/ABCDEFGH');
+    localStorage.setItem('gameMasterIsPlaying', 'false');
 
     mockUseServerState.mockReturnValue({
       serverState: createServerState(),
@@ -134,7 +134,7 @@ describe('App', () => {
   });
 
   it('does not render game view for unauthenticated non-player', () => {
-    // No /admin/<key> or /p/<key> path — access.mode is 'none'.
+    // No /gm/<key> or /p/<key> path — access.mode is 'none'.
     setPathname('/');
 
     mockUseServerState.mockReturnValue({
@@ -149,7 +149,7 @@ describe('App', () => {
   });
 
   it('shows the 3-2-1-GO countdown while a round start is pending', () => {
-    setPathname('/admin/ABCDEFGH');
+    setPathname('/gm/ABCDEFGH');
     localStorage.setItem('playerId', 'player-1');
     mockUseServerState.mockReturnValue({
       serverState: {
@@ -167,7 +167,7 @@ describe('App', () => {
   });
 
   it('does not show the countdown without a pending start', () => {
-    setPathname('/admin/ABCDEFGH');
+    setPathname('/gm/ABCDEFGH');
     localStorage.setItem('playerId', 'player-1');
     mockStage = 'playing';
     mockUseServerState.mockReturnValue({
@@ -181,7 +181,7 @@ describe('App', () => {
   });
 
   it('plays the countdown when the next round starts from Between rounds', () => {
-    setPathname('/admin/ABCDEFGH');
+    setPathname('/gm/ABCDEFGH');
     localStorage.setItem('playerId', 'player-1');
     mockPlugin.config = { ...baseConfig, countdownBetweenRounds: true };
     mockStage = 'between-rounds';
@@ -208,7 +208,7 @@ describe('App', () => {
   describe('who sees the countdown', () => {
     /**
      * Render App while a round start is pending.
-     * @param pathname Invite path (player or admin).
+     * @param pathname Invite path (player or Game Master).
      */
     function renderPendingStart(pathname: string) {
       setPathname(pathname);
@@ -236,9 +236,9 @@ describe('App', () => {
       expect(document.querySelector('.start-countdown-overlay')).toBeNull();
     });
 
-    it('does not show the countdown to an admin who is only watching', () => {
-      localStorage.setItem('adminIsPlaying', 'false');
-      renderPendingStart('/admin/ABCDEFGH');
+    it('does not show the countdown to a Game Master who is only watching', () => {
+      localStorage.setItem('gameMasterIsPlaying', 'false');
+      renderPendingStart('/gm/ABCDEFGH');
 
       expect(document.querySelector('.start-countdown-overlay')).toBeNull();
     });
@@ -258,8 +258,8 @@ describe('App', () => {
     });
   });
 
-  it('does not replay the countdown when a round starts after an admin start', () => {
-    setPathname('/admin/ABCDEFGH');
+  it('does not replay the countdown when a round starts after a Game Master start', () => {
+    setPathname('/gm/ABCDEFGH');
     localStorage.setItem('playerId', 'player-1');
     mockPlugin.config = { ...baseConfig, countdownBetweenRounds: true };
     mockStage = 'lobby';
@@ -314,7 +314,7 @@ describe('App', () => {
 
     /**
      * Render App mid-game with the given access path and connection status.
-     * @param pathname Invite path (player or admin).
+     * @param pathname Invite path (player or Game Master).
      * @param connection Connection status from the server state hook.
      */
     function renderMidGame(pathname: string, connection: string) {
@@ -333,7 +333,7 @@ describe('App', () => {
     });
 
     it('shows the banner to the host as well', () => {
-      renderMidGame('/admin/ABCDEFGH', 'Connection lost. Reconnecting...');
+      renderMidGame('/gm/ABCDEFGH', 'Connection lost. Reconnecting...');
 
       expect(screen.getByRole('alert')).toHaveTextContent(BANNER);
     });
@@ -454,8 +454,8 @@ describe('App', () => {
       expect(screen.queryByText('Did you enjoy the games?')).toBeNull();
     });
 
-    it('keeps the admin console visible to the host', () => {
-      setPathname('/admin/ABCDEFGH');
+    it('keeps the Game Master console visible to the host', () => {
+      setPathname('/gm/ABCDEFGH');
       localStorage.setItem('playerId', 'player-1');
       mockStage = 'complete';
       mockUseServerState.mockReturnValue({ serverState: createServerState(), connection: LOST });
@@ -464,7 +464,7 @@ describe('App', () => {
       advance(CONNECTION_LOSS_GRACE_MS);
 
       expect(screen.queryByText('Did you enjoy the games?')).toBeNull();
-      expect(screen.getByText('Admin Console')).toBeInTheDocument();
+      expect(screen.getByText('Game Master Console')).toBeInTheDocument();
     });
 
     it('does not show the ad when the first connection attempt fails', () => {
@@ -480,7 +480,7 @@ describe('App', () => {
   });
 
   it('recreates a fresh instance of the same game when going back to the menu once it is complete', async () => {
-    setPathname('/admin/ABCDEFGH');
+    setPathname('/gm/ABCDEFGH');
     localStorage.setItem('playerId', 'player-1');
 
     const fetchMock = vi
@@ -496,7 +496,7 @@ describe('App', () => {
     });
     const { rerender } = render(<App />);
 
-    // The game completes and the admin returns to the menu.
+    // The game completes and the Game Master returns to the menu.
     mockStage = 'complete';
     mockUseServerState.mockReturnValue({
       serverState: { ...createServerState() },
@@ -508,7 +508,7 @@ describe('App', () => {
 
     await waitFor(() =>
       expect(fetchMock).toHaveBeenCalledWith(
-        '/api/admin/game',
+        '/api/game-master/game',
         expect.objectContaining({
           method: 'POST',
           body: JSON.stringify({ gameId: 'testgame', key: 'ABCDEFGH' }),
@@ -518,7 +518,7 @@ describe('App', () => {
   });
 
   it('does not wipe the game when going back to the menu before it is complete', async () => {
-    setPathname('/admin/ABCDEFGH');
+    setPathname('/gm/ABCDEFGH');
     localStorage.setItem('playerId', 'player-1');
     mockStage = 'playing';
     mockUseServerState.mockReturnValue({
@@ -538,7 +538,7 @@ describe('App', () => {
     await waitFor(() => expect(fetchMock).toHaveBeenCalled());
 
     expect(fetchMock).not.toHaveBeenCalledWith(
-      '/api/admin/game',
+      '/api/game-master/game',
       expect.objectContaining({
         method: 'POST',
         body: JSON.stringify({ gameId: 'testgame', key: 'ABCDEFGH' }),
@@ -549,7 +549,7 @@ describe('App', () => {
   describe('by lifecycle stage', () => {
     /**
      * Render App in the given stage.
-     * @param pathname Invite path (player or admin).
+     * @param pathname Invite path (player or Game Master).
      * @param stage Lifecycle stage the server reports.
      */
     function renderInStage(pathname: string, stage: LifecycleStage) {
@@ -588,15 +588,15 @@ describe('App', () => {
       expect(screen.queryByRole('heading', { name: 'Category' })).toBeNull();
     });
 
-    it.each<LifecycleStage>(['playing', 'between-rounds'])('shows End Game to the admin while the game is %s', (stage) => {
-      renderInStage('/admin/ABCDEFGH', stage);
+    it.each<LifecycleStage>(['playing', 'between-rounds'])('shows End Game to the Game Master while the game is %s', (stage) => {
+      renderInStage('/gm/ABCDEFGH', stage);
 
       expect(screen.getByRole('button', { name: 'End Game' })).toBeInTheDocument();
     });
 
-    it('shows End Game to an admin who is not playing', () => {
-      localStorage.setItem('adminIsPlaying', 'false');
-      setPathname('/admin/ABCDEFGH');
+    it('shows End Game to a Game Master who is not playing', () => {
+      localStorage.setItem('gameMasterIsPlaying', 'false');
+      setPathname('/gm/ABCDEFGH');
       mockStage = 'playing';
       mockUseServerState.mockReturnValue({ serverState: createServerState(), connection: 'Connected' });
       render(<App />);
@@ -604,8 +604,8 @@ describe('App', () => {
       expect(screen.getByRole('button', { name: 'End Game' })).toBeInTheDocument();
     });
 
-    it('shows End Game to an admin with Play on who has not joined', () => {
-      setPathname('/admin/ABCDEFGH');
+    it('shows End Game to a Game Master with Play on who has not joined', () => {
+      setPathname('/gm/ABCDEFGH');
       mockStage = 'playing';
       mockUseServerState.mockReturnValue({ serverState: createServerState(), connection: 'Connected' });
       render(<App />);
@@ -613,8 +613,8 @@ describe('App', () => {
       expect(screen.getByRole('button', { name: 'End Game' })).toBeInTheDocument();
     });
 
-    it('shows an admin with Play on who has not joined the game as a spectator, without a banner', () => {
-      setPathname('/admin/ABCDEFGH');
+    it('shows a Game Master with Play on who has not joined the game as a spectator, without a banner', () => {
+      setPathname('/gm/ABCDEFGH');
       mockStage = 'playing';
       mockUseServerState.mockReturnValue({ serverState: createServerState(), connection: 'Connected' });
       render(<App />);
@@ -625,7 +625,7 @@ describe('App', () => {
     });
 
     it('hides End Game once the game is complete', () => {
-      const { rerender } = renderInStage('/admin/ABCDEFGH', 'playing');
+      const { rerender } = renderInStage('/gm/ABCDEFGH', 'playing');
 
       moveToStage(rerender, 'complete');
 
@@ -656,7 +656,7 @@ describe('App', () => {
 
     /**
      * Render App during a round in which Bob (player-2) is waiting to join.
-     * @param pathname Invite path (player or admin).
+     * @param pathname Invite path (player or Game Master).
      * @param playerId Id of the person viewing; Bob by default.
      */
     function renderWaiting(pathname = '/p/ABCDEFGH', playerId = 'player-2') {
@@ -701,16 +701,16 @@ describe('App', () => {
       expect(mockRender).toHaveBeenLastCalledWith(expect.objectContaining({ isParticipating: true }));
     });
 
-    it('does not show the admin the banner', () => {
-      renderWaiting('/admin/ABCDEFGH');
+    it('does not show the Game Master the banner', () => {
+      renderWaiting('/gm/ABCDEFGH');
 
       expect(screen.queryByText(WAITING_MESSAGE)).toBeNull();
     });
 
-    it('lists waiting players for the admin, with a button to eject each one', async () => {
+    it('lists waiting players for the Game Master, with a button to eject each one', async () => {
       const fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({ ok: true }) });
       vi.stubGlobal('fetch', fetchMock);
-      renderWaiting('/admin/ABCDEFGH', 'player-1');
+      renderWaiting('/gm/ABCDEFGH', 'player-1');
 
       expect(screen.getByRole('heading', { name: 'Waiting to Join' })).toBeInTheDocument();
       expect(screen.getByText('Bob')).toBeInTheDocument();
@@ -718,7 +718,7 @@ describe('App', () => {
 
       await waitFor(() => {
         expect(fetchMock).toHaveBeenCalledWith(
-          '/api/admin/eject',
+          '/api/game-master/eject',
           expect.objectContaining({ body: JSON.stringify({ playerId: 'player-2', key: 'ABCDEFGH' }) })
         );
       });
@@ -730,8 +730,8 @@ describe('App', () => {
       expect(screen.queryByRole('heading', { name: 'Waiting to Join' })).toBeNull();
     });
 
-    it('does not show the admin the waiting list while nobody is waiting', () => {
-      setPathname('/admin/ABCDEFGH');
+    it('does not show the Game Master the waiting list while nobody is waiting', () => {
+      setPathname('/gm/ABCDEFGH');
       localStorage.setItem('playerId', 'player-1');
       mockStage = 'playing';
       mockUseServerState.mockReturnValue({ serverState: createServerState(), connection: 'Connected' });
@@ -741,13 +741,13 @@ describe('App', () => {
     });
   });
 
-  describe("the admin's Play panel", () => {
+  describe("the Game Master's Play panel", () => {
     /**
-     * Render the admin console in the lobby, with Play on.
+     * Render the Game Master console in the lobby, with Play on.
      * @param storedPlayerId The player id this device holds, if any.
      */
-    function renderAdminConsole(storedPlayerId?: string) {
-      setPathname('/admin/ABCDEFGH');
+    function renderGameMasterConsole(storedPlayerId?: string) {
+      setPathname('/gm/ABCDEFGH');
       if (storedPlayerId) localStorage.setItem('playerId', storedPlayerId);
       localStorage.setItem('playerName', 'Alice');
       mockStage = 'lobby';
@@ -755,16 +755,16 @@ describe('App', () => {
       render(<App />);
     }
 
-    it('asks an admin who has not joined yet to join as a player', () => {
-      renderAdminConsole();
+    it('asks a Game Master who has not joined yet to join as a player', () => {
+      renderGameMasterConsole();
 
       expect(screen.getByText('You will join as a player. Enter your name below.')).toBeInTheDocument();
       expect(screen.getByText('Join as Player')).toBeInTheDocument();
       expect(screen.getByRole('button', { name: 'Join Game' })).toBeInTheDocument();
     });
 
-    it("tells an admin who has joined which name they're playing as, and offers to change it", () => {
-      renderAdminConsole('player-1');
+    it("tells a Game Master who has joined which name they're playing as, and offers to change it", () => {
+      renderGameMasterConsole('player-1');
 
       expect(screen.getByText("You're playing as Alice.")).toBeInTheDocument();
       expect(screen.getByText('Change Name')).toBeInTheDocument();
@@ -774,7 +774,7 @@ describe('App', () => {
     });
 
     it('keeps showing the name they play as until a new one is saved', () => {
-      renderAdminConsole('player-1');
+      renderGameMasterConsole('player-1');
 
       fireEvent.change(screen.getByLabelText('Your Name'), { target: { value: 'Al' } });
 
@@ -783,12 +783,12 @@ describe('App', () => {
   });
 
   describe('ejected players', () => {
-    const EJECTED_MESSAGE = 'The admin ejected you from the game.';
+    const EJECTED_MESSAGE = 'The Game Master ejected you from the game.';
 
     /**
      * Render App for someone whose device holds player-1's id, then show
      * them a state in which nobody has that id any more.
-     * @param pathname Invite path (player or admin).
+     * @param pathname Invite path (player or Game Master).
      * @param before State before the ejection.
      * @returns The render result.
      */
@@ -831,8 +831,8 @@ describe('App', () => {
       expect(screen.queryByText(EJECTED_MESSAGE)).toBeNull();
     });
 
-    it('does not tell the admin, who leaves the game by turning off Play', () => {
-      renderEjection('/admin/ABCDEFGH');
+    it('does not tell the Game Master, who leaves the game by turning off Play', () => {
+      renderEjection('/gm/ABCDEFGH');
 
       expect(screen.queryByText(EJECTED_MESSAGE)).toBeNull();
     });
@@ -850,7 +850,7 @@ describe('App', () => {
   describe('inactive players', () => {
     /**
      * Render App with Alice and Bob in a game, and Bob holding it up or offline.
-     * @param pathname Invite path (player or admin).
+     * @param pathname Invite path (player or Game Master).
      * @param stage Lifecycle stage.
      * @param presence Who is inactive and who is offline.
      * @returns The fetch mock used for ejecting.
@@ -879,8 +879,8 @@ describe('App', () => {
       return fetchMock;
     }
 
-    it('shows the admin who is holding up the round, with a button to eject them', () => {
-      renderWithBob('/admin/ABCDEFGH', 'playing', { inactivePlayerIds: ['player-2'] });
+    it('shows the Game Master who is holding up the round, with a button to eject them', () => {
+      renderWithBob('/gm/ABCDEFGH', 'playing', { inactivePlayerIds: ['player-2'] });
 
       expect(screen.getByRole('heading', { name: 'Inactive' })).toBeInTheDocument();
       expect(screen.getByText('Bob')).toBeInTheDocument();
@@ -888,7 +888,7 @@ describe('App', () => {
     });
 
     it('hides the Inactive panel while nobody is holding up the round', () => {
-      renderWithBob('/admin/ABCDEFGH', 'playing', { offlinePlayerIds: ['player-2'] });
+      renderWithBob('/gm/ABCDEFGH', 'playing', { offlinePlayerIds: ['player-2'] });
 
       expect(screen.queryByRole('heading', { name: 'Inactive' })).toBeNull();
     });
@@ -900,36 +900,36 @@ describe('App', () => {
     });
 
     it('asks before ejecting someone mid-round, and ejects them on Confirm', async () => {
-      const fetchMock = renderWithBob('/admin/ABCDEFGH', 'playing', { inactivePlayerIds: ['player-2'] });
+      const fetchMock = renderWithBob('/gm/ABCDEFGH', 'playing', { inactivePlayerIds: ['player-2'] });
 
       fireEvent.click(screen.getByRole('button', { name: 'Eject' }));
       expect(screen.getByRole('heading', { name: 'Eject Bob?' })).toBeInTheDocument();
       expect(screen.queryByText('Ejecting Bob will end the round.')).toBeNull();
-      expect(fetchMock).not.toHaveBeenCalledWith('/api/admin/eject', expect.anything());
+      expect(fetchMock).not.toHaveBeenCalledWith('/api/game-master/eject', expect.anything());
 
       fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
 
       await waitFor(() => {
         expect(fetchMock).toHaveBeenCalledWith(
-          '/api/admin/eject',
+          '/api/game-master/eject',
           expect.objectContaining({ body: JSON.stringify({ playerId: 'player-2', key: 'ABCDEFGH' }) })
         );
       });
     });
 
-    it('does not eject when the admin cancels', () => {
-      const fetchMock = renderWithBob('/admin/ABCDEFGH', 'playing', { inactivePlayerIds: ['player-2'] });
+    it('does not eject when the Game Master cancels', () => {
+      const fetchMock = renderWithBob('/gm/ABCDEFGH', 'playing', { inactivePlayerIds: ['player-2'] });
 
       fireEvent.click(screen.getByRole('button', { name: 'Eject' }));
       fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
 
       expect(screen.queryByRole('heading', { name: 'Eject Bob?' })).toBeNull();
-      expect(fetchMock).not.toHaveBeenCalledWith('/api/admin/eject', expect.anything());
+      expect(fetchMock).not.toHaveBeenCalledWith('/api/game-master/eject', expect.anything());
     });
 
     it('warns that ejecting will end the round in games where it does', () => {
       mockPlugin.config = { ...baseConfig, ejectingEndsRound: true };
-      renderWithBob('/admin/ABCDEFGH', 'playing', { inactivePlayerIds: ['player-2'] });
+      renderWithBob('/gm/ABCDEFGH', 'playing', { inactivePlayerIds: ['player-2'] });
 
       fireEvent.click(screen.getByRole('button', { name: 'Eject' }));
 
@@ -937,7 +937,7 @@ describe('App', () => {
     });
 
     it('lists offline players between rounds, and ejects them without asking', async () => {
-      const fetchMock = renderWithBob('/admin/ABCDEFGH', 'between-rounds', {
+      const fetchMock = renderWithBob('/gm/ABCDEFGH', 'between-rounds', {
         inactivePlayerIds: [],
         offlinePlayerIds: ['player-2'],
       });
@@ -946,34 +946,88 @@ describe('App', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Eject' }));
 
       await waitFor(() => {
-        expect(fetchMock).toHaveBeenCalledWith('/api/admin/eject', expect.anything());
+        expect(fetchMock).toHaveBeenCalledWith('/api/game-master/eject', expect.anything());
       });
+    });
+  });
+
+  describe('too few players', () => {
+    /**
+     * The server's state with Alice and Bob in a game that needs both of them.
+     * @param stage Lifecycle stage.
+     * @param extra State to add.
+     */
+    function twoPlayerState(stage: LifecycleStage, extra: object = {}) {
+      return {
+        serverState: {
+          ...createServerState(stage),
+          players: [{ id: 'player-1', name: 'Alice' }, { id: 'player-2', name: 'Bob' }],
+          minPlayers: 2,
+          ...extra,
+        },
+        connection: 'Connected',
+      };
+    }
+
+    beforeEach(() => {
+      setPathname('/gm/ABCDEFGH');
+      localStorage.setItem('playerId', 'player-1');
+    });
+
+    it('warns the Game Master that ejecting someone between rounds will end the game', () => {
+      mockUseServerState.mockReturnValue(twoPlayerState('between-rounds', { offlinePlayerIds: ['player-2'] }));
+      render(<App />);
+
+      fireEvent.click(screen.getByRole('button', { name: 'Eject' }));
+
+      expect(screen.getByText('Ejecting Bob will end the game.')).toBeInTheDocument();
+    });
+
+    it('brings the Game Master back to the console when the game ends, with the notice above it', () => {
+      mockUseServerState.mockReturnValue(twoPlayerState('playing'));
+      const { rerender } = render(<App />);
+      expect(screen.queryByText('Play or Watch')).toBeNull();
+
+      mockUseServerState.mockReturnValue(twoPlayerState('lobby', { ejection: { name: 'Bob', ended: 'game' } }));
+      rerender(<App />);
+
+      const notice = screen.getByText('Bob was ejected, so the game ended. Not enough players.');
+      const console = screen.getByText('Play or Watch');
+      expect(notice.compareDocumentPosition(console) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    });
+
+    it('does not let the Game Master start with fewer players than the server says the game needs', () => {
+      mockUseServerState.mockReturnValue(twoPlayerState('lobby', { minPlayers: 3 }));
+      render(<App />);
+
+      expect(screen.getByRole('button', { name: 'Start' })).toBeDisabled();
+      expect(screen.getByText('More players needed.')).toBeInTheDocument();
     });
   });
 
   describe('ejection notice', () => {
     /**
      * Render App for a player after Bob was ejected.
-     * @param roundEnded Whether ejecting Bob ended the round.
+     * @param ended What ejecting Bob ended, if anything.
      */
-    function renderAfterEjection(roundEnded: boolean) {
+    function renderAfterEjection(ended: 'round' | null) {
       setPathname('/p/ABCDEFGH');
       localStorage.setItem('playerId', 'player-1');
       mockUseServerState.mockReturnValue({
-        serverState: { ...createServerState(), ejection: { name: 'Bob', roundEnded } },
+        serverState: { ...createServerState(), ejection: { name: 'Bob', ended } },
         connection: 'Connected',
       });
       render(<App />);
     }
 
     it('tells everyone who was ejected', () => {
-      renderAfterEjection(false);
+      renderAfterEjection(null);
 
       expect(screen.getByText('Bob was ejected.')).toBeInTheDocument();
     });
 
     it('says when ejecting them ended the round', () => {
-      renderAfterEjection(true);
+      renderAfterEjection('round');
 
       expect(screen.getByText('Bob was ejected, so the round ended.')).toBeInTheDocument();
     });
@@ -989,8 +1043,8 @@ describe('App', () => {
   });
 
   describe('offline players', () => {
-    it("marks offline players in the admin's Players list", () => {
-      setPathname('/admin/ABCDEFGH');
+    it("marks offline players in the Game Master's Players list", () => {
+      setPathname('/gm/ABCDEFGH');
       mockStage = 'lobby';
       mockUseServerState.mockReturnValue({
         serverState: {
@@ -1007,7 +1061,7 @@ describe('App', () => {
     });
 
     it('marks offline waiting players', () => {
-      setPathname('/admin/ABCDEFGH');
+      setPathname('/gm/ABCDEFGH');
       mockStage = 'playing';
       mockUseServerState.mockReturnValue({
         serverState: { ...createServerState(), waitingPlayers: [{ id: 'player-3', name: 'Carol' }], offlinePlayerIds: ['player-3'] },
@@ -1030,12 +1084,12 @@ describe('App', () => {
     });
   });
 
-  describe('taking over as admin', () => {
-    const OFFER = 'The admin may be offline. Tap to take over.';
+  describe('taking over as Game Master', () => {
+    const OFFER = 'The Game Master may be offline. Tap to take over.';
 
     /**
      * Render App with a take-over state.
-     * @param pathname Invite path (player or admin).
+     * @param pathname Invite path (player or Game Master).
      * @param takeover Take-over state from the server.
      * @param playerId Id of the person viewing.
      */
@@ -1044,7 +1098,7 @@ describe('App', () => {
       localStorage.setItem('playerId', playerId);
       mockStage = 'lobby';
       mockUseServerState.mockReturnValue({
-        serverState: { ...createServerState(), takeover: { available: false, noAdminYet: false, request: null, ...takeover } },
+        serverState: { ...createServerState(), takeover: { available: false, noGameMasterYet: false, request: null, ...takeover } },
         connection: 'Connected',
       });
       render(<App />);
@@ -1061,7 +1115,7 @@ describe('App', () => {
       mockUseServerState.mockReturnValue({
         serverState: {
           ...createServerState('lobby'),
-          takeover: { available: true, noAdminYet: false, request: null },
+          takeover: { available: true, noGameMasterYet: false, request: null },
           olympics: { Alice: { gold: 1, silver: 0, bronze: 0, total: 1 } },
         },
         connection: 'Connected',
@@ -1078,14 +1132,14 @@ describe('App', () => {
       expect(screen.queryByRole('button', { name: OFFER })).toBeNull();
     });
 
-    it('does not offer it to the admin', () => {
-      renderTakeover('/admin/ABCDEFGH', { available: true });
+    it('does not offer it to the Game Master', () => {
+      renderTakeover('/gm/ABCDEFGH', { available: true });
       expect(screen.queryByRole('button', { name: OFFER })).toBeNull();
     });
 
-    it('asks the admin when someone wants to take over', () => {
-      renderTakeover('/admin/ABCDEFGH', { request: { playerId: 'player-2', name: 'Bob', endsAt: Date.now() + 15000 } });
-      expect(screen.getByRole('heading', { name: 'Bob wants to take over as admin.' })).toBeInTheDocument();
+    it('asks the Game Master when someone wants to take over', () => {
+      renderTakeover('/gm/ABCDEFGH', { request: { playerId: 'player-2', name: 'Bob', endsAt: Date.now() + 15000 } });
+      expect(screen.getByRole('heading', { name: 'Bob wants to take over as Game Master.' })).toBeInTheDocument();
     });
 
     it('tells everyone else who has asked', () => {
@@ -1093,18 +1147,18 @@ describe('App', () => {
       expect(screen.getByText('Bob has asked to take over.')).toBeInTheDocument();
     });
 
-    it('tells a player who has just taken over that they are now the admin', () => {
-      sessionStorage.setItem('becameAdmin', '1');
-      renderTakeover('/admin/ABCDEFGH', {});
-      expect(screen.getByText("You're now the admin.")).toBeInTheDocument();
+    it('tells a player who has just taken over that they are now the Game Master', () => {
+      sessionStorage.setItem('becameGameMaster', '1');
+      renderTakeover('/gm/ABCDEFGH', {});
+      expect(screen.getByText("You're now the Game Master.")).toBeInTheDocument();
     });
 
-    it('shows the new admin that notice above the admin console', () => {
-      sessionStorage.setItem('becameAdmin', '1');
-      renderTakeover('/admin/ABCDEFGH', {});
+    it('shows the new Game Master that notice above the Game Master console', () => {
+      sessionStorage.setItem('becameGameMaster', '1');
+      renderTakeover('/gm/ABCDEFGH', {});
 
-      const notice = screen.getByText("You're now the admin.");
-      const playPanel = screen.getByText('Admin-only/Player');
+      const notice = screen.getByText("You're now the Game Master.");
+      const playPanel = screen.getByText('Play or Watch');
       expect(notice.compareDocumentPosition(playPanel) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     });
   });

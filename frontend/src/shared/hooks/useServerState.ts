@@ -10,8 +10,8 @@ interface UseServerStateOptions {
   /** Called when the server rejects the current key. */
   onUnauthorized?: () => void;
   /**
-   * Called when this admin link was retired because a player took over as
-   * admin, with the player link to go to instead.
+   * Called when this Game Master link was retired because a player took over as
+   * Game Master, with the player link to go to instead.
    */
   onHandedOver?: (playerUrl: string) => void;
 }
@@ -21,7 +21,7 @@ interface UseServerStateReturn {
   connection: string;
 }
 
-const ADMIN_CONFLICT_RETRY_MS = 500;
+const GAME_MASTER_CONFLICT_RETRY_MS = 500;
 
 /** How long to wait before starting again once the live connection has closed for good. */
 export const RECONNECT_AFTER_CLOSE_MS = 2000;
@@ -33,7 +33,7 @@ export const CONNECTION_LOST_MESSAGE = 'Connection lost. Reconnecting...';
 interface LiveConnectionHandlers {
   onState: (state: ServerState) => void;
   onOpen: () => void;
-  /** This admin link was retired by a take-over; go to the player link. */
+  /** This Game Master link was retired by a take-over; go to the player link. */
   onHandedOver: (playerUrl: string) => void;
   /** The connection dropped; closedForGood when the browser won't retry it. */
   onError: (closedForGood: boolean) => void;
@@ -55,25 +55,25 @@ function openLiveConnection(query: string, handlers: LiveConnectionHandlers): Ev
 }
 
 /**
- * Fetch the current server state. When the server's single admin slot is
- * occupied, report it once and keep polling, so the admin, whose previous
+ * Fetch the current server state. When the server's single Game Master slot is
+ * occupied, report it once and keep polling, so the Game Master, whose previous
  * page is tearing down after a refresh, gets back in as soon as it frees.
  * @param query Query string carrying the key and the page id.
  * @param isCancelled Whether the caller has gone away.
- * @param onAdminConflict Called once if the admin slot is occupied.
- * @returns The first response that isn't an admin conflict, or null once cancelled.
+ * @param onGameMasterConflict Called once if the Game Master slot is occupied.
+ * @returns The first response that isn't a Game Master conflict, or null once cancelled.
  */
-async function fetchStateOnceAdminSlotFree(
+async function fetchStateOnceGameMasterSlotFree(
   query: string,
   isCancelled: () => boolean,
-  onAdminConflict: () => void,
+  onGameMasterConflict: () => void,
 ): Promise<Response | null> {
   for (let attempt = 0; ; attempt += 1) {
     const response = await fetch(`/api/state?${query}`);
     if (isCancelled()) return null;
     if (response.status !== 409) return response;
-    if (attempt === 0) onAdminConflict();
-    await new Promise((resolve) => setTimeout(resolve, ADMIN_CONFLICT_RETRY_MS));
+    if (attempt === 0) onGameMasterConflict();
+    await new Promise((resolve) => setTimeout(resolve, GAME_MASTER_CONFLICT_RETRY_MS));
   }
 }
 
@@ -145,7 +145,7 @@ export function useServerState(options: UseServerStateOptions): UseServerStateRe
         onError: (closedForGood) => {
           if (cancelled) return;
           setConnection(CONNECTION_LOST_MESSAGE);
-          // A refused reconnect (e.g. a retired admin link) closes it for good; start again to find out why.
+          // A refused reconnect (e.g. a retired Game Master link) closes it for good; start again to find out why.
           if (closedForGood && reconnectTimer === null) {
             reconnectTimer = setTimeout(() => {
               reconnectTimer = null;
@@ -159,8 +159,8 @@ export function useServerState(options: UseServerStateOptions): UseServerStateRe
     async function init() {
       setConnection('Connecting...');
       try {
-        const response = await fetchStateOnceAdminSlotFree(query, () => cancelled, () => {
-          setConnection('Admin already connected. Only one admin at a time.');
+        const response = await fetchStateOnceGameMasterSlotFree(query, () => cancelled, () => {
+          setConnection('Game Master already connected. Only one Game Master at a time.');
         });
         const initial = response && (await readInitialState(response));
         if (cancelled || !initial) return;

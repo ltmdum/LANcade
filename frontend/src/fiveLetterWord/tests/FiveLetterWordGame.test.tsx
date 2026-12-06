@@ -77,7 +77,7 @@ function createDefaultProps(serverState: FiveLetterWordState) {
     playerId: 'player-1',
     playerName: 'Alice',
     accessKey: 'KEY123',
-    isAdmin: false,
+    isGameMaster: false,
     isParticipating: true,
     setShowConfig: vi.fn(),
   };
@@ -207,13 +207,13 @@ describe('FiveLetterWordGame', () => {
       expect(qKey.className).not.toContain('word-keyboard-key-correct');
     });
 
-    it('does not render admin controls during active state', () => {
+    it('does not render Game Master controls during active state', () => {
       const state = createBaseState();
       state.match.state = 'active';
 
       const props = createDefaultProps(state);
-      props.isAdmin = true;
-      props.accessKey = 'admin-123';
+      props.isGameMaster = true;
+      props.accessKey = 'game-master-123';
 
       render(<FiveLetterWordGame {...props} />);
 
@@ -312,7 +312,7 @@ describe('FiveLetterWordGame', () => {
       expect(screen.getByText(/Bob wins/)).toBeInTheDocument();
     });
 
-    it('renders admin controls for admin in finished state', () => {
+    it('renders Game Master controls for Game Master in finished state', () => {
       const state = createBaseState();
       state.match.state = 'finished';
       state.match.winnerId = 'player-1';
@@ -320,8 +320,8 @@ describe('FiveLetterWordGame', () => {
       state.match.targetWord = 'APPLE';
 
       const props = createDefaultProps(state);
-      props.isAdmin = true;
-      props.accessKey = 'admin-123';
+      props.isGameMaster = true;
+      props.accessKey = 'game-master-123';
 
       render(<FiveLetterWordGame {...props} />);
 
@@ -329,7 +329,7 @@ describe('FiveLetterWordGame', () => {
       expect(screen.getByRole('button', { name: /back to menu/i })).toBeInTheDocument();
     });
 
-    it('does not render admin controls for non-admin', () => {
+    it('does not render Game Master controls for other players', () => {
       const state = createBaseState();
       state.match.state = 'finished';
       state.match.winnerId = 'player-1';
@@ -340,7 +340,7 @@ describe('FiveLetterWordGame', () => {
       expect(screen.queryByRole('button', { name: /play again/i })).not.toBeInTheDocument();
     });
 
-    it('non-participating admin sees controls in finished state', () => {
+    it('non-participating Game Master sees controls in finished state', () => {
       const state = createBaseState();
       state.match.state = 'finished';
       state.match.winnerId = 'player-1';
@@ -350,22 +350,22 @@ describe('FiveLetterWordGame', () => {
       const props = createDefaultProps(state);
       props.playerId = '';
       props.playerName = '';
-      props.isAdmin = true;
+      props.isGameMaster = true;
       props.isParticipating = false;
-      props.accessKey = 'admin-123';
+      props.accessKey = 'game-master-123';
 
       render(<FiveLetterWordGame {...props} />);
 
       expect(screen.getByRole('button', { name: /play again/i })).toBeInTheDocument();
       expect(screen.getByRole('button', { name: /back to menu/i })).toBeInTheDocument();
-      // Non-playing admin sees the game result (Alice won), not their own result
+      // Non-playing Game Master sees the game result (Alice won), not their own result
       expect(screen.queryByText(/You won/)).not.toBeInTheDocument();
     });
 
-    it('non-participating admin shows empty observer view during active state', () => {
+    it('non-participating Game Master shows empty observer view during active state', () => {
       const state = createBaseState();
       state.match.state = 'active';
-      // Give player-1 a submitted guess; admin (non-participating) should NOT see it as their own
+      // Give player-1 a submitted guess; Game Master (non-participating) should NOT see it as their own
       state.match.playerStates[0].grid = [
         {
           word: 'CRANE',
@@ -376,18 +376,18 @@ describe('FiveLetterWordGame', () => {
       const props = createDefaultProps(state);
       props.playerId = '';
       props.playerName = '';
-      props.isAdmin = true;
+      props.isGameMaster = true;
       props.isParticipating = false;
-      props.accessKey = 'admin-123';
+      props.accessKey = 'game-master-123';
 
       const { container } = render(<FiveLetterWordGame {...props} />);
 
-      // Non-participating admin sees no submitted rows (empty grid only)
+      // Non-participating Game Master sees no submitted rows (empty grid only)
       const submittedRows = container.querySelectorAll('.guess-row-submitted');
       expect(submittedRows.length).toBe(0);
     });
 
-    it('admin with stale playerId shows empty observer view during active state', () => {
+    it('Game Master with stale playerId shows empty observer view during active state', () => {
       const state = createBaseState();
       state.match.state = 'active';
       state.match.playerStates[0].grid = [
@@ -400,9 +400,9 @@ describe('FiveLetterWordGame', () => {
       const props = createDefaultProps(state);
       props.playerId = 'stale-id';
       props.playerName = 'Stale';
-      props.isAdmin = true;
+      props.isGameMaster = true;
       props.isParticipating = false;
-      props.accessKey = 'admin-123';
+      props.accessKey = 'game-master-123';
 
       const { container } = render(<FiveLetterWordGame {...props} />);
 
@@ -410,7 +410,7 @@ describe('FiveLetterWordGame', () => {
       expect(submittedRows.length).toBe(0);
     });
 
-    it('admin with stale playerId sees PlayAgainPanel in finished state', () => {
+    it('Game Master with stale playerId sees PlayAgainPanel in finished state', () => {
       const state = createBaseState();
       state.match.state = 'finished';
       state.match.winnerId = 'player-1';
@@ -420,9 +420,9 @@ describe('FiveLetterWordGame', () => {
       const props = createDefaultProps(state);
       props.playerId = 'stale-id';
       props.playerName = 'Stale';
-      props.isAdmin = true;
+      props.isGameMaster = true;
       props.isParticipating = false;
-      props.accessKey = 'admin-123';
+      props.accessKey = 'game-master-123';
 
       render(<FiveLetterWordGame {...props} />);
 

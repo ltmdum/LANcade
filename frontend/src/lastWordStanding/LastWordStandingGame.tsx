@@ -34,7 +34,7 @@ export function LastWordStandingGame({
   playerId,
   playerName,
   accessKey,
-  isAdmin,
+  isGameMaster,
   isParticipating,
   setShowConfig,
 }: LastWordStandingGameProps) {
@@ -47,7 +47,7 @@ export function LastWordStandingGame({
   const [timeUp, setTimeUp] = useState(false);
   const [flash, setFlash] = useState('');
   const clockSkewMs = useClockSkew(serverState.serverTime);
-  const [adminStatus, setAdminStatus] = useState('');
+  const [gameMasterStatus, setGameMasterStatus] = useState('');
 
   const { flashTimerRef, countdownTimerRef } = useTimerRefs();
 
@@ -231,9 +231,9 @@ export function LastWordStandingGame({
   }
 
   async function onRestart() {
-    setAdminStatus('');
+    setGameMasterStatus('');
     const result = await handlePlayAgain(match.timeLimitMs!, accessKey);
-    setAdminStatus(result.statusMessage);
+    setGameMasterStatus(result.statusMessage);
     if (result.success) {
       setShowConfig(false);
     }
@@ -247,7 +247,7 @@ export function LastWordStandingGame({
     );
   }
 
-  if (!isInMatch && !isAdmin) {
+  if (!isInMatch && !isGameMaster) {
     return (
       <Panel title="Game in Progress">
         <VolumeNotice message="Waiting for next game..." />
@@ -319,11 +319,11 @@ export function LastWordStandingGame({
         winnerIds={match.state === 'finished' ? match.winnerIds : undefined}
       />
 
-      {isAdmin && match.state === 'finished' && (
+      {isGameMaster && match.state === 'finished' && (
         <PlayAgainPanel
           onPlayAgain={onRestart}
           onBackToConfig={() => setShowConfig(true)}
-          status={adminStatus}
+          status={gameMasterStatus}
           title="Next Steps"
         />
       )}

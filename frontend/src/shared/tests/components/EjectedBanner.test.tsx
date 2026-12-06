@@ -6,6 +6,6 @@ describe('EjectedBanner', () => {
   it('tells an ejected player what happened', () => {
     render(<EjectedBanner />);
 
-    expect(screen.getByRole('status')).toHaveTextContent('The admin ejected you from the game.');
+    expect(screen.getByRole('status')).toHaveTextContent('The Game Master ejected you from the game.');
   });
 });

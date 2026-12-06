@@ -42,6 +42,7 @@ export const plugin: GamePlugin = {
     id: 'lastwordstanding',
     name: 'Last Word Standing',
     startCountdownMs: START_COUNTDOWN_MS,
+    minPlayers: 2,
     factory,
   },
 };

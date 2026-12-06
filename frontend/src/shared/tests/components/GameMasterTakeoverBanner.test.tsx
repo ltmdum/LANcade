@@ -1,11 +1,11 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import type { AdminTakeoverState } from '@lancade/shared';
-import { AdminTakeoverBanner } from '../../components/AdminTakeoverBanner';
+import type { GameMasterTakeoverState } from '@lancade/shared';
+import { GameMasterTakeoverBanner } from '../../components/GameMasterTakeoverBanner';
 
-const OFFER = 'The admin may be offline. Tap to take over.';
-const none: AdminTakeoverState = { available: false, noAdminYet: false, request: null };
-const offered: AdminTakeoverState = { available: true, noAdminYet: false, request: null };
+const OFFER = 'The Game Master may be offline. Tap to take over.';
+const none: GameMasterTakeoverState = { available: false, noGameMasterYet: false, request: null };
+const offered: GameMasterTakeoverState = { available: true, noGameMasterYet: false, request: null };
 
 /**
  * A fetch response.
@@ -17,13 +17,13 @@ function response(status: number, body: unknown) {
   return { ok: status >= 200 && status < 300, status, json: async () => body };
 }
 
-describe('AdminTakeoverBanner', () => {
+describe('GameMasterTakeoverBanner', () => {
   const fetchMock = vi.fn();
-  const onBecameAdmin = vi.fn();
+  const onBecameGameMaster = vi.fn();
 
   beforeEach(() => {
     fetchMock.mockReset();
-    onBecameAdmin.mockReset();
+    onBecameGameMaster.mockReset();
     vi.stubGlobal('fetch', fetchMock);
   });
 
@@ -36,18 +36,18 @@ describe('AdminTakeoverBanner', () => {
    * @param takeover Take-over state from the server.
    * @returns The render result.
    */
-  function renderFor(takeover: AdminTakeoverState) {
-    return render(<AdminTakeoverBanner takeover={takeover} playerId="bob" accessKey="PK" onBecameAdmin={onBecameAdmin} />);
+  function renderFor(takeover: GameMasterTakeoverState) {
+    return render(<GameMasterTakeoverBanner takeover={takeover} playerId="bob" accessKey="PK" onBecameGameMaster={onBecameGameMaster} />);
   }
 
-  it('offers a take-over when the admin may be offline', () => {
+  it('offers a take-over when the Game Master may be offline', () => {
     renderFor(offered);
     expect(screen.getByRole('button', { name: OFFER })).toBeInTheDocument();
   });
 
-  it('offers to become the admin when there has never been one', () => {
-    renderFor({ ...offered, noAdminYet: true });
-    expect(screen.getByRole('button', { name: 'Tap to become the admin.' })).toBeInTheDocument();
+  it('offers to become the Game Master when there has never been one', () => {
+    renderFor({ ...offered, noGameMasterYet: true });
+    expect(screen.getByRole('button', { name: 'Tap to become the Game Master.' })).toBeInTheDocument();
   });
 
   it('shows nothing when no take-over is possible', () => {
@@ -55,9 +55,9 @@ describe('AdminTakeoverBanner', () => {
     expect(container).toBeEmptyDOMElement();
   });
 
-  it('tells the player who asked that the admin is being asked', () => {
+  it('tells the player who asked that the Game Master is being asked', () => {
     renderFor({ ...none, request: { playerId: 'bob', name: 'Bob', endsAt: 0 } });
-    expect(screen.getByText('Asking the admin…')).toBeInTheDocument();
+    expect(screen.getByText('Asking the Game Master…')).toBeInTheDocument();
   });
 
   it('tells everyone else who asked', () => {
@@ -66,7 +66,7 @@ describe('AdminTakeoverBanner', () => {
     expect(screen.queryByRole('button')).toBeNull();
   });
 
-  it('asks, then becomes admin once the request is granted', async () => {
+  it('asks, then becomes Game Master once the request is granted', async () => {
     fetchMock
       .mockResolvedValueOnce(response(200, { token: 'T' }))
       .mockResolvedValueOnce(response(403, { error: 'not_granted' }))
@@ -78,27 +78,27 @@ describe('AdminTakeoverBanner', () => {
     expect(fetchMock).toHaveBeenNthCalledWith(1, '/api/takeover/request', expect.objectContaining({
       body: JSON.stringify({ playerId: 'bob', key: 'PK' }),
     }));
-    rerender(<AdminTakeoverBanner takeover={{ ...none, request: { playerId: 'bob', name: 'Bob', endsAt: 0 } }} playerId="bob" accessKey="PK" onBecameAdmin={onBecameAdmin} />);
-    rerender(<AdminTakeoverBanner takeover={none} playerId="bob" accessKey="PK" onBecameAdmin={onBecameAdmin} />);
+    rerender(<GameMasterTakeoverBanner takeover={{ ...none, request: { playerId: 'bob', name: 'Bob', endsAt: 0 } }} playerId="bob" accessKey="PK" onBecameGameMaster={onBecameGameMaster} />);
+    rerender(<GameMasterTakeoverBanner takeover={none} playerId="bob" accessKey="PK" onBecameGameMaster={onBecameGameMaster} />);
 
-    await waitFor(() => expect(onBecameAdmin).toHaveBeenCalledWith('NEWKEY'));
+    await waitFor(() => expect(onBecameGameMaster).toHaveBeenCalledWith('NEWKEY'));
     expect(fetchMock).toHaveBeenLastCalledWith('/api/takeover/claim', expect.objectContaining({
       body: JSON.stringify({ token: 'T', key: 'PK' }),
     }));
   });
 
-  it('becomes admin straight away when there was nobody to ask', async () => {
+  it('becomes Game Master straight away when there was nobody to ask', async () => {
     fetchMock
       .mockResolvedValueOnce(response(200, { token: 'T' }))
       .mockResolvedValueOnce(response(200, { key: 'NEWKEY' }));
-    renderFor({ ...offered, noAdminYet: true });
+    renderFor({ ...offered, noGameMasterYet: true });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Tap to become the admin.' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Tap to become the Game Master.' }));
 
-    await waitFor(() => expect(onBecameAdmin).toHaveBeenCalledWith('NEWKEY'));
+    await waitFor(() => expect(onBecameGameMaster).toHaveBeenCalledWith('NEWKEY'));
   });
 
-  it('does not become admin when the admin declines', async () => {
+  it('does not become Game Master when the Game Master declines', async () => {
     fetchMock
       .mockResolvedValueOnce(response(200, { token: 'T' }))
       .mockResolvedValue(response(403, { error: 'not_granted' }));
@@ -106,10 +106,10 @@ describe('AdminTakeoverBanner', () => {
     fireEvent.click(screen.getByRole('button', { name: OFFER }));
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
 
-    rerender(<AdminTakeoverBanner takeover={{ ...none, request: { playerId: 'bob', name: 'Bob', endsAt: 0 } }} playerId="bob" accessKey="PK" onBecameAdmin={onBecameAdmin} />);
-    rerender(<AdminTakeoverBanner takeover={none} playerId="bob" accessKey="PK" onBecameAdmin={onBecameAdmin} />);
+    rerender(<GameMasterTakeoverBanner takeover={{ ...none, request: { playerId: 'bob', name: 'Bob', endsAt: 0 } }} playerId="bob" accessKey="PK" onBecameGameMaster={onBecameGameMaster} />);
+    rerender(<GameMasterTakeoverBanner takeover={none} playerId="bob" accessKey="PK" onBecameGameMaster={onBecameGameMaster} />);
 
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(3));
-    expect(onBecameAdmin).not.toHaveBeenCalled();
+    expect(onBecameGameMaster).not.toHaveBeenCalled();
   });
 });

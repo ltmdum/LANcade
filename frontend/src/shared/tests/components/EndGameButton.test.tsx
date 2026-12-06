@@ -18,7 +18,7 @@ describe('EndGameButton component', () => {
   it('renders the End Game button', () => {
     render(
       <EndGameButton
-        accessKey="admin-123"
+        accessKey="game-master-123"
         onUnauthorized={vi.fn()}
         onEnded={vi.fn()}
       />
@@ -42,7 +42,7 @@ describe('EndGameButton component', () => {
   it('enables button when accessKey is provided', () => {
     render(
       <EndGameButton
-        accessKey="admin-123"
+        accessKey="game-master-123"
         onUnauthorized={vi.fn()}
         onEnded={vi.fn()}
       />
@@ -54,7 +54,7 @@ describe('EndGameButton component', () => {
   it('shows confirmation popup when button is clicked', () => {
     render(
       <EndGameButton
-        accessKey="admin-123"
+        accessKey="game-master-123"
         onUnauthorized={vi.fn()}
         onEnded={vi.fn()}
       />
@@ -71,7 +71,7 @@ describe('EndGameButton component', () => {
   it('hides confirmation popup when cancel is clicked', () => {
     render(
       <EndGameButton
-        accessKey="admin-123"
+        accessKey="game-master-123"
         onUnauthorized={vi.fn()}
         onEnded={vi.fn()}
       />
@@ -94,7 +94,7 @@ describe('EndGameButton component', () => {
     const onEnded = vi.fn();
     render(
       <EndGameButton
-        accessKey="admin-123"
+        accessKey="game-master-123"
         onUnauthorized={vi.fn()}
         onEnded={onEnded}
       />
@@ -110,9 +110,9 @@ describe('EndGameButton component', () => {
       expect(onEnded).toHaveBeenCalled();
     });
 
-    expect(mockFetch).toHaveBeenCalledWith('/api/admin/end', expect.objectContaining({
+    expect(mockFetch).toHaveBeenCalledWith('/api/game-master/end', expect.objectContaining({
       method: 'POST',
-      body: JSON.stringify({ key: 'admin-123' }),
+      body: JSON.stringify({ key: 'game-master-123' }),
     }));
   });
 
@@ -127,7 +127,7 @@ describe('EndGameButton component', () => {
     const onEnded = vi.fn();
     render(
       <EndGameButton
-        accessKey="admin-123"
+        accessKey="game-master-123"
         onUnauthorized={onUnauthorized}
         onEnded={onEnded}
       />
@@ -153,7 +153,7 @@ describe('EndGameButton component', () => {
 
     render(
       <EndGameButton
-        accessKey="admin-123"
+        accessKey="game-master-123"
         onUnauthorized={vi.fn()}
         onEnded={vi.fn()}
       />

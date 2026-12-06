@@ -1,32 +1,32 @@
 import { useEffect, useState } from 'react';
 
-const BECAME_ADMIN_KEY = 'becameAdmin';
+const BECAME_GAME_MASTER_KEY = 'becameGameMaster';
 
 /**
- * Remember, for the admin page about to load, that this player has just
- * taken over as admin.
+ * Remember, for the Game Master page about to load, that this player has just
+ * taken over as Game Master.
  */
-export function markBecameAdmin(): void {
-  sessionStorage.setItem(BECAME_ADMIN_KEY, '1');
+export function markBecameGameMaster(): void {
+  sessionStorage.setItem(BECAME_GAME_MASTER_KEY, '1');
 }
 
 /**
- * The one-off notice after a take-over: "You're now the admin." on the new
- * admin's page, or "Alice is now the admin." on the player page the old
- * admin's link now leads to. Each shows once; a reload doesn't repeat it.
- * @param isAdmin Whether this is the admin page.
+ * The one-off notice after a take-over: "You're now the Game Master." on the new
+ * Game Master's page, or "Alice is now the Game Master." on the player page the old
+ * Game Master's link now leads to. Each shows once; a reload doesn't repeat it.
+ * @param isGameMaster Whether this is the Game Master page.
  * @returns The notice, or null.
  */
-export function useHandoverNotice(isAdmin: boolean): string | null {
+export function useHandoverNotice(isGameMaster: boolean): string | null {
   const [notice] = useState(() => {
-    if (isAdmin) return sessionStorage.getItem(BECAME_ADMIN_KEY) ? "You're now the admin." : null;
-    const newAdmin = new URLSearchParams(window.location.search).get('newAdmin');
-    return newAdmin ? `${newAdmin} is now the admin.` : null;
+    if (isGameMaster) return sessionStorage.getItem(BECAME_GAME_MASTER_KEY) ? "You're now the Game Master." : null;
+    const newGameMaster = new URLSearchParams(window.location.search).get('newGameMaster');
+    return newGameMaster ? `${newGameMaster} is now the Game Master.` : null;
   });
 
   useEffect(() => {
-    sessionStorage.removeItem(BECAME_ADMIN_KEY);
-    if (window.location.search.includes('newAdmin=')) {
+    sessionStorage.removeItem(BECAME_GAME_MASTER_KEY);
+    if (window.location.search.includes('newGameMaster=')) {
       window.history.replaceState(null, '', window.location.pathname);
     }
   }, []);

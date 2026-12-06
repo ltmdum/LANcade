@@ -35,10 +35,10 @@ The easiest way to host is the mobile app. Install it and the built-in LAN serve
    ```bash
    npm start
    ```
-6. Check the console output for the player and admin invite URLs.
+6. Check the console output for the player and Game Master invite URLs.
 7. Open on your LAN device using the printed invite link:
     - Players: `http(s)://<host-ip>:<port>/p/<player-key>`
-    - Admin: `http(s)://<host-ip>:<port>/admin/<admin-key>`
+    - Game Master: `http(s)://<host-ip>:<port>/gm/<game-master-key>`
 
 ## Development
 
@@ -94,25 +94,25 @@ Games are configured via `games.config.json` in the project root. See [CONTRIBUT
 
 Target words for **5 Letter Word** and seed words for **Nine Dash** are drawn from curated pools to avoid obscure vocabulary. The full `words-5.json` dictionary is still used to validate player guesses in 5 Letter Word, so no legitimate word is blocked.
 
-## Admin + Player Access
+## Game Master + Player Access
 
-- Each server start generates a random admin key and a random player key, and prints both as invite URLs to the console.
-- Visiting `/admin/<admin-key>` grants admin access. Visiting `/p/<player-key>` grants player access. Both are LAN-only.
+- Each server start generates a random Game Master key and a random player key, and prints both as invite URLs to the console.
+- Visiting `/gm/<game-master-key>` grants Game Master access. Visiting `/p/<player-key>` grants player access. Both are LAN-only.
 - Players pick a unique display name when they join.
 - Someone who joins while a round is being played watches it with a "You'll join at the start of the next round" banner, and joins the game when the round ends. Only players in the round see the 3-2-1-GO countdown before it starts. In Telepathy each level is a round, so newcomers are dealt in from the next level, and the final level adjusts to the number of players.
-- The admin panel has a "Play this game" toggle (default on). With it on, the admin joins as a player and participates in the round. Once they've joined, the panel shows the name they're playing as, and the form below it changes that name. With it off, the admin spectates: the round UI is visible (current letter, voting, results) but submit and vote controls are hidden. An admin who leaves it on without joining spectates in the same way.
-- The admin selects which game to run, changes game settings, and ejects players from the admin panel. The game can only be changed before it starts or once it is complete; End Game stops a game that is underway. While a game is underway, the admin sees who is waiting to join above End Game and can eject them.
-- Ejecting mid-game is for players who are holding the game up. During a round, anyone the game has been waiting on for 15 seconds (to submit, vote, give a clue or say they're ready) is listed for the admin as Inactive, and the admin can eject them after confirming. Between rounds, the Inactive list shows players who are offline instead, so the admin can drop them before they are dealt into the next round. Ejecting someone during a round lets the game carry on without them, except in the two Undercover Agent games, where it ends the round with no points and the admin is warned first. Everyone sees who was ejected. Telepathy, Alphabet Race and 5 Letter Word never wait on anyone, so nobody can be ejected from them mid-round.
-- Every page tells the host it is still there every 5 seconds. A player or waiting player whose device has been quiet for 15 seconds (often just a locked phone) is marked Offline in the admin's player lists, and comes back online with their next heartbeat. Nobody is removed automatically.
-- Only one admin page can be connected at a time. If the admin's device drops off the network without closing its connection, the admin's own page gets straight back in when it returns, and another device can connect once the admin has been silent for 15 seconds.
-- If the admin has been silent for 30 seconds while the game needs them (in the lobby, between rounds, once a game is complete, or while someone is holding up a round), players see "The admin may be offline. Tap to take over." Only the first player to tap is put to the admin; everyone else sees "Bob has asked to take over." The admin sees "Bob wants to take over as admin." with Accept and a Decline button counting down 15 seconds. If the admin accepts or doesn't answer in time, Bob becomes the admin: their page opens the admin page with "You're now the admin.", and the old admin link stops working, leading to the player page with "Bob is now the admin." instead. If the admin declines, they stay the admin. Nobody can take over from an admin who is there.
-- An ejected player sees "The admin ejected you from the game." above the Join form and can join again. Only current players and the admin can act in a game.
+- The Game Master panel has a "Play this game" toggle (default on). With it on, the Game Master joins as a player and participates in the round. Once they've joined, the panel shows the name they're playing as, and the form below it changes that name. With it off, the Game Master spectates: the round UI is visible (current letter, voting, results) but submit and vote controls are hidden. A Game Master who leaves it on without joining spectates in the same way.
+- The Game Master selects which game to run, changes game settings, and ejects players from the Game Master panel. The game can only be changed before it starts or once it is complete; End Game stops a game that is underway. While a game is underway, the Game Master sees who is waiting to join above End Game and can eject them.
+- Ejecting mid-game is for players who are holding the game up. During a round, anyone the game has been waiting on for 15 seconds (to submit, vote, give a clue or say they're ready) is listed for the Game Master as Inactive, and the Game Master can eject them after confirming. Between rounds, the Inactive list shows players who are offline instead, so the Game Master can drop them before they are dealt into the next round. Ejecting someone during a round lets the game carry on without them, except in the two Undercover Agent games, where it ends the round with no points and the Game Master is warned first. Everyone sees who was ejected. If an ejection leaves too few players for the game, the game ends without medals and everyone goes back to the lobby; the Game Master is warned first. Telepathy, Alphabet Race and 5 Letter Word never wait on anyone, so nobody can be ejected from them mid-round.
+- Every page tells the host it is still there every 5 seconds. A player or waiting player whose device has been quiet for 15 seconds (often just a locked phone) is marked Offline in the Game Master's player lists, and comes back online with their next heartbeat. Nobody is removed automatically.
+- Only one Game Master page can be connected at a time. If the Game Master's device drops off the network without closing its connection, the Game Master's own page gets straight back in when it returns, and another device can connect once the Game Master has been silent for 15 seconds.
+- If the Game Master has been silent for 30 seconds while the game needs them (in the lobby, between rounds, once a game is complete, or while someone is holding up a round), players see "The Game Master may be offline. Tap to take over." Only the first player to tap is put to the Game Master; everyone else sees "Bob has asked to take over." The Game Master sees "Bob wants to take over as Game Master." with Accept and a Decline button counting down 15 seconds. If the Game Master accepts or doesn't answer in time, Bob becomes the Game Master: their page opens the Game Master page with "You're now the Game Master.", and the old Game Master link stops working, leading to the player page with "Bob is now the Game Master." instead. If the Game Master declines, they stay the Game Master. Nobody can take over from a Game Master who is there.
+- An ejected player sees "The Game Master ejected you from the game." above the Join form and can join again. Only current players and the Game Master can act in a game.
 - Player identity persists across game switches via localStorage (`playerId`, `playerName`).
-- Rate limiting: 10 failed access attempts from the same IP within 60 seconds block that IP for 60 seconds. A failed attempt is a visit to an invalid invite URL (`/p/<wrong>`, `/admin/<wrong>`, or any unknown path) or an API request with a missing or wrong key.
+- Rate limiting: 10 failed access attempts from the same IP within 60 seconds block that IP for 60 seconds. A failed attempt is a visit to an invalid invite URL (`/p/<wrong>`, `/gm/<wrong>`, or any unknown path) or an API request with a missing or wrong key.
 
 ## Custom Categories
 
-Games that use categories (Category Clash: Quick Fire, Category Clash: Multicat, Last Word Standing, Alphabet Race) support admin-added custom categories. In the admin panel, use the "Add" input below the category selector to add a custom category to the list. Custom categories persist for the duration of the server session.
+Games that use categories (Category Clash: Quick Fire, Category Clash: Multicat, Last Word Standing, Alphabet Race) support custom categories added by the Game Master. In the Game Master panel, use the "Add" input below the category selector to add a custom category to the list. Custom categories persist for the duration of the server session.
 
 ## Configuration
 
@@ -120,11 +120,11 @@ Environment variables:
 - `HOST` (optional): bind address. When not set, the server discovers the private network interfaces and binds to the most likely one. Set this to choose a specific address (e.g., `HOST=192.168.1.5`, or `HOST=127.0.0.1` for local-only testing). It must be a private network or loopback IP address; anything else (including `0.0.0.0`, `::`, hostnames and public addresses) stops the server from starting.
 - `PORT` (default: randomised between 3000–3100 on each startup)
 - `CLIENT_GRACE_MS` (default `5000`): wait time after the timer ends if a client never reports completion.
-- `KEY_LENGTH` (default `8`, minimum `6`): length of the generated admin and player access keys (the random part of the invite URLs).
+- `KEY_LENGTH` (default `8`, minimum `6`): length of the generated Game Master and player access keys (the random part of the invite URLs).
 - `HTTPS_REQUIRED` (default `false`): set to `true` to require HTTPS.
 - `HTTPS_KEY_PATH` (default `certs/lan-key.pem`): TLS key path.
 - `HTTPS_CERT_PATH` (default `certs/lan-cert.pem`): TLS cert path.
-- `FIRST_PLAYER_ADMIN` (default `false`): set to `true` to let the first player become the admin straight away when no admin has connected yet, for a host device that nobody runs the admin page on. Leave it off when the admin shares the player link before opening the admin page, or a player could take the role first.
+- `FIRST_PLAYER_GAME_MASTER` (default `false`): set to `true` to let the first player become the Game Master straight away when no Game Master has connected yet, for a host device that nobody runs the Game Master page on. Leave it off when the Game Master shares the player link before opening the Game Master page, or a player could take the role first.
 
 ## HTTPS Setup (Optional)
 
@@ -153,7 +153,7 @@ The server only ever listens on a single private network (or loopback) address, 
 
 ### Rate Limiting
 
-The server tracks failed access attempts per IP address — both visits to invalid invite URLs (e.g. `/p/WRONGKEY`, `/admin/WRONGKEY`, or unknown paths) and API requests with missing or wrong keys. After 10 failed attempts from the same IP, that IP is blocked for 60 seconds (HTTP 429 with `Retry-After` header). Failed attempts are logged to the console.
+The server tracks failed access attempts per IP address — both visits to invalid invite URLs (e.g. `/p/WRONGKEY`, `/gm/WRONGKEY`, or unknown paths) and API requests with missing or wrong keys. After 10 failed attempts from the same IP, that IP is blocked for 60 seconds (HTTP 429 with `Retry-After` header). Failed attempts are logged to the console.
 
 ### Connection Limits
 
@@ -163,6 +163,6 @@ SSE (Server-Sent Events) connections are capped at 5 per IP and 25 globally. A h
 
 Every response carries a `Content-Security-Policy` that only allows scripts, styles, fonts and network requests from the LANcade server itself (images may also be inline `data:` URIs), with no plugins, no `<base>` rewriting and no framing. `Referrer-Policy: no-referrer` stops page addresses (which contain access keys) being sent to other sites. `X-Content-Type-Options: nosniff` and `X-Frame-Options: DENY` are also set, plus HSTS when `HTTPS_REQUIRED=true`.
 
-### Admin-Only Settings
+### Game Master Settings
 
-Clients can't write arbitrary data to the server. The only shared setting outside a game, "allow words from previous games", is read and written through the admin-only `GET`/`PUT /api/admin/word-reuse` endpoint, which accepts only `{ "enabled": true | false }`.
+Clients can't write arbitrary data to the server. The only shared setting outside a game, "allow words from previous games", is read and written through the Game Master's `GET`/`PUT /api/game-master/word-reuse` endpoint, which accepts only `{ "enabled": true | false }`.

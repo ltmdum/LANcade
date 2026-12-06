@@ -8,29 +8,29 @@ export interface WordReuseRouteOptions {
   /** Session store shared by every game. */
   sessionStore: SessionStore;
   /**
-   * Reject the request unless it carries the admin key.
+   * Reject the request unless it carries the Game Master key.
    * @returns True when a rejection response was already sent.
    */
-  rejectUnlessAdmin: (req: Request, res: Response) => boolean;
+  rejectUnlessGameMaster: (req: Request, res: Response) => boolean;
 }
 
 /**
- * Register the admin-only endpoints for the "allow words from previous games"
+ * Register the Game Master's endpoints for the "allow words from previous games"
  * setting. `GET` reports `{ enabled }` (true when never set); `PUT` accepts
  * `{ enabled: boolean }` and rejects anything else.
  * @param app Express app to register the routes on.
- * @param options Session store and admin check.
+ * @param options Session store and Game Master check.
  */
 export function registerWordReuseRoutes(app: Express, options: WordReuseRouteOptions): void {
-  const { sessionStore, rejectUnlessAdmin } = options;
+  const { sessionStore, rejectUnlessGameMaster } = options;
 
-  app.get('/api/admin/word-reuse', (req: Request, res: Response) => {
-    if (rejectUnlessAdmin(req, res)) return;
+  app.get('/api/game-master/word-reuse', (req: Request, res: Response) => {
+    if (rejectUnlessGameMaster(req, res)) return;
     res.json({ enabled: sessionStore.get<boolean>(WORD_REUSE_KEY) !== false });
   });
 
-  app.put('/api/admin/word-reuse', (req: Request, res: Response) => {
-    if (rejectUnlessAdmin(req, res)) return;
+  app.put('/api/game-master/word-reuse', (req: Request, res: Response) => {
+    if (rejectUnlessGameMaster(req, res)) return;
     const enabled: unknown = req.body?.enabled;
     if (typeof enabled !== 'boolean') {
       res.status(400).json({ error: 'invalid_value' });

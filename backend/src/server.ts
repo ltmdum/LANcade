@@ -7,12 +7,12 @@ import path from 'path';
 import crypto from 'crypto';
 import { fileURLToPath } from 'url';
 import {
-  gameRegistry, initializeGames, canSwitchGames, createWaitingPlayers, createMedalRecorder, createPresence,
-  createAdminRole, MEDAL_TALLY_KEY, BaseGame,
+  gameRegistry, initializeGames, canSwitchGames, createWaitingPlayers, hasEnoughPlayers, createMedalRecorder, createPresence,
+  createGameMasterRole, MEDAL_TALLY_KEY, BaseGame,
 } from './plugins/index.js';
 import { createPlayerStore, PlayerStore } from './shared/stores/player-store.js';
 import { createSessionStore } from './shared/stores/session-store.js';
-import type { AdminTakeoverState, EjectionNotice, MedalTally, PlayerInfo } from '@lancade/shared';
+import type { GameMasterTakeoverState, EjectionNotice, MedalTally, PlayerInfo } from '@lancade/shared';
 import { START_COUNTDOWN_TAIL_MS, type LifecycleStage, type StartPending } from '@lancade/shared';
 import { createRateLimiter } from './shared/utils/rate-limiter.js';
 import { resolveBindAddress } from './shared/utils/resolve-bind-addresses.js';
@@ -58,16 +58,16 @@ function randomKey(length = KEY_LENGTH): string {
 }
 
 const PLAYER_KEY = randomKey(KEY_LENGTH);
-const adminRole = createAdminRole({
+const gameMasterRole = createGameMasterRole({
   newKey: () => randomKey(KEY_LENGTH),
-  firstPlayerAdmin: process.env.FIRST_PLAYER_ADMIN === 'true',
-  onHandover: endAdminConnection,
+  firstPlayerGameMaster: process.env.FIRST_PLAYER_GAME_MASTER === 'true',
+  onHandover: endGameMasterConnection,
 });
 
 let selectedGameId = gameRegistry.getDefaultGameId() || '';
 let gameInstance: BaseGame | null = null;
 const sseClients = new Set<Response>();
-let currentAdminClient: Response | null = null;
+let currentGameMasterClient: Response | null = null;
 const sseTracker = createConnectionTracker();
 const authRateLimiter = createRateLimiter(10, 60_000);
 const sharedPlayerStore = createPlayerStore();
@@ -242,7 +242,7 @@ function warnIfUntrustedNetwork(): void {
  * @returns Access level the key grants, or null when missing or unknown.
  */
 function classifyRequest(req: Request): AccessLevel | null {
-  return classifyAccessKey(requestKey(req), adminRole.key(), PLAYER_KEY);
+  return classifyAccessKey(requestKey(req), gameMasterRole.key(), PLAYER_KEY);
 }
 
 /**
@@ -259,7 +259,7 @@ function requestKey(req: Request): string | null {
 
 /**
  * The page a request comes from, which each page names when it loads, so
- * the admin's own page can always reconnect.
+ * the Game Master's own page can always reconnect.
  * @param req Express request.
  * @returns Page id, or empty when the request doesn't say.
  */
@@ -268,16 +268,16 @@ function requestPage(req: Request): string {
 }
 
 /**
- * Where to send someone using an admin link that was retired when another
- * player took over as admin.
- * @returns The player link, saying who the admin is now.
+ * Where to send someone using a Game Master link that was retired when another
+ * player took over as Game Master.
+ * @returns The player link, saying who the Game Master is now.
  */
 function playerUrlAfterHandover(): string {
-  return `/p/${PLAYER_KEY}?newAdmin=${encodeURIComponent(adminRole.lastHandover() ?? '')}`;
+  return `/p/${PLAYER_KEY}?newGameMaster=${encodeURIComponent(gameMasterRole.lastHandover() ?? '')}`;
 }
 
 /**
- * Answer a request that uses a retired admin key by pointing it at the
+ * Answer a request that uses a retired Game Master key by pointing it at the
  * player link, rather than treating it as a failed access attempt.
  * @param req Express request.
  * @param res Express response.
@@ -285,17 +285,17 @@ function playerUrlAfterHandover(): string {
  */
 function rejectIfHandedOver(req: Request, res: Response): boolean {
   const key = requestKey(req);
-  if (!key || !adminRole.isRetired(key)) return false;
-  res.status(410).json({ error: 'admin_handed_over', playerUrl: playerUrlAfterHandover() });
+  if (!key || !gameMasterRole.isRetired(key)) return false;
+  res.status(410).json({ error: 'game_master_handed_over', playerUrl: playerUrlAfterHandover() });
   return true;
 }
 
 /**
- * Tell the admin's page, if it is still open, that another player has taken
- * over, then close its live connection so the admin slot is free.
+ * Tell the Game Master's page, if it is still open, that another player has taken
+ * over, then close its live connection so the Game Master slot is free.
  */
-function endAdminConnection(): void {
-  const client = currentAdminClient;
+function endGameMasterConnection(): void {
+  const client = currentGameMasterClient;
   if (!client) return;
   try {
     client.write(`event: handover\ndata: ${JSON.stringify({ playerUrl: playerUrlAfterHandover() })}\n\n`);
@@ -319,7 +319,8 @@ interface PublicState {
   inactivePlayerIds: string[];
   offlinePlayerIds: string[];
   ejection: EjectionNotice | null;
-  takeover: AdminTakeoverState;
+  minPlayers: number;
+  takeover: GameMasterTakeoverState;
 }
 
 /**
@@ -346,16 +347,17 @@ function buildPublicState(): PublicState {
     inactivePlayerIds: presence.inactive(),
     offlinePlayerIds: presence.offline(),
     ejection: gameInstance ? waitingPlayers.ejection(gameInstance) : null,
-    takeover: adminRole.state(gameNeedsAdmin()),
+    minPlayers: currentGame?.minPlayers ?? 1,
+    takeover: gameMasterRole.state(gameNeedsGameMaster()),
   };
 }
 
 /**
- * Whether the game is at a point only the admin can move on from: outside a
+ * Whether the game is at a point only the Game Master can move on from: outside a
  * round, or during one that someone is holding up.
- * @returns True if the game needs an admin now.
+ * @returns True if the game needs a Game Master now.
  */
-function gameNeedsAdmin(): boolean {
+function gameNeedsGameMaster(): boolean {
   const stage = gameInstance ? gameInstance.getLifecycleStage() : 'lobby';
   return stage !== 'playing' || presence.inactive().length > 0;
 }
@@ -382,8 +384,8 @@ let lastTakeover = '';
 // broadcasting only when something changed.
 setInterval(() => {
   const presenceChanged = trackPresence();
-  const handedOver = adminRole.tick();
-  const takeover = JSON.stringify(adminRole.state(gameNeedsAdmin()));
+  const handedOver = gameMasterRole.tick();
+  const takeover = JSON.stringify(gameMasterRole.state(gameNeedsGameMaster()));
   if (presenceChanged || handedOver || takeover !== lastTakeover) broadcastState();
 }, 1000).unref();
 
@@ -423,9 +425,9 @@ function removeSseClient(client: Response): void {
   const ip = (client as Response & { sseIp?: string }).sseIp || 'unknown';
   sseClients.delete(client);
   sseTracker.remove(ip);
-  if ((client as Response & { isAdmin?: boolean }).isAdmin && currentAdminClient === client) {
-    currentAdminClient = null;
-    adminRole.disconnect((client as Response & { adminPage?: string }).adminPage ?? '');
+  if ((client as Response & { isGameMaster?: boolean }).isGameMaster && currentGameMasterClient === client) {
+    currentGameMasterClient = null;
+    gameMasterRole.disconnect((client as Response & { gameMasterPage?: string }).gameMasterPage ?? '');
   }
 }
 
@@ -493,7 +495,7 @@ function getGameInstance(res: Response): BaseGame | null {
  * Records an auth failure for rate-limiting and sends an Unauthorized response.
  * @param req Express request.
  * @param res Express response.
- * @param required Required access level ('player' allows admin too).
+ * @param required Required access level ('player' allows Game Master too).
  * @returns True if the request was rejected (response already sent).
  */
 function rejectIfUnauthorized(
@@ -504,7 +506,7 @@ function rejectIfUnauthorized(
   if (isRateLimited(req, res)) return true;
   if (rejectIfHandedOver(req, res)) return true;
   const level = classifyRequest(req);
-  if (!level || (required === 'admin' && level !== 'admin')) {
+  if (!level || (required === 'gameMaster' && level !== 'gameMaster')) {
     recordAuthFailure(req);
     res.status(401).json({ error: 'unauthorized' });
     return true;
@@ -520,8 +522,8 @@ app.get('/health', (req: Request, res: Response) => {
 // API routes
 app.get('/api/state', (req: Request, res: Response) => {
   if (rejectIfUnauthorized(req, res, 'player')) return;
-  if (classifyRequest(req) === 'admin' && !adminRole.canConnect(requestPage(req))) {
-    res.status(409).json({ error: 'admin_already_connected', message: 'Only one admin can connect at a time.' });
+  if (classifyRequest(req) === 'gameMaster' && !gameMasterRole.canConnect(requestPage(req))) {
+    res.status(409).json({ error: 'game_master_already_connected', message: 'Only one Game Master can connect at a time.' });
     return;
   }
   res.json(buildPublicState());
@@ -546,8 +548,8 @@ app.get('/api/events', (req: Request, res: Response) => {
   }
 
   const page = requestPage(req);
-  if (accessLevel === 'admin' && !adminRole.canConnect(page)) {
-    res.status(409).json({ error: 'admin_already_connected', message: 'Only one admin can connect at a time. The current admin must disconnect first.' });
+  if (accessLevel === 'gameMaster' && !gameMasterRole.canConnect(page)) {
+    res.status(409).json({ error: 'game_master_already_connected', message: 'Only one Game Master can connect at a time. The current Game Master must disconnect first.' });
     return;
   }
 
@@ -566,16 +568,16 @@ app.get('/api/events', (req: Request, res: Response) => {
   res.write('\n');
 
   (res as Response & { sseIp?: string }).sseIp = clientIp;
-  if (accessLevel === 'admin') {
-    // The admin's own page reconnecting, or another once the admin went quiet: drop the stale connection.
-    if (currentAdminClient) {
-      currentAdminClient.end();
-      removeSseClient(currentAdminClient);
+  if (accessLevel === 'gameMaster') {
+    // The Game Master's own page reconnecting, or another once the Game Master went quiet: drop the stale connection.
+    if (currentGameMasterClient) {
+      currentGameMasterClient.end();
+      removeSseClient(currentGameMasterClient);
     }
-    (res as Response & { isAdmin?: boolean; adminPage?: string }).isAdmin = true;
-    (res as Response & { adminPage?: string }).adminPage = page;
-    currentAdminClient = res;
-    adminRole.connect(page);
+    (res as Response & { isGameMaster?: boolean; gameMasterPage?: string }).isGameMaster = true;
+    (res as Response & { gameMasterPage?: string }).gameMasterPage = page;
+    currentGameMasterClient = res;
+    gameMasterRole.connect(page);
   }
   sseClients.add(res);
   sseTracker.add(clientIp);
@@ -631,28 +633,28 @@ app.post('/api/players/join', (req: Request, res: Response) => {
 
 registerHeartbeatRoute(app, {
   presence,
-  adminRole,
+  gameMasterRole,
   rejectUnlessPlayer: (req, res) => rejectIfUnauthorized(req, res, 'player'),
-  isAdmin: (req) => classifyRequest(req) === 'admin',
+  isGameMaster: (req) => classifyRequest(req) === 'gameMaster',
 });
 
 registerTakeoverRoutes(app, {
-  adminRole,
+  gameMasterRole,
   playerStore: sharedPlayerStore,
   onChange: broadcastState,
   rejectUnlessPlayer: (req, res) => rejectIfUnauthorized(req, res, 'player'),
-  rejectUnlessAdmin: (req, res) => rejectIfUnauthorized(req, res, 'admin'),
+  rejectUnlessGameMaster: (req, res) => rejectIfUnauthorized(req, res, 'gameMaster'),
 });
 
 registerRoundRoutes(app, {
   getGame: () => gameInstance,
   playerStore: sharedPlayerStore,
   rejectUnlessPlayer: (req, res) => rejectIfUnauthorized(req, res, 'player'),
-  isAdmin: (req) => classifyRequest(req) === 'admin',
+  isGameMaster: (req) => classifyRequest(req) === 'gameMaster',
 });
 
-app.post('/api/admin/start', (req: Request, res: Response) => {
-  if (rejectIfUnauthorized(req, res, 'admin')) return;
+app.post('/api/game-master/start', (req: Request, res: Response) => {
+  if (rejectIfUnauthorized(req, res, 'gameMaster')) return;
 
   const game = getGameInstance(res);
   if (!game) return;
@@ -665,6 +667,11 @@ app.post('/api/admin/start', (req: Request, res: Response) => {
   }
 
   const definition = gameRegistry.getGame(selectedGameId);
+  const enoughPlayers = () => hasEnoughPlayers(sharedPlayerStore.getPlayerIds().length, definition?.minPlayers);
+  if (!enoughPlayers()) {
+    res.status(409).json({ error: 'not_enough_players' });
+    return;
+  }
   const countdownMs = definition?.startCountdownMs ?? 0;
 
   if (countdownMs > 0) {
@@ -674,7 +681,9 @@ app.post('/api/admin/start', (req: Request, res: Response) => {
     pendingStartTimer = setTimeout(() => {
       pendingStartTimer = null;
       pendingStart = null;
-      game.startRound(durationMs);
+      // Someone may have been ejected during the countdown.
+      if (enoughPlayers()) game.startRound(durationMs);
+      else broadcastState();
     }, countdownMs + START_COUNTDOWN_TAIL_MS);
   } else {
     cancelPendingStart();
@@ -685,8 +694,8 @@ app.post('/api/admin/start', (req: Request, res: Response) => {
   res.json({ ok: true });
 });
 
-app.post('/api/admin/category', (req: Request, res: Response) => {
-  if (rejectIfUnauthorized(req, res, 'admin')) return;
+app.post('/api/game-master/category', (req: Request, res: Response) => {
+  if (rejectIfUnauthorized(req, res, 'gameMaster')) return;
 
   const game = getGameInstance(res);
   if (!game) return;
@@ -726,8 +735,8 @@ app.post('/api/admin/category', (req: Request, res: Response) => {
   res.json(result);
 });
 
-app.post('/api/admin/game', (req: Request, res: Response) => {
-  if (rejectIfUnauthorized(req, res, 'admin')) return;
+app.post('/api/game-master/game', (req: Request, res: Response) => {
+  if (rejectIfUnauthorized(req, res, 'gameMaster')) return;
 
   const payload = req.body;
   const gameId = payload.gameId;
@@ -747,8 +756,8 @@ app.post('/api/admin/game', (req: Request, res: Response) => {
   res.json({ ok: true, selectedGameId: gameId });
 });
 
-app.post('/api/admin/eject', (req: Request, res: Response) => {
-  if (rejectIfUnauthorized(req, res, 'admin')) return;
+app.post('/api/game-master/eject', (req: Request, res: Response) => {
+  if (rejectIfUnauthorized(req, res, 'gameMaster')) return;
 
   const payload = req.body;
   const playerId = payload.playerId;
@@ -760,7 +769,7 @@ app.post('/api/admin/eject', (req: Request, res: Response) => {
   const game = getGameInstance(res);
   if (!game) return;
 
-  const outcome = waitingPlayers.eject(game, playerId);
+  const outcome = waitingPlayers.eject(game, playerId, gameRegistry.getGame(selectedGameId)?.minPlayers);
   if (!outcome.ok) {
     res.status(outcome.error === 'player_not_found' ? 404 : 409).json({ error: outcome.error });
     return;
@@ -769,8 +778,8 @@ app.post('/api/admin/eject', (req: Request, res: Response) => {
   res.json({ ok: true });
 });
 
-app.post('/api/admin/end', (req: Request, res: Response) => {
-  if (rejectIfUnauthorized(req, res, 'admin')) return;
+app.post('/api/game-master/end', (req: Request, res: Response) => {
+  if (rejectIfUnauthorized(req, res, 'gameMaster')) return;
 
   const game = getGameInstance(res);
   if (!game) return;
@@ -791,11 +800,11 @@ app.post('/api/admin/end', (req: Request, res: Response) => {
 
 registerWordReuseRoutes(app, {
   sessionStore: sharedSessionStore,
-  rejectUnlessAdmin: (req, res) => rejectIfUnauthorized(req, res, 'admin'),
+  rejectUnlessGameMaster: (req, res) => rejectIfUnauthorized(req, res, 'gameMaster'),
 });
 
-app.post('/api/admin/settings', (req: Request, res: Response) => {
-  if (rejectIfUnauthorized(req, res, 'admin')) return;
+app.post('/api/game-master/settings', (req: Request, res: Response) => {
+  if (rejectIfUnauthorized(req, res, 'gameMaster')) return;
 
   const game = getGameInstance(res);
   if (!game) return;
@@ -846,25 +855,25 @@ if (fs.existsSync(frontendDistPath)) {
   });
 
   // Landing pages: the SPA renders an "Use your invite link" message
-  app.get(['/', '/admin'], serveSpa);
+  app.get(['/', '/gm'], serveSpa);
 
   // Player invite link
   app.get('/p/:key', (req: Request, res: Response) => {
     if (isRateLimited(req, res)) return;
-    if (!classifyAccessKey(req.params.key, adminRole.key(), PLAYER_KEY)) {
+    if (!classifyAccessKey(req.params.key, gameMasterRole.key(), PLAYER_KEY)) {
       recordAuthFailure(req);
     }
     serveSpa(req, res);
   });
 
-  // Admin invite link
-  app.get('/admin/:key', (req: Request, res: Response) => {
+  // Game Master invite link
+  app.get('/gm/:key', (req: Request, res: Response) => {
     if (isRateLimited(req, res)) return;
-    if (adminRole.isRetired(req.params.key)) {
+    if (gameMasterRole.isRetired(req.params.key)) {
       res.redirect(playerUrlAfterHandover());
       return;
     }
-    if (classifyAccessKey(req.params.key, adminRole.key(), PLAYER_KEY) !== 'admin') {
+    if (classifyAccessKey(req.params.key, gameMasterRole.key(), PLAYER_KEY) !== 'gameMaster') {
       recordAuthFailure(req);
     }
     serveSpa(req, res);
@@ -920,5 +929,5 @@ server.listen(PORT, bindAddress, () => {
   const base = `${scheme}://${bindAddress}:${PORT}`;
   console.log(`Listening on ${base}`);
   console.log(`Player URL: ${base}/p/${PLAYER_KEY}`);
-  console.log(`Admin URL: ${base}/admin/${adminRole.key()}`);
+  console.log(`Game Master URL: ${base}/gm/${gameMasterRole.key()}`);
 });

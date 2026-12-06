@@ -66,7 +66,7 @@ function createDefaultProps(serverState: UndercoverAgentState) {
     playerId: 'player-1',
     playerName: 'Alice',
     accessKey: 'KEY123',
-    isAdmin: false,
+    isGameMaster: false,
     isParticipating: true,
     setShowConfig: vi.fn(),
   };
@@ -428,7 +428,7 @@ describe('UndercoverAgentGame', () => {
       expect(screen.getByText('banana')).toBeInTheDocument();
     });
 
-    it('admin sees play again controls in finished state', () => {
+    it('Game Master sees play again controls in finished state', () => {
       const state = createBaseState();
       state.match.state = 'finished';
       state.match.undercoverPlayerId = 'player-2';
@@ -439,8 +439,8 @@ describe('UndercoverAgentGame', () => {
       state.match.winnerNames = ['Alice'];
 
       const props = createDefaultProps(state);
-      props.isAdmin = true;
-      props.accessKey = 'admin-123';
+      props.isGameMaster = true;
+      props.accessKey = 'game-master-123';
 
       render(<UndercoverAgentGame {...props} />);
 
@@ -514,7 +514,7 @@ describe('UndercoverAgentGame', () => {
     });
   });
 
-  describe('non-participating admin', () => {
+  describe('non-participating Game Master', () => {
     it('shows play again panel in finished state', () => {
       const state = createBaseState();
       state.match.state = 'finished';
@@ -526,11 +526,11 @@ describe('UndercoverAgentGame', () => {
       state.match.winnerNames = ['Alice'];
 
       const props = createDefaultProps(state);
-      props.playerId = 'non-player-admin';
-      props.playerName = 'Admin';
-      props.isAdmin = true;
+      props.playerId = 'non-player-game-master';
+      props.playerName = 'Game Master';
+      props.isGameMaster = true;
       props.isParticipating = false;
-      props.accessKey = 'admin-123';
+      props.accessKey = 'game-master-123';
 
       render(<UndercoverAgentGame {...props} />);
 
@@ -546,11 +546,11 @@ describe('UndercoverAgentGame', () => {
       state.match.word = 'secret';
 
       const props = createDefaultProps(state);
-      props.playerId = 'non-player-admin';
-      props.playerName = 'Admin';
-      props.isAdmin = true;
+      props.playerId = 'non-player-game-master';
+      props.playerName = 'Game Master';
+      props.isGameMaster = true;
       props.isParticipating = false;
-      props.accessKey = 'admin-123';
+      props.accessKey = 'game-master-123';
 
       render(<UndercoverAgentGame {...props} />);
 
@@ -567,11 +567,11 @@ describe('UndercoverAgentGame', () => {
       state.match.turnOrder = ['player-1', 'player-2', 'player-3'];
 
       const props = createDefaultProps(state);
-      props.playerId = 'non-player-admin';
-      props.playerName = 'Admin';
-      props.isAdmin = true;
+      props.playerId = 'non-player-game-master';
+      props.playerName = 'Game Master';
+      props.isGameMaster = true;
       props.isParticipating = false;
-      props.accessKey = 'admin-123';
+      props.accessKey = 'game-master-123';
 
       render(<UndercoverAgentGame {...props} />);
 
@@ -591,11 +591,11 @@ describe('UndercoverAgentGame', () => {
       state.match.voteRounds = [];
 
       const props = createDefaultProps(state);
-      props.playerId = 'non-player-admin';
-      props.playerName = 'Admin';
-      props.isAdmin = true;
+      props.playerId = 'non-player-game-master';
+      props.playerName = 'Game Master';
+      props.isGameMaster = true;
       props.isParticipating = false;
-      props.accessKey = 'admin-123';
+      props.accessKey = 'game-master-123';
 
       render(<UndercoverAgentGame {...props} />);
 

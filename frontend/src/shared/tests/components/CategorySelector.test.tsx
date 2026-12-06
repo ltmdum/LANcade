@@ -10,7 +10,7 @@ describe('CategorySelector component', () => {
   const defaultProps = {
     categories: ['Animals', 'Food', 'Countries', 'Movies'],
     selectedCategory: 'Animals',
-    accessKey: 'admin-123',
+    accessKey: 'game-master-123',
     onUnauthorized: vi.fn(),
   };
 
@@ -69,9 +69,9 @@ describe('CategorySelector component', () => {
       fireEvent.change(screen.getByRole('combobox'), { target: { value: 'Food' } });
 
       await waitFor(() => {
-        expect(mockFetch).toHaveBeenCalledWith('/api/admin/category', expect.objectContaining({
+        expect(mockFetch).toHaveBeenCalledWith('/api/game-master/category', expect.objectContaining({
           method: 'POST',
-          body: JSON.stringify({ category: 'Food', key: 'admin-123' }),
+          body: JSON.stringify({ category: 'Food', key: 'game-master-123' }),
         }));
       });
     });
@@ -88,9 +88,9 @@ describe('CategorySelector component', () => {
       fireEvent.click(screen.getByRole('button', { name: /random/i }));
 
       await waitFor(() => {
-        expect(mockFetch).toHaveBeenCalledWith('/api/admin/category', expect.objectContaining({
+        expect(mockFetch).toHaveBeenCalledWith('/api/game-master/category', expect.objectContaining({
           method: 'POST',
-          body: JSON.stringify({ random: true, key: 'admin-123' }),
+          body: JSON.stringify({ random: true, key: 'game-master-123' }),
         }));
       });
     });
@@ -172,9 +172,9 @@ describe('CategorySelector component', () => {
       fireEvent.click(checkboxes[2]); // Toggle Countries
 
       await waitFor(() => {
-        expect(mockFetch).toHaveBeenCalledWith('/api/admin/category', expect.objectContaining({
+        expect(mockFetch).toHaveBeenCalledWith('/api/game-master/category', expect.objectContaining({
           method: 'POST',
-          body: JSON.stringify({ categories: ['Animals', 'Food', 'Countries'], key: 'admin-123' }),
+          body: JSON.stringify({ categories: ['Animals', 'Food', 'Countries'], key: 'game-master-123' }),
         }));
       });
     });
@@ -216,9 +216,9 @@ describe('CategorySelector component', () => {
       fireEvent.click(screen.getByRole('button', { name: /add/i }));
 
       await waitFor(() => {
-        expect(mockFetch).toHaveBeenCalledWith('/api/admin/category', expect.objectContaining({
+        expect(mockFetch).toHaveBeenCalledWith('/api/game-master/category', expect.objectContaining({
           method: 'POST',
-          body: JSON.stringify({ addCustom: 'Custom', key: 'admin-123' }),
+          body: JSON.stringify({ addCustom: 'Custom', key: 'game-master-123' }),
         }));
       });
     });
@@ -235,9 +235,9 @@ describe('CategorySelector component', () => {
       fireEvent.click(screen.getByRole('button', { name: /random/i }));
 
       await waitFor(() => {
-        expect(mockFetch).toHaveBeenCalledWith('/api/admin/category', expect.objectContaining({
+        expect(mockFetch).toHaveBeenCalledWith('/api/game-master/category', expect.objectContaining({
           method: 'POST',
-          body: JSON.stringify({ random: true, count: 2, key: 'admin-123' }), // 2 selected categories
+          body: JSON.stringify({ random: true, count: 2, key: 'game-master-123' }), // 2 selected categories
         }));
       });
     });

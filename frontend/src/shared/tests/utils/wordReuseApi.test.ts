@@ -17,17 +17,17 @@ describe('word reuse API', () => {
     vi.unstubAllGlobals();
   });
 
-  it('reads the setting from the admin endpoint', async () => {
+  it('reads the setting from the Game Master endpoint', async () => {
     const fetchMock = stubFetch({ enabled: false });
     const { data } = await getWordReuse('KEY 1');
-    expect(fetchMock).toHaveBeenCalledWith('/api/admin/word-reuse?key=KEY%201');
+    expect(fetchMock).toHaveBeenCalledWith('/api/game-master/word-reuse?key=KEY%201');
     expect(data).toEqual({ enabled: false });
   });
 
-  it('writes the setting to the admin endpoint', async () => {
+  it('writes the setting to the Game Master endpoint', async () => {
     const fetchMock = stubFetch({ ok: true, enabled: true });
     await setWordReuse(true, 'KEY');
-    expect(fetchMock).toHaveBeenCalledWith('/api/admin/word-reuse', {
+    expect(fetchMock).toHaveBeenCalledWith('/api/game-master/word-reuse', {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ enabled: true, key: 'KEY' }),

@@ -84,7 +84,7 @@ export function NineDashGame({
   playerId,
   playerName,
   accessKey,
-  isAdmin,
+  isGameMaster,
   isParticipating,
   setShowConfig,
 }: NineDashGameProps) {
@@ -335,7 +335,7 @@ export function NineDashGame({
           results={results}
           playerName={playerName}
           sourceWord={sourceWord}
-          isAdmin={isAdmin}
+          isGameMaster={isGameMaster}
           actionStatus={actionStatus}
           onPlayAgain={onPlayAgain}
           onBackToConfig={() => setShowConfig(true)}

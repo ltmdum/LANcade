@@ -39,6 +39,7 @@ export const plugin: GamePlugin = {
   definition: {
     id: 'doublebluff',
     name: 'Undercover Agent: Double Bluff',
+    minPlayers: 3,
     factory,
   },
 };

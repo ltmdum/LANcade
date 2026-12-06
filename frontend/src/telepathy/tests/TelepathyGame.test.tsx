@@ -65,7 +65,7 @@ function createDefaultProps(state: TelepathyState) {
     playerId: 'p1',
     playerName: 'Alice',
     accessKey: 'KEY123',
-    isAdmin: false,
+    isGameMaster: false,
     isParticipating: true,
     setShowConfig: vi.fn(),
   };
@@ -162,11 +162,11 @@ describe('TelepathyGame', () => {
     expect(screen.getByText(/congratulations/i)).toBeInTheDocument();
   });
 
-  it('shows back to config for admin in won state', () => {
+  it('shows back to config for Game Master in won state', () => {
     const state = createBaseState();
     state.telepathy.phase = 'won';
     const props = createDefaultProps(state);
-    props.isAdmin = true;
+    props.isGameMaster = true;
     render(<TelepathyGame {...props} />);
     expect(screen.getByRole('button', { name: /back to menu/i })).toBeInTheDocument();
   });
@@ -207,7 +207,7 @@ describe('TelepathyGame', () => {
     expect(screen.getByText(/staying at 1 card per player/i)).toBeInTheDocument();
   });
 
-  it('shows continue button for admin in lost state', () => {
+  it('shows continue button for Game Master in lost state', () => {
     const state = createBaseState();
     state.telepathy.phase = 'lost';
     state.telepathy.lossDetails = {
@@ -220,13 +220,13 @@ describe('TelepathyGame', () => {
       round: 3,
     };
     const props = createDefaultProps(state);
-    props.isAdmin = true;
+    props.isGameMaster = true;
     render(<TelepathyGame {...props} />);
     const continueBtn = screen.getByRole('button', { name: /continue/i });
     expect(continueBtn).toBeInTheDocument();
   });
 
-  it('does not show continue button for non-admin in lost state', () => {
+  it('does not show continue button for other players in lost state', () => {
     const state = createBaseState();
     state.telepathy.phase = 'lost';
     state.telepathy.lossDetails = {
@@ -255,7 +255,7 @@ describe('TelepathyGame', () => {
       round: 3,
     };
     const props = createDefaultProps(state);
-    props.isAdmin = true;
+    props.isGameMaster = true;
     render(<TelepathyGame {...props} />);
     fireEvent.click(screen.getByRole('button', { name: /continue/i }));
     expect(mockFetch).toHaveBeenCalledWith(
@@ -350,28 +350,28 @@ describe('TelepathyGame', () => {
     expect(screen.getByText(/round 1 complete/i)).toBeInTheDocument();
   });
 
-  it('shows continue button for admin in round_complete', () => {
+  it('shows continue button for Game Master in round_complete', () => {
     const state = createBaseState();
     state.telepathy.phase = 'round_complete';
     const props = createDefaultProps(state);
-    props.isAdmin = true;
+    props.isGameMaster = true;
     render(<TelepathyGame {...props} />);
     expect(screen.getByRole('button', { name: /continue to round/i })).toBeInTheDocument();
   });
 
-  it('does not show continue button for non-admin in round_complete', () => {
+  it('does not show continue button for other players in round_complete', () => {
     const state = createBaseState();
     state.telepathy.phase = 'round_complete';
     render(<TelepathyGame {...createDefaultProps(state)} />);
     expect(screen.queryByRole('button', { name: /continue/i })).not.toBeInTheDocument();
-    expect(screen.getByText(/waiting for admin to continue/i)).toBeInTheDocument();
+    expect(screen.getByText(/waiting for the Game Master to continue/i)).toBeInTheDocument();
   });
 
   it('sends progress action on continue from round_complete', async () => {
     const state = createBaseState();
     state.telepathy.phase = 'round_complete';
     const props = createDefaultProps(state);
-    props.isAdmin = true;
+    props.isGameMaster = true;
     render(<TelepathyGame {...props} />);
     fireEvent.click(screen.getByRole('button', { name: /continue to round 2/i }));
     expect(mockFetch).toHaveBeenCalledWith(
@@ -394,7 +394,90 @@ describe('TelepathyGame', () => {
     state.telepathy.totalCardsInRound = 6;
     render(<TelepathyGame {...createDefaultProps(state)} />);
     expect(screen.getByText(/round 3/i)).toBeInTheDocument();
-    expect(screen.getByText(/2 of 6 placed/i)).toBeInTheDocument();
+    expect(screen.getByText('3 cards each', { exact: false })).toBeInTheDocument();
+  });
+
+  it('shows how many cards are placed and how many are left', () => {
+    const state = createBaseState();
+    state.telepathy.totalPlaced = 2;
+    state.telepathy.totalCardsInRound = 6;
+    const { container } = render(<TelepathyGame {...createDefaultProps(state)} />);
+    expect(container.querySelector('.telepathy-count-placed')).toHaveTextContent('2 placed');
+    expect(container.querySelector('.telepathy-count-left')).toHaveTextContent('4 left');
+    const bar = screen.getByRole('progressbar', { name: 'Cards placed' });
+    expect(bar).toHaveAttribute('value', '2');
+    expect(bar).toHaveAttribute('max', '6');
+  });
+
+  describe('shared pile animation', () => {
+    /** Render the game with a card on the pile, and return a way to change the state. */
+    function renderPile(lastPlaced: number | null) {
+      const withPile = (changes: Partial<TelepathyState['telepathy']>) => {
+        const state = createBaseState();
+        Object.assign(state.telepathy, { hands: { p1: [90], p2: [95] }, ...changes });
+        return <TelepathyGame {...createDefaultProps(state)} />;
+      };
+      const { container, rerender } = render(withPile({ lastPlaced }));
+      return {
+        update: (changes: Partial<TelepathyState['telepathy']>) => rerender(withPile(changes)),
+        top: () => container.querySelector('.telepathy-pile-card-top'),
+        under: () => container.querySelector('.telepathy-pile-card-under'),
+      };
+    }
+
+    it('does not play when the page opens part-way through a round', () => {
+      const pile = renderPile(12);
+      expect(pile.top()).toHaveTextContent('12');
+      expect(pile.top()).not.toHaveClass('telepathy-pile-card-new');
+      expect(pile.under()).not.toBeInTheDocument();
+    });
+
+    it('plays when a card is placed, with the previous card underneath', () => {
+      const pile = renderPile(12);
+      pile.update({ lastPlaced: 20 });
+      expect(pile.top()).toHaveTextContent('20');
+      expect(pile.top()).toHaveClass('telepathy-pile-card-new');
+      expect(pile.under()).toHaveTextContent('12');
+    });
+
+    it('has no card underneath the first card of a round', () => {
+      const pile = renderPile(null);
+      pile.update({ lastPlaced: 5 });
+      expect(pile.top()).toHaveClass('telepathy-pile-card-new');
+      expect(pile.under()).not.toBeInTheDocument();
+    });
+
+    it('restarts for each card, by drawing a new element', () => {
+      const pile = renderPile(12);
+      pile.update({ lastPlaced: 20 });
+      const first = pile.top();
+      pile.update({ lastPlaced: 21 });
+      expect(pile.top()).not.toBe(first);
+      expect(pile.top()).toHaveClass('telepathy-pile-card-new');
+    });
+
+    it('carries on undisturbed by updates that leave the pile alone', () => {
+      const pile = renderPile(12);
+      pile.update({ lastPlaced: 20 });
+      const card = pile.top();
+      pile.update({ lastPlaced: 20 });
+      expect(pile.top()).toBe(card);
+    });
+
+    it('plays for the last card of a round', () => {
+      const pile = renderPile(12);
+      pile.update({ lastPlaced: 20, phase: 'round_complete' });
+      expect(pile.top()).toHaveClass('telepathy-pile-card-new');
+      expect(pile.under()).toHaveTextContent('12');
+    });
+
+    it('does not play when a new round empties the pile', () => {
+      const pile = renderPile(12);
+      pile.update({ lastPlaced: null });
+      expect(pile.top()).toHaveTextContent('—');
+      expect(pile.top()).not.toHaveClass('telepathy-pile-card-new');
+      expect(pile.under()).not.toBeInTheDocument();
+    });
   });
 
   it('makes hand cards horizontally scrollable', () => {

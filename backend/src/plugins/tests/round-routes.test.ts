@@ -9,27 +9,27 @@ import { createSessionStore } from '../../shared/stores/session-store.js';
 import { plugin as mindMatchPlugin } from '../../mindMatch/plugin.js';
 
 const KEY = 'PLAYERKEY';
-const ADMIN = 'ADMINKEY';
+const GAME_MASTER = 'GAMEMSTR';
 
 /**
- * Key check used in place of the server's: only `KEY` and `ADMIN` pass.
+ * Key check used in place of the server's: only `KEY` and `GAME_MASTER` pass.
  * @param req Express request.
  * @param res Express response.
  * @returns True when the request was rejected.
  */
 function rejectUnlessPlayer(req: Request, res: Response): boolean {
-  if (req.query.key === KEY || req.query.key === ADMIN) return false;
+  if (req.query.key === KEY || req.query.key === GAME_MASTER) return false;
   res.status(401).json({ error: 'unauthorized' });
   return true;
 }
 
 /**
- * Admin check used in place of the server's.
+ * Game Master check used in place of the server's.
  * @param req Express request.
- * @returns True when the request carries `ADMIN`.
+ * @returns True when the request carries `GAME_MASTER`.
  */
-function isAdmin(req: Request): boolean {
-  return req.query.key === ADMIN;
+function isGameMaster(req: Request): boolean {
+  return req.query.key === GAME_MASTER;
 }
 
 /** Each route, with a body that would be valid for a current player. */
@@ -59,7 +59,7 @@ describe('round routes', () => {
     game.startRound(60_000);
     app = express();
     app.use(express.json());
-    registerRoundRoutes(app, { getGame: () => game, playerStore, rejectUnlessPlayer, isAdmin });
+    registerRoundRoutes(app, { getGame: () => game, playerStore, rejectUnlessPlayer, isGameMaster });
   });
 
   /**
@@ -93,8 +93,8 @@ describe('round routes', () => {
     expect(res.body).toEqual({ error: 'not_a_player' });
   });
 
-  it('lets the admin act without being a player', async () => {
-    const res = await request(app).post(`/api/round/finish?key=${ADMIN}`).send({ playerId: '', roundId: 1 });
+  it('lets the Game Master act without being a player', async () => {
+    const res = await request(app).post(`/api/round/finish?key=${GAME_MASTER}`).send({ playerId: '', roundId: 1 });
     expect(res.status).toBe(200);
   });
 

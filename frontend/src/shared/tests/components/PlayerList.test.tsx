@@ -54,7 +54,7 @@ describe('PlayerList component', () => {
   });
 
   it('shows eject buttons when access key exists', () => {
-    render(<PlayerList players={defaultPlayers} accessKey="admin-123" />);
+    render(<PlayerList players={defaultPlayers} accessKey="game-master-123" />);
 
     const ejectButtons = screen.getAllByRole('button', { name: /eject/i });
     expect(ejectButtons.length).toBe(3);
@@ -70,7 +70,7 @@ describe('PlayerList component', () => {
     render(
       <PlayerList
         players={defaultPlayers}
-        accessKey="admin-123"
+        accessKey="game-master-123"
         onUnauthorized={vi.fn()}
       />
     );
@@ -79,9 +79,9 @@ describe('PlayerList component', () => {
     fireEvent.click(ejectButtons[0]); // Eject Alice
 
     await waitFor(() => {
-      expect(mockFetch).toHaveBeenCalledWith('/api/admin/eject', expect.objectContaining({
+      expect(mockFetch).toHaveBeenCalledWith('/api/game-master/eject', expect.objectContaining({
         method: 'POST',
-        body: JSON.stringify({ playerId: 'player-1', key: 'admin-123' }),
+        body: JSON.stringify({ playerId: 'player-1', key: 'game-master-123' }),
       }));
     });
   });
@@ -97,7 +97,7 @@ describe('PlayerList component', () => {
     render(
       <PlayerList
         players={defaultPlayers}
-        accessKey="admin-123"
+        accessKey="game-master-123"
         onUnauthorized={onUnauthorized}
       />
     );
@@ -121,7 +121,7 @@ describe('PlayerList component', () => {
     render(
       <PlayerList
         players={defaultPlayers}
-        accessKey="admin-123"
+        accessKey="game-master-123"
         onUnauthorized={vi.fn()}
       />
     );
@@ -149,7 +149,7 @@ describe('PlayerList component', () => {
 
     it('asks first, and ejects on Confirm', async () => {
       mockFetch.mockResolvedValueOnce({ ok: true, status: 200, json: () => Promise.resolve({ ok: true }) });
-      render(<PlayerList players={defaultPlayers} accessKey="admin-123" confirmEject={confirmEject} />);
+      render(<PlayerList players={defaultPlayers} accessKey="game-master-123" confirmEject={confirmEject} />);
 
       fireEvent.click(screen.getAllByRole('button', { name: 'Eject' })[1]);
 
@@ -160,15 +160,15 @@ describe('PlayerList component', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
 
       await waitFor(() => {
-        expect(mockFetch).toHaveBeenCalledWith('/api/admin/eject', expect.objectContaining({
-          body: JSON.stringify({ playerId: 'player-2', key: 'admin-123' }),
+        expect(mockFetch).toHaveBeenCalledWith('/api/game-master/eject', expect.objectContaining({
+          body: JSON.stringify({ playerId: 'player-2', key: 'game-master-123' }),
         }));
       });
       expect(screen.queryByRole('heading', { name: 'Eject Bob?' })).toBeNull();
     });
 
     it('does not eject when cancelled', () => {
-      render(<PlayerList players={defaultPlayers} accessKey="admin-123" confirmEject={confirmEject} />);
+      render(<PlayerList players={defaultPlayers} accessKey="game-master-123" confirmEject={confirmEject} />);
 
       fireEvent.click(screen.getAllByRole('button', { name: 'Eject' })[1]);
       fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));

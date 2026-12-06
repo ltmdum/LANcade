@@ -70,7 +70,7 @@ function createDefaultProps(serverState: TradingExchangeState) {
     playerId: 'player-1',
     playerName: 'Alice',
     accessKey: 'KEY123',
-    isAdmin: false,
+    isGameMaster: false,
     isParticipating: true,
     setShowConfig: vi.fn(),
   };

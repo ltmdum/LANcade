@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import type { MindMatchState, TelepathyState, UndercoverAgentState } from '@lancade/shared';
-import { createWaitingPlayers } from '../waiting-players.js';
+import { createWaitingPlayers, hasEnoughPlayers } from '../waiting-players.js';
 import { gameRegistry } from '../games.js';
 import type { BaseGame } from '../types.js';
 import { createPlayerStore } from '../../shared/stores/player-store.js';
@@ -283,7 +283,7 @@ describe('waiting players', () => {
     });
   });
 
-  describe('who the admin may eject', () => {
+  describe('who the Game Master may eject', () => {
     it('refuses to eject a player mid-round unless they are holding the game up', async () => {
       await withFakeTimers(() => {
         const { game, waiting, playerStore, ids } = setup('mindmatch', ['Alice', 'Bob', 'Carol', 'Dave']);
@@ -347,7 +347,7 @@ describe('waiting players', () => {
         inactive.add(ids[3]);
 
         waiting.eject(game, ids[3]);
-        expect(waiting.ejection(game)).toEqual({ name: 'Dave', roundEnded: false });
+        expect(waiting.ejection(game)).toEqual({ name: 'Dave', ended: null });
 
         game.submitWord(ids[1], 'apple');
         game.submitWord(ids[2], 'zebra');
@@ -368,7 +368,7 @@ describe('waiting players', () => {
         waiting.eject(game, ids[3]);
 
         expect(game.getLifecycleStage()).toBe('between-rounds');
-        expect(waiting.ejection(game)).toEqual({ name: 'Dave', roundEnded: false });
+        expect(waiting.ejection(game)).toEqual({ name: 'Dave', ended: null });
       });
     });
 
@@ -379,8 +379,8 @@ describe('waiting players', () => {
         inactive.add(ids[3]);
 
         waiting.eject(game, ids[3]);
-        expect(waiting.ejection(game)).toEqual({ name: 'Dave', roundEnded: true });
-        expect(waiting.ejection(game)).toEqual({ name: 'Dave', roundEnded: true });
+        expect(waiting.ejection(game)).toEqual({ name: 'Dave', ended: 'round' });
+        expect(waiting.ejection(game)).toEqual({ name: 'Dave', ended: 'round' });
 
         game.startRound(30000);
         expect(waiting.ejection(game)).toBeNull();
@@ -397,6 +397,107 @@ describe('waiting players', () => {
       waiting.eject(game, dave);
       expect(waiting.ejection(game)).toBeNull();
     });
+  });
+
+  describe('too few players left', () => {
+    it('ends the game when an ejection mid-round leaves too few players', () => {
+      const { game, waiting, ids, inactive } = setup('tradingexchange', ['Alice', 'Bob']);
+      game.startRound(30000);
+      const removePlayer = vi.spyOn(game, 'removePlayer');
+      inactive.add(ids[1]);
+
+      expect(waiting.eject(game, ids[1], 2)).toEqual({ ok: true });
+
+      expect(game.getLifecycleStage()).toBe('lobby');
+      expect(waiting.ejection(game)).toEqual({ name: 'Bob', ended: 'game' });
+      expect(removePlayer).not.toHaveBeenCalled();
+    });
+
+    it('ends the game when an ejection between rounds leaves too few players', () => {
+      const { game, waiting, ids, offline } = setup('telepathy', ['Alice', 'Bob']);
+      game.startRound(0);
+      finishTelepathyLevel(game, ids);
+      offline.add(ids[1]);
+
+      waiting.eject(game, ids[1], 2);
+
+      expect(game.getLifecycleStage()).toBe('lobby');
+      expect(waiting.ejection(game)).toEqual({ name: 'Bob', ended: 'game' });
+    });
+
+    it('carries on with enough players', async () => {
+      await withFakeTimers(() => {
+        const { game, waiting, ids, inactive } = setup('mindmatch', ['Alice', 'Bob', 'Carol', 'Dave']);
+        game.startRound(30000);
+        inactive.add(ids[3]);
+
+        waiting.eject(game, ids[3], 3);
+
+        expect(game.getLifecycleStage()).toBe('playing');
+        expect(waiting.ejection(game)).toEqual({ name: 'Dave', ended: null });
+      });
+    });
+
+    it('carries on if the ejection ends the round and a waiting player makes up the numbers', async () => {
+      await withFakeTimers(() => {
+        const { game, waiting, ids, inactive } = setup('undercoveragent', ['Alice', 'Bob', 'Carol']);
+        game.startRound(30000);
+        waiting.join(game, { name: 'Dave' });
+        inactive.add(ids[2]);
+
+        waiting.eject(game, ids[2], 3);
+        waiting.admit(game);
+
+        expect(game.getLifecycleStage()).toBe('between-rounds');
+        expect(waiting.ejection(game)).toEqual({ name: 'Carol', ended: 'round' });
+        expect(game.startRound(30000).ok).toBe(true);
+      });
+    });
+
+    it('does not let a waiting player rescue a round that is still being played', async () => {
+      await withFakeTimers(() => {
+        const { game, waiting, ids, inactive } = setup('tradingexchange', ['Alice', 'Bob']);
+        game.startRound(30000);
+        waiting.join(game, { name: 'Carol' });
+        inactive.add(ids[1]);
+
+        waiting.eject(game, ids[1], 2);
+
+        expect(game.getLifecycleStage()).toBe('lobby');
+        expect(waiting.ejection(game)).toEqual({ name: 'Bob', ended: 'game' });
+        game.dispose?.();
+      });
+    });
+
+    it('leaves the lobby alone', () => {
+      const { game, waiting, ids } = setup('telepathy', ['Alice', 'Bob']);
+      waiting.eject(game, ids[1], 2);
+      expect(waiting.ejection(game)).toBeNull();
+    });
+
+    it('drops the notice once another game is opened', () => {
+      const { game, waiting, ids, inactive } = setup('tradingexchange', ['Alice', 'Bob']);
+      game.startRound(30000);
+      inactive.add(ids[1]);
+      waiting.eject(game, ids[1], 2);
+
+      expect(waiting.ejection(setup('telepathy', []).game)).toBeNull();
+    });
+  });
+
+  it.each([
+    ['telepathy', 2], ['tradingexchange', 2], ['lastwordstanding', 2], ['alphabetrace', 2],
+    ['mindmatch', 3], ['undercoveragent', 3], ['doublebluff', 3],
+  ])('needs enough players for %s', (gameId, minPlayers) => {
+    gameRegistry.setEnabledGames([gameId]);
+    expect(gameRegistry.getGame(gameId)!.minPlayers).toBe(minPlayers);
+  });
+
+  it('knows when there are enough players, needing at least one', () => {
+    expect(hasEnoughPlayers(2, 3)).toBe(false);
+    expect(hasEnoughPlayers(3, 3)).toBe(true);
+    expect(hasEnoughPlayers(0)).toBe(false);
+    expect(hasEnoughPlayers(1)).toBe(true);
   });
 
   describe.each(gameRegistry.getAllRegisteredIds())('ejecting from %s', (gameId) => {
@@ -419,6 +520,23 @@ describe('waiting players', () => {
 
         expect(game.getLifecycleStage()).toBe('playing');
         expect(JSON.stringify(game.getState())).not.toContain(ids[3]);
+      });
+    });
+
+    // 5 Letter Word never waits on anyone, so nobody is ejected from it mid-game.
+    it.skipIf(gameId === 'fiveletterword')('goes back to the lobby, with no trace of them, when too few players are left', async () => {
+      await withFakeTimers(() => {
+        gameRegistry.setEnabledGames([gameId]);
+        const minPlayers = gameRegistry.getGame(gameId)!.minPlayers ?? 1;
+        const { game, waiting, ids, inactive } = setup(gameId, ['Alice', 'Bob', 'Carol'].slice(0, minPlayers));
+        game.startRound(60_000);
+        inactive.add(ids[0]);
+
+        waiting.eject(game, ids[0], minPlayers);
+
+        expect(game.getLifecycleStage()).toBe('lobby');
+        expect(game.getOlympicsResult?.() ?? null).toBeNull();
+        expect(JSON.stringify(game.getState())).not.toContain(ids[0]);
       });
     });
   });

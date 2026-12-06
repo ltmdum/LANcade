@@ -22,12 +22,12 @@ interface RoundControlProps {
   minPlayers?: number;
   hideTimer?: boolean;
   customDuration?: CustomDurationConfig;
-  /** Admin has opted to play but hasn't joined the player list yet. */
+  /** Game Master has opted to play but hasn't joined the player list yet. */
   needsToJoinAsPlayer?: boolean;
 }
 
 /**
- * Admin controls for starting a timed round.
+ * Game Master controls for starting a timed round.
  * @param props Round control props.
  * @returns Round control element.
  */
@@ -69,7 +69,7 @@ export function RoundControl({
       return;
     }
     if (!accessKey) {
-      setStatus('Admin access required.');
+      setStatus('Game Master access required.');
       return;
     }
     // For games without timer, use a dummy duration

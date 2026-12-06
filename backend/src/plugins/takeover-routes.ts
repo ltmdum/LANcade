@@ -1,10 +1,10 @@
 import type { Express, Request, Response } from 'express';
 import type { PlayerStore } from '../shared/stores/player-store.js';
-import type { AdminRole } from './admin-role.js';
+import type { GameMasterRole } from './game-master-role.js';
 
 export interface TakeoverRouteOptions {
-  /** Who holds the admin role. */
-  adminRole: AdminRole;
+  /** Who holds the Game Master role. */
+  gameMasterRole: GameMasterRole;
   /** The shared player store: only current players may ask to take over. */
   playerStore: PlayerStore;
   /** Called after anything changes, to broadcast the new state. */
@@ -15,22 +15,22 @@ export interface TakeoverRouteOptions {
    */
   rejectUnlessPlayer: (req: Request, res: Response) => boolean;
   /**
-   * Reject the request unless it carries the admin key.
+   * Reject the request unless it carries the Game Master key.
    * @returns True when a rejection response was already sent.
    */
-  rejectUnlessAdmin: (req: Request, res: Response) => boolean;
+  rejectUnlessGameMaster: (req: Request, res: Response) => boolean;
 }
 
 /**
- * Register the endpoints for taking over as admin: a current player asks
- * (`request`, which returns a private claim token), the admin answers
+ * Register the endpoints for taking over as Game Master: a current player asks
+ * (`request`, which returns a private claim token), the Game Master answers
  * (`answer`), and once granted the player swaps their token for the new
- * admin key (`claim`).
+ * Game Master key (`claim`).
  * @param app Express app to register the routes on.
- * @param options The admin role, the player store, a change callback and the key checks.
+ * @param options The Game Master role, the player store, a change callback and the key checks.
  */
 export function registerTakeoverRoutes(app: Express, options: TakeoverRouteOptions): void {
-  const { adminRole, playerStore, onChange, rejectUnlessPlayer, rejectUnlessAdmin } = options;
+  const { gameMasterRole, playerStore, onChange, rejectUnlessPlayer, rejectUnlessGameMaster } = options;
 
   app.post('/api/takeover/request', (req: Request, res: Response) => {
     if (rejectUnlessPlayer(req, res)) return;
@@ -39,7 +39,7 @@ export function registerTakeoverRoutes(app: Express, options: TakeoverRouteOptio
       res.status(403).json({ error: 'not_a_player' });
       return;
     }
-    const outcome = adminRole.request({ id: playerId, name: playerStore.getPlayerName(playerId) });
+    const outcome = gameMasterRole.request({ id: playerId, name: playerStore.getPlayerName(playerId) });
     if (!outcome.ok) {
       res.status(409).json({ error: outcome.error });
       return;
@@ -49,8 +49,8 @@ export function registerTakeoverRoutes(app: Express, options: TakeoverRouteOptio
   });
 
   app.post('/api/takeover/answer', (req: Request, res: Response) => {
-    if (rejectUnlessAdmin(req, res)) return;
-    if (!adminRole.answer(req.body?.accept === true)) {
+    if (rejectUnlessGameMaster(req, res)) return;
+    if (!gameMasterRole.answer(req.body?.accept === true)) {
       res.status(409).json({ error: 'no_request' });
       return;
     }
@@ -61,7 +61,7 @@ export function registerTakeoverRoutes(app: Express, options: TakeoverRouteOptio
   app.post('/api/takeover/claim', (req: Request, res: Response) => {
     if (rejectUnlessPlayer(req, res)) return;
     const token: unknown = req.body?.token;
-    const outcome = typeof token === 'string' ? adminRole.claim(token) : { ok: false as const };
+    const outcome = typeof token === 'string' ? gameMasterRole.claim(token) : { ok: false as const };
     if (!outcome.ok) {
       res.status(403).json({ error: 'not_granted' });
       return;

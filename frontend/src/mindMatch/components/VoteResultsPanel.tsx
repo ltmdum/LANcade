@@ -7,8 +7,8 @@ interface VoteResultsPanelProps {
   claims: MindMatchClaim[];
   playerLookup: Record<string, string>;
   onShowResults: () => void;
-  isAdmin: boolean;
-  adminStatus: string;
+  isGameMaster: boolean;
+  gameMasterStatus: string;
 }
 
 interface ClaimBreakdown {
@@ -23,8 +23,8 @@ export function VoteResultsPanel({
   claims,
   playerLookup,
   onShowResults,
-  isAdmin,
-  adminStatus,
+  isGameMaster,
+  gameMasterStatus,
 }: VoteResultsPanelProps) {
   const involvedPlayers = useMemo(() => {
     const seen = new Set<string>();
@@ -104,12 +104,12 @@ export function VoteResultsPanel({
         </div>
       )}
 
-      {isAdmin && (
-        <div className="vote-results-admin">
+      {isGameMaster && (
+        <div className="vote-results-game-master">
           <button className="btn btn-primary" onClick={onShowResults}>
             Show Round Results
           </button>
-          {adminStatus && <p className="vote-results-status">{adminStatus}</p>}
+          {gameMasterStatus && <p className="vote-results-status">{gameMasterStatus}</p>}
         </div>
       )}
     </Panel>

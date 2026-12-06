@@ -65,7 +65,7 @@ function createDefaultProps(serverState: CategoryClashState) {
     playerId: 'player-1',
     playerName: 'Alice',
     accessKey: 'KEY123',
-    isAdmin: false,
+    isGameMaster: false,
     isParticipating: true,
     setShowConfig: vi.fn(),
   };
@@ -114,7 +114,7 @@ describe('QuickFireGame', () => {
       expect(screen.getByRole('button', { name: /submit/i })).toBeInTheDocument();
     });
 
-    it('does not render admin controls during active state for non-admin', () => {
+    it('does not render Game Master controls during active state for other players', () => {
       const state = createBaseState();
       state.round.state = 'active';
       state.round.letter = 'C';
@@ -139,7 +139,7 @@ describe('QuickFireGame', () => {
       const { rerender } = render(<QuickFireGame {...createDefaultProps(state)} />);
       expect(screen.getByText('01:00')).toBeInTheDocument();
 
-      // Admin ends the game — the engine resets to an empty round
+      // Game Master ends the game — the engine resets to an empty round
       state.round.state = 'idle';
       state.round.letter = null;
       state.round.durationMs = null;
@@ -252,14 +252,14 @@ describe('QuickFireGame', () => {
       expect(screen.getByRole('button', { name: /submit votes/i })).toBeInTheDocument();
     });
 
-    it('does not render admin controls during voting state', () => {
+    it('does not render Game Master controls during voting state', () => {
       const state = createBaseState();
       state.round.state = 'voting';
       state.round.letter = 'A';
 
       const props = createDefaultProps(state);
-      props.isAdmin = true;
-      props.accessKey = 'admin-123';
+      props.isGameMaster = true;
+      props.accessKey = 'game-master-123';
 
       render(<QuickFireGame {...props} />);
 
@@ -351,7 +351,7 @@ describe('QuickFireGame', () => {
       expect(screen.getByText(/nobody submitted any words/i)).toBeInTheDocument();
     });
 
-    it('renders admin controls in results state for admin', () => {
+    it('renders Game Master controls in results state for Game Master', () => {
       const state = createBaseState();
       state.round.state = 'results';
       state.round.letter = 'A';
@@ -368,8 +368,8 @@ describe('QuickFireGame', () => {
       };
 
       const props = createDefaultProps(state);
-      props.isAdmin = true;
-      props.accessKey = 'admin-123';
+      props.isGameMaster = true;
+      props.accessKey = 'game-master-123';
 
       render(<QuickFireGame {...props} />);
 
@@ -377,7 +377,7 @@ describe('QuickFireGame', () => {
       expect(screen.getByRole('button', { name: /back to menu/i })).toBeInTheDocument();
     });
 
-    it('renders admin controls even when no results exist', () => {
+    it('renders Game Master controls even when no results exist', () => {
       const state = createBaseState();
       state.round.state = 'results';
       state.round.letter = 'A';
@@ -385,8 +385,8 @@ describe('QuickFireGame', () => {
       state.round.resultsByPlayer = {};
 
       const props = createDefaultProps(state);
-      props.isAdmin = true;
-      props.accessKey = 'admin-123';
+      props.isGameMaster = true;
+      props.accessKey = 'game-master-123';
 
       render(<QuickFireGame {...props} />);
 
@@ -395,7 +395,7 @@ describe('QuickFireGame', () => {
       expect(screen.getByRole('button', { name: /back to menu/i })).toBeInTheDocument();
     });
 
-    it('non-participating admin sees controls in results state', () => {
+    it('non-participating Game Master sees controls in results state', () => {
       const state = createBaseState();
       state.round.state = 'results';
       state.round.letter = 'A';
@@ -405,9 +405,9 @@ describe('QuickFireGame', () => {
       const props = createDefaultProps(state);
       props.playerId = '';
       props.playerName = '';
-      props.isAdmin = true;
+      props.isGameMaster = true;
       props.isParticipating = false;
-      props.accessKey = 'admin-123';
+      props.accessKey = 'game-master-123';
 
       render(<QuickFireGame {...props} />);
 
@@ -415,7 +415,7 @@ describe('QuickFireGame', () => {
       expect(screen.getByRole('button', { name: /back to menu/i })).toBeInTheDocument();
     });
 
-    it('non-participating admin sees active panel without word input', () => {
+    it('non-participating Game Master sees active panel without word input', () => {
       const state = createBaseState();
       state.round.state = 'active';
       state.round.letter = 'A';
@@ -424,18 +424,18 @@ describe('QuickFireGame', () => {
       const props = createDefaultProps(state);
       props.playerId = '';
       props.playerName = '';
-      props.isAdmin = true;
+      props.isGameMaster = true;
       props.isParticipating = false;
-      props.accessKey = 'admin-123';
+      props.accessKey = 'game-master-123';
 
       render(<QuickFireGame {...props} />);
 
-      // Letter is shown but the word submit form is hidden for non-participating admin
+      // Letter is shown but the word submit form is hidden for non-participating Game Master
       expect(screen.getByText('A')).toBeInTheDocument();
       expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
     });
 
-    it('admin with stale playerId sees active panel without word input', () => {
+    it('Game Master with stale playerId sees active panel without word input', () => {
       const state = createBaseState();
       state.round.state = 'active';
       state.round.letter = 'A';
@@ -444,9 +444,9 @@ describe('QuickFireGame', () => {
       const props = createDefaultProps(state);
       props.playerId = 'stale-id';
       props.playerName = 'Stale';
-      props.isAdmin = true;
+      props.isGameMaster = true;
       props.isParticipating = false;
-      props.accessKey = 'admin-123';
+      props.accessKey = 'game-master-123';
 
       render(<QuickFireGame {...props} />);
 
@@ -454,7 +454,7 @@ describe('QuickFireGame', () => {
       expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
     });
 
-    it('admin with stale playerId sees controls in results state', () => {
+    it('Game Master with stale playerId sees controls in results state', () => {
       const state = createBaseState();
       state.round.state = 'results';
       state.round.letter = 'A';
@@ -464,16 +464,16 @@ describe('QuickFireGame', () => {
       const props = createDefaultProps(state);
       props.playerId = 'stale-id';
       props.playerName = 'Stale';
-      props.isAdmin = true;
+      props.isGameMaster = true;
       props.isParticipating = false;
-      props.accessKey = 'admin-123';
+      props.accessKey = 'game-master-123';
 
       render(<QuickFireGame {...props} />);
 
       expect(screen.getByRole('button', { name: /play again/i })).toBeInTheDocument();
     });
 
-    it('does not render admin controls for non-admin in results state', () => {
+    it('does not render Game Master controls for other players in results state', () => {
       const state = createBaseState();
       state.round.state = 'results';
       state.round.letter = 'A';

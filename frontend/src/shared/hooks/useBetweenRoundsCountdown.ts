@@ -4,7 +4,7 @@ import { START_COUNTDOWN_OVERLAY_MS } from '../components/StartCountdown';
 
 /**
  * Play the pre-round countdown locally when a game moves from Between rounds
- * to Playing. For games whose later rounds start without the admin Start
+ * to Playing. For games whose later rounds start without the Game Master Start
  * button, and so without the server's own countdown.
  * @param stage Current lifecycle stage.
  * @param enabled Whether the current game opts in.

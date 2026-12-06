@@ -66,7 +66,7 @@ function createDefaultProps(serverState: MindMatchState) {
     playerId: 'player-1',
     playerName: 'Alice',
     accessKey: 'KEY123',
-    isAdmin: false,
+    isGameMaster: false,
     isParticipating: true,
     setShowConfig: vi.fn(),
   };
@@ -392,7 +392,7 @@ describe('MindMatchGame', () => {
       expect(screen.getByText(/\+3 each/)).toBeInTheDocument();
     });
 
-    it('renders admin controls in results state for admin', () => {
+    it('renders Game Master controls in results state for Game Master', () => {
       const state = createBaseState();
       state.round.state = 'results';
       state.round.prompt = { id: 1, text: 'body', blankPosition: 'before' };
@@ -403,8 +403,8 @@ describe('MindMatchGame', () => {
       };
 
       const props = createDefaultProps(state);
-      props.isAdmin = true;
-      props.accessKey = 'admin-123';
+      props.isGameMaster = true;
+      props.accessKey = 'game-master-123';
 
       render(<MindMatchGame {...props} />);
 
@@ -413,7 +413,7 @@ describe('MindMatchGame', () => {
     });
   });
 
-  describe('non-participating admin', () => {
+  describe('non-participating Game Master', () => {
     it('sees controls in results state', () => {
       const state = createBaseState();
       state.round.state = 'results';
@@ -427,9 +427,9 @@ describe('MindMatchGame', () => {
       const props = createDefaultProps(state);
       props.playerId = '';
       props.playerName = '';
-      props.isAdmin = true;
+      props.isGameMaster = true;
       props.isParticipating = false;
-      props.accessKey = 'admin-123';
+      props.accessKey = 'game-master-123';
 
       render(<MindMatchGame {...props} />);
 
@@ -445,18 +445,18 @@ describe('MindMatchGame', () => {
       const props = createDefaultProps(state);
       props.playerId = '';
       props.playerName = '';
-      props.isAdmin = true;
+      props.isGameMaster = true;
       props.isParticipating = false;
-      props.accessKey = 'admin-123';
+      props.accessKey = 'game-master-123';
 
       render(<MindMatchGame {...props} />);
 
-      // Non-participating admin sees prompt + scoreboard but no submit form
+      // Non-participating Game Master sees prompt + scoreboard but no submit form
       expect(screen.queryByText('Your Answer')).not.toBeInTheDocument();
       expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
     });
 
-    it('admin with stale playerId does not render submit panel during submitting state', () => {
+    it('Game Master with stale playerId does not render submit panel during submitting state', () => {
       const state = createBaseState();
       state.round.state = 'submitting';
       state.round.prompt = { id: 1, text: 'body', blankPosition: 'before' };
@@ -464,9 +464,9 @@ describe('MindMatchGame', () => {
       const props = createDefaultProps(state);
       props.playerId = 'stale-id';
       props.playerName = 'Stale';
-      props.isAdmin = true;
+      props.isGameMaster = true;
       props.isParticipating = false;
-      props.accessKey = 'admin-123';
+      props.accessKey = 'game-master-123';
 
       render(<MindMatchGame {...props} />);
 
@@ -474,7 +474,7 @@ describe('MindMatchGame', () => {
       expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
     });
 
-    it('admin with stale playerId sees controls in results state', () => {
+    it('Game Master with stale playerId sees controls in results state', () => {
       const state = createBaseState();
       state.round.state = 'results';
       state.round.prompt = { id: 1, text: 'body', blankPosition: 'before' };
@@ -487,9 +487,9 @@ describe('MindMatchGame', () => {
       const props = createDefaultProps(state);
       props.playerId = 'stale-id';
       props.playerName = 'Stale';
-      props.isAdmin = true;
+      props.isGameMaster = true;
       props.isParticipating = false;
-      props.accessKey = 'admin-123';
+      props.accessKey = 'game-master-123';
 
       render(<MindMatchGame {...props} />);
 
@@ -510,15 +510,15 @@ describe('MindMatchGame', () => {
       expect(screen.getByText('Final Scores')).toBeInTheDocument();
     });
 
-    it('renders admin controls for new game when there is a winner', () => {
+    it('renders Game Master controls for new game when there is a winner', () => {
       const state = createBaseState();
       state.winnerIds = ['player-1'];
       state.winnerNames = ['Alice'];
       state.round.durationMs = 30000;
 
       const props = createDefaultProps(state);
-      props.isAdmin = true;
-      props.accessKey = 'admin-123';
+      props.isGameMaster = true;
+      props.accessKey = 'game-master-123';
 
       render(<MindMatchGame {...props} />);
 

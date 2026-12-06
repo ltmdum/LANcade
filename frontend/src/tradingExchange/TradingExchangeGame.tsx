@@ -72,7 +72,7 @@ function computeOrderTradingState(
  * @returns Trading exchange game element.
  */
 export function TradingExchangeGame(props: GameComponentProps) {
-  const { playerId, playerName, accessKey, isAdmin, isParticipating, setShowConfig } = props;
+  const { playerId, playerName, accessKey, isGameMaster, isParticipating, setShowConfig } = props;
   const state = props.serverState as TradingExchangeState;
   const ex = state.exchange;
 
@@ -150,7 +150,7 @@ export function TradingExchangeGame(props: GameComponentProps) {
       </Panel>
     );
   }
-  if (!isParticipant && !isAdmin) {
+  if (!isParticipant && !isGameMaster) {
     return (
       <Panel title="Game in Progress">
         <VolumeNotice message="Waiting for next game..." />
@@ -214,7 +214,7 @@ export function TradingExchangeGame(props: GameComponentProps) {
         <FinishedSection
           ex={ex}
           liveTrades={liveTrades}
-          isAdmin={isAdmin}
+          isGameMaster={isGameMaster}
           currentPlayerName={playerName}
           onPlayAgain={handlePlayAgain}
           onBackToConfig={handleBackToConfig}
@@ -230,7 +230,7 @@ interface SpectatorTradingSectionProps {
 }
 
 /**
- * View for non-participating admin watching a trading round.
+ * View for non-participating Game Master watching a trading round.
  * Shows market trades and the orderbook ladder but no controls.
  * @param props Spectator section props.
  * @returns Spectator trading section element.
@@ -302,14 +302,14 @@ function TradingSection({
 interface FinishedSectionProps {
   ex: TradingExchangeState['exchange'];
   liveTrades: import('@lancade/shared').TradingExchangeTrade[];
-  isAdmin: boolean;
+  isGameMaster: boolean;
   currentPlayerName: string;
   onPlayAgain: () => void;
   onBackToConfig: () => void;
 }
 
 function FinishedSection({
-  ex, liveTrades, isAdmin, currentPlayerName, onPlayAgain, onBackToConfig,
+  ex, liveTrades, isGameMaster, currentPlayerName, onPlayAgain, onBackToConfig,
 }: FinishedSectionProps) {
   return (
     <>
@@ -327,7 +327,7 @@ function FinishedSection({
         </>
       )}
       <TradesList trades={liveTrades} playerColours={ex.playerColours} title="Market Trades" />
-      {isAdmin && (
+      {isGameMaster && (
         <PlayAgainPanel
           onPlayAgain={onPlayAgain}
           onBackToConfig={onBackToConfig}

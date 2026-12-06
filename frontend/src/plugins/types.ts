@@ -11,11 +11,11 @@ export interface GameComponentProps {
   playerId: string;
   /** Current player's name */
   playerName: string;
-  /** Access key parsed from the invite URL (player or admin). */
+  /** Access key parsed from the invite URL (player or Game Master). */
   accessKey: string;
-  /** Whether the current user is an admin */
-  isAdmin: boolean;
-  /** Whether the current user is actively playing the round (false for non-playing admin). */
+  /** Whether the current user is a Game Master */
+  isGameMaster: boolean;
+  /** Whether the current user is actively playing the round (false for non-playing Game Master). */
   isParticipating: boolean;
   /** Callback to show/hide config panel */
   setShowConfig: (show: boolean) => void;
@@ -35,7 +35,7 @@ export interface GamePluginConfig {
   description: string;
   /** Step-by-step instructions for how to play (shown in info modal). Each entry has a bold heading and the explanation text. */
   instructions: { heading: string; text: string }[];
-  /** Default timer settings for admin panel (optional if hideTimer is true) */
+  /** Default timer settings for Game Master panel (optional if hideTimer is true) */
   defaultTimer?: {
     minutes: string;
     seconds: string;
@@ -44,30 +44,28 @@ export interface GamePluginConfig {
   roundControlTitle: string;
   /** Label for the join panel */
   joinPanelTitle: string;
-  /** Minimum number of players required to start (defaults to 1) */
-  minPlayers?: number;
-  /** Whether to hide the timer config in admin panel (defaults to false) */
+  /** Whether to hide the timer config in Game Master panel (defaults to false) */
   hideTimer?: boolean;
   /** Custom duration selector replacing the minutes/seconds dropdowns */
   customDuration?: {
     label: string;
     options: { label: string; durationMs: number }[];
   };
-  /** Declarative game-specific admin settings (rendered as a settings panel) */
+  /** Declarative game-specific Game Master settings (rendered as a settings panel) */
   gameSettings?: GameSettingControl[];
   /** Whether this game participates in the cross-game shared word pool */
   sharesWordPool?: boolean;
   /** Whether this game participates in the session olympics medal system */
   olympics?: boolean;
   /**
-   * Whether ejecting a player mid-round ends the round, so the admin is
+   * Whether ejecting a player mid-round ends the round, so the Game Master is
    * warned before they eject. Games that carry on without them leave it out.
    */
   ejectingEndsRound?: boolean;
   /**
    * Play the pre-round countdown locally when a new round starts from the
    * Between rounds stage. For games whose later rounds start without the
-   * admin Start button (and so without the server's countdown).
+   * Game Master Start button (and so without the server's countdown).
    */
   countdownBetweenRounds?: boolean;
 }
@@ -78,7 +76,7 @@ export interface GameSettingOption {
   value: number;
 }
 
-/** A control rendered in the admin game settings panel. */
+/** A control rendered in the Game Master game settings panel. */
 export type GameSettingControl =
   | {
       /** Key used in the settings payload and server state. */

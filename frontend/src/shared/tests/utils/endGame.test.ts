@@ -25,7 +25,7 @@ describe('endGame', () => {
     const accessKey = 'test-session-123';
     await endGame(accessKey);
 
-    expect(mockFetch).toHaveBeenCalledWith('/api/admin/end', {
+    expect(mockFetch).toHaveBeenCalledWith('/api/game-master/end', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

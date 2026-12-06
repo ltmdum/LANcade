@@ -4,16 +4,16 @@ import { ConnectionLostBanner } from './shared/components/ConnectionLostBanner';
 import { WaitingBanner } from './shared/components/WaitingBanner';
 import { EjectedBanner } from './shared/components/EjectedBanner';
 import { EjectionBanner } from './shared/components/EjectionBanner';
-import type { EjectConfirmation } from './shared/components/PlayerList';
 import { useWasEjected } from './shared/hooks/useWasEjected';
 import { useHeartbeat } from './shared/hooks/useHeartbeat';
-import { useHandoverNotice, markBecameAdmin } from './shared/hooks/useHandoverNotice';
+import { useHandoverNotice, markBecameGameMaster } from './shared/hooks/useHandoverNotice';
+import { ejectConfirmation } from './shared/utils/ejectConfirmation';
 import { useClockSkew } from './shared/hooks/useClockSkew';
-import { AdminTakeoverBanner } from './shared/components/AdminTakeoverBanner';
+import { GameMasterTakeoverBanner } from './shared/components/GameMasterTakeoverBanner';
 import { TakeoverRequestDialog } from './shared/components/TakeoverRequestDialog';
 import { Notice } from './shared/components/Notice';
 import { useSustainedConnectionLoss } from './shared/hooks/useSustainedConnectionLoss';
-import { AdminPanel } from './shared/components/AdminPanel';
+import { GameMasterPanel } from './shared/components/GameMasterPanel';
 import { JoinPanel } from './shared/components/JoinPanel';
 import { GameSelector } from './shared/components/GameSelector';
 import { CategorySelector } from './shared/components/CategorySelector';
@@ -37,22 +37,22 @@ import './App.css';
 
 function App() {
   const access = useMemo(() => parseAccess(window.location.pathname), []);
-  const isAdmin = access.mode === 'admin';
+  const isGameMaster = access.mode === 'gameMaster';
   const accessKey = access.key;
 
   const [playerName, setPlayerName] = useState(localStorage.getItem('playerName') || '');
   const [playerId, setPlayerId] = useState(localStorage.getItem('playerId') || '');
-  const [adminIsPlaying, setAdminIsPlaying] = useState(() => {
-    if (!isAdmin) return false;
-    const stored = localStorage.getItem('adminIsPlaying');
+  const [gameMasterIsPlaying, setGameMasterIsPlaying] = useState(() => {
+    if (!isGameMaster) return false;
+    const stored = localStorage.getItem('gameMasterIsPlaying');
     return stored === null ? true : stored === 'true';
   });
-  const [showConfig, setShowConfig] = useState(isAdmin);
+  const [showConfig, setShowConfig] = useState(isGameMaster);
   const [showGameInfo, setShowGameInfo] = useState(false);
   const [reuseEnabled, setReuseEnabled] = useState(true);
 
   useEffect(() => {
-    if (!isAdmin || !accessKey) return;
+    if (!isGameMaster || !accessKey) return;
     (async () => {
       try {
         const { data } = await getWordReuse(accessKey);
@@ -63,7 +63,7 @@ function App() {
         // fallback to default
       }
     })();
-  }, [isAdmin, accessKey]);
+  }, [isGameMaster, accessKey]);
 
   async function handleReuseToggle(next: boolean) {
     setReuseEnabled(next);
@@ -76,9 +76,9 @@ function App() {
     }
   }
 
-  const handleAdminIsPlaying = useCallback((next: boolean) => {
-    setAdminIsPlaying(next);
-    localStorage.setItem('adminIsPlaying', String(next));
+  const handleGameMasterIsPlaying = useCallback((next: boolean) => {
+    setGameMasterIsPlaying(next);
+    localStorage.setItem('gameMasterIsPlaying', String(next));
   }, []);
 
   const clearPlayerIdentity = useCallback(() => {
@@ -92,22 +92,22 @@ function App() {
     clearPlayerIdentity();
   }, [clearPlayerIdentity]);
 
-  /** The admin link was retired by a take-over: carry on as a player. */
+  /** The Game Master link was retired by a take-over: carry on as a player. */
   const handleHandedOver = useCallback((playerUrl: string) => {
     window.location.assign(playerUrl);
   }, []);
 
   /**
-   * This player has taken over: keep playing, and open the new admin link.
-   * @param adminKey The new admin key.
+   * This player has taken over: keep playing, and open the new Game Master link.
+   * @param gameMasterKey The new Game Master key.
    */
-  const handleBecameAdmin = useCallback((adminKey: string) => {
-    localStorage.setItem('adminIsPlaying', 'true');
-    markBecameAdmin();
-    window.location.assign(`/admin/${adminKey}`);
+  const handleBecameGameMaster = useCallback((gameMasterKey: string) => {
+    localStorage.setItem('gameMasterIsPlaying', 'true');
+    markBecameGameMaster();
+    window.location.assign(`/gm/${gameMasterKey}`);
   }, []);
 
-  const handoverNotice = useHandoverNotice(isAdmin);
+  const handoverNotice = useHandoverNotice(isGameMaster);
 
   const { serverState, connection } = useServerState({
     accessKey,
@@ -178,26 +178,26 @@ function App() {
   const takeover = serverState?.takeover;
   const offlinePlayerIds = serverState?.offlinePlayerIds;
 
-  const needsToJoinAsPlayer = isAdmin && adminIsPlaying && !isKnownPlayer;
+  const needsToJoinAsPlayer = isGameMaster && gameMasterIsPlaying && !isKnownPlayer;
 
   const stage: LifecycleStage = serverState?.lifecycleStage ?? 'lobby';
   const gameUnderway = stage === 'playing' || stage === 'between-rounds';
 
   useEffect(() => {
-    if (isAdmin && showConfig && gameUnderway) {
+    if (isGameMaster && showConfig && gameUnderway) {
       setShowConfig(false);
     }
-  }, [isAdmin, gameUnderway, showConfig]);
+  }, [isGameMaster, gameUnderway, showConfig]);
 
   /**
    * Show/hide the config panel. Returning to the config once a game is
    * complete wipes that game and opens a fresh instance of the same game,
-   * exactly as if the admin had re-selected it from the menu.
+   * exactly as if the Game Master had re-selected it from the menu.
    * @param show Whether the config panel should be shown.
    */
   const requestShowConfig = useCallback(
     (show: boolean) => {
-      if (show && isAdmin && stage === 'complete' && gameId && accessKey) {
+      if (show && isGameMaster && stage === 'complete' && gameId && accessKey) {
         selectGame(gameId, accessKey)
           .then(({ response }) => {
             if (response.status === 401) {
@@ -209,7 +209,7 @@ function App() {
       }
       setShowConfig(show);
     },
-    [isAdmin, stage, gameId, accessKey, handleUnauthorized, setShowConfig]
+    [isGameMaster, stage, gameId, accessKey, handleUnauthorized, setShowConfig]
   );
 
   const prevStageRef = useRef(stage);
@@ -217,19 +217,24 @@ function App() {
     if (showGameInfo && prevStageRef.current === 'lobby' && stage !== 'lobby') {
       setShowGameInfo(false);
     }
+    // The server ends a game left with too few players, which puts the Game Master back on the menu.
+    const wasUnderway = prevStageRef.current === 'playing' || prevStageRef.current === 'between-rounds';
+    if (isGameMaster && wasUnderway && stage === 'lobby') {
+      setShowConfig(true);
+    }
     prevStageRef.current = stage;
-  }, [stage, showGameInfo]);
+  }, [stage, showGameInfo, isGameMaster]);
 
   const localCountdownKey = useBetweenRoundsCountdown(stage, pluginConfig?.countdownBetweenRounds ?? false);
 
   const isBetweenGames = !gameId || stage === 'lobby' || stage === 'complete';
   const connectionLost = useSustainedConnectionLoss(connection);
 
-  const isParticipating = isAdmin ? adminIsPlaying && isKnownPlayer : isKnownPlayer;
-  const canSeeGame = isParticipating || isWaiting || isAdmin;
+  const isParticipating = isGameMaster ? gameMasterIsPlaying && isKnownPlayer : isKnownPlayer;
+  const canSeeGame = isParticipating || isWaiting || isGameMaster;
 
   /**
-   * Players the admin may eject while the game is underway: those holding
+   * Players the Game Master may eject while the game is underway: those holding
    * up the round, or between rounds, those whose device has gone quiet.
    */
   const inactivePlayers = useMemo(() => {
@@ -240,16 +245,15 @@ function App() {
     return (serverState?.players ?? []).filter((player) => ids.includes(player.id));
   }, [stage, serverState?.inactivePlayerIds, serverState?.offlinePlayerIds, serverState?.players]);
 
-  const ejectingEndsRound = pluginConfig?.ejectingEndsRound ?? false;
-  const confirmMidRoundEject = useMemo(
-    () => stage === 'playing'
-      ? (name: string): EjectConfirmation => ({
-        title: `Eject ${name}?`,
-        message: ejectingEndsRound ? `Ejecting ${name} will end the round.` : undefined,
-      })
-      : undefined,
-    [stage, ejectingEndsRound]
-  );
+  const playerCount = serverState?.players?.length || 0;
+  const minPlayers = serverState?.minPlayers ?? 1;
+  const confirmEject = ejectConfirmation({
+    stage,
+    playerCount,
+    waitingCount: waitingPlayers.length,
+    minPlayers,
+    ejectingEndsRound: pluginConfig?.ejectingEndsRound ?? false,
+  });
 
   const renderGameView = () => {
     if (!serverState || !canSeeGame || !activePlugin) return null;
@@ -259,7 +263,7 @@ function App() {
       playerId,
       playerName,
       accessKey,
-      isAdmin,
+      isGameMaster,
       isParticipating,
       setShowConfig: requestShowConfig,
     });
@@ -270,12 +274,10 @@ function App() {
   const defaultSeconds = pluginConfig?.defaultTimer?.seconds || '30';
   const roundControlTitle = pluginConfig?.roundControlTitle || 'Round Control';
   const joinPanelTitle = pluginConfig?.joinPanelTitle || 'Join the Round';
-  const minPlayers = pluginConfig?.minPlayers;
   const hideTimer = pluginConfig?.hideTimer || false;
   const customDuration = pluginConfig?.customDuration;
   const gameSettingsControls = pluginConfig?.gameSettings;
   const gameSettingsValues = (serverState as GameState & { gameSettings?: Record<string, number> })?.gameSettings;
-  const playerCount = serverState?.players?.length || 0;
 
   const getGameDescription = useCallback((id: string) => {
     return gamePluginRegistry.getConfig(id)?.description;
@@ -318,7 +320,7 @@ function App() {
   // Once a player's connection has stayed lost between games (most likely the
   // host stopping the server), show only the app download links. Mid-game drops
   // keep the game on screen so a brief blip never interrupts play.
-  if (!isAdmin && isBetweenGames && connectionLost) {
+  if (!isGameMaster && isBetweenGames && connectionLost) {
     return (
       <div className="app-container">
         <div className="app-content">
@@ -330,7 +332,7 @@ function App() {
     );
   }
 
-  if (isAdmin && connection === 'Admin already connected. Only one admin at a time.') {
+  if (isGameMaster && connection === 'Game Master already connected. Only one Game Master at a time.') {
     return (
       <div className="app-container">
         <div className="app-content">
@@ -340,9 +342,9 @@ function App() {
                 <img src={iconImg} alt="" className="app-header-icon" />
                 LANcade
               </p>
-              <h1 className="app-header-title">Admin Already Connected</h1>
+              <h1 className="app-header-title">Game Master Already Connected</h1>
               <p className="app-header-description">
-                Another admin is currently connected. Only one admin at a time is allowed.
+                Another Game Master is currently connected. Only one Game Master at a time is allowed.
               </p>
             </header>
           </div>
@@ -380,7 +382,7 @@ function App() {
               <>
                 <p className="app-header-label">
                   <img src={iconImg} alt="" className="app-header-icon" />
-                  {isAdmin ? 'Admin Console' : 'LANcade'}
+                  {isGameMaster ? 'Game Master Console' : 'LANcade'}
                 </p>
                 <h1 className="app-header-title">{gameName}</h1>
                 {gameSlogan && (
@@ -393,21 +395,24 @@ function App() {
             )}
           </header>
 
-          {/* After a take-over: who the admin is now */}
+          {/* After a take-over: who the Game Master is now */}
           {handoverNotice && <Notice tone="accent">{handoverNotice}</Notice>}
 
-          {/* Config View for Admin */}
-          {isAdmin && showConfig && (
+          {/* Everyone hears about a player ejected while the game is underway */}
+          {serverState?.ejection && <EjectionBanner notice={serverState.ejection} />}
+
+          {/* Config View for Game Master */}
+          {isGameMaster && showConfig && (
             <>
-              <AdminPanel
+              <GameMasterPanel
                 accessKey={accessKey}
-                isPlaying={adminIsPlaying}
-                setIsPlaying={handleAdminIsPlaying}
+                isPlaying={gameMasterIsPlaying}
+                setIsPlaying={handleGameMasterIsPlaying}
                 playerId={playerId}
                 playingAs={ownPlayer?.name}
                 clearPlayerIdentity={clearPlayerIdentity}
               />
-              {adminIsPlaying && (
+              {gameMasterIsPlaying && (
                 <JoinPanel
                   accessKey={accessKey}
                   playerName={playerName}
@@ -438,20 +443,20 @@ function App() {
               )}
               {isSharedWordPoolGame && (
                 <Panel title="Cross-Game Word Reuse">
-                  <label className="admin-panel-toggle-row">
-                    <span className="admin-panel-toggle-label">Prevent reusing words</span>
-                    <span className="admin-panel-toggle">
+                  <label className="game-master-panel-toggle-row">
+                    <span className="game-master-panel-toggle-label">Prevent reusing words</span>
+                    <span className="game-master-panel-toggle">
                       <input
                         type="checkbox"
                         checked={reuseEnabled}
                         onChange={(e) => handleReuseToggle(e.target.checked)}
                       />
-                      <span className="admin-panel-toggle-track">
-                        <span className="admin-panel-toggle-thumb" />
+                      <span className="game-master-panel-toggle-track">
+                        <span className="game-master-panel-toggle-thumb" />
                       </span>
                     </span>
                   </label>
-                  <p className="admin-panel-status">
+                  <p className="game-master-panel-status">
                     {`Words submitted in previous games of ${sharedWordPoolLabel} will be ${reuseEnabled ? 'blocked' : 'allowed'}.`}
                   </p>
                 </Panel>
@@ -486,9 +491,9 @@ function App() {
             </>
           )}
 
-          {/* Join View for Players (player-only URL — admin uses the panel above) */}
-          {!isAdmin && !isKnownPlayer && !isWaiting && wasEjected && <EjectedBanner />}
-          {!isAdmin && !isKnownPlayer && !isWaiting && (
+          {/* Join View for Players (player-only URL — Game Master uses the panel above) */}
+          {!isGameMaster && !isKnownPlayer && !isWaiting && wasEjected && <EjectedBanner />}
+          {!isGameMaster && !isKnownPlayer && !isWaiting && (
             <JoinPanel
               accessKey={accessKey}
               playerName={playerName}
@@ -500,16 +505,13 @@ function App() {
           )}
 
           {/* Waiting players watch the round they joined during */}
-          {!isAdmin && isWaiting && <WaitingBanner />}
+          {!isGameMaster && isWaiting && <WaitingBanner />}
 
-          {/* Everyone hears about a player ejected while the game is underway */}
-          {serverState?.ejection && <EjectionBanner notice={serverState.ejection} />}
-
-          {/* Players may take over as admin when the admin may be offline */}
-          {!isAdmin && isKnownPlayer && takeover && (
-            <AdminTakeoverBanner takeover={takeover} playerId={playerId} accessKey={accessKey} onBecameAdmin={handleBecameAdmin} />
+          {/* Players may take over as Game Master when the Game Master may be offline */}
+          {!isGameMaster && isKnownPlayer && takeover && (
+            <GameMasterTakeoverBanner takeover={takeover} playerId={playerId} accessKey={accessKey} onBecameGameMaster={handleBecameGameMaster} />
           )}
-          {isAdmin && takeover?.request && (
+          {isGameMaster && takeover?.request && (
             <TakeoverRequestDialog request={takeover.request} clockSkew={clockSkew} accessKey={accessKey} />
           )}
 
@@ -519,15 +521,15 @@ function App() {
           )}
 
           {/* Game View */}
-          {(!showConfig || !isAdmin) && renderGameView()}
+          {(!showConfig || !isGameMaster) && renderGameView()}
 
           {/* Olympics Medal Tally — once a medal game is complete, shown below game view */}
           {olympics && stage === 'complete' && pluginConfig?.olympics && (
             <OlympicsMedals tally={olympics} players={serverState?.players || []} playerName={playerName} />
           )}
 
-          {/* Players waiting to join, which only the admin sees */}
-          {isAdmin && !showConfig && waitingPlayers.length > 0 && (
+          {/* Players waiting to join, which only the Game Master sees */}
+          {isGameMaster && !showConfig && waitingPlayers.length > 0 && (
             <PlayerList
               title="Waiting to Join"
               players={waitingPlayers}
@@ -537,20 +539,20 @@ function App() {
             />
           )}
 
-          {/* Players holding the game up, which only the admin sees */}
-          {isAdmin && !showConfig && inactivePlayers.length > 0 && (
+          {/* Players holding the game up, which only the Game Master sees */}
+          {isGameMaster && !showConfig && inactivePlayers.length > 0 && (
             <PlayerList
               title="Inactive"
               players={inactivePlayers}
               offlineIds={offlinePlayerIds}
               accessKey={accessKey}
               onUnauthorized={handleUnauthorized}
-              confirmEject={confirmMidRoundEject}
+              confirmEject={confirmEject}
             />
           )}
 
-          {/* Admin End Game Button - shown while a game is underway (Playing or Between rounds) */}
-          {isAdmin && !showConfig && gameUnderway && (
+          {/* Game Master End Game Button - shown while a game is underway (Playing or Between rounds) */}
+          {isGameMaster && !showConfig && gameUnderway && (
             <EndGameButton
               accessKey={accessKey}
               onUnauthorized={handleUnauthorized}
@@ -559,7 +561,7 @@ function App() {
           )}
 
           {/* How to Play link — shown in the lobby for players */}
-          {pluginConfig && stage === 'lobby' && !isAdmin && isKnownPlayer && (
+          {pluginConfig && stage === 'lobby' && !isGameMaster && isKnownPlayer && (
             <button
               type="button"
               className="app-how-to-play"

@@ -21,6 +21,16 @@ export type EjectOutcome =
   | { ok: false; error: 'player_not_found' | 'not_ejectable_now' };
 
 /**
+ * Whether a game can be played with this many players.
+ * @param count Number of players.
+ * @param minPlayers Fewest players the game needs.
+ * @returns True if there are enough.
+ */
+export function hasEnoughPlayers(count: number, minPlayers = 1): boolean {
+  return count >= minPlayers;
+}
+
+/**
  * Who may join the current game, and who is waiting to. Someone who joins
  * while a round is being played becomes a waiting player, and joins the game
  * once it leaves the playing stage, so no game ever has to deal with a player
@@ -51,18 +61,21 @@ export interface WaitingPlayers {
    * the game is complete; while a round is being played, only if they are
    * inactive; and between rounds, only if they are offline. A current player
    * leaves the player store first, and then the game is told, so it sees
-   * only the players who remain.
+   * only the players who remain. If that leaves a game that is underway with
+   * too few players, the game ends and goes back to the lobby. Waiting players
+   * count if the ejection ends the round, since they join before the next one.
    * @param game The current game.
    * @param playerId Player identifier.
+   * @param minPlayers Fewest players the game needs.
    * @returns Whether they were ejected, or why not.
    */
-  eject(game: BaseGame, playerId: string): EjectOutcome;
+  eject(game: BaseGame, playerId: string, minPlayers?: number): EjectOutcome;
 
   /**
    * The last player ejected while the game was underway, until the game's
    * lifecycle stage next changes.
    * @param game The current game.
-   * @returns Who was ejected and whether it ended the round, or null.
+   * @returns Who was ejected and what that ended, or null.
    */
   ejection(game: BaseGame): EjectionNotice | null;
 
@@ -86,7 +99,7 @@ export function createWaitingPlayers(options: {
 }): WaitingPlayers {
   const { playerStore, onChange, presence } = options;
   const waiting = new Map<string, string>();
-  let lastEjection: (EjectionNotice & { stage: LifecycleStage }) | null = null;
+  let lastEjection: (EjectionNotice & { game: BaseGame; stage: LifecycleStage }) | null = null;
 
   function list(): PlayerInfo[] {
     return Array.from(waiting, ([id, name]) => ({ id, name })).sort((a, b) => a.name.localeCompare(b.name));
@@ -158,7 +171,7 @@ export function createWaitingPlayers(options: {
    * Whether a current player may be ejected at this stage of the game.
    * @param stage The game's lifecycle stage.
    * @param playerId Player identifier.
-   * @returns True if the admin may eject them now.
+   * @returns True if the Game Master may eject them now.
    */
   function mayEject(stage: LifecycleStage, playerId: string): boolean {
     if (stage === 'playing') return presence.isInactive(playerId);
@@ -166,7 +179,29 @@ export function createWaitingPlayers(options: {
     return true;
   }
 
-  function eject(game: BaseGame, playerId: string): EjectOutcome {
+  /**
+   * Take an ejected player out of a game that is underway, ending the game if
+   * too few players are left to carry on. When even the waiting players
+   * wouldn't make up the numbers the game just ends, without first being
+   * asked to carry on.
+   * @param game The current game.
+   * @param playerId The ejected player, already out of the player store.
+   * @param minPlayers Fewest players the game needs.
+   * @returns What the ejection ended, if anything.
+   */
+  function removeFromGame(game: BaseGame, playerId: string, minPlayers?: number): EjectionNotice['ended'] {
+    const left = playerStore.getPlayerIds().length;
+    if (hasEnoughPlayers(left + waiting.size, minPlayers)) {
+      const roundEnded = game.removePlayer(playerId);
+      if (hasEnoughPlayers(left, minPlayers) || game.getLifecycleStage() !== 'playing') {
+        return roundEnded ? 'round' : null;
+      }
+    }
+    game.endGame?.();
+    return 'game';
+  }
+
+  function eject(game: BaseGame, playerId: string, minPlayers?: number): EjectOutcome {
     if (waiting.delete(playerId)) {
       onChange();
       return { ok: true };
@@ -177,16 +212,20 @@ export function createWaitingPlayers(options: {
 
     const name = playerStore.getPlayerName(playerId);
     playerStore.removePlayer(playerId);
-    const roundEnded = game.removePlayer(playerId);
-    const underway = stage === 'playing' || stage === 'between-rounds';
-    lastEjection = underway ? { name, roundEnded, stage: game.getLifecycleStage() } : null;
+    if (stage === 'playing' || stage === 'between-rounds') {
+      const ended = removeFromGame(game, playerId, minPlayers);
+      lastEjection = { name, ended, game, stage: game.getLifecycleStage() };
+    } else {
+      game.removePlayer(playerId);
+      lastEjection = null;
+    }
     onChange();
     return { ok: true };
   }
 
   function ejection(game: BaseGame): EjectionNotice | null {
-    if (lastEjection && lastEjection.stage !== game.getLifecycleStage()) lastEjection = null;
-    return lastEjection && { name: lastEjection.name, roundEnded: lastEjection.roundEnded };
+    if (lastEjection?.game !== game || lastEjection.stage !== game.getLifecycleStage()) lastEjection = null;
+    return lastEjection && { name: lastEjection.name, ended: lastEjection.ended };
   }
 
   return { join, admit, eject, ejection, list };

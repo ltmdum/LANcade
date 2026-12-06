@@ -38,7 +38,7 @@ function render(props: GameComponentProps) {
       playerId={props.playerId}
       playerName={props.playerName}
       accessKey={props.accessKey}
-      isAdmin={props.isAdmin}
+      isGameMaster={props.isGameMaster}
       isParticipating={props.isParticipating}
       setShowConfig={props.setShowConfig}
     />
@@ -66,7 +66,6 @@ export const plugin: GamePlugin = {
     },
     roundControlTitle: 'Turn Timer',
     joinPanelTitle: 'Join the Game',
-    minPlayers: 2,
     sharesWordPool: true,
     olympics: true,
   },

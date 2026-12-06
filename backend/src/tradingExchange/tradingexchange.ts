@@ -650,7 +650,7 @@ export function createGame(options: TradingExchangeGameOptions = {}) {
     return handleContinuousSubmission(playerId, bid, offer);
   }
 
-  /** Update admin-configurable settings (only when idle). */
+  /** Update the settings the Game Master can change (only when idle). */
   function updateSettings(settings: Record<string, number>) {
     if (match.state === 'auction' || match.state === 'trading') {
       return { ok: false, reason: 'game_active' };

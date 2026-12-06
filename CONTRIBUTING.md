@@ -206,7 +206,7 @@ export function createGame(options: YourGameOptions) {
 
 The game engine must implement `BaseGame` methods. Optional interfaces include:
 - `selectCategory(category)`, `addCategory(category)`, `selectRandomCategory()` — for category-based games
-- `updateSettings(settings)` — for games with admin-configurable options
+- `updateSettings(settings)` — for games with options the Game Master can change
 - `getOlympicsResult()` — for session olympics support
 - `dispose()` — for games with timers that need cleanup
 
@@ -216,12 +216,12 @@ Every game must implement `getLifecycleStage()`. It reports where the game is in
 
 | Stage | Meaning |
 |---|---|
-| `lobby` | Before the game starts, while players gather and the admin picks settings |
+| `lobby` | Before the game starts, while players gather and the Game Master picks settings |
 | `playing` | A round is being played, including any voting within it |
 | `between-rounds` | A round has ended and the next one hasn't started (games with several rounds) |
 | `complete` | The game has finished and its results are showing |
 
-The server sends the stage to every client, and the server and `App.tsx` decide what to show (End Game, the compact header, the medal tally) and whether the admin can switch games from the stage alone. They never read a game's own phase names. Map each of your game's phases onto a stage with a `Record`, so adding a phase without mapping it is a type error:
+The server sends the stage to every client, and the server and `App.tsx` decide what to show (End Game, the compact header, the medal tally) and whether the Game Master can switch games from the stage alone. They never read a game's own phase names. Map each of your game's phases onto a stage with a `Record`, so adding a phase without mapping it is a type error:
 
 ```typescript
 const STAGE_BY_PHASE: Record<YourGameState['phase'], LifecycleStage> = {
@@ -242,15 +242,17 @@ Your game never has to handle a player arriving mid-round. Someone who joins whi
 
 Every game must implement `getWaitingOn()`. It returns the players your game can't move on without right now: those who still have to act before the current step can end, such as the player whose turn it is, or those who haven't voted. Leave out anyone a timer will move past, and anyone whose waiting is part of play (Telepathy's card holders). Return an empty list in the lobby, between rounds and once complete.
 
-The server marks a player **inactive** once your game has waited on them for 15 seconds (see `GLOSSARY.md`), and shows them to the admin in an Inactive panel. Only then can the admin eject them during a round, so a game that waits on nobody never has a player ejected mid-round.
+The server marks a player **inactive** once your game has waited on them for 15 seconds (see `GLOSSARY.md`), and shows them to the Game Master in an Inactive panel. Only then can the Game Master eject them during a round, so a game that waits on nobody never has a player ejected mid-round.
 
 #### Ejecting
 
-Every game must implement `removePlayer(playerId)`. When the admin ejects a player, the server removes them from the player store first and then calls `removePlayer`, so your game already sees only the players who remain. The player store still knows their name, so results can name them. Drop every trace of them that would otherwise show as "Unknown", such as their score. The server broadcasts the new state afterwards, so `removePlayer` doesn't need to.
+Every game must implement `removePlayer(playerId)`. When the Game Master ejects a player, the server removes them from the player store first and then calls `removePlayer`, so your game already sees only the players who remain. The player store still knows their name, so results can name them. Drop every trace of them that would otherwise show as "Unknown", such as their score. The server broadcasts the new state afterwards, so `removePlayer` doesn't need to.
 
-The admin can eject anyone in the lobby or once the game is complete. During a round they can only eject an inactive player, and between rounds only an offline one. When `removePlayer` is called during a round, carry on without the player and re-check whatever was waiting on them (Mind Match counts a word they already submitted for the others, but gives them no points). If your game can't carry on, end the round with no points and go between rounds, as the two Undercover Agent games do, and set `ejectingEndsRound: true` in the frontend config so the admin is warned first. `removePlayer` returns `true` only when it ended the round early like this, so everyone is told "Dave was ejected, so the round ended."; return `false` otherwise, even if the round then finishes because nobody else is left to wait on.
+The Game Master can eject anyone in the lobby or once the game is complete. During a round they can only eject an inactive player, and between rounds only an offline one. When `removePlayer` is called during a round, carry on without the player and re-check whatever was waiting on them (Mind Match counts a word they already submitted for the others, but gives them no points). If your game can't carry on, end the round with no points and go between rounds, as the two Undercover Agent games do, and set `ejectingEndsRound: true` in the frontend config so the Game Master is warned first. `removePlayer` returns `true` only when it ended the round early like this, so everyone is told "Dave was ejected, so the round ended."; return `false` otherwise, even if the round then finishes because nobody else is left to wait on.
 
-Only current players and the admin can act in a game: the server refuses submissions, votes and actions from anyone else, including waiting players and ejected players, before they reach your game.
+Your game doesn't need to handle running out of players. If an ejection leaves fewer than `minPlayers` while the game is underway, the server ends it with `endGame()`, which must take it back to the lobby, and no medals are awarded. If waiting players couldn't make up the numbers, `removePlayer` isn't called first. Waiting players count when the ejection ends the round, since they join before the next one.
+
+Only current players and the Game Master can act in a game: the server refuses submissions, votes and actions from anyone else, including waiting players and ejected players, before they reach your game.
 
 A test in `backend/src/plugins/tests/waiting-players.test.ts` ejects a player from every registered game in the lobby and checks that no trace of them is left, and that the next round starts without them. Add tests of your own for `getWaitingOn()` in each phase and for ejecting a player your game is waiting on.
 
@@ -279,10 +281,11 @@ export const plugin: GamePlugin = {
 ```
 
 Optional definition fields:
-- `startCountdownMs` — milliseconds of 3-2-1-GO countdown before the round clock starts when the admin starts a round; only players in the round see it
+- `startCountdownMs` — milliseconds of 3-2-1-GO countdown before the round clock starts when the Game Master starts a round; only players in the round see it
+- `minPlayers` — the fewest players the game can be played with (defaults to 1). The host won't start a round with fewer, and ends the game if an ejection leaves fewer
 - `maxPlayers` — the most players the game takes, counting waiting players; further joins are refused with `game_full`
 
-If your game supports categories (selecting / adding categories) you must also forward those methods from the game instance to the server route handler. See existing category-based plugins for the pattern used in the factory function. Categories are managed via the `/api/admin/category` route in `server.ts` which calls `selectCategory`, `selectRandomCategory`, and `addCategory` on the active game.
+If your game supports categories (selecting / adding categories) you must also forward those methods from the game instance to the server route handler. See existing category-based plugins for the pattern used in the factory function. Categories are managed via the `/api/game-master/category` route in `server.ts` which calls `selectCategory`, `selectRandomCategory`, and `addCategory` on the active game.
 
 ### 3. Register the Backend Plugin
 
@@ -341,13 +344,12 @@ export const plugin: GamePlugin = {
 
 The `config` object supports these optional fields:
 - `olympics` (`boolean`) — set `true` for games that participate in the session-wide medal tally
-- `ejectingEndsRound` (`boolean`) — set `true` if ejecting a player mid-round ends the round, so the admin's confirmation warns "Ejecting Dave will end the round."
+- `ejectingEndsRound` (`boolean`) — set `true` if ejecting a player mid-round ends the round, so the Game Master's confirmation warns "Ejecting Dave will end the round."
 - `sharesWordPool` (`boolean`) — set `true` if the game contributes to / reads from the shared word pool
-- `gameSettings` — declarative admin controls rendered as a settings panel; handled on the backend via `updateSettings()`
-- `minPlayers` — minimum players required to start (defaults to 1)
-- `hideTimer` — hide the timer config in the admin panel
+- `gameSettings` — declarative Game Master controls rendered as a settings panel; handled on the backend via `updateSettings()`
+- `hideTimer` — hide the timer config in the Game Master panel
 - `customDuration` — custom duration selector replacing minutes/seconds dropdowns
-- `countdownBetweenRounds` (`boolean`) — play the 3-2-1 countdown when a new round starts from the `between-rounds` stage, for games whose later rounds start without the admin Start button (and so without the server's countdown)
+- `countdownBetweenRounds` (`boolean`) — play the 3-2-1 countdown when a new round starts from the `between-rounds` stage, for games whose later rounds start without the Game Master Start button (and so without the server's countdown)
 
 ### 6. Register the Frontend Plugin
 
@@ -465,7 +467,7 @@ Games can opt into a shared word pool that prevents the same word from being use
 
 ### Frontend Config
 
-Set `sharesWordPool: true` on the frontend game plugin config. This shows a "Prevent reusing words" toggle in the admin panel, labeled with all participating game names.
+Set `sharesWordPool: true` on the frontend game plugin config. This shows a "Prevent reusing words" toggle in the Game Master panel, labeled with all participating game names.
 
 ### Backend Contract
 

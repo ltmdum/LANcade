@@ -63,13 +63,13 @@ export function FiveLetterWordGame({
   serverState,
   playerId,
   accessKey,
-  isAdmin,
+  isGameMaster,
   isParticipating,
   setShowConfig,
 }: FiveLetterWordGameProps) {
   const [wordInput, setWordInput] = useState('');
   const [status, setStatus] = useState('');
-  const [adminStatus, setAdminStatus] = useState('');
+  const [gameMasterStatus, setGameMasterStatus] = useState('');
   const submittingRef = useRef(false);
 
   const match = serverState.match;
@@ -186,18 +186,18 @@ export function FiveLetterWordGame({
   }
 
   async function handlePlayAgain() {
-    setAdminStatus('');
+    setGameMasterStatus('');
     try {
       const { response } = await startRound(1000, accessKey);
 
       if (!response.ok) {
-        setAdminStatus('Could not restart');
+        setGameMasterStatus('Could not restart');
         return;
       }
 
       setShowConfig(false);
     } catch {
-      setAdminStatus('Could not restart');
+      setGameMasterStatus('Could not restart');
     }
   }
 
@@ -294,11 +294,11 @@ export function FiveLetterWordGame({
             finishOrder={match.finishOrder}
           />
 
-          {isAdmin && (
+          {isGameMaster && (
             <PlayAgainPanel
               onPlayAgain={handlePlayAgain}
               onBackToConfig={() => setShowConfig(true)}
-              status={adminStatus}
+              status={gameMasterStatus}
               title="Next Steps"
             />
           )}

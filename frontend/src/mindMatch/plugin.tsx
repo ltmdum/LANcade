@@ -44,7 +44,7 @@ function render(props: GameComponentProps) {
       playerId={props.playerId}
       playerName={props.playerName}
       accessKey={props.accessKey}
-      isAdmin={props.isAdmin}
+      isGameMaster={props.isGameMaster}
       isParticipating={props.isParticipating}
       setShowConfig={props.setShowConfig}
     />
@@ -70,7 +70,6 @@ export const plugin: GamePlugin = {
     },
     roundControlTitle: 'Round Control',
     joinPanelTitle: 'Join the Game',
-    minPlayers: 3,
     hideTimer: true,
     gameSettings: [
       {

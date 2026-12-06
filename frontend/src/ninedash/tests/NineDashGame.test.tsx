@@ -58,7 +58,7 @@ function createDefaultProps(serverState: CategoryClashState) {
     playerId: 'player-1',
     playerName: 'Alice',
     accessKey: 'KEY123',
-    isAdmin: false,
+    isGameMaster: false,
     isParticipating: true,
     setShowConfig: vi.fn(),
   };
@@ -103,7 +103,7 @@ describe('NineDashGame', () => {
       expect(screen.getByText(/Score: 7/)).toBeInTheDocument();
     });
 
-    it('hides the word input for a non-participating admin', () => {
+    it('hides the word input for a non-participating Game Master', () => {
       const state = createBaseState();
       state.round.state = 'active';
       state.round.letters = TILES;
@@ -111,7 +111,7 @@ describe('NineDashGame', () => {
 
       const props = createDefaultProps(state);
       props.playerId = '';
-      props.isAdmin = true;
+      props.isGameMaster = true;
       props.isParticipating = false;
 
       render(<NineDashGame {...props} />);

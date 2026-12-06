@@ -11,7 +11,7 @@ interface MulticatActivePanelProps {
   countdown: string;
   statusMessage: string;
   myScore: number;
-  isAdmin: boolean;
+  isGameMaster: boolean;
   isParticipating?: boolean;
   categories: string[];
   timeUp: boolean;
@@ -34,7 +34,7 @@ export function MulticatActivePanel({
   countdown,
   statusMessage,
   myScore,
-  isAdmin,
+  isGameMaster,
   isParticipating = true,
   categories,
   timeUp,
@@ -61,7 +61,7 @@ export function MulticatActivePanel({
       {isParticipating && <PlayerScoreTags score={myScore} />}
       <LetterDisplay letter={letter} countdown={countdown} showCountdown />
       <div className={statusClass}>{statusMessage}</div>
-      {isAdmin && (
+      {isGameMaster && (
         <button type="button" className="btn btn-secondary" onClick={() => setShowConfirm(true)}>
           New Letter
         </button>

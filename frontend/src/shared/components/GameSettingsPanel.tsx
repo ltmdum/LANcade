@@ -13,7 +13,7 @@ interface GameSettingsPanelProps {
 }
 
 /**
- * Admin panel for game-specific settings.
+ * Game Master panel for game-specific settings.
  * Renders controls declared in the plugin config and sends updates to the server.
  * @param props Settings panel props.
  * @returns Settings panel element.

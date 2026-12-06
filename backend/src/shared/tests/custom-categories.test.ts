@@ -8,7 +8,7 @@ import { createPlayerStore } from '../stores/player-store.js';
 import { createSessionStore } from '../stores/session-store.js';
 
 /**
- * Create a fresh copy of a game, as the server does when the admin goes back
+ * Create a fresh copy of a game, as the server does when the Game Master goes back
  * to the menu or switches games.
  * @param gamePlugin Plugin whose factory creates the game.
  * @returns New game instance.

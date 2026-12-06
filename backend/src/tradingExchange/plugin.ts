@@ -38,6 +38,7 @@ export const plugin: GamePlugin = {
   definition: {
     id: 'tradingexchange',
     name: 'Trading Exchange',
+    minPlayers: 2,
     factory,
   },
 };

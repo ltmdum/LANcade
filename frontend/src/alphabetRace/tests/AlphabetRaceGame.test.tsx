@@ -73,7 +73,7 @@ function createDefaultProps(serverState: AlphabetRaceState) {
     playerId: 'player-1',
     playerName: 'Alice',
     accessKey: 'KEY123',
-    isAdmin: false,
+    isGameMaster: false,
     isParticipating: true,
     setShowConfig: vi.fn(),
   };
@@ -299,7 +299,7 @@ describe('AlphabetRaceGame', () => {
       expect(screen.getByText('3')).toBeInTheDocument();
     });
 
-    it('admin sees play again controls', () => {
+    it('Game Master sees play again controls', () => {
       const state = createBaseState();
       state.match.state = 'finished';
       state.match.winnerIds = ['player-1'];
@@ -307,8 +307,8 @@ describe('AlphabetRaceGame', () => {
       state.match.completedCount = 26;
 
       const props = createDefaultProps(state);
-      props.isAdmin = true;
-      props.accessKey = 'admin-123';
+      props.isGameMaster = true;
+      props.accessKey = 'game-master-123';
 
       render(<AlphabetRaceGame {...props} />);
 
@@ -317,7 +317,7 @@ describe('AlphabetRaceGame', () => {
     });
   });
 
-  describe('non-participating admin', () => {
+  describe('non-participating Game Master', () => {
     it('shows play again panel in finished state', () => {
       const state = createBaseState();
       state.match.state = 'finished';
@@ -328,9 +328,9 @@ describe('AlphabetRaceGame', () => {
       const props = createDefaultProps(state);
       props.playerId = '';
       props.playerName = '';
-      props.isAdmin = true;
+      props.isGameMaster = true;
       props.isParticipating = false;
-      props.accessKey = 'admin-123';
+      props.accessKey = 'game-master-123';
 
       render(<AlphabetRaceGame {...props} />);
 
@@ -346,18 +346,18 @@ describe('AlphabetRaceGame', () => {
       const props = createDefaultProps(state);
       props.playerId = '';
       props.playerName = '';
-      props.isAdmin = true;
+      props.isGameMaster = true;
       props.isParticipating = false;
-      props.accessKey = 'admin-123';
+      props.accessKey = 'game-master-123';
 
       render(<AlphabetRaceGame {...props} />);
 
-      // Non-participating admin still sees the letter and category, but no submit form
+      // Non-participating Game Master still sees the letter and category, but no submit form
       expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
       expect(screen.queryByRole('button', { name: /submit/i })).not.toBeInTheDocument();
     });
 
-    it('admin with stale playerId does not render word submit form during racing', () => {
+    it('Game Master with stale playerId does not render word submit form during racing', () => {
       const state = createBaseState();
       state.match.state = 'racing';
       state.match.currentLetter = 'A';
@@ -365,9 +365,9 @@ describe('AlphabetRaceGame', () => {
       const props = createDefaultProps(state);
       props.playerId = 'stale-id';
       props.playerName = 'Stale';
-      props.isAdmin = true;
+      props.isGameMaster = true;
       props.isParticipating = false;
-      props.accessKey = 'admin-123';
+      props.accessKey = 'game-master-123';
 
       render(<AlphabetRaceGame {...props} />);
 
@@ -375,7 +375,7 @@ describe('AlphabetRaceGame', () => {
       expect(screen.queryByRole('button', { name: /submit/i })).not.toBeInTheDocument();
     });
 
-    it('admin with stale playerId sees controls in finished state', () => {
+    it('Game Master with stale playerId sees controls in finished state', () => {
       const state = createBaseState();
       state.match.state = 'finished';
       state.match.winnerIds = ['player-1'];
@@ -385,9 +385,9 @@ describe('AlphabetRaceGame', () => {
       const props = createDefaultProps(state);
       props.playerId = 'stale-id';
       props.playerName = 'Stale';
-      props.isAdmin = true;
+      props.isGameMaster = true;
       props.isParticipating = false;
-      props.accessKey = 'admin-123';
+      props.accessKey = 'game-master-123';
 
       render(<AlphabetRaceGame {...props} />);
 
@@ -431,7 +431,7 @@ describe('AlphabetRaceGame', () => {
   });
 
   describe('non-participant view', () => {
-    it('shows waiting message for non-participant non-admin', () => {
+    it("shows waiting message for a non-participant who isn't the Game Master", () => {
       const state = createBaseState();
       state.match.state = 'racing';
       state.match.currentLetter = 'A';
@@ -439,7 +439,7 @@ describe('AlphabetRaceGame', () => {
       const props = createDefaultProps(state);
       props.playerId = 'late-joiner';
       props.playerName = 'Late';
-      props.isAdmin = false;
+      props.isGameMaster = false;
 
       render(<AlphabetRaceGame {...props} />);
 

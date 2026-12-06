@@ -40,6 +40,7 @@ export const plugin: GamePlugin = {
   definition: {
     id: 'mindmatch',
     name: 'Mind Match',
+    minPlayers: 3,
     factory,
   },
 };

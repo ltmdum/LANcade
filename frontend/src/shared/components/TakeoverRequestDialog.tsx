@@ -1,19 +1,19 @@
 import { useEffect, useState } from 'react';
-import type { AdminTakeoverState } from '@lancade/shared';
+import type { GameMasterTakeoverState } from '@lancade/shared';
 import { answerTakeover } from '../utils/api';
 import { ConfirmDialog } from './ConfirmDialog';
 
 interface TakeoverRequestDialogProps {
-  request: NonNullable<AdminTakeoverState['request']>;
+  request: NonNullable<GameMasterTakeoverState['request']>;
   /** Client clock minus server clock, in milliseconds. */
   clockSkew: number;
   accessKey: string;
 }
 
 /**
- * Asks the admin whether a player may take over, counting down to the
+ * Asks the Game Master whether a player may take over, counting down to the
  * moment the role is handed over anyway.
- * @param props The request, the clock skew and the admin key.
+ * @param props The request, the clock skew and the Game Master key.
  * @returns Dialog element.
  */
 export function TakeoverRequestDialog({ request, clockSkew, accessKey }: TakeoverRequestDialogProps) {
@@ -29,7 +29,7 @@ export function TakeoverRequestDialog({ request, clockSkew, accessKey }: Takeove
   return (
     <ConfirmDialog
       isOpen
-      title={`${request.name} wants to take over as admin.`}
+      title={`${request.name} wants to take over as Game Master.`}
       confirmLabel="Accept"
       cancelLabel={`Decline (${secondsLeft})`}
       onConfirm={() => answerTakeover(true, accessKey)}

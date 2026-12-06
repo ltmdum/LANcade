@@ -17,27 +17,27 @@ export interface RoundRouteOptions {
    */
   rejectUnlessPlayer: (req: Request, res: Response) => boolean;
   /**
-   * Whether the request carries the admin key. The admin may act without
+   * Whether the request carries the Game Master key. The Game Master may act without
    * being a player, e.g. to skip a letter or show a round's results.
-   * @returns True for the admin.
+   * @returns True for the Game Master.
    */
-  isAdmin: (req: Request) => boolean;
+  isGameMaster: (req: Request) => boolean;
 }
 
 /**
  * Register the endpoints players act through during a game: submitting
  * words, finishing a timed round, voting and game-specific actions. Only
- * current players and the admin may act; waiting players and ejected players
+ * current players and the Game Master may act; waiting players and ejected players
  * are refused.
  * @param app Express app to register the routes on.
  * @param options The current game, the player store and the key check.
  */
 export function registerRoundRoutes(app: Express, options: RoundRouteOptions): void {
-  const { getGame, playerStore, rejectUnlessPlayer, isAdmin } = options;
+  const { getGame, playerStore, rejectUnlessPlayer, isGameMaster } = options;
 
   /**
    * Run the key check, then find the current game and check that the request
-   * comes from one of its current players or the admin.
+   * comes from one of its current players or the Game Master.
    * @param req Express request.
    * @param res Express response.
    * @returns The game, or null when a rejection response was already sent.
@@ -51,7 +51,7 @@ export function registerRoundRoutes(app: Express, options: RoundRouteOptions): v
     }
     const playerId: unknown = req.body?.playerId;
     const isPlayer = typeof playerId === 'string' && playerStore.hasPlayer(playerId);
-    if (!isPlayer && !isAdmin(req)) {
+    if (!isPlayer && !isGameMaster(req)) {
       res.status(403).json({ error: 'not_a_player' });
       return null;
     }

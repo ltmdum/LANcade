@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 /**
- * Whether the admin has ejected this device's player: they were a player or
+ * Whether the Game Master has ejected this device's player: they were a player or
  * waiting player, and the server now knows them as neither. Stays true until
  * they join again.
  * @param playerId The id this device holds, or empty when it holds none.

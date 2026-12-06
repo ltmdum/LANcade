@@ -48,7 +48,7 @@ export function AlphabetRaceGame({
   playerId,
   playerName,
   accessKey,
-  isAdmin,
+  isGameMaster,
   isParticipating,
   setShowConfig,
 }: AlphabetRaceGameProps) {
@@ -62,7 +62,7 @@ export function AlphabetRaceGame({
     setSubmitStatus('');
   }
   const [flash, setFlash] = useState('');
-  const [adminStatus, setAdminStatus] = useState('');
+  const [gameMasterStatus, setGameMasterStatus] = useState('');
   const clockSkewMs = useClockSkew(serverState.serverTime);
 
   const { flashTimerRef } = useTimerRefs();
@@ -144,20 +144,20 @@ export function AlphabetRaceGame({
       players={players}
       playerId={playerId}
       playerName={playerName}
-      isAdmin={isAdmin}
+      isGameMaster={isGameMaster}
       flags={flags}
       flash={flash}
       status={status}
       submitStatus={submitStatus}
       voteStatus={voteStatus}
-      adminStatus={adminStatus}
+      gameMasterStatus={gameMasterStatus}
       clockSkewMs={clockSkewMs}
       wordInput={wordInput}
       onWordInputChange={handleWordInputChange}
       onWordSubmit={buildWordSubmitHandler({ wordInput, playerId, accessKey, setStatus, setWordInput, setSubmitStatus, triggerFlash })}
       onVote={buildVoteHandler({ playerId, accessKey, setVoteStatus, triggerFlash })}
-      onRestart={buildRestartHandler({ match, accessKey, setAdminStatus, setShowConfig })}
-      onSkipLetter={buildSkipHandler({ accessKey, setAdminStatus })}
+      onRestart={buildRestartHandler({ match, accessKey, setGameMasterStatus, setShowConfig })}
+      onSkipLetter={buildSkipHandler({ accessKey, setGameMasterStatus })}
       setShowConfig={setShowConfig}
       isParticipating={isParticipating}
     />
@@ -251,7 +251,7 @@ function buildVoteHandler(config: VoteHandlerConfig) {
 interface RestartHandlerConfig {
   match: AlphabetRaceState['match'];
   accessKey: string;
-  setAdminStatus: (s: string) => void;
+  setGameMasterStatus: (s: string) => void;
   setShowConfig: (show: boolean) => void;
 }
 
@@ -262,9 +262,9 @@ interface RestartHandlerConfig {
  */
 function buildRestartHandler(config: RestartHandlerConfig) {
   return async () => {
-    config.setAdminStatus('');
+    config.setGameMasterStatus('');
     const result = await handlePlayAgain(config.match.voteTimeoutMs, config.accessKey);
-    config.setAdminStatus(result.statusMessage);
+    config.setGameMasterStatus(result.statusMessage);
     if (result.success) {
       config.setShowConfig(false);
     }
@@ -272,20 +272,20 @@ function buildRestartHandler(config: RestartHandlerConfig) {
 }
 
 /**
- * Build the skip letter handler for admin.
+ * Build the skip letter handler for Game Master.
  * @param config Configuration for the handler.
  * @returns Skip handler function.
  */
-function buildSkipHandler(config: { accessKey: string; setAdminStatus: (s: string) => void }) {
+function buildSkipHandler(config: { accessKey: string; setGameMasterStatus: (s: string) => void }) {
   return async () => {
-    config.setAdminStatus('');
+    config.setGameMasterStatus('');
     try {
       const { response, data } = await gameAction('', { type: 'skipLetter' }, config.accessKey);
       if (!response.ok) {
-        config.setAdminStatus(data.error || 'Could not skip letter.');
+        config.setGameMasterStatus(data.error || 'Could not skip letter.');
       }
     } catch {
-      config.setAdminStatus('Could not skip letter.');
+      config.setGameMasterStatus('Could not skip letter.');
     }
   };
 }
@@ -303,14 +303,14 @@ interface AlphabetRaceLayoutProps {
   players: PlayerInfo[];
   playerId: string;
   playerName: string;
-  isAdmin: boolean;
+  isGameMaster: boolean;
   isParticipating: boolean;
   flags: MatchFlags;
   flash: string;
   status: string;
   submitStatus: 'success' | 'error' | '';
   voteStatus: string;
-  adminStatus: string;
+  gameMasterStatus: string;
   clockSkewMs: number;
   wordInput: string;
   onWordInputChange: (value: string) => void;
@@ -327,8 +327,8 @@ interface AlphabetRaceLayoutProps {
  * @returns Layout element.
  */
 function AlphabetRaceLayout(props: AlphabetRaceLayoutProps) {
-  const { match, players, isAdmin, isParticipating, flags } = props;
-  if (!flags.isParticipant && !isAdmin) {
+  const { match, players, isGameMaster, isParticipating, flags } = props;
+  if (!flags.isParticipant && !isGameMaster) {
     return (
       <Panel title="Game in Progress">
         <p>Waiting for next game...</p>
@@ -341,7 +341,7 @@ function AlphabetRaceLayout(props: AlphabetRaceLayoutProps) {
   return (
     <div className={props.flash ? `flash-${props.flash}` : ''}>
       <div className="alphabet-race-container">
-        <PhasePanel match={match} flags={flags} isAdmin={isAdmin} isParticipating={isParticipating} props={props} />
+        <PhasePanel match={match} flags={flags} isGameMaster={isGameMaster} isParticipating={isParticipating} props={props} />
 
         {isFinished && (
           <div className="game-result-winner">
@@ -365,11 +365,11 @@ function AlphabetRaceLayout(props: AlphabetRaceLayoutProps) {
           winnerIds={isFinished ? match.winnerIds : undefined}
         />
 
-        {isAdmin && isFinished && (
+        {isGameMaster && isFinished && (
           <PlayAgainPanel
             onPlayAgain={props.onRestart}
             onBackToConfig={() => props.setShowConfig(true)}
-            status={props.adminStatus}
+            status={props.gameMasterStatus}
             title="Next Steps"
           />
         )}
@@ -381,7 +381,7 @@ function AlphabetRaceLayout(props: AlphabetRaceLayoutProps) {
 interface PhasePanelProps {
   match: AlphabetRaceMatchState;
   flags: MatchFlags;
-  isAdmin: boolean;
+  isGameMaster: boolean;
   isParticipating: boolean;
   props: AlphabetRaceLayoutProps;
 }
@@ -391,7 +391,7 @@ interface PhasePanelProps {
  * @param params Phase panel params.
  * @returns Phase-specific panel element or null.
  */
-function PhasePanel({ match, flags, isAdmin, isParticipating, props }: PhasePanelProps) {
+function PhasePanel({ match, flags, isGameMaster, isParticipating, props }: PhasePanelProps) {
   if (match.state === 'racing') {
     return (
       <RacingPanel
@@ -399,7 +399,7 @@ function PhasePanel({ match, flags, isAdmin, isParticipating, props }: PhasePane
         category={match.category}
         isEligible={!flags.isIneligible}
         isParticipating={isParticipating}
-        isAdmin={isAdmin}
+        isGameMaster={isGameMaster}
         wordInput={props.wordInput}
         statusMessage={props.status}
         submitStatus={props.submitStatus}

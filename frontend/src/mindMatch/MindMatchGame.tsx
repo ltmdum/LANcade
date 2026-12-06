@@ -29,11 +29,11 @@ export function MindMatchGame({
   playerId,
   playerName,
   accessKey,
-  isAdmin,
+  isGameMaster,
   isParticipating,
   setShowConfig,
 }: MindMatchGameProps) {
-  const [adminStatus, setAdminStatus] = useState('');
+  const [gameMasterStatus, setGameMasterStatus] = useState('');
 
   const round = serverState.round;
   const scores = serverState.scores || {};
@@ -72,23 +72,23 @@ export function MindMatchGame({
     prevWinnerIdsRef.current = serverState.winnerIds;
   }, [serverState.winnerIds, playerId]);
 
-  // Reset admin status when round changes
+  // Reset Game Master status when round changes
   useEffect(() => {
-    setAdminStatus('');
+    setGameMasterStatus('');
   }, [round.id, round.state]);
 
   async function onRestart() {
-    setAdminStatus('');
+    setGameMasterStatus('');
     const durationMs = round.durationMs ?? 60000;
     const result = await handlePlayAgain(durationMs, accessKey);
-    setAdminStatus(result.statusMessage);
+    setGameMasterStatus(result.statusMessage);
     if (result.success) {
       setShowConfig(false);
     }
   }
 
   const onShowResults = useCallback(async () => {
-    setAdminStatus('');
+    setGameMasterStatus('');
     try {
       const res = await fetch('/api/round/finish', {
         method: 'POST',
@@ -97,10 +97,10 @@ export function MindMatchGame({
       });
       const data = await res.json();
       if (!res.ok) {
-        setAdminStatus(data.reason || 'Could not advance.');
+        setGameMasterStatus(data.reason || 'Could not advance.');
       }
     } catch {
-      setAdminStatus('Could not advance.');
+      setGameMasterStatus('Could not advance.');
     }
   }, [playerId, round.id, accessKey]);
 
@@ -161,8 +161,8 @@ export function MindMatchGame({
           claims={round.claims || []}
           playerLookup={playerLookup}
           onShowResults={onShowResults}
-          isAdmin={isAdmin}
-          adminStatus={adminStatus}
+          isGameMaster={isGameMaster}
+          gameMasterStatus={gameMasterStatus}
         />
       )}
 
@@ -179,20 +179,20 @@ export function MindMatchGame({
         roundPoints={round.result?.scoreChanges}
       />
 
-      {isAdmin && round.state === 'results' && serverState.winnerIds.length === 0 && (
+      {isGameMaster && round.state === 'results' && serverState.winnerIds.length === 0 && (
         <div className="play-again-actions" style={{ justifyContent: 'center', marginTop: '1rem' }}>
           <button type="button" className="btn btn-primary" onClick={onRestart}>
             Next Round
           </button>
-          {adminStatus && <p className="play-again-status">{adminStatus}</p>}
+          {gameMasterStatus && <p className="play-again-status">{gameMasterStatus}</p>}
         </div>
       )}
 
-      {isAdmin && serverState.winnerIds.length > 0 && (
+      {isGameMaster && serverState.winnerIds.length > 0 && (
         <PlayAgainPanel
           onPlayAgain={onRestart}
           onBackToConfig={() => setShowConfig(true)}
-          status={adminStatus}
+          status={gameMasterStatus}
           title="Game Over"
         />
       )}

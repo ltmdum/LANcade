@@ -1,4 +1,4 @@
-export type AccessMode = 'admin' | 'player' | 'none';
+export type AccessMode = 'gameMaster' | 'player' | 'none';
 
 export interface AccessInfo {
   mode: AccessMode;
@@ -7,15 +7,15 @@ export interface AccessInfo {
 
 /**
  * Parse the current URL pathname into an access mode and key.
- * Recognises `/admin/<key>` (admin) and `/p/<key>` (player). Anything else
+ * Recognises `/gm/<key>` (Game Master) and `/p/<key>` (player). Anything else
  * is treated as `none`, meaning the user needs an invite link.
  * @param pathname Window location pathname.
  * @returns Parsed access info.
  */
 export function parseAccess(pathname: string): AccessInfo {
-  const adminMatch = pathname.match(/^\/admin\/([^/?#]+)\/?$/);
-  if (adminMatch) {
-    return { mode: 'admin', key: adminMatch[1] };
+  const gameMasterMatch = pathname.match(/^\/gm\/([^/?#]+)\/?$/);
+  if (gameMasterMatch) {
+    return { mode: 'gameMaster', key: gameMasterMatch[1] };
   }
   const playerMatch = pathname.match(/^\/p\/([^/?#]+)\/?$/);
   if (playerMatch) {

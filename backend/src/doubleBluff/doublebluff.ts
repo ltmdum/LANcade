@@ -792,7 +792,7 @@ export function createGame(options: DoubleBluffGameOptions = {}) {
   }
 
   /**
-   * Update admin-configurable settings (only when idle).
+   * Update the settings the Game Master can change (only when idle).
    * @param settings Settings object with winningScore.
    * @returns Result indicating success or failure.
    */

@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { renderHook } from '@testing-library/react';
-import { useHandoverNotice, markBecameAdmin } from '../../hooks/useHandoverNotice';
+import { useHandoverNotice, markBecameGameMaster } from '../../hooks/useHandoverNotice';
 
 /**
  * Point the window at a location for the test.
@@ -24,23 +24,23 @@ describe('useHandoverNotice', () => {
     vi.restoreAllMocks();
   });
 
-  it('tells a player who has just taken over that they are now the admin, once', () => {
-    markBecameAdmin();
-    setLocation('/admin/NEW');
+  it('tells a player who has just taken over that they are now the Game Master, once', () => {
+    markBecameGameMaster();
+    setLocation('/gm/NEW');
 
     const { result } = renderHook(() => useHandoverNotice(true));
-    expect(result.current).toBe("You're now the admin.");
+    expect(result.current).toBe("You're now the Game Master.");
 
     const again = renderHook(() => useHandoverNotice(true));
     expect(again.result.current).toBeNull();
   });
 
-  it('tells the old admin who the admin is now, and tidies the link', () => {
-    setLocation('/p/PK', '?newAdmin=Alice');
+  it('tells the old Game Master who the Game Master is now, and tidies the link', () => {
+    setLocation('/p/PK', '?newGameMaster=Alice');
 
     const { result } = renderHook(() => useHandoverNotice(false));
 
-    expect(result.current).toBe('Alice is now the admin.');
+    expect(result.current).toBe('Alice is now the Game Master.');
     expect(window.history.replaceState).toHaveBeenCalledWith(null, '', '/p/PK');
   });
 

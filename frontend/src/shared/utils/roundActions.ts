@@ -13,7 +13,7 @@ export interface PlayAgainResult {
 /**
  * Handle starting a new round with the same duration.
  * @param durationMs Round duration in milliseconds.
- * @param accessKey Admin access key for authentication.
+ * @param accessKey Game Master access key for authentication.
  * @returns Result with success status and message.
  */
 export async function handlePlayAgain(

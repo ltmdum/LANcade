@@ -74,7 +74,7 @@ function createDefaultProps(serverState: LastWordStandingState) {
     playerId: 'player-1',
     playerName: 'Alice',
     accessKey: 'KEY123',
-    isAdmin: false,
+    isGameMaster: false,
     isParticipating: true,
     setShowConfig: vi.fn(),
   };
@@ -284,7 +284,7 @@ describe('LastWordStandingGame', () => {
       expect(screen.getAllByText(/Charlie/).length).toBeGreaterThanOrEqual(1);
     });
 
-    it('does not render admin controls during active state', () => {
+    it('does not render Game Master controls during active state', () => {
       const state = createBaseState();
       state.match.state = 'active';
       state.match.currentLetter = 'E';
@@ -292,8 +292,8 @@ describe('LastWordStandingGame', () => {
       state.match.turnEndsAt = Date.now() + 10000;
 
       const props = createDefaultProps(state);
-      props.isAdmin = true;
-      props.accessKey = 'admin-123';
+      props.isGameMaster = true;
+      props.accessKey = 'game-master-123';
 
       render(<LastWordStandingGame {...props} />);
 
@@ -473,7 +473,7 @@ describe('LastWordStandingGame', () => {
       expect(screen.getByRole('button', { name: /reject/i })).toBeInTheDocument();
     });
 
-    it('does not render admin controls during voting state', () => {
+    it('does not render Game Master controls during voting state', () => {
       const state = createBaseState();
       state.match.state = 'voting';
       state.match.currentLetter = 'A';
@@ -488,8 +488,8 @@ describe('LastWordStandingGame', () => {
       };
 
       const props = createDefaultProps(state);
-      props.isAdmin = true;
-      props.accessKey = 'admin-123';
+      props.isGameMaster = true;
+      props.accessKey = 'game-master-123';
 
       render(<LastWordStandingGame {...props} />);
 
@@ -566,15 +566,15 @@ describe('LastWordStandingGame', () => {
       expect(playWinSound).not.toHaveBeenCalled();
     });
 
-    it('renders admin controls in finished state for admin', () => {
+    it('renders Game Master controls in finished state for Game Master', () => {
       const state = createBaseState();
       state.match.state = 'finished';
       state.match.winnerId = 'player-1';
       state.match.timeLimitMs = 10000;
 
       const props = createDefaultProps(state);
-      props.isAdmin = true;
-      props.accessKey = 'admin-123';
+      props.isGameMaster = true;
+      props.accessKey = 'game-master-123';
 
       render(<LastWordStandingGame {...props} />);
 
@@ -582,7 +582,7 @@ describe('LastWordStandingGame', () => {
       expect(screen.getByRole('button', { name: /back to menu/i })).toBeInTheDocument();
     });
 
-    it('does not render admin controls for non-admin in finished state', () => {
+    it('does not render Game Master controls for other players in finished state', () => {
       const state = createBaseState();
       state.match.state = 'finished';
       state.match.winnerId = 'player-1';
@@ -675,7 +675,7 @@ describe('LastWordStandingGame', () => {
       expect(screen.getAllByText(/Charlie/).length).toBeGreaterThanOrEqual(1);
     });
 
-    it('admin sees finished state even when not in match order', () => {
+    it('Game Master sees finished state even when not in match order', () => {
       const state = createBaseState();
       state.match.state = 'finished';
       state.match.winnerId = 'player-2';
@@ -686,16 +686,16 @@ describe('LastWordStandingGame', () => {
       const props = createDefaultProps(state);
       props.playerId = '';
       props.playerName = '';
-      props.isAdmin = true;
+      props.isGameMaster = true;
       props.isParticipating = false;
-      props.accessKey = 'admin-123';
+      props.accessKey = 'game-master-123';
 
       render(<LastWordStandingGame {...props} />);
 
       expect(screen.getByRole('button', { name: /play again/i })).toBeInTheDocument();
     });
 
-    it('non-participating admin sees active panel but no submit form', () => {
+    it('non-participating Game Master sees active panel but no submit form', () => {
       const state = createBaseState();
       state.match.state = 'active';
       state.match.currentLetter = 'A';
@@ -707,19 +707,19 @@ describe('LastWordStandingGame', () => {
       const props = createDefaultProps(state);
       props.playerId = '';
       props.playerName = '';
-      props.isAdmin = true;
+      props.isGameMaster = true;
       props.isParticipating = false;
-      props.accessKey = 'admin-123';
+      props.accessKey = 'game-master-123';
 
       render(<LastWordStandingGame {...props} />);
 
-      // Non-participating admin sees the letter but no submit form, no "waiting" message
+      // Non-participating Game Master sees the letter but no submit form, no "waiting" message
       expect(screen.getByText('A')).toBeInTheDocument();
       expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
       expect(screen.queryByText(/waiting for next game/i)).not.toBeInTheDocument();
     });
 
-    it('admin with stale playerId sees active panel but no submit form', () => {
+    it('Game Master with stale playerId sees active panel but no submit form', () => {
       const state = createBaseState();
       state.match.state = 'active';
       state.match.currentLetter = 'A';
@@ -731,9 +731,9 @@ describe('LastWordStandingGame', () => {
       const props = createDefaultProps(state);
       props.playerId = 'stale-id';
       props.playerName = 'Stale';
-      props.isAdmin = true;
+      props.isGameMaster = true;
       props.isParticipating = false;
-      props.accessKey = 'admin-123';
+      props.accessKey = 'game-master-123';
 
       render(<LastWordStandingGame {...props} />);
 
@@ -741,7 +741,7 @@ describe('LastWordStandingGame', () => {
       expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
     });
 
-    it('admin with stale playerId sees PlayAgainPanel in finished state', () => {
+    it('Game Master with stale playerId sees PlayAgainPanel in finished state', () => {
       const state = createBaseState();
       state.match.state = 'finished';
       state.match.winnerId = 'player-2';
@@ -752,9 +752,9 @@ describe('LastWordStandingGame', () => {
       const props = createDefaultProps(state);
       props.playerId = 'stale-id';
       props.playerName = 'Stale';
-      props.isAdmin = true;
+      props.isGameMaster = true;
       props.isParticipating = false;
-      props.accessKey = 'admin-123';
+      props.accessKey = 'game-master-123';
 
       render(<LastWordStandingGame {...props} />);
 

@@ -22,10 +22,10 @@ describe('TakeoverRequestDialog', () => {
     render(<TakeoverRequestDialog request={{ playerId: 'alice', name: 'Alice', endsAt: 115_000 }} clockSkew={0} accessKey="AK" />);
   }
 
-  it('asks the admin, counting down to the handover', () => {
+  it('asks the Game Master, counting down to the handover', () => {
     renderDialog();
 
-    expect(screen.getByRole('heading', { name: 'Alice wants to take over as admin.' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Alice wants to take over as Game Master.' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Decline (15)' })).toBeInTheDocument();
 
     act(() => {

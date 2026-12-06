@@ -40,7 +40,7 @@ export function MulticatGame({
   playerId,
   playerName,
   accessKey,
-  isAdmin,
+  isGameMaster,
   isParticipating,
   setShowConfig,
 }: MulticatGameProps) {
@@ -287,7 +287,7 @@ export function MulticatGame({
           countdown={countdown}
           statusMessage={statusMessage}
           myScore={myScore}
-          isAdmin={isAdmin}
+          isGameMaster={isGameMaster}
           isParticipating={isParticipating}
           categories={round.categories || []}
           timeUp={timeUp}
@@ -336,7 +336,7 @@ export function MulticatGame({
               {results && <PlayerResults words={results.words} showCategory />}
             </>
           )}
-          {isAdmin && (
+          {isGameMaster && (
             <PlayAgainPanel
               onPlayAgain={onPlayAgain}
               onBackToConfig={() => setShowConfig(true)}

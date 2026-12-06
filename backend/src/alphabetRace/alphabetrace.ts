@@ -502,7 +502,7 @@ export function createGame(options: AlphabetRaceGameOptions = {}): AlphabetRaceG
   }
 
   /**
-   * Alphabet Race never waits on anyone: votes time out and the admin can
+   * Alphabet Race never waits on anyone: votes time out and the Game Master can
    * skip a letter.
    * @returns No players.
    */
@@ -603,7 +603,7 @@ export function createGame(options: AlphabetRaceGameOptions = {}): AlphabetRaceG
 
   /**
    * Handle a game-specific action.
-   * Supports 'skipLetter' to advance to the next letter without scoring (admin-only in UI).
+   * Supports 'skipLetter' to advance to the next letter without scoring (only the Game Master can in the UI).
    * @param _playerId Player identifier (unused for skip).
    * @param action Action payload.
    * @returns Result payload.

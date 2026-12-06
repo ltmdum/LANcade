@@ -1,26 +1,26 @@
 import { Panel } from './Panel';
 import { ejectPlayer } from '../utils/api';
-import './AdminPanel.css';
+import './GameMasterPanel.css';
 
-interface AdminPanelProps {
-  /** Admin access key from the URL. */
+interface GameMasterPanelProps {
+  /** Game Master access key from the URL. */
   accessKey: string;
-  /** Whether the admin has opted to play this game. */
+  /** Whether the Game Master has opted to play this game. */
   isPlaying: boolean;
-  /** Toggle the admin participation flag. */
+  /** Toggle the Game Master participation flag. */
   setIsPlaying: (next: boolean) => void;
-  /** Current player ID, if the admin has joined. */
+  /** Current player ID, if the Game Master has joined. */
   playerId: string;
-  /** The name the admin is playing as, once they have joined. */
+  /** The name the Game Master is playing as, once they have joined. */
   playingAs?: string;
   /** Clear the local player identity (e.g. after self-eject). */
   clearPlayerIdentity: () => void;
 }
 
 /**
- * What the Play toggle currently means for the admin.
+ * What the Play toggle currently means for the Game Master.
  * @param isPlaying Whether Play is on.
- * @param playingAs The name the admin is playing as, once they have joined.
+ * @param playingAs The name the Game Master is playing as, once they have joined.
  * @returns Status line under the toggle.
  */
 function playStatus(isPlaying: boolean, playingAs: string | undefined): string {
@@ -30,23 +30,23 @@ function playStatus(isPlaying: boolean, playingAs: string | undefined): string {
 }
 
 /**
- * Admin participation toggle. The admin is authenticated via the access key
- * in the URL, so this panel only chooses whether the admin participates as
+ * Game Master participation toggle. The Game Master is authenticated via the access key
+ * in the URL, so this panel only chooses whether the Game Master participates as
  * a player or spectates.
- * @param props Admin panel props.
- * @returns Admin panel element.
+ * @param props Game Master panel props.
+ * @returns Game Master panel element.
  */
-export function AdminPanel({
+export function GameMasterPanel({
   accessKey,
   isPlaying,
   setIsPlaying,
   playerId,
   playingAs,
   clearPlayerIdentity,
-}: AdminPanelProps) {
+}: GameMasterPanelProps) {
   /**
    * Toggle handler. When switching off and a player record exists, eject the
-   * admin from the player list so they no longer appear as a participant.
+   * Game Master from the player list so they no longer appear as a participant.
    */
   async function handleToggle(next: boolean) {
     if (!next && playerId && accessKey) {
@@ -61,23 +61,23 @@ export function AdminPanel({
   }
 
   return (
-    <Panel title="Admin-only/Player">
-      <label className="admin-panel-toggle-row">
-        <span className="admin-panel-toggle-label">
+    <Panel title="Play or Watch">
+      <label className="game-master-panel-toggle-row">
+        <span className="game-master-panel-toggle-label">
           Play
         </span>
-        <span className="admin-panel-toggle">
+        <span className="game-master-panel-toggle">
           <input
             type="checkbox"
             checked={isPlaying}
             onChange={(e) => handleToggle(e.target.checked)}
           />
-          <span className="admin-panel-toggle-track">
-            <span className="admin-panel-toggle-thumb" />
+          <span className="game-master-panel-toggle-track">
+            <span className="game-master-panel-toggle-thumb" />
           </span>
         </span>
       </label>
-      <p className="admin-panel-status">
+      <p className="game-master-panel-status">
         {playStatus(isPlaying, playingAs)}
       </p>
     </Panel>

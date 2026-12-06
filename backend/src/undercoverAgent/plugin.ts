@@ -39,6 +39,7 @@ export const plugin: GamePlugin = {
   definition: {
     id: 'undercoveragent',
     name: 'Undercover Agent',
+    minPlayers: 3,
     factory,
   },
 };

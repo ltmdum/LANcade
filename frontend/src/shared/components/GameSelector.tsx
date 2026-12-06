@@ -21,7 +21,7 @@ interface GameSelectorProps {
 }
 
 /**
- * Admin game selector panel.
+ * Game Master game selector panel.
  * @param props Game selector props.
  * @returns Game selector element.
  */
@@ -38,12 +38,12 @@ export function GameSelector({
   const [infoGameId, setInfoGameId] = useState<string | null>(null);
 
   /**
-   * Select a game via the admin API.
+   * Select a game via the Game Master API.
    * @param gameId Game identifier.
    */
   async function handleSelectGame(gameId: string) {
     if (!accessKey) {
-      setStatus('Admin access required.');
+      setStatus('Game Master access required.');
       return;
     }
     setStatus('');

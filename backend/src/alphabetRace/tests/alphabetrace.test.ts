@@ -884,7 +884,7 @@ describe('alphabetrace', () => {
   });
 
   describe('end game', () => {
-    it('admin can end active game early', async () => {
+    it('Game Master can end active game early', async () => {
       await withFakeTimers(() =>
         withStubbedRandom(0, () => {
           const store = createPlayerStore();

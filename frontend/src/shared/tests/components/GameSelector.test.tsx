@@ -14,7 +14,7 @@ describe('GameSelector component', () => {
       { id: 'lastwordstanding', name: 'Last Word Standing' },
     ],
     selectedGameId: 'quickfire',
-    accessKey: 'admin-123',
+    accessKey: 'game-master-123',
     onUnauthorized: vi.fn(),
   };
 
@@ -73,9 +73,9 @@ describe('GameSelector component', () => {
     fireEvent.click(wordrushRadio);
 
     await waitFor(() => {
-      expect(mockFetch).toHaveBeenCalledWith('/api/admin/game', expect.objectContaining({
+      expect(mockFetch).toHaveBeenCalledWith('/api/game-master/game', expect.objectContaining({
         method: 'POST',
-        body: JSON.stringify({ gameId: 'lastwordstanding', key: 'admin-123' }),
+        body: JSON.stringify({ gameId: 'lastwordstanding', key: 'game-master-123' }),
       }));
     });
   });

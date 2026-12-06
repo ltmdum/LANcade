@@ -2,21 +2,21 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import express, { Request, Response } from 'express';
 import request from 'supertest';
 import { registerTakeoverRoutes } from '../takeover-routes.js';
-import { createAdminRole, TAKEOVER_AFTER_MS, type AdminRole } from '../admin-role.js';
+import { createGameMasterRole, TAKEOVER_AFTER_MS, type GameMasterRole } from '../game-master-role.js';
 import { createPlayerStore, type PlayerStore } from '../../shared/stores/player-store.js';
 
 const PLAYER = 'PLAYERKEY';
-const ADMIN = 'ADMINKEY';
+const GAME_MASTER = 'GAMEMSTR';
 
 /**
  * Key check used in place of the server's.
  * @param level The access level the route needs.
- * @returns A check that passes the admin key, and the player key for player routes.
+ * @returns A check that passes the Game Master key, and the player key for player routes.
  */
-function rejectUnless(level: 'player' | 'admin') {
+function rejectUnless(level: 'player' | 'gameMaster') {
   return (req: Request, res: Response): boolean => {
     const key = req.query.key;
-    if (key === ADMIN || (level === 'player' && key === PLAYER)) return false;
+    if (key === GAME_MASTER || (level === 'player' && key === PLAYER)) return false;
     res.status(401).json({ error: 'unauthorized' });
     return true;
   };
@@ -24,7 +24,7 @@ function rejectUnless(level: 'player' | 'admin') {
 
 describe('take-over routes', () => {
   let clock: { now: number };
-  let adminRole: AdminRole;
+  let gameMasterRole: GameMasterRole;
   let playerStore: PlayerStore;
   let onChange: ReturnType<typeof vi.fn>;
   let app: express.Express;
@@ -32,20 +32,20 @@ describe('take-over routes', () => {
 
   beforeEach(() => {
     clock = { now: 0 };
-    adminRole = createAdminRole({ now: () => clock.now, newKey: () => `KEY${clock.now}` });
-    adminRole.connect('admin-page');
-    adminRole.disconnect('admin-page');
+    gameMasterRole = createGameMasterRole({ now: () => clock.now, newKey: () => `KEY${clock.now}` });
+    gameMasterRole.connect('game-master-page');
+    gameMasterRole.disconnect('game-master-page');
     playerStore = createPlayerStore();
     alice = playerStore.joinPlayer({ name: 'Alice' }).playerId!;
     onChange = vi.fn();
     app = express();
     app.use(express.json());
     registerTakeoverRoutes(app, {
-      adminRole,
+      gameMasterRole,
       playerStore,
       onChange,
       rejectUnlessPlayer: rejectUnless('player'),
-      rejectUnlessAdmin: rejectUnless('admin'),
+      rejectUnlessGameMaster: rejectUnless('gameMaster'),
     });
   });
 
@@ -58,19 +58,19 @@ describe('take-over routes', () => {
     return request(app).post(`/api/takeover/request?key=${PLAYER}`).send({ playerId });
   }
 
-  it('refuses while the admin is around', async () => {
+  it('refuses while the Game Master is around', async () => {
     const res = await ask(alice);
     expect(res.status).toBe(409);
-    expect(res.body).toEqual({ error: 'admin_online' });
+    expect(res.body).toEqual({ error: 'game_master_online' });
   });
 
-  it('lets a current player ask once the admin has been away, and tells everyone', async () => {
+  it('lets a current player ask once the Game Master has been away, and tells everyone', async () => {
     clock.now = TAKEOVER_AFTER_MS;
     const res = await ask(alice);
 
     expect(res.status).toBe(200);
     expect(res.body.token).toEqual(expect.any(String));
-    expect(adminRole.state(true).request?.name).toBe('Alice');
+    expect(gameMasterRole.state(true).request?.name).toBe('Alice');
     expect(onChange).toHaveBeenCalled();
   });
 
@@ -81,21 +81,21 @@ describe('take-over routes', () => {
     expect(res.body).toEqual({ error: 'not_a_player' });
   });
 
-  it('lets the admin answer, and only the admin', async () => {
+  it('lets the Game Master answer, and only the Game Master', async () => {
     clock.now = TAKEOVER_AFTER_MS;
     const { body } = await ask(alice);
 
     expect((await request(app).post(`/api/takeover/answer?key=${PLAYER}`).send({ accept: true })).status).toBe(401);
-    const answer = await request(app).post(`/api/takeover/answer?key=${ADMIN}`).send({ accept: true });
+    const answer = await request(app).post(`/api/takeover/answer?key=${GAME_MASTER}`).send({ accept: true });
     expect(answer.status).toBe(200);
 
     const claim = await request(app).post(`/api/takeover/claim?key=${PLAYER}`).send({ token: body.token });
     expect(claim.status).toBe(200);
-    expect(claim.body).toEqual({ key: adminRole.key() });
+    expect(claim.body).toEqual({ key: gameMasterRole.key() });
   });
 
   it('reports an answer when nobody has asked', async () => {
-    const res = await request(app).post(`/api/takeover/answer?key=${ADMIN}`).send({ accept: false });
+    const res = await request(app).post(`/api/takeover/answer?key=${GAME_MASTER}`).send({ accept: false });
     expect(res.status).toBe(409);
   });
 

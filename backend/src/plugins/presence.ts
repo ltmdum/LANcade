@@ -10,7 +10,7 @@ export const OFFLINE_AFTER_MS = 15_000;
  * Who is holding the game up and whose device has gone quiet. A player is
  * inactive once the game has waited on them for INACTIVE_AFTER_MS, and
  * offline once their device has sent no heartbeat for OFFLINE_AFTER_MS.
- * Neither ever removes anyone; they tell the admin who they may eject.
+ * Neither ever removes anyone; they tell the Game Master who they may eject.
  */
 export interface Presence {
   /**

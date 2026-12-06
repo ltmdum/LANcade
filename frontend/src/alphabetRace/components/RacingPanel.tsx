@@ -9,7 +9,7 @@ interface RacingPanelProps {
   category: string | null;
   isEligible: boolean;
   isParticipating?: boolean;
-  isAdmin?: boolean;
+  isGameMaster?: boolean;
   wordInput: string;
   statusMessage: string;
   submitStatus?: 'success' | 'error' | '';
@@ -21,7 +21,7 @@ interface RacingPanelProps {
 /**
  * Racing phase panel for Alphabet Race.
  * Shows the current letter and word input for eligible players.
- * Admin sees a "Skip Letter" button with confirmation.
+ * Game Master sees a "Skip Letter" button with confirmation.
  * @param props Racing panel props.
  * @returns Racing panel element.
  */
@@ -30,7 +30,7 @@ export function RacingPanel({
   category,
   isEligible,
   isParticipating = true,
-  isAdmin = false,
+  isGameMaster = false,
   wordInput,
   statusMessage,
   submitStatus = '',
@@ -61,7 +61,7 @@ export function RacingPanel({
           </p>
         )
       )}
-      {isAdmin && onSkipLetter && (
+      {isGameMaster && onSkipLetter && (
         <>
           <div className="alphabet-race-skip-row">
             <button

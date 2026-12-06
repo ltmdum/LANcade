@@ -59,7 +59,7 @@ describe('useServerState', () => {
     vi.unstubAllGlobals();
   });
 
-  it('names the page when it connects, so the admin page can always reconnect', async () => {
+  it('names the page when it connects, so the Game Master page can always reconnect', async () => {
     renderHook(() => useServerState({ accessKey: 'KEY' }));
 
     await waitFor(() => expect(FakeEventSource.instances).toHaveLength(1));
@@ -67,14 +67,14 @@ describe('useServerState', () => {
     expect(FakeEventSource.instances[0].url).toBe(`/api/events?key=KEY&page=${PAGE_ID}`);
   });
 
-  it('goes to the player link when the admin role has been handed over', async () => {
-    fetchMock.mockResolvedValue(response(410, { error: 'admin_handed_over', playerUrl: '/p/PK?newAdmin=Alice' }));
+  it('goes to the player link when the Game Master role has been handed over', async () => {
+    fetchMock.mockResolvedValue(response(410, { error: 'game_master_handed_over', playerUrl: '/p/PK?newGameMaster=Alice' }));
     const onHandedOver = vi.fn();
     const onUnauthorized = vi.fn();
 
     renderHook(() => useServerState({ accessKey: 'OLD', onHandedOver, onUnauthorized }));
 
-    await waitFor(() => expect(onHandedOver).toHaveBeenCalledWith('/p/PK?newAdmin=Alice'));
+    await waitFor(() => expect(onHandedOver).toHaveBeenCalledWith('/p/PK?newGameMaster=Alice'));
     expect(onUnauthorized).not.toHaveBeenCalled();
   });
 
@@ -83,9 +83,9 @@ describe('useServerState', () => {
     renderHook(() => useServerState({ accessKey: 'KEY', onHandedOver }));
     await waitFor(() => expect(FakeEventSource.instances).toHaveLength(1));
 
-    act(() => FakeEventSource.instances[0].emit('handover', { playerUrl: '/p/PK?newAdmin=Alice' }));
+    act(() => FakeEventSource.instances[0].emit('handover', { playerUrl: '/p/PK?newGameMaster=Alice' }));
 
-    expect(onHandedOver).toHaveBeenCalledWith('/p/PK?newAdmin=Alice');
+    expect(onHandedOver).toHaveBeenCalledWith('/p/PK?newGameMaster=Alice');
   });
 
   it('starts again from scratch when the live connection closes for good', async () => {

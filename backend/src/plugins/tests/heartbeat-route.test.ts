@@ -4,7 +4,7 @@ import request from 'supertest';
 import { registerHeartbeatRoute } from '../heartbeat-route.js';
 
 const KEY = 'PLAYERKEY';
-const ADMIN = 'ADMINKEY';
+const GAME_MASTER = 'GAMEMSTR';
 
 /**
  * Key check used in place of the server's: only `KEY` passes.
@@ -13,26 +13,26 @@ const ADMIN = 'ADMINKEY';
  * @returns True when the request was rejected.
  */
 function rejectUnlessPlayer(req: Request, res: Response): boolean {
-  if (req.query.key === KEY || req.query.key === ADMIN) return false;
+  if (req.query.key === KEY || req.query.key === GAME_MASTER) return false;
   res.status(401).json({ error: 'unauthorized' });
   return true;
 }
 
 describe('heartbeat route', () => {
   let heartbeats: string[];
-  let adminPages: string[];
+  let gameMasterPages: string[];
   let app: express.Express;
 
   beforeEach(() => {
     heartbeats = [];
-    adminPages = [];
+    gameMasterPages = [];
     app = express();
     app.use(express.json());
     registerHeartbeatRoute(app, {
       presence: { heartbeat: (id) => heartbeats.push(id) },
-      adminRole: { heartbeat: (page) => adminPages.push(page) },
+      gameMasterRole: { heartbeat: (page) => gameMasterPages.push(page) },
       rejectUnlessPlayer,
-      isAdmin: (req) => req.query.key === ADMIN,
+      isGameMaster: (req) => req.query.key === GAME_MASTER,
     });
   });
 
@@ -58,17 +58,17 @@ describe('heartbeat route', () => {
     expect(heartbeats).toEqual([]);
   });
 
-  it('records a heartbeat from an admin page, and from the admin as a player', async () => {
-    const res = await request(app).post(`/api/heartbeat?key=${ADMIN}&playerId=p1&page=page-1`);
+  it('records a heartbeat from a Game Master page, and from the Game Master as a player', async () => {
+    const res = await request(app).post(`/api/heartbeat?key=${GAME_MASTER}&playerId=p1&page=page-1`);
 
     expect(res.status).toBe(204);
-    expect(adminPages).toEqual(['page-1']);
+    expect(gameMasterPages).toEqual(['page-1']);
     expect(heartbeats).toEqual(['p1']);
   });
 
-  it('records no admin heartbeat from a player page', async () => {
+  it('records no Game Master heartbeat from a player page', async () => {
     await request(app).post(`/api/heartbeat?key=${KEY}&playerId=p1&page=page-1`);
 
-    expect(adminPages).toEqual([]);
+    expect(gameMasterPages).toEqual([]);
   });
 });

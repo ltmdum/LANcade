@@ -1257,7 +1257,7 @@ describe('mindmatch', () => {
         expect(state.scores[bob]).toBe(0);
         expect(state.scores[charlie]).toBe(0);
 
-        // Admin advances to results
+        // Game Master advances to results
         game.finishRound(charlie, state.round.id);
 
         state = game.getState();

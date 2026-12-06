@@ -25,7 +25,7 @@ export function createEndGameState(): EndGameState {
  * Options for the handleEndGame function.
  */
 export interface HandleEndGameOptions {
-  /** Admin access key. */
+  /** Game Master access key. */
   accessKey: string;
   setShowConfirmation: (show: boolean) => void;
   setStatus: (status: string) => void;
@@ -58,7 +58,7 @@ export async function handleEndGame(options: HandleEndGameOptions): Promise<Hand
   } = options;
 
   if (!accessKey) {
-    return { success: false, statusMessage: 'Admin access required.' };
+    return { success: false, statusMessage: 'Game Master access required.' };
   }
 
   setIsEnding(true);

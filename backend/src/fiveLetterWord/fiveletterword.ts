@@ -484,7 +484,7 @@ export function createGame(options: FiveLetterWordGameOptions = {}) {
   }
 
   /**
-   * Update game settings from admin.
+   * Update game settings from Game Master.
    * @param settings Settings object.
    * @returns Result payload.
    */

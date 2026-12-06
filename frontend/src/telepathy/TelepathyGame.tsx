@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { TelepathyState } from '@lancade/shared';
 import type { GameProps } from '../shared/types/GameProps';
 import { gameAction } from '../shared/utils/api';
@@ -16,6 +16,29 @@ interface TelepathyGameProps extends GameProps {
   serverState: TelepathyState;
 }
 
+interface Pile {
+  top: number | null;
+  under: number | null;
+  /** Whether the top card was placed while this page was open. */
+  isNew: boolean;
+}
+
+/**
+ * Follow the shared pile as cards are placed on it.
+ * @param lastPlaced The card most recently placed, or null when the pile is empty.
+ * @returns The top card, the card it covered, and whether the top card is new.
+ */
+function usePile(lastPlaced: number | null): Pile {
+  const [pile, setPile] = useState<Pile>({ top: lastPlaced, under: null, isNew: false });
+  if (pile.top === lastPlaced) return pile;
+
+  const next = lastPlaced === null
+    ? { top: null, under: null, isNew: false }
+    : { top: lastPlaced, under: pile.top, isNew: true };
+  setPile(next);
+  return next;
+}
+
 /** Idle phase — waiting for game to start. */
 function IdlePhase() {
   return (
@@ -25,10 +48,10 @@ function IdlePhase() {
   );
 }
 
-/** Won phase — congratulations with back-to-config button for admin. */
-function WonPhase({ targetRound, isAdmin, onBack }: {
+/** Won phase — congratulations with back-to-config button for Game Master. */
+function WonPhase({ targetRound, isGameMaster, onBack }: {
   targetRound: number;
-  isAdmin: boolean;
+  isGameMaster: boolean;
   onBack: () => void;
 }) {
   return (
@@ -37,7 +60,7 @@ function WonPhase({ targetRound, isAdmin, onBack }: {
       <p className="telepathy-won-message">
         All cards placed in round {targetRound} — you win!
       </p>
-      {isAdmin && (
+      {isGameMaster && (
         <button type="button" className="btn btn-primary telepathy-won-button" onClick={onBack}>
           Back to Menu
         </button>
@@ -46,10 +69,10 @@ function WonPhase({ targetRound, isAdmin, onBack }: {
   );
 }
 
-/** Lost phase — shows who blocked whom and allows admin to continue. */
-function LostPhase({ tp, isAdmin, onProgress }: {
+/** Lost phase — shows who blocked whom and allows Game Master to continue. */
+function LostPhase({ tp, isGameMaster, onProgress }: {
   tp: TelepathyState['telepathy'];
-  isAdmin: boolean;
+  isGameMaster: boolean;
   onProgress: () => void;
 }) {
   const details = tp.lossDetails;
@@ -69,7 +92,7 @@ function LostPhase({ tp, isAdmin, onProgress }: {
             : `Going back to ${tp.round - 1} card${tp.round - 1 !== 1 ? 's' : ''} per player.`}
         </p>
       </div>
-      {isAdmin && (
+      {isGameMaster && (
         <button type="button" className="btn btn-primary telepathy-lost-button" onClick={onProgress}>
           Continue
         </button>
@@ -78,32 +101,34 @@ function LostPhase({ tp, isAdmin, onProgress }: {
   );
 }
 
-/** Round complete phase — shared pile, round info, continue button for admin. */
-function RoundCompletePhase({ tp, isAdmin, onProgress }: {
+/** Round complete phase — shared pile, round info, continue button for Game Master. */
+function RoundCompletePhase({ tp, pile, isGameMaster, onProgress }: {
   tp: TelepathyState['telepathy'];
-  isAdmin: boolean;
+  pile: Pile;
+  isGameMaster: boolean;
   onProgress: () => void;
 }) {
   return (
     <div className="telepathy-round-complete">
-      <SharedPile lastPlaced={tp.lastPlaced} />
+      <SharedPile pile={pile} />
       <div className="telepathy-round-complete-banner">
         <h2 className="telepathy-round-complete-title">Round {tp.round} Complete!</h2>
       </div>
-      {isAdmin ? (
+      {isGameMaster ? (
         <button type="button" className="btn btn-primary telepathy-round-complete-button" onClick={onProgress}>
           Continue to Round {tp.round + 1}
         </button>
       ) : (
-        <p className="telepathy-round-complete-waiting">Waiting for admin to continue...</p>
+        <p className="telepathy-round-complete-waiting">Waiting for the Game Master to continue...</p>
       )}
     </div>
   );
 }
 
 /** Active game view — shared pile, round info, player hand. */
-function ActiveGame({ tp, playerId, isParticipating, onPlace }: {
+function ActiveGame({ tp, pile, playerId, isParticipating, onPlace }: {
   tp: TelepathyState['telepathy'];
+  pile: Pile;
   playerId: string;
   isParticipating: boolean;
   onPlace: () => void;
@@ -115,10 +140,11 @@ function ActiveGame({ tp, playerId, isParticipating, onPlace }: {
 
   return (
     <div className="telepathy-container">
-      <SharedPile lastPlaced={tp.lastPlaced} />
+      <SharedPile pile={pile} />
       <div className="telepathy-info">
-        Round {tp.round} &middot; {cardLabel} each &middot; {tp.totalPlaced} of {tp.totalCardsInRound} placed
+        Round {tp.round} &middot; {cardLabel} each
       </div>
+      <CardCount placed={tp.totalPlaced} total={tp.totalCardsInRound} />
       <PlayerHand
         cards={myHand}
         onPlace={onPlace}
@@ -134,11 +160,12 @@ export function TelepathyGame({
   serverState,
   playerId,
   accessKey,
-  isAdmin,
+  isGameMaster,
   isParticipating,
   setShowConfig,
 }: TelepathyGameProps) {
   const tp = serverState.telepathy;
+  const pile = usePile(tp.lastPlaced);
 
   const prevPhaseRef = useRef(tp.phase);
   const prevLastPlacedRef = useRef(tp.lastPlaced);
@@ -179,27 +206,46 @@ export function TelepathyGame({
     case 'idle':
       return <IdlePhase />;
     case 'won':
-      return <WonPhase targetRound={tp.targetRound} isAdmin={isAdmin} onBack={() => setShowConfig(true)} />;
+      return <WonPhase targetRound={tp.targetRound} isGameMaster={isGameMaster} onBack={() => setShowConfig(true)} />;
     case 'lost':
-      return <LostPhase tp={tp} isAdmin={isAdmin} onProgress={handleProgress} />;
+      return <LostPhase tp={tp} isGameMaster={isGameMaster} onProgress={handleProgress} />;
     case 'round_complete':
-      return <RoundCompletePhase tp={tp} isAdmin={isAdmin} onProgress={handleProgress} />;
+      return <RoundCompletePhase tp={tp} pile={pile} isGameMaster={isGameMaster} onProgress={handleProgress} />;
     default:
-      return <ActiveGame tp={tp} playerId={playerId} isParticipating={isParticipating} onPlace={handlePlace} />;
+      return <ActiveGame tp={tp} pile={pile} playerId={playerId} isParticipating={isParticipating} onPlace={handlePlace} />;
   }
 }
 
-interface SharedPileProps {
-  lastPlaced: number | null;
-}
-
-function SharedPile({ lastPlaced }: SharedPileProps) {
+/** Shared pile, with the card most recently placed on top and the one it covered underneath. */
+function SharedPile({ pile }: { pile: Pile }) {
+  // Keyed by card, so that each new card restarts the animation.
   return (
     <div className="telepathy-pile">
       <span className="telepathy-pile-label">Shared Pile</span>
-      <div className="telepathy-pile-card">
-        {lastPlaced !== null ? lastPlaced : '—'}
+      <div className="telepathy-pile-stack">
+        {pile.under !== null && (
+          <div className="telepathy-pile-card telepathy-pile-card-under" aria-hidden="true">{pile.under}</div>
+        )}
+        <div
+          key={pile.top}
+          className={`telepathy-pile-card telepathy-pile-card-top${pile.isNew ? ' telepathy-pile-card-new' : ''}`}
+        >
+          {pile.top ?? '—'}
+        </div>
       </div>
+    </div>
+  );
+}
+
+/** How many of the round's cards are on the pile, and how many are still in players' hands. */
+function CardCount({ placed, total }: { placed: number; total: number }) {
+  return (
+    <div className="telepathy-count">
+      <div className="telepathy-count-numbers">
+        <span className="telepathy-count-placed"><strong>{placed}</strong> placed</span>
+        <span className="telepathy-count-left"><strong>{total - placed}</strong> left</span>
+      </div>
+      <progress className="telepathy-count-bar" aria-label="Cards placed" value={placed} max={total} />
     </div>
   );
 }

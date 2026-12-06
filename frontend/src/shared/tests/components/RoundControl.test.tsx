@@ -8,7 +8,7 @@ vi.stubGlobal('fetch', mockFetch);
 
 describe('RoundControl component', () => {
   const defaultProps = {
-    accessKey: 'admin-123',
+    accessKey: 'game-master-123',
     onUnauthorized: vi.fn(),
     onRoundStarted: vi.fn(),
     playerCount: 2,
@@ -55,7 +55,7 @@ describe('RoundControl component', () => {
     expect(screen.getByText(/more players needed/i)).toBeInTheDocument();
   });
 
-  it('disables start button when admin needs to join as player', () => {
+  it('disables start button when Game Master needs to join as player', () => {
     render(<RoundControl {...defaultProps} needsToJoinAsPlayer={true} />);
 
     expect(screen.getByRole('button', { name: /start/i })).toBeDisabled();
@@ -102,9 +102,9 @@ describe('RoundControl component', () => {
     fireEvent.click(screen.getByRole('button', { name: /start/i }));
 
     await waitFor(() => {
-      expect(mockFetch).toHaveBeenCalledWith('/api/admin/start', expect.objectContaining({
+      expect(mockFetch).toHaveBeenCalledWith('/api/game-master/start', expect.objectContaining({
         method: 'POST',
-        body: JSON.stringify({ durationMs: 90000, key: 'admin-123' }), // 1 min 30 sec
+        body: JSON.stringify({ durationMs: 90000, key: 'game-master-123' }), // 1 min 30 sec
       }));
     });
   });
@@ -209,9 +209,9 @@ describe('RoundControl component', () => {
     fireEvent.click(screen.getByRole('button', { name: /start/i }));
 
     await waitFor(() => {
-      expect(mockFetch).toHaveBeenCalledWith('/api/admin/start', expect.objectContaining({
+      expect(mockFetch).toHaveBeenCalledWith('/api/game-master/start', expect.objectContaining({
         method: 'POST',
-        body: JSON.stringify({ durationMs: 2000, key: 'admin-123' }),
+        body: JSON.stringify({ durationMs: 2000, key: 'game-master-123' }),
       }));
     });
   });
@@ -228,9 +228,9 @@ describe('RoundControl component', () => {
     fireEvent.click(screen.getByRole('button', { name: /start/i }));
 
     await waitFor(() => {
-      expect(mockFetch).toHaveBeenCalledWith('/api/admin/start', expect.objectContaining({
+      expect(mockFetch).toHaveBeenCalledWith('/api/game-master/start', expect.objectContaining({
         method: 'POST',
-        body: JSON.stringify({ durationMs: 1000, key: 'admin-123' }),
+        body: JSON.stringify({ durationMs: 1000, key: 'game-master-123' }),
       }));
     });
   });

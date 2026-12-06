@@ -39,6 +39,7 @@ export const plugin: GamePlugin = {
     id: 'alphabetrace',
     name: 'Alphabet Race',
     startCountdownMs: START_COUNTDOWN_MS,
+    minPlayers: 2,
     factory,
   },
 };

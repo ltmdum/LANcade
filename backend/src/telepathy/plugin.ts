@@ -15,6 +15,7 @@ export const plugin: GamePlugin = {
     name: 'Telepathy',
     startCountdownMs: START_COUNTDOWN_MS,
     maxPlayers: 20,
+    minPlayers: 2,
     factory,
   },
 };

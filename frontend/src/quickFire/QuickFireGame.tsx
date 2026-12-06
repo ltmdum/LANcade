@@ -40,7 +40,7 @@ export function QuickFireGame({
   playerId,
   playerName,
   accessKey,
-  isAdmin,
+  isGameMaster,
   isParticipating,
   setShowConfig,
 }: QuickFireGameProps) {
@@ -251,7 +251,7 @@ export function QuickFireGame({
           statusMessage={statusMessage}
           playerName={playerName}
           myScore={myScore}
-          isAdmin={isAdmin}
+          isGameMaster={isGameMaster}
           isParticipating={isParticipating}
           timeUp={timeUp}
           wordInput={wordInput}
@@ -294,7 +294,7 @@ export function QuickFireGame({
               {results && <PlayerResults words={results.words} />}
             </>
           )}
-          {isAdmin && (
+          {isGameMaster && (
             <PlayAgainPanel
               onPlayAgain={onPlayAgain}
               onBackToConfig={() => setShowConfig(true)}

@@ -66,7 +66,7 @@ function createDefaultProps(serverState: DoubleBluffState) {
     playerId: 'player-1',
     playerName: 'Alice',
     accessKey: 'KEY123',
-    isAdmin: false,
+    isGameMaster: false,
     isParticipating: true,
     setShowConfig: vi.fn(),
   };
@@ -126,7 +126,7 @@ describe('DoubleBluffGame', () => {
       expect(screen.getByRole('button', { name: /ready/i })).toBeInTheDocument();
     });
 
-    it('shows nothing for non-participating admin', () => {
+    it('shows nothing for non-participating Game Master', () => {
       const state = createBaseState();
       state.match.state = 'reveal';
 
@@ -466,11 +466,11 @@ describe('DoubleBluffGame', () => {
     });
   });
 
-  describe('admin controls', () => {
+  describe('Game Master controls', () => {
     it('shows next word button when idle', () => {
       const state = createBaseState();
 
-      render(<DoubleBluffGame {...createDefaultProps(state)} isAdmin />);
+      render(<DoubleBluffGame {...createDefaultProps(state)} isGameMaster />);
 
       expect(screen.getByRole('button', { name: /next word/i })).toBeInTheDocument();
     });
@@ -482,7 +482,7 @@ describe('DoubleBluffGame', () => {
       state.match.winnerNames = ['Bob'];
       state.match.finishReason = 'wrong_vote';
 
-      render(<DoubleBluffGame {...createDefaultProps(state)} isAdmin />);
+      render(<DoubleBluffGame {...createDefaultProps(state)} isGameMaster />);
 
       expect(
         screen.getByRole('button', { name: /play again/i })
@@ -493,14 +493,14 @@ describe('DoubleBluffGame', () => {
     });
   });
 
-  describe('non-participating admin', () => {
-    function adminProps(state: DoubleBluffState) {
+  describe('non-participating Game Master', () => {
+    function gameMasterProps(state: DoubleBluffState) {
       const props = createDefaultProps(state);
-      props.playerId = 'non-player-admin';
-      props.playerName = 'Admin';
-      props.isAdmin = true;
+      props.playerId = 'non-player-game-master';
+      props.playerName = 'Game Master';
+      props.isGameMaster = true;
       props.isParticipating = false;
-      props.accessKey = 'admin-123';
+      props.accessKey = 'game-master-123';
       return props;
     }
 
@@ -509,7 +509,7 @@ describe('DoubleBluffGame', () => {
       state.match.state = 'submitting';
       state.match.cluePhase = 1;
 
-      render(<DoubleBluffGame {...adminProps(state)} />);
+      render(<DoubleBluffGame {...gameMasterProps(state)} />);
 
       expect(
         screen.queryByPlaceholderText(/your clue word/i)
@@ -523,7 +523,7 @@ describe('DoubleBluffGame', () => {
       state.match.cluePhase = 1;
       state.match.submittedPlayerIds = ['player-1'];
 
-      render(<DoubleBluffGame {...adminProps(state)} />);
+      render(<DoubleBluffGame {...gameMasterProps(state)} />);
 
       expect(
         screen.getByText(/players are submitting their clues/i)
@@ -538,7 +538,7 @@ describe('DoubleBluffGame', () => {
       state.match.voteRounds = [];
       state.match.submissions = [];
 
-      render(<DoubleBluffGame {...adminProps(state)} />);
+      render(<DoubleBluffGame {...gameMasterProps(state)} />);
 
       expect(
         screen.queryByText(/who do you think is the undercover agent/i)

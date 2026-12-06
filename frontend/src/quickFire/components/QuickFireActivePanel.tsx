@@ -12,7 +12,7 @@ interface QuickFireActivePanelProps {
   statusMessage: string;
   playerName?: string;
   myScore: number;
-  isAdmin: boolean;
+  isGameMaster: boolean;
   isParticipating?: boolean;
   timeUp: boolean;
   wordInput: string;
@@ -33,7 +33,7 @@ export function QuickFireActivePanel({
   statusMessage,
   playerName,
   myScore,
-  isAdmin,
+  isGameMaster,
   isParticipating = true,
   timeUp,
   wordInput,
@@ -50,7 +50,7 @@ export function QuickFireActivePanel({
       {isParticipating && <PlayerScoreTags playerName={playerName} score={myScore} />}
       <LetterDisplay letter={letter} countdown={countdown} showCountdown />
       <div className={statusClass}>{statusMessage}</div>
-      {isAdmin && (
+      {isGameMaster && (
         <button type="button" className="btn btn-secondary" onClick={() => setShowConfirm(true)}>
           New Letter
         </button>
