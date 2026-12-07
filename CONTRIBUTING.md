@@ -261,6 +261,7 @@ A test in `backend/src/plugins/tests/waiting-players.test.ts` ejects a player fr
 ```typescript
 // backend/src/yourgame/plugin.ts
 import type { GamePlugin, GameFactoryOptions, BaseGame } from '../../plugins/types.js';
+import { lineIcon } from '../plugins/line-icon.js';
 import { createGame } from './yourgame.js';
 
 function factory(options: GameFactoryOptions): BaseGame {
@@ -275,10 +276,29 @@ export const plugin: GamePlugin = {
   definition: {
     id: 'yourgame',
     name: 'Your Game Name',
+    about: {
+      shortName: 'Your Game Name',
+      tagline: 'One line saying what the game is',
+      howToPlay: [
+        'First short line on how to play',
+        'Second short line',
+        'Third short line',
+      ],
+      icon: lineIcon('<circle cx="12" cy="12" r="8"/>'),
+      medals: true,
+    },
     factory,
   },
 };
 ```
+
+`about` is what hosts and players see before they play: in the game picker, the How to play sheet and the mobile app's home screen. The build writes it for every game to `frontend/dist/catalogue.json`, and the server serves the enabled games' entries from `GET /api/catalogue`.
+- `shortName` — the name on its own. If the game belongs to a family, set `family` too and make `name` read `Family: Short name` (e.g. `Category Clash: Multicat`)
+- `tagline` — one line, at most 45 characters
+- `howToPlay` — exactly three lines, at most 55 characters each
+- `icon` — shapes for a 24×24 line drawing, wrapped by `lineIcon` so screens can colour it
+- `videoUrl` — optional link to a short portrait video of the game being played
+- `medals` — whether the game awards medals
 
 Optional definition fields:
 - `startCountdownMs` — milliseconds of 3-2-1-GO countdown before the round clock starts when the Game Master starts a round; only players in the round see it

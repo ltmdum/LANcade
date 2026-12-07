@@ -36,6 +36,14 @@ describe('GameRegistry', () => {
     expect(gameRegistry.getAllRegisteredIds()).toContain('testgame');
   });
 
+  it('lists every registered game, enabled or not, in the order they registered', () => {
+    gameRegistry.register(createMockPlugin('game1', 'Game 1'));
+    gameRegistry.register(createMockPlugin('game2', 'Game 2'));
+    gameRegistry.setEnabledGames(['game2']);
+
+    expect(gameRegistry.listAllGames().map((game) => game.id)).toEqual(['game1', 'game2']);
+  });
+
   it('should throw when registering duplicate game', () => {
     const plugin = createMockPlugin('testgame', 'Test Game');
     gameRegistry.register(plugin);

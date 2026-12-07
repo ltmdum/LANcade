@@ -9,6 +9,7 @@ import { fileURLToPath } from 'url';
 import {
   gameRegistry, initializeGames, canSwitchGames, createWaitingPlayers, hasEnoughPlayers, createMedalRecorder, createPresence,
   createGameMasterRole, createEmptySessionReset, RESET_WHEN_EMPTY_AFTER_MS, MEDAL_TALLY_KEY, BaseGame,
+  registerCatalogueRoute,
 } from './plugins/index.js';
 import { createPlayerStore, PlayerStore } from './shared/stores/player-store.js';
 import { createSessionStore } from './shared/stores/session-store.js';
@@ -551,6 +552,26 @@ function rejectIfUnauthorized(
   return false;
 }
 
+/**
+ * Reject a request unless it carries a player or Game Master key.
+ * @param req Express request.
+ * @param res Express response.
+ * @returns True if the request was rejected (response already sent).
+ */
+function rejectUnlessPlayer(req: Request, res: Response): boolean {
+  return rejectIfUnauthorized(req, res, 'player');
+}
+
+/**
+ * Reject a request unless it carries the Game Master key.
+ * @param req Express request.
+ * @param res Express response.
+ * @returns True if the request was rejected (response already sent).
+ */
+function rejectUnlessGameMaster(req: Request, res: Response): boolean {
+  return rejectIfUnauthorized(req, res, 'gameMaster');
+}
+
 // Health check
 app.get('/health', (req: Request, res: Response) => {
   res.json({ ok: true });
@@ -668,10 +689,15 @@ app.post('/api/players/join', (req: Request, res: Response) => {
   res.json({ playerId: result.playerId, name: result.name, waiting: result.waiting });
 });
 
+registerCatalogueRoute(app, {
+  getGames: () => Object.values(gameRegistry.getEnabledGames()),
+  rejectUnlessPlayer,
+});
+
 registerHeartbeatRoute(app, {
   presence,
   gameMasterRole,
-  rejectUnlessPlayer: (req, res) => rejectIfUnauthorized(req, res, 'player'),
+  rejectUnlessPlayer,
   isGameMaster: (req) => classifyRequest(req) === 'gameMaster',
 });
 
@@ -679,14 +705,14 @@ registerTakeoverRoutes(app, {
   gameMasterRole,
   playerStore: sharedPlayerStore,
   onChange: broadcastState,
-  rejectUnlessPlayer: (req, res) => rejectIfUnauthorized(req, res, 'player'),
-  rejectUnlessGameMaster: (req, res) => rejectIfUnauthorized(req, res, 'gameMaster'),
+  rejectUnlessPlayer,
+  rejectUnlessGameMaster,
 });
 
 registerRoundRoutes(app, {
   getGame: () => gameInstance,
   playerStore: sharedPlayerStore,
-  rejectUnlessPlayer: (req, res) => rejectIfUnauthorized(req, res, 'player'),
+  rejectUnlessPlayer,
   isGameMaster: (req) => classifyRequest(req) === 'gameMaster',
 });
 
@@ -837,7 +863,7 @@ app.post('/api/game-master/end', (req: Request, res: Response) => {
 
 registerWordReuseRoutes(app, {
   sessionStore: sharedSessionStore,
-  rejectUnlessGameMaster: (req, res) => rejectIfUnauthorized(req, res, 'gameMaster'),
+  rejectUnlessGameMaster,
 });
 
 app.post('/api/game-master/settings', (req: Request, res: Response) => {

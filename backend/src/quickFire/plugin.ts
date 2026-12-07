@@ -1,4 +1,5 @@
 import type { GamePlugin, GameFactoryOptions, BaseGame } from '../plugins/types.js';
+import { lineIcon } from '../plugins/line-icon.js';
 import { START_COUNTDOWN_MS } from '@lancade/shared';
 import { createGame } from './quickfire.js';
 
@@ -20,6 +21,18 @@ export const plugin: GamePlugin = {
   definition: {
     id: 'quickfire',
     name: 'Category Clash: Quick Fire',
+    about: {
+      family: 'Category Clash',
+      shortName: 'Quick Fire',
+      tagline: 'As many words as you can for one category',
+      howToPlay: [
+        'Everyone gets the same category and letter',
+        'Submit as many words that fit as you can',
+        'Vote out the dodgy ones; most words wins',
+      ],
+      icon: lineIcon('<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>'),
+      medals: true,
+    },
     startCountdownMs: START_COUNTDOWN_MS,
     factory,
   },

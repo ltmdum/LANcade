@@ -1,4 +1,5 @@
 import type { GamePlugin, GameFactoryOptions, BaseGame } from '../plugins/types.js';
+import { lineIcon } from '../plugins/line-icon.js';
 import { createGame } from './tradingexchange.js';
 import { buildPodiumFromScores } from '@lancade/shared';
 
@@ -38,6 +39,17 @@ export const plugin: GamePlugin = {
   definition: {
     id: 'tradingexchange',
     name: 'Trading Exchange',
+    about: {
+      shortName: 'Trading Exchange',
+      tagline: 'Buy low, sell high on the cards in play',
+      howToPlay: [
+        'Everyone is dealt cards, most of them hidden',
+        'Buy and sell on what all the cards add up to',
+        'Most profit when the cards are revealed wins',
+      ],
+      icon: lineIcon('<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>'),
+      medals: true,
+    },
     minPlayers: 2,
     factory,
   },

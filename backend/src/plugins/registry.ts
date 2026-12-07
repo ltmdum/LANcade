@@ -46,6 +46,14 @@ class GameRegistry {
   }
 
   /**
+   * Every registered game, enabled or not, in the order they registered.
+   * @returns Game definitions.
+   */
+  listAllGames(): GameDefinition[] {
+    return Array.from(this.plugins.values());
+  }
+
+  /**
    * Get a game definition by ID. Returns undefined if not found or not enabled.
    */
   getGame(id: string): GameDefinition | undefined {

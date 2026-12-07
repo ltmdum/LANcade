@@ -10,6 +10,37 @@ export interface GameInfo {
   name: string;
 }
 
+/**
+ * What hosts and players are told about a game before they play it: in the
+ * game picker, the How to play sheet and the app's home screen.
+ */
+export interface GameAbout {
+  /** Name on its own, without the family (e.g. "Multicat"). */
+  shortName: string;
+  /** The family of games it belongs to (e.g. "Category Clash"), if any. */
+  family?: string;
+  /** One line saying what the game is. */
+  tagline: string;
+  /** Three short lines on how to play. */
+  howToPlay: string[];
+  /** A line icon: an SVG drawn with `currentColor`, so screens can colour it. */
+  icon: string;
+  /** A short portrait video of the game being played, if there is one. */
+  videoUrl?: string;
+  /** Whether the game awards medals. */
+  medals: boolean;
+}
+
+/** One game in the game catalogue: everything about it a screen can show. */
+export interface GameCatalogueEntry extends GameAbout {
+  id: string;
+  name: string;
+  /** Fewest players the game can be played with. */
+  minPlayers: number;
+  /** Most players the game takes, if it has a limit. */
+  maxPlayers?: number;
+}
+
 // Category settings
 export interface CategorySettings {
   categories: string[];

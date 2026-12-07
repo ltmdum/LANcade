@@ -1,4 +1,5 @@
 import type { GamePlugin, GameFactoryOptions, BaseGame } from '../plugins/types.js';
+import { lineIcon } from '../plugins/line-icon.js';
 import { createGame, MindMatchGame } from './mindmatch.js';
 import { buildPodiumFromScores } from '@lancade/shared';
 
@@ -40,6 +41,17 @@ export const plugin: GamePlugin = {
   definition: {
     id: 'mindmatch',
     name: 'Mind Match',
+    about: {
+      shortName: 'Mind Match',
+      tagline: 'Fill in the blank the same as someone else',
+      howToPlay: [
+        'Everyone fills in the same blank',
+        'Match exactly one other player for the most points',
+        'First to the target score wins',
+      ],
+      icon: lineIcon('<circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/>'),
+      medals: true,
+    },
     minPlayers: 3,
     factory,
   },

@@ -1,6 +1,6 @@
 import { PlayerStore } from '../shared/stores/player-store.js';
 import type { SessionStore } from '../shared/stores/session-store.js';
-import type { LifecycleStage } from '@lancade/shared';
+import type { GameAbout, LifecycleStage } from '@lancade/shared';
 
 /**
  * Options passed to a game factory when creating a new game instance.
@@ -173,6 +173,8 @@ export interface GameDefinition {
   minPlayers?: number;
   /** Most players the game takes, counting waiting players. Absent means no limit. */
   maxPlayers?: number;
+  /** What hosts and players are told about the game before they play it. */
+  about: GameAbout;
   /** Factory function to create a new game instance */
   factory: (options: GameFactoryOptions) => BaseGame;
 }

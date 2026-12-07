@@ -1,4 +1,5 @@
 import type { GamePlugin, GameFactoryOptions, BaseGame } from '../plugins/types.js';
+import { lineIcon } from '../plugins/line-icon.js';
 import { createGame, UndercoverAgentGame } from './undercoveragent.js';
 import { buildPodiumFromScores } from '@lancade/shared';
 
@@ -39,6 +40,17 @@ export const plugin: GamePlugin = {
   definition: {
     id: 'undercoveragent',
     name: 'Undercover Agent',
+    about: {
+      shortName: 'Undercover Agent',
+      tagline: "Spot who doesn't know the secret word",
+      howToPlay: [
+        'Everyone but the agent sees the secret word',
+        'Take turns giving a clue; the agent bluffs',
+        'Vote out the agent, or fool everyone',
+      ],
+      icon: lineIcon('<circle cx="12" cy="9" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6M6 8h12"/>'),
+      medals: true,
+    },
     minPlayers: 3,
     factory,
   },

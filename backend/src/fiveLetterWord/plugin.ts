@@ -1,4 +1,5 @@
 import type { GamePlugin, GameFactoryOptions, BaseGame } from '../plugins/types.js';
+import { lineIcon } from '../plugins/line-icon.js';
 import { START_COUNTDOWN_MS } from '@lancade/shared';
 import { createGame } from './fiveletterword.js';
 
@@ -47,6 +48,17 @@ export const plugin: GamePlugin = {
   definition: {
     id: 'fiveletterword',
     name: '5 Letter Word',
+    about: {
+      shortName: '5 Letter Word',
+      tagline: 'Race to guess the secret word',
+      howToPlay: [
+        'Everyone guesses the same 5-letter word',
+        'Six tries; colours show which letters are right',
+        'First to solve it wins',
+      ],
+      icon: lineIcon('<rect x="2" y="8" width="4" height="8" rx="1"/><rect x="7" y="8" width="4" height="8" rx="1"/><rect x="12" y="8" width="4" height="8" rx="1"/><rect x="17" y="8" width="4" height="8" rx="1"/>'),
+      medals: true,
+    },
     startCountdownMs: START_COUNTDOWN_MS,
     factory,
   },

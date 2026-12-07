@@ -51,6 +51,8 @@ This starts:
 - Backend on `http://localhost:<port>` (randomised between 3000–3100 by default)
 - Frontend on `http://localhost:5173` (with API proxy to backend)
 
+`npm run build` builds everything and also writes `frontend/dist/catalogue.json`: every game's name, tagline, how-to-play lines, icon and player count, so an app that bundles the server (like the mobile app) can show the games before the server starts.
+
 ## Testing
 
 Run all tests (backend and frontend):

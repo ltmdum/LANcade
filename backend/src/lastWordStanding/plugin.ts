@@ -1,4 +1,5 @@
 import type { GamePlugin, GameFactoryOptions, BaseGame } from '../plugins/types.js';
+import { lineIcon } from '../plugins/line-icon.js';
 import { START_COUNTDOWN_MS } from '@lancade/shared';
 import { createGame } from './lastwordstanding.js';
 import { buildPodiumFromScores } from '@lancade/shared';
@@ -41,6 +42,17 @@ export const plugin: GamePlugin = {
   definition: {
     id: 'lastwordstanding',
     name: 'Last Word Standing',
+    about: {
+      shortName: 'Last Word Standing',
+      tagline: 'Submit a word before the clock runs out',
+      howToPlay: [
+        'Take turns: you get a category and a letter',
+        'Submit a word that fits before time runs out',
+        "Run out of time or get voted down twice and you're out",
+      ],
+      icon: lineIcon('<path d="M2 20 9 6l4 7 3-4 6 11z"/>'),
+      medals: true,
+    },
     startCountdownMs: START_COUNTDOWN_MS,
     minPlayers: 2,
     factory,
