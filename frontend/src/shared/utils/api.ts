@@ -295,3 +295,13 @@ export function answerTakeover(accept: boolean, key: string) {
 export function claimTakeover(token: string, key: string) {
   return postJson('/api/takeover/claim', { token, key });
 }
+
+/**
+ * Read what every enabled game says about itself: names, taglines, how to play, icons.
+ * @param key Player or Game Master access key.
+ * @returns Response and parsed payload (`{ games: GameCatalogueEntry[] }`).
+ */
+export async function getCatalogue(key: string) {
+  const response = await fetch(`/api/catalogue?key=${encodeURIComponent(key)}`);
+  return { response, data: await response.json() };
+}

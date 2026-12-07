@@ -13,25 +13,20 @@ import { GameMasterTakeoverBanner } from './shared/components/GameMasterTakeover
 import { TakeoverRequestDialog } from './shared/components/TakeoverRequestDialog';
 import { Notice } from './shared/components/Notice';
 import { useSustainedConnectionLoss } from './shared/hooks/useSustainedConnectionLoss';
-import { GameMasterPanel } from './shared/components/GameMasterPanel';
 import { JoinPanel } from './shared/components/JoinPanel';
-import { GameSelector } from './shared/components/GameSelector';
-import { CategorySelector } from './shared/components/CategorySelector';
-import { RoundControl } from './shared/components/RoundControl';
 import { PlayerList } from './shared/components/PlayerList';
 import { EndGameButton } from './shared/components/EndGameButton';
 import { GameInfoModal } from './shared/components/GameInfoModal';
-import { GameSettingsPanel } from './shared/components/GameSettingsPanel';
-import { Panel } from './shared/components/Panel';
 import { OlympicsMedals } from './shared/components/OlympicsMedals';
 import { AppLinks } from './shared/components/AppLinks';
 import { StartCountdown } from './shared/components/StartCountdown';
 import { useBetweenRoundsCountdown } from './shared/hooks/useBetweenRoundsCountdown';
 import type { StartPending } from '@lancade/shared';
 import { isInApp, parseAccess } from './shared/utils/accessMode';
-import { getWordReuse, selectGame, setWordReuse } from './shared/utils/api';
+import { ejectPlayer, selectGame } from './shared/utils/api';
+import { GameMasterLobby } from './shared/components/lobby/GameMasterLobby';
 import { gamePluginRegistry } from './plugins';
-import type { GameState, LifecycleStage, MedalCounts } from '@lancade/shared';
+import type { GameState, LifecycleStage, MedalCounts, ServerState } from '@lancade/shared';
 import iconImg from './assets/icon.png';
 import './App.css';
 
@@ -50,41 +45,33 @@ function App() {
   });
   const [showConfig, setShowConfig] = useState(isGameMaster);
   const [showGameInfo, setShowGameInfo] = useState(false);
-  const [reuseEnabled, setReuseEnabled] = useState(true);
-
-  useEffect(() => {
-    if (!isGameMaster || !accessKey) return;
-    (async () => {
-      try {
-        const { data } = await getWordReuse(accessKey);
-        if (typeof data?.enabled === 'boolean') {
-          setReuseEnabled(data.enabled);
-        }
-      } catch {
-        // fallback to default
-      }
-    })();
-  }, [isGameMaster, accessKey]);
-
-  async function handleReuseToggle(next: boolean) {
-    setReuseEnabled(next);
-    if (accessKey) {
-      try {
-        await setWordReuse(next, accessKey);
-      } catch {
-        // revert silently
-      }
-    }
-  }
-
-  const handleGameMasterIsPlaying = useCallback((next: boolean) => {
-    setGameMasterIsPlaying(next);
-    localStorage.setItem('gameMasterIsPlaying', String(next));
-  }, []);
-
   const clearPlayerIdentity = useCallback(() => {
     localStorage.removeItem('playerId');
     setPlayerId('');
+  }, []);
+
+  /**
+   * Switch the Game Master between Playing and Watching. Watching takes them out of the
+   * player list, so they no longer play.
+   * @param next True to play, false to watch.
+   */
+  const handleGameMasterIsPlaying = useCallback((next: boolean) => {
+    if (!next && playerId && accessKey) {
+      ejectPlayer(playerId, accessKey).catch(() => { /* local identity is cleared anyway */ });
+      clearPlayerIdentity();
+    }
+    setGameMasterIsPlaying(next);
+    localStorage.setItem('gameMasterIsPlaying', String(next));
+  }, [playerId, accessKey, clearPlayerIdentity]);
+
+  /**
+   * Remember the name the server accepted for this device's player.
+   * @param id The player's id.
+   * @param name The saved name.
+   */
+  const handleNameSaved = useCallback((id: string, name: string) => {
+    setPlayerId(id);
+    setPlayerName(name);
   }, []);
 
   const handleUnauthorized = useCallback(() => {
@@ -123,12 +110,6 @@ function App() {
   const gameInfo = serverState?.game;
   const gameId = gameInfo?.id || '';
   const gameName = gameInfo?.name || 'Game';
-  const availableGames = serverState?.games || [];
-  const settings = serverState?.settings;
-  const availableCategories = settings?.categories || [];
-  const selectedCategory = settings?.selectedCategory || '';
-  const selectedCategories = settings?.selectedCategories || [];
-  const categoryMode = settings?.categoryMode || 'single';
 
   const olympics = (serverState as GameState & { olympics?: Record<string, MedalCounts> })?.olympics;
 
@@ -138,22 +119,6 @@ function App() {
   const pluginConfig = useMemo(() => {
     return gamePluginRegistry.getConfig(gameId);
   }, [gameId]);
-
-  const sharedWordPoolGames = useMemo(() => {
-    return gamePluginRegistry
-      .getAllConfigs()
-      .filter((c) => c.sharesWordPool)
-      .map((c) => c.name);
-  }, []);
-
-  const isSharedWordPoolGame = gameId
-    ? gamePluginRegistry.getConfig(gameId)?.sharesWordPool ?? false
-    : false;
-
-  const sharedWordPoolLabel = useMemo(() => {
-    if (sharedWordPoolGames.length < 2) return sharedWordPoolGames.join(', ');
-    return sharedWordPoolGames.slice(0, -1).join(', ') + ', and ' + sharedWordPoolGames[sharedWordPoolGames.length - 1];
-  }, [sharedWordPoolGames]);
 
   const activePlugin = useMemo(() => {
     if (!serverState || !gameId) return undefined;
@@ -178,8 +143,6 @@ function App() {
   const clockSkew = useClockSkew(serverState?.serverTime);
   const takeover = serverState?.takeover;
   const offlinePlayerIds = serverState?.offlinePlayerIds;
-
-  const needsToJoinAsPlayer = isGameMaster && gameMasterIsPlaying && !isKnownPlayer;
 
   const stage: LifecycleStage = serverState?.lifecycleStage ?? 'lobby';
   const gameUnderway = stage === 'playing' || stage === 'between-rounds';
@@ -271,24 +234,8 @@ function App() {
   };
 
   const gameSlogan = pluginConfig?.slogan || '';
-  const defaultMinutes = pluginConfig?.defaultTimer?.minutes || '01';
-  const defaultSeconds = pluginConfig?.defaultTimer?.seconds || '30';
-  const roundControlTitle = pluginConfig?.roundControlTitle || 'Round Control';
   const joinPanelTitle = pluginConfig?.joinPanelTitle || 'Join the Round';
-  const hideTimer = pluginConfig?.hideTimer || false;
-  const customDuration = pluginConfig?.customDuration;
-  const gameSettingsControls = pluginConfig?.gameSettings;
-  const gameSettingsValues = (serverState as GameState & { gameSettings?: Record<string, number> })?.gameSettings;
-
-  const getGameDescription = useCallback((id: string) => {
-    return gamePluginRegistry.getConfig(id)?.description;
-  }, []);
-
-  const getGameInfo = useCallback((id: string) => {
-    const config = gamePluginRegistry.getConfig(id);
-    if (!config) return undefined;
-    return { name: config.name, description: config.description, instructions: config.instructions };
-  }, []);
+  const showLobby = isGameMaster && showConfig && !!serverState;
 
   const showPlayHeader = stage !== 'lobby' && canSeeGame && !showConfig;
 
@@ -359,7 +306,7 @@ function App() {
       <div className="app-content">
         {/* Shared notice for every game while the live connection is down */}
         {serverState && connection === CONNECTION_LOST_MESSAGE && <ConnectionLostBanner />}
-        <div className="card">
+        <div className={showLobby ? 'card app-card-plain' : 'card'}>
           {/* Game Info Button */}
           {pluginConfig && !showConfig && (
             <button
@@ -374,7 +321,12 @@ function App() {
 
           {/* Header */}
           <header className="app-header">
-            {showPlayHeader ? (
+            {showLobby ? (
+              <p className="app-header-label">
+                <img src={iconImg} alt="" className="app-header-icon" />
+                Game Master
+              </p>
+            ) : showPlayHeader ? (
               <>
                 <p className="app-header-label">{gameName}</p>
                 <h1 className="app-header-title-small">{headerCategory}</h1>
@@ -402,95 +354,20 @@ function App() {
           {/* Everyone hears about a player ejected while the game is underway */}
           {serverState?.ejection && <EjectionBanner notice={serverState.ejection} />}
 
-          {/* Config View for Game Master */}
-          {isGameMaster && showConfig && (
-            <>
-              <GameMasterPanel
-                accessKey={accessKey}
-                isPlaying={gameMasterIsPlaying}
-                setIsPlaying={handleGameMasterIsPlaying}
-                playerId={playerId}
-                playingAs={ownPlayer?.name}
-                clearPlayerIdentity={clearPlayerIdentity}
-              />
-              {gameMasterIsPlaying && (
-                <JoinPanel
-                  accessKey={accessKey}
-                  playerName={playerName}
-                  setPlayerName={setPlayerName}
-                  playerId={playerId}
-                  setPlayerId={setPlayerId}
-                  title={isKnownPlayer ? 'Change Name' : 'Join as Player'}
-                  submitLabel={isKnownPlayer ? 'Save' : 'Join Game'}
-                />
-              )}
-              <GameSelector
-                games={availableGames}
-                selectedGameId={gameId}
-                accessKey={accessKey}
-                onUnauthorized={handleUnauthorized}
-                getGameDescription={getGameDescription}
-                getGameInfo={getGameInfo}
-              />
-              {availableCategories.length > 0 && (
-                <CategorySelector
-                  categories={availableCategories}
-                  selectedCategory={selectedCategory}
-                  selectedCategories={selectedCategories}
-                  categoryMode={categoryMode}
-                  accessKey={accessKey}
-                  onUnauthorized={handleUnauthorized}
-                />
-              )}
-              {isSharedWordPoolGame && (
-                <Panel title="Cross-Game Word Reuse">
-                  <label className="game-master-panel-toggle-row">
-                    <span className="game-master-panel-toggle-label">Prevent reusing words</span>
-                    <span className="game-master-panel-toggle">
-                      <input
-                        type="checkbox"
-                        checked={reuseEnabled}
-                        onChange={(e) => handleReuseToggle(e.target.checked)}
-                      />
-                      <span className="game-master-panel-toggle-track">
-                        <span className="game-master-panel-toggle-thumb" />
-                      </span>
-                    </span>
-                  </label>
-                  <p className="game-master-panel-status">
-                    {`Words submitted in previous games of ${sharedWordPoolLabel} will be ${reuseEnabled ? 'blocked' : 'allowed'}.`}
-                  </p>
-                </Panel>
-              )}
-              {gameSettingsControls && (
-                <GameSettingsPanel
-                  controls={gameSettingsControls}
-                  values={gameSettingsValues || {}}
-                  accessKey={accessKey}
-                  onUnauthorized={handleUnauthorized}
-                />
-              )}
-              <RoundControl
-                accessKey={accessKey}
-                onUnauthorized={handleUnauthorized}
-                onRoundStarted={() => setShowConfig(false)}
-                title={roundControlTitle}
-                defaultMinutes={defaultMinutes}
-                defaultSeconds={defaultSeconds}
-                playerCount={playerCount}
-                minPlayers={minPlayers}
-                hideTimer={hideTimer}
-                customDuration={customDuration}
-                needsToJoinAsPlayer={needsToJoinAsPlayer}
-              />
-              <PlayerList
-                colours={serverState?.playerColours}
-                players={serverState?.players || []}
-                offlineIds={offlinePlayerIds}
-                accessKey={accessKey}
-                onUnauthorized={handleUnauthorized}
-              />
-            </>
+          {/* The Game Master's lobby: who's here, the next game, Start */}
+          {showLobby && (
+            <GameMasterLobby
+              serverState={serverState as ServerState}
+              config={pluginConfig}
+              accessKey={accessKey}
+              playerId={playerId}
+              playerName={playerName}
+              isPlaying={gameMasterIsPlaying}
+              onPlayingChange={handleGameMasterIsPlaying}
+              onNameSaved={handleNameSaved}
+              onUnauthorized={handleUnauthorized}
+              onStarted={() => setShowConfig(false)}
+            />
           )}
 
           {/* Join View for Players (player-only URL — Game Master uses the panel above) */}
@@ -518,7 +395,7 @@ function App() {
           )}
 
           {/* Olympics Medal Tally — in the lobby, shown above game view and below any banners */}
-          {olympics && stage === 'lobby' && (
+          {olympics && stage === 'lobby' && !showLobby && (
             <OlympicsMedals tally={olympics} players={serverState?.players || []} playerName={playerName} colours={serverState?.playerColours} />
           )}
 

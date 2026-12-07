@@ -43,7 +43,7 @@ The players, their medals and any custom categories, from when the server starts
 _Avoid_: lobby (that's a lifecycle stage), room, session in player-facing text (say party)
 
 **Spectator**:
-Someone who can watch the game but isn't in the current round: a Game Master who isn't playing, or a waiting player.
+Someone who can watch the game but isn't in the current round: a Game Master who chose Watching, or a waiting player.
 _Avoid_: observer, viewer
 
 ### Game flow

@@ -14,7 +14,6 @@
   background-color: var(--text-muted);
 }
 
-.player-avatar-you { background-color: var(--accent); }
 .player-avatar-0 { background-color: var(--player-0); }
 .player-avatar-1 { background-color: var(--player-1); }
 .player-avatar-2 { background-color: var(--player-2); }

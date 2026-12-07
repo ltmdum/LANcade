@@ -493,7 +493,7 @@ describe('App', () => {
       advance(CONNECTION_LOSS_GRACE_MS);
 
       expect(screen.queryByText('Did you enjoy the games?')).toBeNull();
-      expect(screen.getByText('Game Master Console')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Start' })).toBeInTheDocument();
     });
 
     it('does not show the ad when the first connection attempt fails', () => {
@@ -770,12 +770,12 @@ describe('App', () => {
     });
   });
 
-  describe("the Game Master's Play panel", () => {
+  describe("the Game Master's own row", () => {
     /**
-     * Render the Game Master console in the lobby, with Play on.
+     * Render the Game Master's lobby, with Playing chosen.
      * @param storedPlayerId The player id this device holds, if any.
      */
-    function renderGameMasterConsole(storedPlayerId?: string) {
+    function renderLobby(storedPlayerId?: string) {
       setPathname('/gm/ABCDEFGH');
       if (storedPlayerId) localStorage.setItem('playerId', storedPlayerId);
       localStorage.setItem('playerName', 'Alice');
@@ -784,30 +784,42 @@ describe('App', () => {
       render(<App />);
     }
 
-    it('asks a Game Master who has not joined yet to join as a player', () => {
-      renderGameMasterConsole();
+    it('asks a Game Master who plays but has not joined for their name', () => {
+      renderLobby();
 
-      expect(screen.getByText('You will join as a player. Enter your name below.')).toBeInTheDocument();
-      expect(screen.getByText('Join as Player')).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: 'Join Game' })).toBeInTheDocument();
+      expect(screen.getByLabelText('Your name')).toHaveValue('Alice');
+      expect(screen.getByRole('button', { name: 'Join' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Playing' })).toHaveAttribute('aria-pressed', 'true');
+      expect(screen.getByText('Add your name above to play, or switch to Watching')).toBeInTheDocument();
     });
 
-    it("tells a Game Master who has joined which name they're playing as, and offers to change it", () => {
-      renderGameMasterConsole('player-1');
+    it('shows a Game Master who has joined under their name, with a way to change it', () => {
+      renderLobby('player-1');
 
-      expect(screen.getByText("You're playing as Alice.")).toBeInTheDocument();
-      expect(screen.getByText('Change Name')).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: 'Save' })).toBeInTheDocument();
-      expect(screen.queryByText('Join as Player')).toBeNull();
-      expect(screen.queryByRole('button', { name: 'Join Game' })).toBeNull();
+      expect(screen.getByText('Alice')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Change your name' })).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Join' })).toBeNull();
     });
 
-    it('keeps showing the name they play as until a new one is saved', () => {
-      renderGameMasterConsole('player-1');
+    it('keeps showing their name until a new one is saved', () => {
+      renderLobby('player-1');
 
-      fireEvent.change(screen.getByLabelText('Your Name'), { target: { value: 'Al' } });
+      fireEvent.click(screen.getByRole('button', { name: 'Change your name' }));
+      fireEvent.change(screen.getByRole('textbox', { name: 'Your name' }), { target: { value: 'Al' } });
 
-      expect(screen.getByText("You're playing as Alice.")).toBeInTheDocument();
+      expect(screen.getByText('Alice')).toBeInTheDocument();
+    });
+
+    it('takes a Game Master who switches to Watching out of the players', async () => {
+      const fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({}) });
+      vi.stubGlobal('fetch', fetchMock);
+      renderLobby('player-1');
+
+      fireEvent.click(screen.getByRole('button', { name: 'Watching' }));
+
+      await waitFor(() => expect(fetchMock).toHaveBeenCalledWith('/api/game-master/eject', expect.anything()));
+      expect(localStorage.getItem('playerId')).toBeNull();
+      expect(localStorage.getItem('gameMasterIsPlaying')).toBe('false');
     });
   });
 
@@ -1030,13 +1042,13 @@ describe('App', () => {
     it('brings the Game Master back to the console when the game ends, with the notice above it', () => {
       mockUseServerState.mockReturnValue(twoPlayerState('playing'));
       const { rerender } = render(<App />);
-      expect(screen.queryByText('Play or Watch')).toBeNull();
+      expect(screen.queryByRole('region', { name: 'Players' })).toBeNull();
 
       mockUseServerState.mockReturnValue(twoPlayerState('lobby', { ejection: { name: 'Bob', ended: 'game' } }));
       rerender(<App />);
 
       const notice = screen.getByText('Bob was ejected, so the game ended. Not enough players.');
-      const console = screen.getByText('Play or Watch');
+      const console = screen.getByRole('region', { name: 'Players' });
       expect(notice.compareDocumentPosition(console) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     });
 
@@ -1045,7 +1057,7 @@ describe('App', () => {
       render(<App />);
 
       expect(screen.getByRole('button', { name: 'Start' })).toBeDisabled();
-      expect(screen.getByText('More players needed.')).toBeInTheDocument();
+      expect(screen.getByText('Test Game needs 1 more player')).toBeInTheDocument();
     });
   });
 
@@ -1087,7 +1099,7 @@ describe('App', () => {
   });
 
   describe('offline players', () => {
-    it("marks offline players in the Game Master's Players list", () => {
+    it("marks offline players in the Game Master's lobby", () => {
       setPathname('/gm/ABCDEFGH');
       mockStage = 'lobby';
       mockUseServerState.mockReturnValue({
@@ -1100,8 +1112,7 @@ describe('App', () => {
       });
       render(<App />);
 
-      expect(screen.getByText('Bob').closest('li')).toHaveTextContent('Offline');
-      expect(screen.getByText('Alice').closest('li')).not.toHaveTextContent('Offline');
+      expect(screen.getByText('Bob').closest('button')).toHaveTextContent('away');
     });
 
     it('marks offline waiting players', () => {
@@ -1202,7 +1213,7 @@ describe('App', () => {
       renderTakeover('/gm/ABCDEFGH', {});
 
       const notice = screen.getByText("You're now the Game Master.");
-      const playPanel = screen.getByText('Play or Watch');
+      const playPanel = screen.getByRole('region', { name: 'Players' });
       expect(notice.compareDocumentPosition(playPanel) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     });
   });

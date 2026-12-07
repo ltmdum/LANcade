@@ -68,7 +68,7 @@ describe('JoinPanel component', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /join game/i }));
 
-    expect(screen.getByText(/enter a name/i)).toBeInTheDocument();
+    expect(await screen.findByText(/enter a name/i)).toBeInTheDocument();
     expect(mockFetch).not.toHaveBeenCalled();
   });
 
@@ -77,7 +77,7 @@ describe('JoinPanel component', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /join game/i }));
 
-    expect(screen.getByText(/invite link/i)).toBeInTheDocument();
+    expect(await screen.findByText(/invite link/i)).toBeInTheDocument();
     expect(mockFetch).not.toHaveBeenCalled();
   });
 

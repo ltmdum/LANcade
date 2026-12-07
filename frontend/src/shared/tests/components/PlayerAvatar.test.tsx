@@ -13,12 +13,6 @@ describe('PlayerAvatar', () => {
     expect(container.firstElementChild).toHaveClass('player-avatar', 'player-avatar-3');
   });
 
-  it('is shown in LANcade cyan for the viewer, whatever their colour', () => {
-    const { container } = render(<PlayerAvatar name="Sam" colour={2} isYou />);
-    expect(container.firstElementChild).toHaveClass('player-avatar-you');
-    expect(container.firstElementChild).not.toHaveClass('player-avatar-2');
-  });
-
   it('has no colour for someone who has left', () => {
     const { container } = render(<PlayerAvatar name="Max" />);
     expect(container.firstElementChild?.className).toBe('player-avatar');

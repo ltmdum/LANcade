@@ -5,20 +5,17 @@ interface PlayerAvatarProps {
   name: string;
   /** The player's colour number from the server, if they're still here. */
   colour?: number;
-  /** Whether this is the viewer, who is always shown in LANcade cyan. */
-  isYou?: boolean;
 }
 
 /**
  * A player's initial in a circle of their colour. Someone who has left has no
  * colour and is shown in grey.
- * @param props The player's name and colour, and whether it's the viewer.
+ * @param props The player's name and colour.
  * @returns Avatar element.
  */
-export function PlayerAvatar({ name, colour, isYou = false }: PlayerAvatarProps) {
-  const tone = isYou ? 'you' : colour;
+export function PlayerAvatar({ name, colour }: PlayerAvatarProps) {
   return (
-    <span className={`player-avatar${tone === undefined ? '' : ` player-avatar-${tone}`}`} aria-hidden="true">
+    <span className={`player-avatar${colour === undefined ? '' : ` player-avatar-${colour}`}`} aria-hidden="true">
       {name.trim().charAt(0).toUpperCase()}
     </span>
   );

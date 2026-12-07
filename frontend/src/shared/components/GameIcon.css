@@ -1,0 +1,23 @@
+.game-icon {
+  width: 2.875rem;
+  height: 2.875rem;
+  border-radius: 0.75rem;
+  background: var(--accent-muted);
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.game-icon svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+.game-icon-small {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 0.625rem;
+}
+.game-icon-small svg {
+  width: 1.2rem;
+  height: 1.2rem;
+}

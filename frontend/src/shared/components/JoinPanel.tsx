@@ -1,7 +1,7 @@
 import React, { useId, useState } from 'react';
 import { MAX_PLAYER_NAME_LENGTH } from '@lancade/shared';
 import { Panel } from './Panel';
-import { joinPlayer } from '../utils/api';
+import { submitPlayerName } from '../utils/playerName';
 import './JoinPanel.css';
 
 interface JoinPanelProps {
@@ -43,37 +43,14 @@ export function JoinPanel({
     setJoinError('');
     setJoinStatus('');
 
-    if (!playerName.trim()) {
-      setJoinError('Enter a name to join.');
+    const result = await submitPlayerName(playerName, playerId, accessKey);
+    if (!result.ok) {
+      setJoinError(result.error);
       return;
     }
-    if (!accessKey) {
-      setJoinError('Open this app from a valid invite link.');
-      return;
-    }
-
-    try {
-      const { response, data } = await joinPlayer(playerName, playerId || null, accessKey);
-      if (response.status === 401) {
-        setJoinError('Invalid invite link.');
-        return;
-      }
-      if (response.status === 409) {
-        setJoinError('That name is taken. Pick another.');
-        return;
-      }
-      if (!response.ok) {
-        setJoinError('Could not join as player.');
-        return;
-      }
-      setPlayerId(data.playerId);
-      setPlayerName(data.name);
-      localStorage.setItem('playerId', data.playerId);
-      localStorage.setItem('playerName', data.name);
-      setJoinStatus('Player profile saved.');
-    } catch {
-      setJoinError('Could not join as player.');
-    }
+    setPlayerId(result.playerId);
+    setPlayerName(result.name);
+    setJoinStatus('Player profile saved.');
   }
 
   return (
