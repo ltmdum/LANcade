@@ -58,22 +58,18 @@ export const plugin: GamePlugin = {
       { heading: "Grace Period", text: "After someone wins, a countdown will start for the rest to finish." },
     ],
     hideTimer: true,
-    roundControlTitle: 'Game Control',
     joinPanelTitle: 'Join the Game',
     gameSettings: [
       {
         key: 'hardMode',
-        label: 'Hard Mode',
-        type: 'select',
-        options: [
-          { label: 'Off', value: 0 },
-          { label: 'On', value: 1 },
-        ],
+        label: 'Hard mode',
+        type: 'switch',
+        help: 'Green letters must stay where they are',
         defaultValue: 0,
       },
       {
         key: 'gracePeriodSeconds',
-        label: 'Grace Period',
+        label: 'Time to finish after the first solve',
         type: 'duration',
         defaultMinutes: '01',
         defaultSeconds: '00',

@@ -109,6 +109,7 @@ Target words for **5 Letter Word** and seed words for **Nine Dash** are drawn fr
   - Once anyone has a medal, a medals card lists the winners, most golds first. People who have left keep their medals and are shown faded.
   - The next game card shows the game's icon and name, **Change** to pick another, and a one-line summary of its options with **Options** to change them.
   - **Change** opens a grid of the enabled games, each with its icon, tagline, how many players it needs and whether it awards medals. Games that need more players than are here are dimmed. Tapping a card opens a preview with three lines on how to play and **Play <game>**.
+  - **Options** opens the next game's options as a list of rows. Every game starts with sensible defaults, so the Game Master can press Start without touching anything. Times and choices open a wheel under their row (minutes 0–10, seconds in steps of 5). Categories open their own screen, with search, "Add" for a category that isn't there, and **Surprise me**. Games that share the word pool have a **No repeat words** switch: "Words from earlier games can't be used again".
   - **Start** sits at the end, with what's still missing underneath (e.g. "Quick Fire needs 1 more player").
 - The game can only be changed before it starts or once it is complete; End Game stops a game that is underway. While a game is underway, the Game Master sees who is waiting to join above End Game and can eject them.
 - Ejecting mid-game is for players who are holding the game up. During a round, anyone the game has been waiting on for 15 seconds (to submit, vote, give a clue or say they're ready) is listed for the Game Master as Inactive, and the Game Master can eject them after confirming. Between rounds, the Inactive list shows players who are offline instead, so the Game Master can drop them before they are dealt into the next round. Ejecting someone during a round lets the game carry on without them, except in the two Undercover Agent games, where it ends the round with no points and the Game Master is warned first. Everyone sees who was ejected. If an ejection leaves too few players for the game, the game ends without medals and everyone goes back to the lobby; the Game Master is warned first. Telepathy, Alphabet Race and 5 Letter Word never wait on anyone, so nobody can be ejected from them mid-round.
@@ -122,7 +123,7 @@ Target words for **5 Letter Word** and seed words for **Nine Dash** are drawn fr
 
 ## Custom Categories
 
-Games that use categories (Category Clash: Quick Fire, Category Clash: Multicat, Last Word Standing, Alphabet Race) support custom categories added by the Game Master. In the next game's options, use the "Add" input below the category selector to add a custom category to the list. Custom categories persist for the duration of the server session.
+Games that use categories (Category Clash: Quick Fire, Category Clash: Multicat, Last Word Standing, Alphabet Race) support custom categories added by the Game Master. In the next game's options, open the categories, type the new category's name and tap "Add". Custom categories persist for the duration of the server session.
 
 ## Configuration
 
@@ -176,4 +177,4 @@ Every response carries a `Content-Security-Policy` that only allows scripts, sty
 
 ### Game Master Settings
 
-Clients can't write arbitrary data to the server. The only shared setting outside a game, "allow words from previous games", is read and written through the Game Master's `GET`/`PUT /api/game-master/word-reuse` endpoint, which accepts only `{ "enabled": true | false }`.
+Clients can't write arbitrary data to the server. The only shared setting outside a game, "No repeat words" (`enabled: true` blocks words from earlier games), is read and written through the Game Master's `GET`/`PUT /api/game-master/word-reuse` endpoint, which accepts only `{ "enabled": true | false }`.

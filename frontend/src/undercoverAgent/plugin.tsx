@@ -39,13 +39,12 @@ export const plugin: GamePlugin = {
       { heading: "Guess", text: "If the agent is voted out, they get one final guess at the secret word to earn points." },
       { heading: "Score", text: "Points accumulate across rounds. The first player to reach the winning score wins." },
     ],
-    roundControlTitle: 'Game Control',
     joinPanelTitle: 'Join the Game',
     hideTimer: true,
     gameSettings: [
       {
         key: 'winningScore',
-        label: 'Winning Score',
+        label: 'Points to win',
         type: 'select',
         options: [
           { label: '5', value: 5 },

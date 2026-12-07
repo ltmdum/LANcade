@@ -32,7 +32,6 @@ const baseConfig: GamePluginConfig = {
   slogan: '',
   description: '',
   instructions: [],
-  roundControlTitle: 'Round',
   joinPanelTitle: 'Join',
 };
 const mockPlugin = {

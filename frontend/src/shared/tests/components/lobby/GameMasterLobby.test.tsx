@@ -6,7 +6,7 @@ import type { GamePluginConfig } from '../../../../plugins/types';
 
 const config: GamePluginConfig = {
   id: 'quickfire', name: 'Category Clash: Quick Fire', slogan: '', description: '', instructions: [],
-  defaultTimer: { minutes: '01', seconds: '30' }, roundControlTitle: 'Round Timer', joinPanelTitle: 'Join', sharesWordPool: true,
+  defaultTimer: { minutes: '01', seconds: '30' }, timerLabel: 'Time per round', joinPanelTitle: 'Join', sharesWordPool: true,
 };
 const entry = { id: 'quickfire', name: 'Category Clash: Quick Fire', shortName: 'Quick Fire', family: 'Category Clash', tagline: 't', howToPlay: ['a', 'b', 'c'], icon: '<svg/>', medals: true, minPlayers: 2 };
 
@@ -37,6 +37,11 @@ function renderLobby(overrides: Partial<GameMasterLobbyProps> = {}) {
   };
   render(<GameMasterLobby {...props} />);
   return props;
+}
+
+/** The body sent with the last request. */
+function lastBody() {
+  return JSON.parse(fetchMock.mock.calls[fetchMock.mock.calls.length - 1][1].body);
 }
 
 /** The body sent with the request to this path. */
@@ -126,10 +131,67 @@ describe('GameMasterLobby', () => {
   it('opens the options, and closes them with Done', () => {
     renderLobby();
     fireEvent.click(screen.getByRole('button', { name: 'Options' }));
-    expect(screen.getByRole('dialog', { name: 'Category Clash: Quick Fire options' })).toBeInTheDocument();
-    expect(screen.getByText('No repeat words')).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: /options$/ })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Done' }));
     expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('changes the round length in the options, and starts with it', async () => {
+    const props = renderLobby({ serverState: state({ players: [{ id: 'gm', name: 'Sam' }, { id: 'jo', name: 'Jo' }] }) });
+    fireEvent.click(screen.getByRole('button', { name: 'Options' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Time per round 1:30' }));
+    fireEvent.click(screen.getByRole('option', { name: '2' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+    expect(screen.getByText('2:30 · Animals')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Start' }));
+    await waitFor(() => expect(props.onStarted).toHaveBeenCalled());
+    expect(bodySentTo('/api/game-master/start')).toMatchObject({ durationMs: 150000 });
+  });
+
+  it("saves a change to the game's own settings", async () => {
+    renderLobby({ config: { ...config, hideTimer: true, gameSettings: [
+      { key: 'winningScore', label: 'Points to win', type: 'select', options: [{ label: '25', value: 25 }, { label: '30', value: 30 }], defaultValue: 25 },
+      { key: 'hardMode', label: 'Hard mode', type: 'switch', help: 'Green letters stay', defaultValue: 0 },
+      { key: 'graceMs', label: 'Time to finish', type: 'duration', valueMultiplier: 1000 },
+    ] } });
+    fireEvent.click(screen.getByRole('button', { name: 'Options' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Points to win 25' }));
+    fireEvent.click(screen.getByRole('option', { name: '30' }));
+    await waitFor(() => expect(bodySentTo('/api/game-master/settings')).toEqual({ settings: { winningScore: 30 }, key: 'GKEY' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: /Hard mode/ }));
+    await waitFor(() => expect(fetchMock.mock.calls.filter(([url]) => url === '/api/game-master/settings')).toHaveLength(2));
+    expect(lastBody()).toEqual({ settings: { hardMode: 1 }, key: 'GKEY' });
+    fireEvent.click(screen.getByRole('button', { name: 'Time to finish 0:30' }));
+    fireEvent.click(screen.getByRole('option', { name: '1' }));
+    await waitFor(() => expect(lastBody()).toEqual({ settings: { graceMs: 90000 }, key: 'GKEY' }));
+  });
+
+  it('says when an option could not be changed', async () => {
+    renderLobby({ config: { ...config, hideTimer: true, gameSettings: [
+      { key: 'winningScore', label: 'Points to win', type: 'select', options: [{ label: '25', value: 25 }, { label: '30', value: 30 }], defaultValue: 25 },
+    ] } });
+    fetchMock.mockResolvedValue({ ok: false, status: 400, json: async () => ({}) });
+    fireEvent.click(screen.getByRole('button', { name: 'Options' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Points to win 25' }));
+    fireEvent.click(screen.getByRole('option', { name: '30' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Could not change that option. Try again.');
+  });
+
+  it('turns No repeat words off', async () => {
+    renderLobby();
+    fireEvent.click(screen.getByRole('button', { name: 'Options' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: /No repeat words/ }));
+    await waitFor(() => expect(bodySentTo('/api/game-master/word-reuse')).toEqual({ enabled: false, key: 'GKEY' }));
+  });
+
+  it('opens the categories from the options, and goes back to them', () => {
+    renderLobby();
+    fireEvent.click(screen.getByRole('button', { name: 'Options' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Category Animals' }));
+    expect(screen.getByRole('heading', { name: 'Category' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: '‹ Options' }));
+    expect(screen.getByRole('dialog', { name: /options$/ })).toBeInTheDocument();
   });
 
   it('opens the games to choose from, and goes back', async () => {

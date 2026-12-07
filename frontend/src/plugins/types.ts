@@ -35,23 +35,21 @@ export interface GamePluginConfig {
   description: string;
   /** Step-by-step instructions for how to play (shown in info modal). Each entry has a bold heading and the explanation text. */
   instructions: { heading: string; text: string }[];
-  /** Default timer settings for Game Master panel (optional if hideTimer is true) */
+  /** The round timer's default length (optional if hideTimer is true) */
   defaultTimer?: {
     minutes: string;
     seconds: string;
   };
-  /** Label for the round control panel */
-  roundControlTitle: string;
+  /**
+   * What the round timer is for, in plain English (e.g. "Time per round"). Shown as the
+   * timer's row in the next game's options; games with hideTimer leave it out.
+   */
+  timerLabel?: string;
   /** Label for the join panel */
   joinPanelTitle: string;
-  /** Whether to hide the timer config in Game Master panel (defaults to false) */
+  /** Whether the game has no round timer to set (defaults to false) */
   hideTimer?: boolean;
-  /** Custom duration selector replacing the minutes/seconds dropdowns */
-  customDuration?: {
-    label: string;
-    options: { label: string; durationMs: number }[];
-  };
-  /** Declarative game-specific Game Master settings (rendered as a settings panel) */
+  /** Declarative game-specific Game Master settings, shown as rows in the next game's options */
   gameSettings?: GameSettingControl[];
   /** Whether this game participates in the cross-game shared word pool */
   sharesWordPool?: boolean;
@@ -76,7 +74,7 @@ export interface GameSettingOption {
   value: number;
 }
 
-/** A control rendered in the Game Master game settings panel. */
+/** A setting shown as a row in the next game's options. */
 export type GameSettingControl =
   | {
       /** Key used in the settings payload and server state. */
@@ -103,6 +101,18 @@ export type GameSettingControl =
       defaultSeconds?: string;
       /** Multiplier to convert total seconds to the stored value. Defaults to 1 (seconds). Use 1000 for milliseconds. */
       valueMultiplier?: number;
+    }
+  | {
+      /** Key used in the settings payload and server state; the value is 1 for on, 0 for off. */
+      key: string;
+      /** Human-readable label. */
+      label: string;
+      /** Control type. */
+      type: 'switch';
+      /** One line saying what turning it on does. */
+      help: string;
+      /** Default value: 1 for on, 0 for off. */
+      defaultValue: 0 | 1;
     };
 
 /**

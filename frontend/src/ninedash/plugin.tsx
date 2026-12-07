@@ -43,7 +43,7 @@ export const plugin: GamePlugin = {
       minutes: '02',
       seconds: '00',
     },
-    roundControlTitle: 'Round Control',
+    timerLabel: 'Time per round',
     joinPanelTitle: 'Join the Round',
     olympics: true,
   },

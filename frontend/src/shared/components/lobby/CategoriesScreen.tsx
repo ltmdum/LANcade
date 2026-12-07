@@ -1,0 +1,97 @@
+import { useEffect, useState } from 'react';
+import type { CategorySettings } from '@lancade/shared';
+import { addCustomCategory, selectCategories, selectCategory, selectRandomCategory } from '../../utils/api';
+
+interface CategoriesScreenProps {
+  settings: CategorySettings;
+  accessKey: string;
+  onUnauthorized: () => void;
+  /** Back to the options. */
+  onBack: () => void;
+}
+
+/** How many categories Surprise me picks for a game with several when none are picked. */
+const SURPRISE_COUNT = 3;
+
+/**
+ * Send a category change, and say what went wrong if it didn't work.
+ * @param request The change.
+ * @param onUnauthorized Called when the key was refused.
+ * @returns A message for the Game Master, or "" when it worked.
+ */
+async function send(request: Promise<{ response: Response; data: { reason?: string } }>, onUnauthorized: () => void): Promise<string> {
+  try {
+    const { response, data } = await request;
+    if (response.status === 401) onUnauthorized();
+    if (response.ok || response.status === 401) return '';
+    if (data?.reason === 'empty') return 'Keep at least one category';
+    if (data?.reason === 'duplicate') return 'That category is already there';
+    return 'Could not change that. Try again.';
+  } catch {
+    return 'Could not change that. Try again.';
+  }
+}
+
+/**
+ * The categories to play with: search, pick, add your own, or let Surprise me pick.
+ * @param props The category settings and how to go back.
+ * @returns Categories screen element.
+ */
+export function CategoriesScreen({ settings, accessKey, onUnauthorized, onBack }: CategoriesScreenProps) {
+  const [query, setQuery] = useState('');
+  const [problem, setProblem] = useState('');
+  const multi = settings.categoryMode === 'multi';
+  const picked = multi ? settings.selectedCategories ?? [] : [settings.selectedCategory];
+  const typed = query.trim();
+  const shown = settings.categories.filter((category) => category.toLowerCase().includes(typed.toLowerCase()));
+  const exists = settings.categories.some((category) => category.toLowerCase() === typed.toLowerCase());
+  useEffect(() => { document.documentElement.scrollTop = 0; }, []);
+
+  const run = async (request: Promise<{ response: Response; data: { reason?: string } }>) => {
+    const message = await send(request, onUnauthorized);
+    setProblem(message);
+    return message === '';
+  };
+
+  function pick(category: string) {
+    if (!multi) return run(selectCategory(category, accessKey));
+    const next = picked.includes(category) ? picked.filter((name) => name !== category) : [...picked, category];
+    return run(selectCategories(next, accessKey));
+  }
+
+  async function add() {
+    if (await run(addCustomCategory(typed, accessKey))) {
+      setQuery('');
+      if (!multi || !picked.includes(typed)) await pick(typed);
+    }
+  }
+
+  return (
+    <div className="lobby">
+      <div className="lobby-row">
+        <button type="button" className="lobby-link" onClick={onBack}>‹ Options</button>
+        <button type="button" className="lobby-link" onClick={() => run(selectRandomCategory(accessKey, multi ? picked.length || SURPRISE_COUNT : undefined))}>Surprise me</button>
+      </div>
+      <div>
+        <h1 className="lobby-title">{multi ? 'Categories' : 'Category'}</h1>
+        <p className="lobby-sub">{multi ? `${picked.length} picked` : 'Pick one'}</p>
+      </div>
+      <input className="lobby-input" aria-label="Search categories" placeholder="Search, or type your own…" value={query}
+        maxLength={50} onChange={(event) => setQuery(event.target.value)} />
+      {problem && <p className="lobby-error" role="alert">{problem}</p>}
+      <div className="lobby-card lobby-rows">
+        {typed && !exists && (
+          <div><button type="button" className="lobby-option-row" onClick={add}><span>Add "{typed}"</span><span className="lobby-tick">＋</span></button></div>
+        )}
+        {shown.map((category) => (
+          <div key={category}>
+            <button type="button" className="lobby-option-row" aria-pressed={picked.includes(category)} onClick={() => pick(category)}>
+              <span>{category}</span>
+              <span className="lobby-tick">{picked.includes(category) ? '✓' : ''}</span>
+            </button>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}

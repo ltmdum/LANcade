@@ -31,33 +31,3 @@ export function getLocalRoundEnd(
   }
   return serverEndsAt + clockSkewMs;
 }
-
-/**
- * Parse minutes/seconds strings into milliseconds.
- * @param minutesValue Minutes string.
- * @param secondsValue Seconds string.
- * @returns Total duration in milliseconds or null if invalid.
- */
-export function buildDurationMs(minutesValue: string, secondsValue: string): number | null {
-  const minutes = parseInt(minutesValue, 10);
-  const seconds = parseInt(secondsValue, 10);
-  if (Number.isNaN(minutes) || Number.isNaN(seconds)) {
-    return null;
-  }
-  if (minutes < 0 || seconds < 0 || seconds >= 60) {
-    return null;
-  }
-  const totalSeconds = minutes * 60 + seconds;
-  if (totalSeconds <= 0) {
-    return null;
-  }
-  return totalSeconds * 1000;
-}
-
-export const minuteOptions = Array.from({ length: 60 }, (_, index) => 
-  String(index).padStart(2, '0')
-);
-
-export const secondOptions = Array.from({ length: 60 }, (_, index) => 
-  String(index).padStart(2, '0')
-);

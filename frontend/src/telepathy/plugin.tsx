@@ -52,13 +52,12 @@ export const plugin: GamePlugin = {
       { heading: "Penalty", text: "On a loss, the game drops back one round and everyone gets new cards." },
       { heading: "Goal", text: "See how high you can go!" },
     ],
-    roundControlTitle: 'Game Control',
     joinPanelTitle: 'Join the Game',
     hideTimer: true,
     gameSettings: [
       {
         key: 'startingRound',
-        label: 'Starting Round',
+        label: 'Start with',
         type: 'select',
         options: Array.from({ length: 50 }, (_, i) => ({
           label: `${i + 1} card${i === 0 ? '' : 's'}`,

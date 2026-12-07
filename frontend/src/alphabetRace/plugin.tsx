@@ -64,7 +64,7 @@ export const plugin: GamePlugin = {
       minutes: '00',
       seconds: '10',
     },
-    roundControlTitle: 'Voting Timeout',
+    timerLabel: 'Time to vote',
     joinPanelTitle: 'Join the Race',
     sharesWordPool: true,
     olympics: true,

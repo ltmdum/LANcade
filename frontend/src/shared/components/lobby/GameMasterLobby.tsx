@@ -2,9 +2,8 @@ import { useState } from 'react';
 import type { MedalTally, ServerState } from '@lancade/shared';
 import type { GamePluginConfig } from '../../../plugins/types';
 import { useCatalogue } from '../../hooks/useCatalogue';
-import { useRoundTimer } from '../../hooks/useRoundTimer';
+import { useRoundTimer, type RoundTimer } from '../../hooks/useRoundTimer';
 import { useWordReuse } from '../../hooks/useWordReuse';
-import { ejectPlayer, selectGame } from '../../utils/api';
 import { joinUrl } from '../../utils/accessMode';
 import { InviteCard } from './InviteCard';
 import { YouRow } from './YouRow';
@@ -12,9 +11,11 @@ import { PlayerChips } from './PlayerChips';
 import { LobbyMedals } from './LobbyMedals';
 import { NextGameCard } from './NextGameCard';
 import { StartButton, startBlockedBy } from './StartButton';
-import { OptionsSheet } from './OptionsSheet';
+import { OptionsSheet, type OptionHandlers } from './OptionsSheet';
 import { GamePicker } from './GamePicker';
-import { optionsSummary } from './optionsSummary';
+import { CategoriesScreen } from './CategoriesScreen';
+import { buildOptionRows, NO_REPEAT_WORDS, ROUND_TIMER, summariseOptions, type OptionRow } from './gameOptions';
+import { useLobbyRequests, type LobbyRequests } from './useLobbyRequests';
 import './GameMasterLobby.css';
 
 export interface GameMasterLobbyProps {
@@ -33,6 +34,31 @@ export interface GameMasterLobbyProps {
 }
 
 /**
+ * What changing each option row does: the round timer stays in the lobby, No repeat words
+ * has its own setting, and everything else is one of the game's settings on the server.
+ * @param rows The option rows, to find a time setting's multiplier.
+ * @param timer The round timer.
+ * @param setNoRepeatWords Saves No repeat words.
+ * @param requests The lobby's server requests.
+ * @param openCategories Opens the categories screen.
+ * @returns The handlers.
+ */
+function optionHandlers(rows: OptionRow[], timer: RoundTimer, setNoRepeatWords: (on: boolean) => void, requests: LobbyRequests, openCategories: () => void): OptionHandlers {
+  return {
+    onTime: (key, seconds) => {
+      if (key === ROUND_TIMER) timer.set(Math.floor(seconds / 60), seconds % 60);
+      else {
+        const row = rows.find((candidate) => candidate.kind === 'time' && candidate.key === key);
+        requests.changeSetting(key, seconds * (row?.kind === 'time' ? row.multiplier : 1));
+      }
+    },
+    onChoice: requests.changeSetting,
+    onSwitch: (key, on) => (key === NO_REPEAT_WORDS ? setNoRepeatWords(on) : requests.changeSetting(key, on ? 1 : 0)),
+    onCategories: openCategories,
+  };
+}
+
+/**
  * The Game Master's lobby: invite people, see who's here, choose the next game and start it.
  * @param props The server's state, the game's config, and who this Game Master is.
  * @returns Lobby element.
@@ -41,44 +67,28 @@ export function GameMasterLobby(props: GameMasterLobbyProps) {
   const { serverState, config, accessKey, playerId, isPlaying, onUnauthorized } = props;
   const catalogue = useCatalogue(accessKey);
   const timer = useRoundTimer(serverState.game.id, config?.defaultTimer);
-  const [wordReuse, setWordReuse] = useWordReuse(accessKey);
-  const [sheet, setSheet] = useState<'options' | null>(null);
-  const [picking, setPicking] = useState(false);
-  const [problem, setProblem] = useState('');
+  const [noRepeatWords, setNoRepeatWords] = useWordReuse(accessKey);
+  const requests = useLobbyRequests(accessKey, onUnauthorized);
+  const [view, setView] = useState<'lobby' | 'options' | 'picker' | 'categories'>('lobby');
 
   const players = serverState.players;
   const you = players.find((player) => player.id === playerId);
   const others = players.filter((player) => player.id !== playerId);
   const colours = serverState.playerColours ?? {};
-  const gameSettings = (serverState as { gameSettings?: Record<string, number> }).gameSettings ?? {};
-  const tally = (serverState as { olympics?: MedalTally }).olympics ?? {};
   const entry = catalogue.find((game) => game.id === serverState.game.id);
   const gameName = entry?.shortName ?? serverState.game.name;
-  const blockedBy = startBlockedBy(gameName, players.length, serverState.minPlayers ?? 1, isPlaying && !you);
+  const rows = config ? buildOptionRows({
+    config, settings: serverState.settings, noRepeatWords, timerSeconds: timer.minutes * 60 + timer.seconds,
+    gameSettings: (serverState as { gameSettings?: Record<string, number> }).gameSettings ?? {},
+  }) : [];
 
-  async function choose(gameId: string) {
-    setPicking(false);
-    setProblem('');
-    try {
-      const { response } = await selectGame(gameId, accessKey);
-      if (response.status === 401) onUnauthorized();
-      else if (!response.ok) setProblem('Could not change the game. Try again.');
-    } catch {
-      setProblem('Could not change the game. Try again.');
-    }
+  if (view === 'picker') {
+    return <GamePicker games={catalogue} selectedGameId={serverState.game.id} playerCount={players.length}
+      onBack={() => setView('lobby')} onChoose={(id) => { setView('lobby'); requests.chooseGame(id); }} />;
   }
-
-  if (picking) {
-    return <GamePicker games={catalogue} selectedGameId={serverState.game.id} playerCount={players.length} onBack={() => setPicking(false)} onChoose={choose} />;
+  if (view === 'categories' && serverState.settings) {
+    return <CategoriesScreen settings={serverState.settings} accessKey={accessKey} onUnauthorized={onUnauthorized} onBack={() => setView('options')} />;
   }
-
-  async function eject(id: string) {
-    try {
-      const { response } = await ejectPlayer(id, accessKey);
-      if (response.status === 401) onUnauthorized();
-    } catch { /* they stay in the list */ }
-  }
-
   return (
     <div className="lobby">
       {!serverState.firstPlayerGameMaster && (
@@ -88,19 +98,17 @@ export function GameMasterLobby(props: GameMasterLobbyProps) {
         <h2 className="lobby-label">Players · {players.length}</h2>
         <YouRow you={you} colour={you ? colours[you.id] : undefined} isPlaying={isPlaying} onPlayingChange={props.onPlayingChange}
           suggestedName={props.playerName} accessKey={accessKey} onNameSaved={props.onNameSaved} />
-        {others.length > 0 && <PlayerChips players={others} colours={colours} offlineIds={serverState.offlinePlayerIds ?? []} onEject={eject} />}
+        {others.length > 0 && <PlayerChips players={others} colours={colours} offlineIds={serverState.offlinePlayerIds ?? []} onEject={requests.eject} />}
       </section>
-      <LobbyMedals tally={tally} players={players} colours={colours} />
-      {config && (
-        <NextGameCard entry={entry} name={serverState.game.name} onChange={() => setPicking(true)} onOptions={() => setSheet('options')}
-          summary={optionsSummary(config, serverState.settings, gameSettings, timer)} />
-      )}
-      {problem && <p className="lobby-error" role="alert">{problem}</p>}
-      <StartButton accessKey={accessKey} blockedBy={blockedBy} onUnauthorized={onUnauthorized} onStarted={props.onStarted}
+      <LobbyMedals tally={(serverState as { olympics?: MedalTally }).olympics ?? {}} players={players} colours={colours} />
+      <NextGameCard entry={entry} name={serverState.game.name} summary={summariseOptions(rows)} onChange={() => setView('picker')} onOptions={() => setView('options')} />
+      {requests.problem && <p className="lobby-error" role="alert">{requests.problem}</p>}
+      <StartButton accessKey={accessKey} onUnauthorized={onUnauthorized} onStarted={props.onStarted}
+        blockedBy={startBlockedBy(gameName, players.length, serverState.minPlayers ?? 1, isPlaying && !you)}
         durationMs={config?.hideTimer ? 1000 : (timer.minutes * 60 + timer.seconds) * 1000} />
-      {sheet === 'options' && config && (
-        <OptionsSheet config={config} settings={serverState.settings} gameSettings={gameSettings} timer={timer}
-          noRepeatWords={wordReuse} onNoRepeatWordsChange={setWordReuse} accessKey={accessKey} onUnauthorized={onUnauthorized} onClose={() => setSheet(null)} />
+      {view === 'options' && (
+        <OptionsSheet gameName={gameName} rows={rows} onClose={() => setView('lobby')}
+          {...optionHandlers(rows, timer, setNoRepeatWords, requests, () => setView('categories'))} />
       )}
     </div>
   );

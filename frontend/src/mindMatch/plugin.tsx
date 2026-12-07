@@ -68,13 +68,12 @@ export const plugin: GamePlugin = {
       minutes: '00',
       seconds: '30',
     },
-    roundControlTitle: 'Round Control',
     joinPanelTitle: 'Join the Game',
     hideTimer: true,
     gameSettings: [
       {
         key: 'winningScore',
-        label: 'Winning Score',
+        label: 'Points to win',
         type: 'select',
         options: Array.from({ length: 20 }, (_, i) => ({
           label: `${(i + 1) * 5} points`,

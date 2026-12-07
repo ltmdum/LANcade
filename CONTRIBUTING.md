@@ -347,12 +347,12 @@ export const plugin: GamePlugin = {
       { heading: "Step 2", text: "Description of the second step." },
     ],
     defaultTimer: { minutes: '01', seconds: '00' },
-    roundControlTitle: 'Round Control',
+    timerLabel: 'Time per round',
     joinPanelTitle: 'Join the Game',
     olympics: true,
     sharesWordPool: false,
     gameSettings: [
-      { key: 'rounds', label: 'Number of Rounds', type: 'select', options: [...], defaultValue: 3 },
+      { key: 'rounds', label: 'Rounds', type: 'select', options: [...], defaultValue: 3 },
     ],
   },
   canRender: (serverState, gameId) => {
@@ -366,9 +366,12 @@ The `config` object supports these optional fields:
 - `olympics` (`boolean`) — set `true` for games that participate in the session-wide medal tally
 - `ejectingEndsRound` (`boolean`) — set `true` if ejecting a player mid-round ends the round, so the Game Master's confirmation warns "Ejecting Dave will end the round."
 - `sharesWordPool` (`boolean`) — set `true` if the game contributes to / reads from the shared word pool
-- `gameSettings` — declarative Game Master controls rendered as a settings panel; handled on the backend via `updateSettings()`
-- `hideTimer` — hide the timer config in the Game Master panel
-- `customDuration` — custom duration selector replacing minutes/seconds dropdowns
+- `timerLabel` — what the round timer is for, in plain English ("Time per round", "Time to vote"); the timer's row in the next game's options
+- `gameSettings` — declarative Game Master settings, each a row in the next game's options; handled on the backend via `updateSettings()`. Label them in plain English (say "Time to finish after the first solve", not "Grace Period"):
+  - `select` — a choice from a list, on a wheel under its row
+  - `duration` — a time, on a minutes and seconds wheel (seconds in steps of 5)
+  - `switch` — on (1) or off (0), with a `help` line saying what turning it on does
+- `hideTimer` — the game has no round timer to set
 - `countdownBetweenRounds` (`boolean`) — play the 3-2-1 countdown when a new round starts from the `between-rounds` stage, for games whose later rounds start without the Game Master Start button (and so without the server's countdown)
 
 ### 6. Register the Frontend Plugin

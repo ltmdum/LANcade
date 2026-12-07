@@ -21,7 +21,7 @@ export const plugin: GamePlugin = {
     gameSettings: [
       {
         key: 'cardsPerPlayer',
-        label: 'Cards Each',
+        label: 'Cards each',
         type: 'select',
         options: Array.from({ length: 13 }, (_, i) => ({
           label: String(i + 1),
@@ -31,10 +31,10 @@ export const plugin: GamePlugin = {
       },
       {
         key: 'autoSubmitMs',
-        label: 'Auto-Submit Timer',
+        label: 'Auto-submit after a trade',
         type: 'select',
         options: [
-          { label: 'None', value: 0 },
+          { label: 'Off', value: 0 },
           { label: '3 seconds', value: 3000 },
           { label: '5 seconds', value: 5000 },
           { label: '10 seconds', value: 10000 },
@@ -45,7 +45,7 @@ export const plugin: GamePlugin = {
         defaultValue: 0,
       },
     ],
-    roundControlTitle: 'Card Reveal Timer',
+    timerLabel: 'Time between reveals',
     joinPanelTitle: 'Join the Exchange',
     olympics: true,
   },
