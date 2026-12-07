@@ -1,4 +1,5 @@
 import React, { useId, useState } from 'react';
+import { MAX_PLAYER_NAME_LENGTH } from '@lancade/shared';
 import { Panel } from './Panel';
 import { joinPlayer } from '../utils/api';
 import './JoinPanel.css';
@@ -88,7 +89,7 @@ export function JoinPanel({
             className="input"
             value={playerName}
             onChange={(e) => setPlayerName(e.target.value)}
-            maxLength={30}
+            maxLength={MAX_PLAYER_NAME_LENGTH}
           />
         </div>
         {joinError && <p className="join-panel-error">{joinError}</p>}

@@ -36,6 +36,16 @@ describe('GameRegistry', () => {
     expect(gameRegistry.getAllRegisteredIds()).toContain('testgame');
   });
 
+  it('looks up only the enabled games by id', () => {
+    gameRegistry.register(createMockPlugin('game1', 'Game 1'));
+    gameRegistry.register(createMockPlugin('game2', 'Game 2'));
+    gameRegistry.setEnabledGames(['game2']);
+
+    const enabled = gameRegistry.getEnabledGames();
+    expect(Object.keys(enabled)).toEqual(['game2']);
+    expect(enabled.game2.name).toBe('Game 2');
+  });
+
   it('lists every registered game, enabled or not, in the order they registered', () => {
     gameRegistry.register(createMockPlugin('game1', 'Game 1'));
     gameRegistry.register(createMockPlugin('game2', 'Game 2'));

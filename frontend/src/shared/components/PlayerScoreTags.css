@@ -2,3 +2,8 @@
 .player-score-tags {
   @apply flex justify-center gap-2 flex-wrap;
 }
+
+.player-score-tags-name {
+  @apply name-cut;
+  max-width: 12rem;
+}

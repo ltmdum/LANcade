@@ -51,7 +51,7 @@ export function OlympicsMedals({ tally, players, playerName, colours = {} }: Oly
               <td className="olympics-player-name">
                 <span className="olympics-player">
                   <PlayerAvatar name={name} colour={colourByName.get(name)} />
-                  {name}
+                  <span className="name-cut">{name}</span>
                 </span>
               </td>
               <td className="olympics-medal-count">{medals.gold}</td>

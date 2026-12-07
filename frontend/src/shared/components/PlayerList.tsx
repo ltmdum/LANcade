@@ -48,7 +48,7 @@ function PlayerListItem({ player, colour, offline, canEject, ejecting, onEject }
     <li className="player-list-item">
       <span className="player-list-name">
         <PlayerAvatar name={player.name} colour={colour} />
-        {player.name}
+        <span className="name-cut">{player.name}</span>
         {offline && <span className="player-list-offline">Offline</span>}
       </span>
       {canEject && (

@@ -40,6 +40,11 @@ describe('JoinPanel component', () => {
     expect(screen.getByLabelText(/your name/i)).toBeInTheDocument();
   });
 
+  it('stops names at 20 characters', () => {
+    render(<JoinPanel {...defaultProps} />);
+    expect(screen.getByLabelText('Your Name')).toHaveAttribute('maxLength', '20');
+  });
+
   it('renders join button', () => {
     render(<JoinPanel {...defaultProps} />);
 

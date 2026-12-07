@@ -9,3 +9,4 @@ export {
   START_COUNTDOWN_TAIL_MS,
 } from './countdown.js';
 export type { StartPending } from './countdown.js';
+export { MAX_PLAYER_NAME_LENGTH } from './players.js';

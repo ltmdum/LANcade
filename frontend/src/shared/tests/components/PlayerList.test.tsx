@@ -29,6 +29,11 @@ describe('PlayerList component', () => {
     expect(avatars[2].className).toBe('player-avatar');
   });
 
+  it('cuts long names short rather than wrapping them', () => {
+    render(<PlayerList players={[{ id: 'p', name: 'Bartholomew Montgome' }]} />);
+    expect(screen.getByText('Bartholomew Montgome')).toHaveClass('name-cut');
+  });
+
   it('renders all player names', () => {
     render(<PlayerList players={defaultPlayers} />);
 

@@ -56,6 +56,11 @@
 }
 
 @layer components {
+  /* A player's name that ends in "…" when there isn't room for all of it */
+  .name-cut {
+    @apply min-w-0 overflow-hidden text-ellipsis whitespace-nowrap;
+  }
+
   .btn {
     @apply px-3 py-1.5 rounded-lg font-semibold transition-colors duration-200 text-sm;
     min-height: 44px;

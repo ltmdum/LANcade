@@ -14,7 +14,7 @@ interface PlayerScoreTagsProps {
 export function PlayerScoreTags({ playerName, score, extraTags }: PlayerScoreTagsProps) {
   return (
     <div className="player-score-tags">
-      {playerName && <span className="tag">Player: {playerName}</span>}
+      {playerName && <span className="tag player-score-tags-name">Player: {playerName}</span>}
       <span className="tag">Score: {score}</span>
       {extraTags}
     </div>

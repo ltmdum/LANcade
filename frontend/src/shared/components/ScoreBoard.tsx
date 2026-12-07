@@ -48,8 +48,10 @@ export function ScoreBoard({
           return (
             <li key={player.id} className={rowClass}>
               <span className="live-scoreboard-name">
-                {medalEmojiForPodium(podium, playerCount, player.name)} {player.name}
-                {isIneligible ? ' (out)' : ''}
+                <span className="name-cut">
+                  {medalEmojiForPodium(podium, playerCount, player.name)} {player.name}
+                  {isIneligible ? ' (out)' : ''}
+                </span>
               </span>
               <span className="live-scoreboard-value">
                 {roundPoints && (roundPoints[player.id] || 0) > 0 && (

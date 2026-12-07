@@ -28,13 +28,13 @@ describe('input-validation', () => {
       expect(validatePlayerName('   ')).toEqual({ ok: false, reason: 'name_empty' });
     });
 
-    it('rejects names exceeding 30 characters', () => {
+    it('rejects names exceeding 20 characters', () => {
       const longName = 'A'.repeat(31);
       expect(validatePlayerName(longName)).toEqual({ ok: false, reason: 'input_too_long' });
     });
 
-    it('accepts exactly 30 characters', () => {
-      const name = 'A'.repeat(30);
+    it('accepts exactly 20 characters', () => {
+      const name = 'A'.repeat(20);
       const result = validatePlayerName(name);
       expect(result).toEqual({ ok: true, value: name });
     });

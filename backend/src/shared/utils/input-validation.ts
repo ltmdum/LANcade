@@ -3,7 +3,8 @@
  * All validation happens at the routing layer before data reaches game engines.
  */
 
-const MAX_PLAYER_NAME_LENGTH = 30;
+import { MAX_PLAYER_NAME_LENGTH } from '@lancade/shared';
+
 const MAX_WORD_LENGTH = 100;
 const MAX_CATEGORY_LENGTH = 50;
 
