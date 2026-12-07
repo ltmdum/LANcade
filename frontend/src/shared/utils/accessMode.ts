@@ -23,3 +23,24 @@ export function parseAccess(pathname: string): AccessInfo {
   }
   return { mode: 'none', key: '' };
 }
+
+/**
+ * Whether the page is shown inside a host app (such as the mobile app), which
+ * marks its link with `?inApp`. The app is already installed there, so the
+ * page doesn't advertise it.
+ * @param search Window location search string.
+ * @returns True inside a host app.
+ */
+export function isInApp(search: string): boolean {
+  return new URLSearchParams(search).has('inApp');
+}
+
+/**
+ * The full link players join with, on the address this page was opened from.
+ * @param origin Window location origin.
+ * @param joinPath The join link's path from the server.
+ * @returns Join link.
+ */
+export function joinUrl(origin: string, joinPath: string): string {
+  return `${origin}${joinPath}`;
+}

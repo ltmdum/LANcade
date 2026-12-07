@@ -28,7 +28,7 @@ import { AppLinks } from './shared/components/AppLinks';
 import { StartCountdown } from './shared/components/StartCountdown';
 import { useBetweenRoundsCountdown } from './shared/hooks/useBetweenRoundsCountdown';
 import type { StartPending } from '@lancade/shared';
-import { parseAccess } from './shared/utils/accessMode';
+import { isInApp, parseAccess } from './shared/utils/accessMode';
 import { getWordReuse, selectGame, setWordReuse } from './shared/utils/api';
 import { gamePluginRegistry } from './plugins';
 import type { GameState, LifecycleStage, MedalCounts } from '@lancade/shared';
@@ -37,6 +37,7 @@ import './App.css';
 
 function App() {
   const access = useMemo(() => parseAccess(window.location.pathname), []);
+  const inApp = useMemo(() => isInApp(window.location.search), []);
   const isGameMaster = access.mode === 'gameMaster';
   const accessKey = access.key;
 
@@ -574,8 +575,8 @@ function App() {
             </button>
           )}
 
-          {/* App Links — shown when connected but no game in progress, or after a game finishes (e.g. with the medal tally) */}
-          {serverState && isBetweenGames && (
+          {/* App Links — shown when connected but no game in progress, or after a game finishes (e.g. with the medal tally); not inside the app itself */}
+          {serverState && isBetweenGames && !inApp && (
             <AppLinks />
           )}
 

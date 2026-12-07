@@ -576,6 +576,10 @@ export type ServerState = GameState & {
   sessionId: string;
   /** Each player's and waiting player's colour (0 to 7), by ID, kept while they stay. */
   playerColours: Record<string, number>;
+  /** The path of the link players join with, for inviting people (e.g. "/p/AB12CD34"). */
+  joinPath: string;
+  /** Whether the first player to join becomes Game Master (hands-off hosting). */
+  firstPlayerGameMaster: boolean;
 };
 
 /** Players taking over as Game Master when the Game Master may be offline. */

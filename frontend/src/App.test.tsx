@@ -71,16 +71,19 @@ function createServerState(stage: LifecycleStage = mockStage) {
     waitingPlayers: [] as { id: string; name: string }[],
     sessionId: 'session-1',
     playerColours: {},
+    joinPath: '/p/PLAYERKEY',
+    firstPlayerGameMaster: false,
   };
 }
 
 /**
  * Set the window location pathname for the duration of a test.
  * @param pathname Pathname value to apply.
+ * @param search Query string value to apply.
  */
-function setPathname(pathname: string) {
+function setPathname(pathname: string, search = '') {
   Object.defineProperty(window, 'location', {
-    value: { ...window.location, pathname, search: '' },
+    value: { ...window.location, pathname, search },
     writable: true,
   });
 }
@@ -289,6 +292,30 @@ describe('App', () => {
 
   it('shows the app download links once the game is complete', () => {
     setPathname('/p/ABCDEFGH');
+    mockStage = 'complete';
+    mockUseServerState.mockReturnValue({
+      serverState: createServerState(),
+      connection: 'Connected',
+    });
+
+    render(<App />);
+    expect(screen.getByText(/Enjoying the games/i)).toBeDefined();
+  });
+
+  it('does not show the app download links inside the app', () => {
+    setPathname('/gm/GMKEY123', '?inApp');
+    mockStage = 'complete';
+    mockUseServerState.mockReturnValue({
+      serverState: createServerState(),
+      connection: 'Connected',
+    });
+
+    render(<App />);
+    expect(screen.queryByText(/Enjoying the games/i)).toBeNull();
+  });
+
+  it('shows the app download links to a Game Master in a browser', () => {
+    setPathname('/gm/GMKEY123');
     mockStage = 'complete';
     mockUseServerState.mockReturnValue({
       serverState: createServerState(),

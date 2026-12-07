@@ -359,6 +359,8 @@ interface PublicState {
   takeover: GameMasterTakeoverState;
   sessionId: string;
   playerColours: Record<string, number>;
+  joinPath: string;
+  firstPlayerGameMaster: boolean;
 }
 
 /**
@@ -389,6 +391,8 @@ function buildPublicState(): PublicState {
     takeover: gameMasterRole.state(gameNeedsGameMaster()),
     sessionId,
     playerColours: playerColours.update(sessionPlayerIds()),
+    joinPath: `/p/${PLAYER_KEY}`,
+    firstPlayerGameMaster: FIRST_PLAYER_GAME_MASTER,
   };
 }
 
