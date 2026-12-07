@@ -132,11 +132,52 @@ describe('GameMasterLobby', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
-  it('opens the games to choose from', () => {
+  it('opens the games to choose from, and goes back', async () => {
     renderLobby();
+    await screen.findByText('Quick Fire');
     fireEvent.click(screen.getByRole('button', { name: 'Change' }));
-    expect(screen.getByRole('dialog', { name: 'Choose a game' })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Done' }));
-    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByRole('heading', { name: 'Choose a game' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: '‹ Back' }));
+    expect(screen.getByRole('button', { name: 'Start' })).toBeInTheDocument();
+  });
+
+  it('chooses the next game from its preview', async () => {
+    renderLobby({ serverState: state({ players: [{ id: 'gm', name: 'Sam' }, { id: 'jo', name: 'Jo' }] }) });
+    await screen.findByText('Quick Fire');
+    fireEvent.click(screen.getByRole('button', { name: 'Change' }));
+    fireEvent.click(screen.getByRole('button', { name: /Quick Fire/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Play Quick Fire' }));
+    await waitFor(() => expect(bodySentTo('/api/game-master/game')).toEqual({ gameId: 'quickfire', key: 'GKEY' }));
+    expect(screen.getByRole('button', { name: 'Start' })).toBeInTheDocument();
+  });
+
+  it('says when the game could not be changed', async () => {
+    renderLobby({ serverState: state({ players: [{ id: 'gm', name: 'Sam' }, { id: 'jo', name: 'Jo' }] }) });
+    await screen.findByText('Quick Fire');
+    fetchMock.mockResolvedValue({ ok: false, status: 409, json: async () => ({}) });
+    fireEvent.click(screen.getByRole('button', { name: 'Change' }));
+    fireEvent.click(screen.getByRole('button', { name: /Quick Fire/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Play Quick Fire' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Could not change the game. Try again.');
+  });
+
+  it('says when the server could not be reached to change the game', async () => {
+    renderLobby({ serverState: state({ players: [{ id: 'gm', name: 'Sam' }, { id: 'jo', name: 'Jo' }] }) });
+    await screen.findByText('Quick Fire');
+    fetchMock.mockRejectedValue(new Error('offline'));
+    fireEvent.click(screen.getByRole('button', { name: 'Change' }));
+    fireEvent.click(screen.getByRole('button', { name: /Quick Fire/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Play Quick Fire' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Could not change the game. Try again.');
+  });
+
+  it('hands a refused key back when changing the game', async () => {
+    const props = renderLobby({ serverState: state({ players: [{ id: 'gm', name: 'Sam' }, { id: 'jo', name: 'Jo' }] }) });
+    await screen.findByText('Quick Fire');
+    fetchMock.mockResolvedValue({ ok: false, status: 401, json: async () => ({}) });
+    fireEvent.click(screen.getByRole('button', { name: 'Change' }));
+    fireEvent.click(screen.getByRole('button', { name: /Quick Fire/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Play Quick Fire' }));
+    await waitFor(() => expect(props.onUnauthorized).toHaveBeenCalled());
   });
 });
