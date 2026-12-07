@@ -35,3 +35,7 @@
 .olympics-current-player .olympics-player-name {
   color: var(--accent, #00C6F5);
 }
+
+.olympics-player {
+  @apply flex items-center gap-2;
+}

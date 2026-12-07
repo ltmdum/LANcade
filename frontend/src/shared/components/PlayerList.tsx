@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Panel } from './Panel';
+import { PlayerAvatar } from './PlayerAvatar';
 import { ConfirmDialog } from './ConfirmDialog';
 import { ejectPlayer } from '../utils/api';
 import type { PlayerInfo } from '@lancade/shared';
@@ -24,10 +25,13 @@ interface PlayerListProps {
   confirmEject?: (name: string) => EjectConfirmation;
   /** Ids of players to mark as offline. */
   offlineIds?: string[];
+  /** Each player's colour, by ID. */
+  colours?: Record<string, number>;
 }
 
 interface PlayerListItemProps {
   player: PlayerInfo;
+  colour?: number;
   offline: boolean;
   canEject: boolean;
   ejecting: boolean;
@@ -39,10 +43,11 @@ interface PlayerListItemProps {
  * @param props Player list item props.
  * @returns Player list item element.
  */
-function PlayerListItem({ player, offline, canEject, ejecting, onEject }: PlayerListItemProps) {
+function PlayerListItem({ player, colour, offline, canEject, ejecting, onEject }: PlayerListItemProps) {
   return (
     <li className="player-list-item">
-      <span>
+      <span className="player-list-name">
+        <PlayerAvatar name={player.name} colour={colour} />
         {player.name}
         {offline && <span className="player-list-offline">Offline</span>}
       </span>
@@ -67,6 +72,7 @@ export function PlayerList({
   onUnauthorized,
   confirmEject,
   offlineIds = [],
+  colours = {},
 }: PlayerListProps) {
   const [ejecting, setEjecting] = useState<string | null>(null);
   const [confirming, setConfirming] = useState<PlayerInfo | null>(null);
@@ -109,6 +115,7 @@ export function PlayerList({
             <PlayerListItem
               key={player.id}
               player={player}
+              colour={colours[player.id]}
               offline={offlineIds.includes(player.id)}
               canEject={!!accessKey}
               ejecting={ejecting === player.id}

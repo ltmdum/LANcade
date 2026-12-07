@@ -33,6 +33,16 @@
     --warning-muted: rgba(234, 179, 8, 0.15);
     --gold: #fbbf24;
 
+    /* Players: each player's colour, by the colour number the server gives them */
+    --player-0: #f59e0b;
+    --player-1: #a78bfa;
+    --player-2: #f472b6;
+    --player-3: #4ade80;
+    --player-4: #f87171;
+    --player-5: #fb923c;
+    --player-6: #a3e635;
+    --player-7: #818cf8;
+
     /* Five Letter Word */
     --letter-guess-correct: #22c55e;
     --letter-guess-present: #eab308;

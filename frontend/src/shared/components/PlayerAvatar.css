@@ -1,0 +1,25 @@
+/* PlayerAvatar component styles */
+.player-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 9999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--bg-primary);
+  background-color: var(--text-muted);
+}
+
+.player-avatar-you { background-color: var(--accent); }
+.player-avatar-0 { background-color: var(--player-0); }
+.player-avatar-1 { background-color: var(--player-1); }
+.player-avatar-2 { background-color: var(--player-2); }
+.player-avatar-3 { background-color: var(--player-3); }
+.player-avatar-4 { background-color: var(--player-4); }
+.player-avatar-5 { background-color: var(--player-5); }
+.player-avatar-6 { background-color: var(--player-6); }
+.player-avatar-7 { background-color: var(--player-7); }

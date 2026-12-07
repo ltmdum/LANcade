@@ -21,6 +21,14 @@ describe('PlayerList component', () => {
     vi.restoreAllMocks();
   });
 
+  it('shows each player in their colour', () => {
+    const { container } = render(<PlayerList players={defaultPlayers} colours={{ 'player-1': 4, 'player-2': 0 }} />);
+    const avatars = container.querySelectorAll('.player-avatar');
+    expect(avatars[0]).toHaveClass('player-avatar-4');
+    expect(avatars[1]).toHaveClass('player-avatar-0');
+    expect(avatars[2].className).toBe('player-avatar');
+  });
+
   it('renders all player names', () => {
     render(<PlayerList players={defaultPlayers} />);
 

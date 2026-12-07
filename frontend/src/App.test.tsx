@@ -70,6 +70,7 @@ function createServerState(stage: LifecycleStage = mockStage) {
     match: { state: 'finished', winnerId: 'player-1' },
     waitingPlayers: [] as { id: string; name: string }[],
     sessionId: 'session-1',
+    playerColours: {},
   };
 }
 

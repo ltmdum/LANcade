@@ -483,6 +483,7 @@ function App() {
                 needsToJoinAsPlayer={needsToJoinAsPlayer}
               />
               <PlayerList
+                colours={serverState?.playerColours}
                 players={serverState?.players || []}
                 offlineIds={offlinePlayerIds}
                 accessKey={accessKey}
@@ -517,7 +518,7 @@ function App() {
 
           {/* Olympics Medal Tally — in the lobby, shown above game view and below any banners */}
           {olympics && stage === 'lobby' && (
-            <OlympicsMedals tally={olympics} players={serverState?.players || []} playerName={playerName} />
+            <OlympicsMedals tally={olympics} players={serverState?.players || []} playerName={playerName} colours={serverState?.playerColours} />
           )}
 
           {/* Game View */}
@@ -525,12 +526,13 @@ function App() {
 
           {/* Olympics Medal Tally — once a medal game is complete, shown below game view */}
           {olympics && stage === 'complete' && pluginConfig?.olympics && (
-            <OlympicsMedals tally={olympics} players={serverState?.players || []} playerName={playerName} />
+            <OlympicsMedals tally={olympics} players={serverState?.players || []} playerName={playerName} colours={serverState?.playerColours} />
           )}
 
           {/* Players waiting to join, which only the Game Master sees */}
           {isGameMaster && !showConfig && waitingPlayers.length > 0 && (
             <PlayerList
+              colours={serverState?.playerColours}
               title="Waiting to Join"
               players={waitingPlayers}
               offlineIds={offlinePlayerIds}
@@ -542,6 +544,7 @@ function App() {
           {/* Players holding the game up, which only the Game Master sees */}
           {isGameMaster && !showConfig && inactivePlayers.length > 0 && (
             <PlayerList
+              colours={serverState?.playerColours}
               title="Inactive"
               players={inactivePlayers}
               offlineIds={offlinePlayerIds}

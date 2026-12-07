@@ -574,6 +574,8 @@ export type ServerState = GameState & {
   takeover: GameMasterTakeoverState;
   /** Changes when the session resets, so a device can tell a fresh session from being ejected. */
   sessionId: string;
+  /** Each player's and waiting player's colour (0 to 7), by ID, kept while they stay. */
+  playerColours: Record<string, number>;
 };
 
 /** Players taking over as Game Master when the Game Master may be offline. */

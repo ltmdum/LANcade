@@ -15,6 +15,18 @@ const samplePlayers = [
 ];
 
 describe('OlympicsMedals', () => {
+  it('shows players here in their colour, and people who have left without one', () => {
+    const { container } = render(
+      <OlympicsMedals tally={sampleTally} players={samplePlayers.slice(0, 2)} colours={{ '1': 5, '2': 1 }} />,
+    );
+    const avatars = Array.from(container.querySelectorAll('.player-avatar'));
+    expect(avatars.map((a) => [a.textContent, a.className])).toEqual([
+      ['A', 'player-avatar player-avatar-5'],
+      ['B', 'player-avatar player-avatar-1'],
+      ['C', 'player-avatar'],
+    ]);
+  });
+
   it('renders title', () => {
     render(<OlympicsMedals tally={sampleTally} players={samplePlayers} />);
     expect(screen.getByText(/Medal Tally/)).toBeInTheDocument();

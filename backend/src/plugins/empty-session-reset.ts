@@ -4,6 +4,7 @@ import type { SessionStore } from '../shared/stores/session-store.js';
 import type { GameMasterRole } from './game-master-role.js';
 import type { Presence } from './presence.js';
 import type { WaitingPlayers } from './waiting-players.js';
+import type { PlayerColours } from './player-colours.js';
 
 /** How long the server must have nobody connected before the session resets. */
 export const RESET_WHEN_EMPTY_AFTER_MS = 10 * 60_000;
@@ -15,14 +16,15 @@ export interface SessionParts {
   presence: Pick<Presence, 'clear'>;
   sessionStore: Pick<SessionStore, 'clear'>;
   gameMasterRole: Pick<GameMasterRole, 'reset'>;
+  playerColours: Pick<PlayerColours, 'clear'>;
 }
 
 /**
  * Resets the session once nobody has been connected for a while, so whoever
  * arrives next starts fresh instead of seeing medals from people who have gone.
- * A reset forgets the players, waiting players, medals, used words and custom
- * categories, and who the Game Master is. Only a session someone has connected
- * to resets: an untouched one is already fresh.
+ * A reset forgets the players, waiting players, medals, used words, custom
+ * categories, players' colours and who the Game Master is. Only a session
+ * someone has connected to resets: an untouched one is already fresh.
  */
 export interface EmptySessionReset {
   /**
@@ -61,6 +63,7 @@ export function createEmptySessionReset(options: {
     session.waitingPlayers.clear();
     session.presence.clear();
     session.sessionStore.clear();
+    session.playerColours.clear();
     clearCustomCategories();
     session.gameMasterRole.reset();
     options.onReset();

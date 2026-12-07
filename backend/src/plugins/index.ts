@@ -9,3 +9,4 @@ export * from './presence.js';
 export * from './game-master-role.js';
 export * from './empty-session-reset.js';
 export * from './catalogue.js';
+export * from './player-colours.js';

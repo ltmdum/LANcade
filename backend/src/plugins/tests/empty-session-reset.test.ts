@@ -3,6 +3,7 @@ import { categories } from '@lancade/shared';
 import { createEmptySessionReset, RESET_WHEN_EMPTY_AFTER_MS, type SessionParts } from '../empty-session-reset.js';
 import { createGameMasterRole } from '../game-master-role.js';
 import { createPresence } from '../presence.js';
+import { createPlayerColours } from '../player-colours.js';
 import { createWaitingPlayers } from '../waiting-players.js';
 import { createPlayerStore } from '../../shared/stores/player-store.js';
 import { createSessionStore } from '../../shared/stores/session-store.js';
@@ -16,6 +17,7 @@ function sessionParts(): SessionParts & {
   playerStore: ReturnType<typeof createPlayerStore>;
   sessionStore: ReturnType<typeof createSessionStore>;
   gameMasterRole: ReturnType<typeof createGameMasterRole>;
+  playerColours: ReturnType<typeof createPlayerColours>;
 } {
   const playerStore = createPlayerStore();
   const presence = createPresence();
@@ -26,6 +28,7 @@ function sessionParts(): SessionParts & {
     waitingPlayers: createWaitingPlayers({ playerStore, onChange: () => {}, presence }),
     sessionStore: createSessionStore(),
     gameMasterRole: createGameMasterRole({ newKey: () => `KEY${(keys += 1)}`, firstPlayerGameMaster: true }),
+    playerColours: createPlayerColours(),
   };
 }
 
@@ -96,7 +99,7 @@ describe('empty-session reset', () => {
     expect(reset.tick(0)).toBe(true);
   });
 
-  it('forgets the players, medals, used words, custom categories and Game Master', () => {
+  it('forgets the players, medals, used words, custom categories, colours and Game Master', () => {
     const { reset, clock, session } = setup();
     const builtIn = categories.length;
     session.playerStore.joinPlayer({ name: 'Alice' });
@@ -104,6 +107,7 @@ describe('empty-session reset', () => {
     session.sessionStore.set('shared:used-words', new Set(['apple']));
     categories.push('Custom: Snacks');
     session.gameMasterRole.request({ id: 'alice-id', name: 'Alice' });
+    session.playerColours.update(['alice-id', 'bob-id']);
 
     reset.tick(1);
     reset.tick(0);
@@ -115,5 +119,6 @@ describe('empty-session reset', () => {
     expect(session.sessionStore.keys()).toEqual([]);
     expect(categories).toHaveLength(builtIn);
     expect(session.gameMasterRole.state(true).noGameMasterYet).toBe(true);
+    expect(session.playerColours.update(['bob-id'])).toEqual({ 'bob-id': 0 });
   });
 });

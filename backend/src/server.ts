@@ -9,7 +9,7 @@ import { fileURLToPath } from 'url';
 import {
   gameRegistry, initializeGames, canSwitchGames, createWaitingPlayers, hasEnoughPlayers, createMedalRecorder, createPresence,
   createGameMasterRole, createEmptySessionReset, RESET_WHEN_EMPTY_AFTER_MS, MEDAL_TALLY_KEY, BaseGame,
-  registerCatalogueRoute,
+  registerCatalogueRoute, createPlayerColours,
 } from './plugins/index.js';
 import { createPlayerStore, PlayerStore } from './shared/stores/player-store.js';
 import { createSessionStore } from './shared/stores/session-store.js';
@@ -80,6 +80,7 @@ const sharedPlayerStore = createPlayerStore();
 const sharedSessionStore = createSessionStore();
 const presence = createPresence();
 const medalRecorder = createMedalRecorder(sharedSessionStore);
+const playerColours = createPlayerColours();
 const waitingPlayers = createWaitingPlayers({
   playerStore: sharedPlayerStore,
   onChange: broadcastState,
@@ -155,7 +156,7 @@ function resetToDefaultGame(): void {
 const emptySessionReset = FIRST_PLAYER_GAME_MASTER
   ? createEmptySessionReset({
     afterMs: RESET_WHEN_EMPTY_MS,
-    session: { playerStore: sharedPlayerStore, waitingPlayers, presence, sessionStore: sharedSessionStore, gameMasterRole },
+    session: { playerStore: sharedPlayerStore, waitingPlayers, presence, sessionStore: sharedSessionStore, gameMasterRole, playerColours },
     onReset: resetToDefaultGame,
   })
   : null;
@@ -357,6 +358,7 @@ interface PublicState {
   minPlayers: number;
   takeover: GameMasterTakeoverState;
   sessionId: string;
+  playerColours: Record<string, number>;
 }
 
 /**
@@ -386,6 +388,7 @@ function buildPublicState(): PublicState {
     minPlayers: currentGame?.minPlayers ?? 1,
     takeover: gameMasterRole.state(gameNeedsGameMaster()),
     sessionId,
+    playerColours: playerColours.update(sessionPlayerIds()),
   };
 }
 

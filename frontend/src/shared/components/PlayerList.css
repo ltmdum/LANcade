@@ -8,6 +8,10 @@
   color: var(--text-primary);
 }
 
+.player-list-name {
+  @apply flex items-center gap-2;
+}
+
 .player-list-offline {
   @apply ml-2 text-xs font-semibold uppercase;
   color: var(--warning);
