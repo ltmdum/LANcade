@@ -496,3 +496,15 @@
   color: var(--accent);
   font-weight: 700;
 }
+
+/* Holds the join link for a moment while it is copied; never seen. 16px stops iOS zooming in. */
+.lobby-copy-box {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  font-size: 16px;
+  pointer-events: none;
+}

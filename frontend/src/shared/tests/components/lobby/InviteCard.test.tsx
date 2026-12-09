@@ -5,10 +5,16 @@ import { qrPath } from '../../../components/lobby/InviteQr';
 
 const URL = 'http://192.168.1.5:3000/p/AB12CD34';
 
+/** The page as the app's WebView shows it, with the app listening for messages. */
+type InAppWindow = Window & { ReactNativeWebView?: { postMessage: (message: string) => void } };
+const originalExecCommand = document.execCommand;
+
 describe('InviteCard', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     Object.defineProperty(navigator, 'share', { value: undefined, configurable: true });
+    delete (window as InAppWindow).ReactNativeWebView;
+    document.execCommand = originalExecCommand;
   });
 
   it('starts open while the Game Master is alone, with the QR code and the Wi-Fi line', () => {
@@ -49,8 +55,32 @@ describe('InviteCard', () => {
     expect(writeText).toHaveBeenCalledWith(URL);
   });
 
+  it("hands the link to the app, which opens the phone's share sheet", async () => {
+    const postMessage = vi.fn();
+    (window as InAppWindow).ReactNativeWebView = { postMessage };
+    render(<InviteCard url={URL} openAtFirst />);
+    fireEvent.click(screen.getByRole('button', { name: 'Share link' }));
+    await vi.waitFor(() => expect(postMessage).toHaveBeenCalledWith(JSON.stringify({ type: 'share-link', url: URL })));
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  it("copies the link on a page that isn't secure, where the browser has no clipboard to write to", async () => {
+    vi.stubGlobal('navigator', { ...navigator, share: undefined, clipboard: undefined });
+    let copied = '';
+    document.execCommand = vi.fn((command: string) => {
+      copied = command === 'copy' ? (document.activeElement as HTMLTextAreaElement).value : '';
+      return command === 'copy';
+    });
+    render(<InviteCard url={URL} openAtFirst />);
+    fireEvent.click(screen.getByRole('button', { name: 'Share link' }));
+    expect(await screen.findByRole('status')).toHaveTextContent('Link copied');
+    expect(copied).toBe(URL);
+    expect(document.querySelector('textarea')).toBeNull();
+  });
+
   it('shows the link when it can be neither shared nor copied', async () => {
     vi.stubGlobal('navigator', { ...navigator, share: undefined, clipboard: { writeText: vi.fn().mockRejectedValue(new Error('denied')) } });
+    document.execCommand = vi.fn(() => false);
     render(<InviteCard url={URL} openAtFirst />);
     fireEvent.click(screen.getByRole('button', { name: 'Share link' }));
     expect(await screen.findByRole('status')).toHaveTextContent(URL);

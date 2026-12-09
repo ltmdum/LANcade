@@ -9,12 +9,48 @@ interface InviteCardProps {
   openAtFirst: boolean;
 }
 
+/** The app's side of the WebView, present when the page is shown inside the LANcade app. */
+interface AppBridge {
+  postMessage: (message: string) => void;
+}
+
 /**
- * Share the join link with someone: copies it where the system share sheet isn't available.
+ * Copy text without the clipboard API, which browsers only offer on secure (https) pages. The
+ * LANcade server is plain http on the local network, so this is usually the way that works.
+ * @param text What to copy.
+ * @returns Whether it was copied.
+ */
+function copyOnInsecurePage(text: string): boolean {
+  const before = document.activeElement as HTMLElement | null;
+  const box = document.createElement('textarea');
+  box.value = text;
+  box.readOnly = true;
+  box.className = 'lobby-copy-box';
+  document.body.appendChild(box);
+  box.focus();
+  box.select();
+  try {
+    return document.execCommand('copy');
+  } catch {
+    return false;
+  } finally {
+    box.remove();
+    before?.focus();
+  }
+}
+
+/**
+ * Share the join link with someone. Inside the app, the app opens the phone's share sheet; in a
+ * browser, the system share sheet where there is one, or else the link is copied.
  * @param url The join link.
- * @returns What happened, for a short confirmation, or null when the share sheet handled it.
+ * @returns What happened, for a short confirmation, or null when a share sheet handled it.
  */
 async function shareLink(url: string): Promise<string | null> {
+  const app = (window as Window & { ReactNativeWebView?: AppBridge }).ReactNativeWebView;
+  if (app) {
+    app.postMessage(JSON.stringify({ type: 'share-link', url }));
+    return null;
+  }
   if (navigator.share) {
     try {
       await navigator.share({ title: 'Join the party', url });
@@ -25,7 +61,7 @@ async function shareLink(url: string): Promise<string | null> {
     await navigator.clipboard.writeText(url);
     return 'Link copied';
   } catch {
-    return url;
+    return copyOnInsecurePage(url) ? 'Link copied' : url;
   }
 }
 
