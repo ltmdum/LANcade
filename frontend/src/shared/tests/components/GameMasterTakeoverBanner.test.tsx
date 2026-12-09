@@ -1,9 +1,10 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import type { GameMasterTakeoverState } from '@lancade/shared';
-import { GameMasterTakeoverBanner } from '../../components/GameMasterTakeoverBanner';
+import { GameMasterTakeoverBanner, offersTakeover } from '../../components/GameMasterTakeoverBanner';
 
-const OFFER = 'The Game Master may be offline. Tap to take over.';
+const OFFER = 'Take over as Game Master';
+const BECOME = 'Become the Game Master';
 const none: GameMasterTakeoverState = { available: false, noGameMasterYet: false, request: null };
 const offered: GameMasterTakeoverState = { available: true, noGameMasterYet: false, request: null };
 
@@ -36,18 +37,27 @@ describe('GameMasterTakeoverBanner', () => {
    * @param takeover Take-over state from the server.
    * @returns The render result.
    */
-  function renderFor(takeover: GameMasterTakeoverState) {
-    return render(<GameMasterTakeoverBanner takeover={takeover} playerId="bob" accessKey="PK" onBecameGameMaster={onBecameGameMaster} />);
+  function renderFor(takeover: GameMasterTakeoverState, gameMasterName?: string) {
+    return render(<GameMasterTakeoverBanner takeover={takeover} playerId="bob" accessKey="PK" onBecameGameMaster={onBecameGameMaster} gameMasterName={gameMasterName} />);
   }
 
-  it('offers a take-over when the Game Master may be offline', () => {
-    renderFor(offered);
-    expect(screen.getByRole('button', { name: OFFER })).toBeInTheDocument();
+  it('offers a take-over in a card when the Game Master may be offline, naming them', () => {
+    renderFor(offered, 'Sam');
+    const card = screen.getByRole('region', { name: 'The Game Master may be offline' });
+    expect(card).toHaveTextContent("Sam hasn't been seen for a while. You can take over so the games carry on.");
+    expect(screen.getByRole('button', { name: OFFER })).toBeEnabled();
   });
 
-  it('offers to become the Game Master when there has never been one', () => {
+  it('still makes sense when the Game Master was only watching', () => {
+    renderFor(offered);
+    expect(screen.getByRole('region', { name: 'The Game Master may be offline' })).toHaveTextContent("They haven't been seen for a while.");
+  });
+
+  it('offers to become the Game Master when there has never been one, saying what the Game Master does', () => {
     renderFor({ ...offered, noGameMasterYet: true });
-    expect(screen.getByRole('button', { name: "There's no Game Master yet. Tap to become the Game Master." })).toBeInTheDocument();
+    const card = screen.getByRole('region', { name: 'No Game Master yet' });
+    expect(card).toHaveTextContent('The Game Master picks the games and starts each round for everyone.');
+    expect(screen.getByRole('button', { name: BECOME })).toBeInTheDocument();
   });
 
   it('shows nothing when no take-over is possible', () => {
@@ -55,9 +65,9 @@ describe('GameMasterTakeoverBanner', () => {
     expect(container).toBeEmptyDOMElement();
   });
 
-  it('tells the player who asked that the Game Master is being asked', () => {
+  it('tells the player who asked that the Game Master is being asked, with the button held', () => {
     renderFor({ ...none, request: { playerId: 'bob', name: 'Bob', endsAt: 0 } });
-    expect(screen.getByText('Asking the Game Master…')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Asking the Game Master…' })).toBeDisabled();
   });
 
   it('tells everyone else who asked', () => {
@@ -93,7 +103,7 @@ describe('GameMasterTakeoverBanner', () => {
       .mockResolvedValueOnce(response(200, { key: 'NEWKEY' }));
     renderFor({ ...offered, noGameMasterYet: true });
 
-    fireEvent.click(screen.getByRole('button', { name: "There's no Game Master yet. Tap to become the Game Master." }));
+    fireEvent.click(screen.getByRole('button', { name: BECOME }));
 
     await waitFor(() => expect(onBecameGameMaster).toHaveBeenCalledWith('NEWKEY'));
   });
@@ -111,5 +121,13 @@ describe('GameMasterTakeoverBanner', () => {
 
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(3));
     expect(onBecameGameMaster).not.toHaveBeenCalled();
+  });
+});
+
+describe('offersTakeover', () => {
+  it('is true for an offer or a request waiting for an answer, and false otherwise', () => {
+    expect(offersTakeover(offered)).toBe(true);
+    expect(offersTakeover({ ...none, request: { playerId: 'alice', name: 'Alice', endsAt: 0 } })).toBe(true);
+    expect(offersTakeover(none)).toBe(false);
   });
 });

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { GameMasterTakeoverState } from '@lancade/shared';
 import { claimTakeover, requestTakeover } from '../utils/api';
 import { Notice } from './Notice';
+import './lobby/GameMasterLobby.css';
 import './GameMasterTakeoverBanner.css';
 
 interface GameMasterTakeoverBannerProps {
@@ -11,16 +12,52 @@ interface GameMasterTakeoverBannerProps {
   accessKey: string;
   /** Called with the new Game Master key once this player has taken over. */
   onBecameGameMaster: (gameMasterKey: string) => void;
+  /** The Game Master's name, when they play. */
+  gameMasterName?: string;
 }
 
 /**
- * Lets a player take over as Game Master when the Game Master may be offline: offers it,
- * says who has asked, and once the request is granted, claims the new Game Master
+ * Whether the take-over banner shows anything: an offer, or a request waiting for an answer.
+ * @param takeover Take-over state from the server.
+ * @returns True if it shows something.
+ */
+export function offersTakeover(takeover: GameMasterTakeoverState): boolean {
+  return takeover.available || takeover.request !== null;
+}
+
+interface TakeoverCardProps {
+  /** Accent when there's no Game Master yet, warning when they may be offline. */
+  tone: 'accent' | 'warning';
+  title: string;
+  text: string;
+  button: string;
+  /** What the button does; left out while it can't be pressed. */
+  onPress?: () => void;
+}
+
+/**
+ * A card offering the Game Master role: what's happening, why it matters, and one button.
+ * @param props The card's tone, words and what its button does.
+ * @returns Card element.
+ */
+function TakeoverCard({ tone, title, text, button, onPress }: TakeoverCardProps) {
+  return (
+    <section className={`takeover-card takeover-card-${tone}`} aria-label={title}>
+      <h2 className="takeover-title">{title}</h2>
+      <p className="lobby-sub">{text}</p>
+      <button type="button" className="lobby-primary" onClick={onPress} disabled={!onPress}>{button}</button>
+    </section>
+  );
+}
+
+/**
+ * Lets a player take over as Game Master when the Game Master may be offline, or become it when
+ * there's none yet: offers it in a card, says who has asked, and once the request is granted, claims the new Game Master
  * key with the private token the request returned.
  * @param props Take-over state, the viewer and what to do once they are Game Master.
  * @returns Banner element, or null when there is nothing to show.
  */
-export function GameMasterTakeoverBanner({ takeover, playerId, accessKey, onBecameGameMaster }: GameMasterTakeoverBannerProps) {
+export function GameMasterTakeoverBanner({ takeover, playerId, accessKey, onBecameGameMaster, gameMasterName }: GameMasterTakeoverBannerProps) {
   const [token, setToken] = useState<string | null>(null);
   const sawOwnRequest = useRef(false);
   const { request } = takeover;
@@ -57,13 +94,16 @@ export function GameMasterTakeoverBanner({ takeover, playerId, accessKey, onBeca
     }
   }, [request, token, playerId, accessKey, onBecameGameMaster]);
 
-  if (request?.playerId === playerId) return <Notice tone="warning">Asking the Game Master…</Notice>;
-  if (request) return <Notice tone="warning">{request.name} has asked to take over.</Notice>;
-  if (!takeover.available) return null;
-
+  if (request && request.playerId !== playerId) return <Notice tone="warning">{request.name} has asked to take over.</Notice>;
+  if (!request && !takeover.available) return null;
+  if (takeover.noGameMasterYet) {
+    return <TakeoverCard tone="accent" title="No Game Master yet" button="Become the Game Master" onPress={ask}
+      text="The Game Master picks the games and starts each round for everyone." />;
+  }
+  const asking = request?.playerId === playerId;
   return (
-    <button type="button" className="game-master-takeover-offer" onClick={ask}>
-      {takeover.noGameMasterYet ? "There's no Game Master yet. Tap to become the Game Master." : 'The Game Master may be offline. Tap to take over.'}
-    </button>
+    <TakeoverCard tone="warning" title="The Game Master may be offline" onPress={asking ? undefined : ask}
+      text={`${gameMasterName ?? 'They'} ${gameMasterName ? "hasn't" : "haven't"} been seen for a while. You can take over so the games carry on.`}
+      button={asking ? 'Asking the Game Master…' : 'Take over as Game Master'} />
   );
 }

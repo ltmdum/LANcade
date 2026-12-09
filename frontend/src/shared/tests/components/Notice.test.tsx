@@ -16,4 +16,12 @@ describe('Notice', () => {
 
     expect(screen.getByRole('status')).toHaveClass('notice-warning');
   });
+
+  it('fades out when asked, and not otherwise', () => {
+    const { rerender } = render(<Notice tone="accent">Stays</Notice>);
+    expect(screen.getByRole('status')).not.toHaveClass('notice-fading');
+
+    rerender(<Notice tone="accent" fading>Goes</Notice>);
+    expect(screen.getByRole('status')).toHaveClass('notice-fading');
+  });
 });

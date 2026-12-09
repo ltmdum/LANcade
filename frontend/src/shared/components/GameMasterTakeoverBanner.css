@@ -1,10 +1,21 @@
-.game-master-takeover-offer {
-  @apply w-full text-center text-sm font-semibold;
+/* Offering the Game Master role, as a card with one clear button */
+.takeover-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
   margin-bottom: 1rem;
-  padding: 0.75rem 1rem;
-  border: 1px solid var(--warning);
-  border-radius: 0.75rem;
-  background: var(--warning-muted);
-  color: var(--warning);
-  cursor: pointer;
+  background: var(--bg-card);
+  border: 1px solid #263449;
+  border-radius: 0.875rem;
+  padding: 0.75rem 0.875rem;
+}
+.takeover-card-accent {
+  border-color: rgba(0, 198, 245, 0.4);
+}
+.takeover-card-warning {
+  border-color: rgba(245, 158, 11, 0.4);
+}
+.takeover-title {
+  font-size: 1rem;
+  font-weight: 700;
 }

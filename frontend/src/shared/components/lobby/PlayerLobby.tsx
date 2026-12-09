@@ -6,6 +6,7 @@ import { JoinForm } from './JoinForm';
 import { YouRow } from './YouRow';
 import { PlayerChips } from './PlayerChips';
 import { LobbyMedals } from './LobbyMedals';
+import { offersTakeover } from '../GameMasterTakeoverBanner';
 import './GameMasterLobby.css';
 import './PlayerLobby.css';
 
@@ -53,7 +54,24 @@ export function JoinScreen(props: PlayerScreenProps) {
 }
 
 /**
+ * Waiting for the Game Master to start, with a tip about sound.
+ * @returns Status element.
+ */
+function WaitingStatus() {
+  return (
+    <div className="player-lobby-status" role="status">
+      <span className="player-lobby-pulse" aria-hidden="true" />
+      <div>
+        <p className="player-lobby-waiting">Waiting for the Game Master to start</p>
+        <p className="lobby-sub">The games are better with sound on 🔊</p>
+      </div>
+    </div>
+  );
+}
+
+/**
  * A player waiting for the Game Master to start: the next game, who's here, and the medals.
+ * The waiting line gives way to the take-over card (shown above) while there's one.
  * @param props The state, the game, this device's player, and how to change their name.
  * @returns Player lobby element.
  */
@@ -65,14 +83,8 @@ export function PlayerLobby(props: PlayerScreenProps) {
   const colours = serverState.playerColours ?? {};
   return (
     <div className="lobby">
-      <div className="player-lobby-status" role="status">
-        <span className="player-lobby-pulse" aria-hidden="true" />
-        <div>
-          <p className="player-lobby-waiting">Waiting for the Game Master to start</p>
-          <p className="lobby-sub">The games are better with sound on 🔊</p>
-        </div>
-      </div>
-      <GameCard {...props} label="Next game" />
+      {!offersTakeover(serverState.takeover) && <WaitingStatus />}
+      <GameCard {...props} label={serverState.takeover.noGameMasterYet ? 'First game' : 'Next game'} />
       <section className="lobby-section" aria-label="Players">
         <h2 className="lobby-label">Players · {players.length}</h2>
         <YouRow you={you} colour={you ? colours[you.id] : undefined} suggestedName={props.playerName}

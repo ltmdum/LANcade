@@ -328,9 +328,9 @@ function App() {
 
   const page = (
     <div className="app-container">
+      {/* A bar across the top of every page while the live connection is down */}
+      {serverState && connection === CONNECTION_LOST_MESSAGE && <ConnectionLostBanner />}
       <div className="app-content">
-        {/* Shared notice for every game while the live connection is down */}
-        {serverState && connection === CONNECTION_LOST_MESSAGE && <ConnectionLostBanner />}
         <div className={plainCard ? 'card app-card-plain' : 'card'}>
           {/* Rules: how to play the game, in the corner once it's going */}
           {howToPlay && !showConfig && stage !== 'lobby' && !isJoining && (
@@ -342,7 +342,7 @@ function App() {
           <AppHeader {...header} />
 
           {/* After a take-over: who the Game Master is now */}
-          {handoverNotice && <Notice tone="accent">{handoverNotice}</Notice>}
+          {handoverNotice && <Notice tone="accent" fading>{handoverNotice}</Notice>}
 
           {/* Everyone hears about a player ejected while the game is underway */}
           {serverState?.ejection && <EjectionBanner notice={serverState.ejection} />}
@@ -365,7 +365,8 @@ function App() {
 
           {/* Players may take over as Game Master when the Game Master may be offline */}
           {!isGameMaster && isKnownPlayer && takeover && (
-            <GameMasterTakeoverBanner takeover={takeover} playerId={playerId} accessKey={accessKey} onBecameGameMaster={handleBecameGameMaster} />
+            <GameMasterTakeoverBanner takeover={takeover} playerId={playerId} accessKey={accessKey} onBecameGameMaster={handleBecameGameMaster}
+              gameMasterName={serverState?.players?.find((player) => player.id === serverState.gameMasterId)?.name} />
           )}
 
           {/* Joining: a name, and the game that's next or being played */}

@@ -48,6 +48,17 @@ describe('PlayerLobby', () => {
     expect(screen.getByRole('status')).toHaveTextContent('The games are better with sound on 🔊');
   });
 
+  it('drops the waiting line while the take-over card shows above', () => {
+    render(<PlayerLobby {...props({ serverState: state({ takeover: { available: true, noGameMasterYet: false, request: null } }) })} />);
+    expect(screen.queryByText('Waiting for the Game Master to start')).toBeNull();
+    expect(screen.getByRole('region', { name: 'Next game' })).toBeInTheDocument();
+  });
+
+  it("calls the game the first game until there's a Game Master", () => {
+    render(<PlayerLobby {...props({ serverState: state({ takeover: { available: true, noGameMasterYet: true, request: null } }) })} />);
+    expect(screen.getByRole('region', { name: 'First game' })).toHaveTextContent('Quick Fire');
+  });
+
   it('shows the next game with its tagline and the options players can know, but not the round timer', () => {
     render(<PlayerLobby {...props()} />);
     const card = screen.getByRole('region', { name: 'Next game' });

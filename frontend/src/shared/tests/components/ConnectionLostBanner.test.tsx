@@ -6,6 +6,6 @@ describe('ConnectionLostBanner', () => {
   it('announces that the connection to the host was lost', () => {
     render(<ConnectionLostBanner />);
 
-    expect(screen.getByRole('alert')).toHaveTextContent('Lost connection to the host. Reconnecting...');
+    expect(screen.getByRole('alert')).toHaveTextContent('Lost connection to the host. Reconnecting…');
   });
 });

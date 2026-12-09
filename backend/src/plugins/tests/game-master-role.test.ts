@@ -63,6 +63,18 @@ describe('Game Master role', () => {
       expect(role.state(true).available).toBe(true);
     });
 
+    it("counts 20 seconds from the Game Master page's last heartbeat", () => {
+      const { role, clock } = setup();
+      role.heartbeat('page-1');
+      clock.now = 10_000;
+      role.heartbeat('page-1');
+
+      clock.now = 29_999;
+      expect(role.state(true).available).toBe(false);
+      clock.now = 30_000;
+      expect(role.state(true).available).toBe(true);
+    });
+
     it('offers it only while the game needs a Game Master', () => {
       const { role } = gameMasterAway();
       expect(role.state(false).available).toBe(false);
@@ -88,6 +100,18 @@ describe('Game Master role', () => {
   });
 
   describe('asking to take over', () => {
+    it('gives the Game Master 5 seconds to answer', () => {
+      const { role, clock } = gameMasterAway();
+      role.request(ALICE);
+
+      expect(role.state(true).request?.endsAt).toBe(clock.now + 5_000);
+      clock.now += 4_999;
+      expect(role.tick()).toBe(false);
+      clock.now += 1;
+      expect(role.tick()).toBe(true);
+    });
+
+
     it('refuses a request while the Game Master is around', () => {
       const { role } = setup();
       role.connect('page-1');

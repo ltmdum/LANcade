@@ -4,7 +4,7 @@ import { CONNECTION_LOSS_GRACE_MS } from './shared/hooks/useSustainedConnectionL
 import App from './App';
 import { PlayerAvatar } from './shared/components/PlayerAvatar';
 import type { GamePluginConfig } from './plugins/types';
-import type { GameCatalogueEntry, LifecycleStage } from '@lancade/shared';
+import type { GameCatalogueEntry, GameMasterTakeoverState, LifecycleStage } from '@lancade/shared';
 
 // Mock useServerState to control server state in tests
 const mockUseServerState = vi.fn();
@@ -82,6 +82,7 @@ function createServerState(stage: LifecycleStage = mockStage) {
     joinPath: '/p/PLAYERKEY',
     firstPlayerGameMaster: false,
     gameMasterId: null as string | null,
+    takeover: { available: false, noGameMasterYet: false, request: null } as GameMasterTakeoverState,
   };
 }
 
@@ -349,7 +350,7 @@ describe('App', () => {
   });
 
   describe('connection lost banner', () => {
-    const BANNER = 'Lost connection to the host. Reconnecting...';
+    const BANNER = 'Lost connection to the host. Reconnecting…';
 
     /**
      * Render App mid-game with the given access path and connection status.
@@ -369,6 +370,12 @@ describe('App', () => {
 
       expect(screen.getByRole('alert')).toHaveTextContent(BANNER);
       expect(screen.getByTestId('game-view')).toBeInTheDocument();
+    });
+
+    it('runs the bar across the top of the page, outside the card', () => {
+      renderMidGame('/p/ABCDEFGH', 'Connection lost. Reconnecting...');
+
+      expect(screen.getByRole('alert').parentElement).toHaveClass('app-container');
     });
 
     it('shows the banner to the host as well', () => {
@@ -978,7 +985,7 @@ describe('App', () => {
   });
 
   describe('ejected players', () => {
-    const EJECTED_MESSAGE = 'The Game Master ejected you from the game.';
+    const EJECTED_MESSAGE = 'The Game Master ejected you from the game. You can join again.';
 
     /**
      * Render App for someone whose device holds player-1's id, then show
@@ -1294,7 +1301,7 @@ describe('App', () => {
   });
 
   describe('taking over as Game Master', () => {
-    const OFFER = 'The Game Master may be offline. Tap to take over.';
+    const OFFER = 'Take over as Game Master';
 
     /**
      * Render App with a take-over state.
@@ -1316,6 +1323,25 @@ describe('App', () => {
     it('offers a current player the chance to take over', () => {
       renderTakeover('/p/ABCDEFGH', { available: true });
       expect(screen.getByRole('button', { name: OFFER })).toBeInTheDocument();
+    });
+
+    it('names the Game Master who may be offline, and drops the waiting line for the offer', () => {
+      setPathname('/p/ABCDEFGH');
+      localStorage.setItem('playerId', 'player-1');
+      mockStage = 'lobby';
+      mockUseServerState.mockReturnValue({
+        serverState: {
+          ...createServerState(),
+          players: [{ id: 'player-1', name: 'Alice' }, { id: 'player-2', name: 'Sam' }],
+          gameMasterId: 'player-2',
+          takeover: { available: true, noGameMasterYet: false, request: null },
+        },
+        connection: 'Connected',
+      });
+      render(<App />);
+
+      expect(screen.getByRole('region', { name: 'The Game Master may be offline' })).toHaveTextContent("Sam hasn't been seen for a while.");
+      expect(screen.queryByText('Waiting for the Game Master to start')).toBeNull();
     });
 
     it('offers it above the medals in the lobby', () => {
@@ -1360,6 +1386,12 @@ describe('App', () => {
       sessionStorage.setItem('becameGameMaster', '1');
       renderTakeover('/gm/ABCDEFGH', {});
       expect(screen.getByText("You're now the Game Master.")).toBeInTheDocument();
+    });
+
+    it('fades the take-over notice out over its 5 seconds', () => {
+      sessionStorage.setItem('becameGameMaster', '1');
+      renderTakeover('/gm/ABCDEFGH', {});
+      expect(screen.getByText("You're now the Game Master.")).toHaveClass('notice-fading');
     });
 
     it('shows the new Game Master that notice above the Game Master console', () => {

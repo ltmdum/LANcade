@@ -19,3 +19,19 @@
   background: var(--warning-muted);
   color: var(--warning);
 }
+
+.notice-danger {
+  border-color: var(--danger);
+  background: var(--danger-muted);
+  color: #fca5a5;
+}
+
+/* Stays for most of its 5 seconds, then fades away */
+.notice-fading {
+  animation: notice-fade 5s forwards;
+}
+
+@keyframes notice-fade {
+  0%, 85% { opacity: 1; }
+  100% { opacity: 0; }
+}
