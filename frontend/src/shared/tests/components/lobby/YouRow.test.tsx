@@ -3,7 +3,7 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { YouRow } from '../../../components/lobby/YouRow';
 
 const sam = { id: 'p1', name: 'Sam' };
-const base = { isPlaying: true, onPlayingChange: () => {}, suggestedName: 'Sam', accessKey: 'KEY', onNameSaved: () => {} };
+const base = { playing: { isPlaying: true, onChange: () => {} }, suggestedName: 'Sam', accessKey: 'KEY', onNameSaved: () => {} };
 
 /**
  * Answer the join request.
@@ -25,14 +25,20 @@ describe('YouRow', () => {
 
   it('switches between Playing and Watching', () => {
     const onPlayingChange = vi.fn();
-    render(<YouRow {...base} you={sam} onPlayingChange={onPlayingChange} />);
+    render(<YouRow {...base} you={sam} playing={{ isPlaying: true, onChange: onPlayingChange }} />);
     expect(screen.getByRole('button', { name: 'Playing' })).toHaveAttribute('aria-pressed', 'true');
     fireEvent.click(screen.getByRole('button', { name: 'Watching' }));
     expect(onPlayingChange).toHaveBeenCalledWith(false);
   });
 
+  it('gives a player no Playing or Watching, which only the Game Master has', () => {
+    render(<YouRow {...base} you={sam} playing={undefined} />);
+    expect(screen.getByRole('button', { name: 'Change your name' })).toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: 'Playing or watching' })).toBeNull();
+  });
+
   it('says so while watching', () => {
-    render(<YouRow {...base} isPlaying={false} />);
+    render(<YouRow {...base} playing={{ isPlaying: false, onChange: () => {} }} />);
     expect(screen.getByText("You're watching. Switch to Playing to join in.")).toBeInTheDocument();
     expect(screen.queryByLabelText('Your name')).toBeNull();
   });

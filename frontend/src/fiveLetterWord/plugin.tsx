@@ -47,7 +47,6 @@ export const plugin: GamePlugin = {
     name: "5 Letter Word",
     slogan: "Race to guess the word before anyone else!",
     hideTimer: true,
-    joinPanelTitle: 'Join the Game',
     gameSettings: [
       {
         key: 'hardMode',

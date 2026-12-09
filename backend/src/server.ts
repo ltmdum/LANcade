@@ -357,6 +357,7 @@ interface PublicState {
   ejection: EjectionNotice | null;
   minPlayers: number;
   takeover: GameMasterTakeoverState;
+  gameMasterId: string | null;
   sessionId: string;
   playerColours: Record<string, number>;
   joinPath: string;
@@ -389,6 +390,7 @@ function buildPublicState(): PublicState {
     ejection: gameInstance ? waitingPlayers.ejection(gameInstance) : null,
     minPlayers: currentGame?.minPlayers ?? 1,
     takeover: gameMasterRole.state(gameNeedsGameMaster()),
+    gameMasterId: gameMasterRole.playerId(),
     sessionId,
     playerColours: playerColours.update(sessionPlayerIds()),
     joinPath: `/p/${PLAYER_KEY}`,
@@ -704,6 +706,7 @@ registerCatalogueRoute(app, {
 registerHeartbeatRoute(app, {
   presence,
   gameMasterRole,
+  onGameMasterChange: broadcastState,
   rejectUnlessPlayer,
   isGameMaster: (req) => classifyRequest(req) === 'gameMaster',
 });

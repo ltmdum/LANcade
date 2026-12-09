@@ -30,7 +30,6 @@ export const plugin: GamePlugin = {
     id: "undercoveragent",
     name: "Undercover Agent",
     slogan: "Find the imposter among you!",
-    joinPanelTitle: 'Join the Game',
     hideTimer: true,
     gameSettings: [
       {

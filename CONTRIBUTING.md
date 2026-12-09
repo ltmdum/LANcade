@@ -221,7 +221,7 @@ Every game must implement `getLifecycleStage()`. It reports where the game is in
 | `between-rounds` | A round has ended and the next one hasn't started (games with several rounds) |
 | `complete` | The game has finished and its results are showing |
 
-The server sends the stage to every client, and the server and `App.tsx` decide what to show (End Game, the compact header, the medal tally) and whether the Game Master can switch games from the stage alone. They never read a game's own phase names. Map each of your game's phases onto a stage with a `Record`, so adding a phase without mapping it is a type error:
+The server sends the stage to every client, and the server and `App.tsx` decide what to show (the players' lobby, which replaces the game's own screen in the `lobby` stage, End Game, the compact header, the medal tally) and whether the Game Master can switch games from the stage alone. They never read a game's own phase names. Map each of your game's phases onto a stage with a `Record`, so adding a phase without mapping it is a type error:
 
 ```typescript
 const STAGE_BY_PHASE: Record<YourGameState['phase'], LifecycleStage> = {
@@ -345,7 +345,6 @@ export const plugin: GamePlugin = {
     slogan: 'A short tagline for your game.',
     defaultTimer: { minutes: '01', seconds: '00' },
     timerLabel: 'Time per round',
-    joinPanelTitle: 'Join the Game',
     olympics: true,
     sharesWordPool: false,
     gameSettings: [
@@ -460,11 +459,9 @@ Display the medal emoji **before** the player name: `🥇 Alice`. Use `medalEmoj
 
 ### Medal Tally
 
-The `OlympicsMedals` component in `frontend/src/shared/components/OlympicsMedals.tsx` displays the session-wide medal tally. It is rendered in `App.tsx`:
-- In the `lobby` stage: above the game view
-- Once the game is `complete`: below the game view, for games with `olympics: true`
+In the lobby, the Game Master and players see the medals on the lobby's medals card (`frontend/src/shared/components/lobby/LobbyMedals.tsx`), most golds first.
 
-The tally is wrapped in a `<Panel title="Medal Tally">` and shows all session players.
+Once a game with `olympics: true` is `complete`, `App.tsx` renders the `OlympicsMedals` component (`frontend/src/shared/components/OlympicsMedals.tsx`) below the game view. It is wrapped in a `<Panel title="Medal Tally">` and shows all session players.
 
 ### Frontend Config
 

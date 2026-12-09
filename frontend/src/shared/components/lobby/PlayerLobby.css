@@ -1,0 +1,30 @@
+/* A player's lobby and join screen, in the Game Master lobby's style */
+.player-lobby-status {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+.player-lobby-pulse {
+  width: 0.5625rem;
+  height: 0.5625rem;
+  border-radius: 50%;
+  background: var(--accent);
+  flex: none;
+  animation: player-lobby-pulse 1.6s infinite;
+}
+@keyframes player-lobby-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+.player-lobby-waiting {
+  font-weight: 700;
+}
+/* 16px stops iOS zooming in on the name box */
+.join-input {
+  font-size: 1rem;
+}
+.lobby-how-to-play {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3125rem;
+}

@@ -36,7 +36,6 @@ export const plugin: GamePlugin = {
       },
     ],
     timerLabel: 'Time between reveals',
-    joinPanelTitle: 'Join the Exchange',
     olympics: true,
   },
 

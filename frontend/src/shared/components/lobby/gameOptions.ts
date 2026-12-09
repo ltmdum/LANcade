@@ -99,3 +99,17 @@ export function summariseOptions(rows: OptionRow[]): string {
     .filter(Boolean)
     .join(' · ');
 }
+
+/**
+ * Sum up the options players can know about before the game starts: everything but the round
+ * timer, which stays on the Game Master's device until then.
+ * @param config The game's config, or undefined when no game is chosen.
+ * @param settings The categories, if the game has them.
+ * @param gameSettings The game's own settings from the server.
+ * @returns The summary, e.g. "Animals, Bands · Rounds: 5", or "" when there's nothing to say.
+ */
+export function summariseForPlayers(config: GamePluginConfig | undefined, settings: CategorySettings | undefined, gameSettings: Record<string, number>): string {
+  if (!config) return '';
+  const rows = buildOptionRows({ config, settings, gameSettings, timerSeconds: 0, noRepeatWords: false });
+  return summariseOptions(rows.filter((row) => row.kind !== 'time' || row.key !== ROUND_TIMER));
+}

@@ -234,6 +234,61 @@ describe('Game Master role', () => {
     });
   });
 
+  describe('which player is the Game Master', () => {
+    it('knows nobody before the Game Master page says who it plays as', () => {
+      const { role } = setup();
+      role.connect('page-1');
+
+      expect(role.playerId()).toBeNull();
+    });
+
+    it("takes the player from the Game Master page's heartbeat, saying when that changes", () => {
+      const { role } = setup();
+      role.connect('page-1');
+
+      expect(role.heartbeat('page-1', 'alice-id')).toBe(true);
+      expect(role.heartbeat('page-1', 'alice-id')).toBe(false);
+      expect(role.playerId()).toBe('alice-id');
+    });
+
+    it('forgets the player once the Game Master only watches', () => {
+      const { role } = setup();
+      role.connect('page-1');
+      role.heartbeat('page-1', 'alice-id');
+      role.heartbeat('page-1');
+
+      expect(role.playerId()).toBeNull();
+    });
+
+    it('ignores a second Game Master page kept out of the connection', () => {
+      const { role } = setup();
+      role.connect('page-1');
+      role.heartbeat('page-1', 'alice-id');
+
+      expect(role.heartbeat('page-2', 'bob-id')).toBe(false);
+      expect(role.playerId()).toBe('alice-id');
+    });
+
+    it('forgets the old Game Master on a take-over', () => {
+      const { role, clock } = setup();
+      role.heartbeat('page-1', 'alice-id');
+      clock.now = TAKEOVER_AFTER_MS;
+      role.request(BOB);
+      role.answer(true);
+
+      expect(role.playerId()).toBeNull();
+    });
+
+    it('forgets the Game Master on a reset', () => {
+      const { role } = setup();
+      role.heartbeat('page-1', 'alice-id');
+
+      role.reset();
+
+      expect(role.playerId()).toBeNull();
+    });
+  });
+
   describe('resetting', () => {
     it('lets the next player become Game Master straight away, as on a fresh start', () => {
       const { role } = setup(true);

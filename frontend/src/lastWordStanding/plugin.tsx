@@ -55,7 +55,6 @@ export const plugin: GamePlugin = {
       seconds: '20',
     },
     timerLabel: 'Time per turn',
-    joinPanelTitle: 'Join the Game',
     sharesWordPool: true,
     olympics: true,
   },

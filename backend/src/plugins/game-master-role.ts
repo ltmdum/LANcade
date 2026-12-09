@@ -38,8 +38,16 @@ export interface GameMasterRole {
   /**
    * Record a heartbeat from a Game Master page.
    * @param pageId The page's id, which it chose when it loaded.
+   * @param playerId The player the Game Master plays as, or undefined while they only watch.
+   * @returns True if that changed which player is the Game Master.
    */
-  heartbeat(pageId: string): void;
+  heartbeat(pageId: string, playerId?: string): boolean;
+
+  /**
+   * Which player is the Game Master, as their page last said.
+   * @returns Their player ID, or null while they only watch or before their page says.
+   */
+  playerId(): string | null;
 
   /**
    * Whether a Game Master page may open the Game Master's live connection. There is
@@ -169,6 +177,7 @@ export function createGameMasterRole(options: {
   let pending: { player: PlayerInfo; token: string; endsAt: number } | null = null;
   let granted: { token: string; key: string } | null = null;
   let handoverName: string | null = null;
+  let gameMasterPlayer: string | null = null;
 
 
   /**
@@ -194,6 +203,7 @@ export function createGameMasterRole(options: {
     pending = null;
     lastSeen = now();
     handoverName = player.name;
+    gameMasterPlayer = null;
     options.onHandover?.(player.name);
   }
 
@@ -241,6 +251,7 @@ export function createGameMasterRole(options: {
     pending = null;
     granted = null;
     handoverName = null;
+    gameMasterPlayer = null;
   }
 
   function state(gameNeedsGameMaster: boolean): GameMasterTakeoverState {
@@ -254,10 +265,14 @@ export function createGameMasterRole(options: {
   return {
     key: () => currentKey,
     isRetired: (key) => retired.has(key),
-    heartbeat: (pageId) => {
+    heartbeat: (pageId, playerId) => {
       lastSeen = now();
+      const before = gameMasterPlayer;
+      if (slot.canConnect(pageId)) gameMasterPlayer = playerId ?? null;
       slot.seen(pageId);
+      return gameMasterPlayer !== before;
     },
+    playerId: () => gameMasterPlayer,
     canConnect: slot.canConnect,
     connect: (pageId) => {
       lastSeen = now();

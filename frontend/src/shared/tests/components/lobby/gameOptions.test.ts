@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import { buildOptionRows, rowValue, summariseOptions, NO_REPEAT_WORDS, ROUND_TIMER, type OptionSources } from '../../../components/lobby/gameOptions';
+import { buildOptionRows, rowValue, summariseForPlayers, summariseOptions, NO_REPEAT_WORDS, ROUND_TIMER, type OptionSources } from '../../../components/lobby/gameOptions';
 import type { GamePluginConfig } from '../../../../plugins/types';
 
-const base: GamePluginConfig = { id: 'g', name: 'G', slogan: '', joinPanelTitle: 'Join' };
+const base: GamePluginConfig = { id: 'g', name: 'G', slogan: '' };
 
 /**
  * Build rows from a config, with these sources changed.
@@ -81,5 +81,24 @@ describe('summariseOptions', () => {
     const config = { hideTimer: true, gameSettings: [{ key: 'hardMode', label: 'Hard mode', type: 'switch' as const, help: '', defaultValue: 0 as const }] };
     expect(summariseOptions(rows(config))).toBe('');
     expect(summariseOptions(rows(config, { gameSettings: { hardMode: 1 } }))).toBe('Hard mode on');
+  });
+});
+
+describe('summariseForPlayers', () => {
+  it('sums up everything but the round timer, which only the Game Master knows', () => {
+    const config = {
+      ...base,
+      gameSettings: [{ key: 'winningScore', label: 'Points to win', type: 'select' as const, options: [{ label: '25 points', value: 25 }], defaultValue: 25 }],
+    };
+    expect(summariseForPlayers(config, { categories: ['Animals'], selectedCategory: 'Animals' }, {})).toBe('Animals · Points to win: 25 points');
+  });
+
+  it('keeps a game setting that is a time', () => {
+    const config = { ...base, gameSettings: [{ key: 'clueTime', label: 'Clue time', type: 'duration' as const, defaultSeconds: '45' }] };
+    expect(summariseForPlayers(config, undefined, {})).toBe('Clue time: 0:45');
+  });
+
+  it('says nothing before a game is chosen', () => {
+    expect(summariseForPlayers(undefined, undefined, {})).toBe('');
   });
 });

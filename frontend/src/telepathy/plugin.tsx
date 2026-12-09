@@ -41,7 +41,6 @@ export const plugin: GamePlugin = {
     id: "telepathy",
     name: "Telepathy",
     slogan: "Can you read the deck?",
-    joinPanelTitle: 'Join the Game',
     hideTimer: true,
     gameSettings: [
       {

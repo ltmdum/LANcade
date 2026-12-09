@@ -30,7 +30,6 @@ export const plugin: GamePlugin = {
     id: "doublebluff",
     name: "Undercover Agent: Double Bluff",
     slogan: "Find the imposter among you! Two simultaneous clues each.",
-    joinPanelTitle: 'Join the Game',
     hideTimer: true,
     gameSettings: [
       {

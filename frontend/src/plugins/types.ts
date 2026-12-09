@@ -41,8 +41,6 @@ export interface GamePluginConfig {
    * timer's row in the next game's options; games with hideTimer leave it out.
    */
   timerLabel?: string;
-  /** Label for the join panel */
-  joinPanelTitle: string;
   /** Whether the game has no round timer to set (defaults to false) */
   hideTimer?: boolean;
   /** Declarative game-specific Game Master settings, shown as rows in the next game's options */

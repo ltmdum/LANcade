@@ -41,7 +41,6 @@ const baseConfig: GamePluginConfig = {
   id: 'testgame',
   name: 'Test Game',
   slogan: '',
-  joinPanelTitle: 'Join',
 };
 const mockPlugin = {
   config: { ...baseConfig },
@@ -82,6 +81,7 @@ function createServerState(stage: LifecycleStage = mockStage) {
     playerColours: {},
     joinPath: '/p/PLAYERKEY',
     firstPlayerGameMaster: false,
+    gameMasterId: null as string | null,
   };
 }
 
@@ -636,11 +636,12 @@ describe('App', () => {
       }
     });
 
-    it('shows the full game title in the lobby', () => {
+    it('shows a player in the lobby the next game, not a round', () => {
       renderInStage('/p/ABCDEFGH', 'lobby');
 
-      expect(screen.getByRole('heading', { name: 'Test Game' })).toBeInTheDocument();
+      expect(screen.getByRole('region', { name: 'Next game' })).toHaveTextContent('Test Game');
       expect(screen.queryByRole('heading', { name: 'Category' })).toBeNull();
+      expect(screen.queryByTestId('game-view')).toBeNull();
     });
 
     it.each<LifecycleStage>(['playing', 'between-rounds'])('shows End Game to the Game Master while the game is %s', (stage) => {
@@ -706,6 +707,59 @@ describe('App', () => {
     });
   });
 
+  describe("players' screens", () => {
+    /**
+     * Render App for a player.
+     * @param playerId The id this device holds, or "" before joining.
+     * @param stage Lifecycle stage the server reports.
+     * @param extra Extra server state fields.
+     */
+    function renderPlayer(playerId: string, stage: LifecycleStage, extra: object = {}) {
+      setPathname('/p/ABCDEFGH');
+      if (playerId) localStorage.setItem('playerId', playerId);
+      mockStage = stage;
+      mockUseServerState.mockReturnValue({ serverState: { ...createServerState(), ...extra }, connection: 'Connected' });
+      return render(<App />);
+    }
+
+    it('asks someone who has not joined to join the party, with the game up next', () => {
+      renderPlayer('', 'lobby');
+
+      expect(screen.getByRole('heading', { name: 'Join the party' })).toBeInTheDocument();
+      expect(screen.getByRole('region', { name: 'Up next' })).toHaveTextContent('Test Game');
+      expect(screen.getByLabelText('Your name')).toBeInTheDocument();
+    });
+
+    it('tells someone joining mid-game which game is being played', () => {
+      renderPlayer('', 'playing');
+
+      expect(screen.getByRole('region', { name: 'Being played now' })).toHaveTextContent('Test Game');
+      expect(screen.queryByTestId('game-view')).toBeNull();
+    });
+
+    it('lets a player in the lobby see who the Game Master is', () => {
+      renderPlayer('player-1', 'lobby', {
+        players: [{ id: 'player-1', name: 'Alice' }, { id: 'player-2', name: 'Bob' }],
+        gameMasterId: 'player-2',
+      });
+
+      expect(screen.getByRole('status')).toHaveTextContent('Waiting for the Game Master to start');
+      expect(screen.getByText('Bob').closest('button')).toHaveTextContent('Game Master');
+    });
+
+    it("moves a player's name to the new one when they change it", async () => {
+      vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({ playerId: 'player-1', name: 'Ali' }) }));
+      renderPlayer('player-1', 'lobby');
+
+      fireEvent.click(screen.getByRole('button', { name: 'Change your name' }));
+      fireEvent.change(screen.getByRole('textbox', { name: 'Your name' }), { target: { value: 'Ali' } });
+      fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+      await waitFor(() => expect(localStorage.getItem('playerName')).toBe('Ali'));
+      vi.unstubAllGlobals();
+    });
+  });
+
   describe('how to play', () => {
     /**
      * Render App for a player or the Game Master, with the test game in the catalogue.
@@ -744,10 +798,21 @@ describe('App', () => {
     it('lets a player in the lobby open how to play', () => {
       renderWithCatalogue('/p/ABCDEFGH', 'lobby');
 
-      fireEvent.click(screen.getByRole('button', { name: 'How to Play' }));
+      fireEvent.click(screen.getByRole('button', { name: 'How to play' }));
 
       expect(screen.getByRole('dialog', { name: 'How to play Test Game' })).toBeInTheDocument();
       expect(screen.queryByRole('button', { name: 'Rules' })).toBeNull();
+    });
+
+    it('keeps Rules off the join screen, whose game card has How to play', () => {
+      mockCatalogue.games = [TEST_GAME_ENTRY];
+      setPathname('/p/ABCDEFGH');
+      mockStage = 'playing';
+      mockUseServerState.mockReturnValue({ serverState: createServerState(), connection: 'Connected' });
+      render(<App />);
+
+      expect(screen.queryByRole('button', { name: 'Rules' })).toBeNull();
+      expect(screen.getByRole('button', { name: 'How to play' })).toBeInTheDocument();
     });
 
     it("keeps Rules out of the Game Master's lobby", () => {
@@ -758,7 +823,7 @@ describe('App', () => {
 
     it('closes how to play when the game starts', () => {
       const { rerender } = renderWithCatalogue('/p/ABCDEFGH', 'lobby');
-      fireEvent.click(screen.getByRole('button', { name: 'How to Play' }));
+      fireEvent.click(screen.getByRole('button', { name: 'How to play' }));
 
       mockStage = 'playing';
       mockUseServerState.mockReturnValue({ serverState: createServerState('playing'), connection: 'Connected' });
@@ -798,7 +863,7 @@ describe('App', () => {
     it('does not show a waiting player the Join form', () => {
       renderWaiting();
 
-      expect(screen.queryByLabelText('Your Name')).toBeNull();
+      expect(screen.queryByLabelText('Your name')).toBeNull();
     });
 
     it('stops showing the banner once the waiting player has joined', () => {
@@ -939,7 +1004,7 @@ describe('App', () => {
       renderEjection('/p/ABCDEFGH');
 
       expect(screen.getByText(EJECTED_MESSAGE)).toBeInTheDocument();
-      expect(screen.getByLabelText('Your Name')).toBeInTheDocument();
+      expect(screen.getByLabelText('Your name')).toBeInTheDocument();
     });
 
     it('does not call it an ejection when the session reset', () => {
@@ -954,7 +1019,7 @@ describe('App', () => {
       rerender(<App />);
 
       expect(screen.queryByText(EJECTED_MESSAGE)).not.toBeInTheDocument();
-      expect(screen.getByLabelText('Your Name')).toBeInTheDocument();
+      expect(screen.getByLabelText('Your name')).toBeInTheDocument();
     });
 
     it('tells a waiting player they were ejected', () => {
@@ -1253,7 +1318,7 @@ describe('App', () => {
       expect(screen.getByRole('button', { name: OFFER })).toBeInTheDocument();
     });
 
-    it('offers it above the medal tally in the lobby', () => {
+    it('offers it above the medals in the lobby', () => {
       setPathname('/p/ABCDEFGH');
       localStorage.setItem('playerId', 'player-1');
       mockUseServerState.mockReturnValue({
@@ -1267,7 +1332,7 @@ describe('App', () => {
       render(<App />);
 
       const offer = screen.getByRole('button', { name: OFFER });
-      const tally = screen.getByText('Medal Tally');
+      const tally = screen.getByRole('table');
       expect(offer.compareDocumentPosition(tally) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     });
 

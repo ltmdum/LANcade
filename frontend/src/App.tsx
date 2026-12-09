@@ -13,7 +13,8 @@ import { GameMasterTakeoverBanner } from './shared/components/GameMasterTakeover
 import { TakeoverRequestDialog } from './shared/components/TakeoverRequestDialog';
 import { Notice } from './shared/components/Notice';
 import { useSustainedConnectionLoss } from './shared/hooks/useSustainedConnectionLoss';
-import { JoinPanel } from './shared/components/JoinPanel';
+import { AppHeader, type AppHeaderProps } from './shared/components/AppHeader';
+import { JoinScreen, PlayerLobby, type PlayerScreenProps } from './shared/components/lobby/PlayerLobby';
 import { PlayerList } from './shared/components/PlayerList';
 import { WaitingToJoin } from './shared/components/WaitingToJoin';
 import { EndGameButton } from './shared/components/EndGameButton';
@@ -241,16 +242,21 @@ function App() {
     });
   };
 
-  const gameSlogan = pluginConfig?.slogan || '';
-  const joinPanelTitle = pluginConfig?.joinPanelTitle || 'Join the Round';
   const showLobby = isGameMaster && showConfig && !!serverState;
-
-  const showPlayHeader = stage !== 'lobby' && canSeeGame && !showConfig;
+  const isJoining = !isGameMaster && !isKnownPlayer && !isWaiting;
+  const showPlayerLobby = !isGameMaster && isKnownPlayer && stage === 'lobby';
 
   const headerCategory = useMemo(() => {
     if (!serverState || !activePlugin) return 'Category';
     return activePlugin.getHeaderCategory(serverState);
   }, [serverState, activePlugin]);
+
+  const header: AppHeaderProps = showLobby ? { kind: 'gameMaster' }
+    : isJoining ? { kind: 'join' }
+    : showPlayerLobby ? { kind: 'party' }
+    : stage !== 'lobby' && canSeeGame && !showConfig ? { kind: 'playing', gameName, category: headerCategory }
+    : { kind: 'game', label: isGameMaster ? 'Game Master Console' : 'LANcade', gameName, slogan: pluginConfig?.slogan ?? '', hasGame: !!gameId };
+  const plainCard = showLobby || isJoining || showPlayerLobby;
 
   if (access.mode === 'none') {
     return (
@@ -309,47 +315,31 @@ function App() {
     );
   }
 
+  const playerScreen: PlayerScreenProps | null = serverState && {
+    serverState: serverState as ServerState,
+    config: pluginConfig,
+    entry: howToPlay,
+    accessKey,
+    playerId,
+    playerName,
+    onNameSaved: handleNameSaved,
+    onHowToPlay: howToPlay ? () => setShowGameInfo(true) : undefined,
+  };
+
   const page = (
     <div className="app-container">
       <div className="app-content">
         {/* Shared notice for every game while the live connection is down */}
         {serverState && connection === CONNECTION_LOST_MESSAGE && <ConnectionLostBanner />}
-        <div className={showLobby ? 'card app-card-plain' : 'card'}>
+        <div className={plainCard ? 'card app-card-plain' : 'card'}>
           {/* Rules: how to play the game, in the corner once it's going */}
-          {howToPlay && !showConfig && stage !== 'lobby' && (
+          {howToPlay && !showConfig && stage !== 'lobby' && !isJoining && (
             <button type="button" className="app-rules-button" onClick={() => setShowGameInfo(true)}>
               Rules
             </button>
           )}
 
-          {/* Header */}
-          <header className="app-header">
-            {showLobby ? (
-              <p className="app-header-label">
-                <img src={iconImg} alt="" className="app-header-icon" />
-                Game Master
-              </p>
-            ) : showPlayHeader ? (
-              <>
-                <p className="app-header-label">{gameName}</p>
-                <h1 className="app-header-title-small">{headerCategory}</h1>
-              </>
-            ) : (
-              <>
-                <p className="app-header-label">
-                  <img src={iconImg} alt="" className="app-header-icon" />
-                  {isGameMaster ? 'Game Master Console' : 'LANcade'}
-                </p>
-                <h1 className="app-header-title">{gameName}</h1>
-                {gameSlogan && (
-                  <p className="app-header-description">{gameSlogan}</p>
-                )}
-                {!gameId && (
-                  <p className="app-header-description">Pick a game and start playing.</p>
-                )}
-              </>
-            )}
-          </header>
+          <AppHeader {...header} />
 
           {/* After a take-over: who the Game Master is now */}
           {handoverNotice && <Notice tone="accent">{handoverNotice}</Notice>}
@@ -373,37 +363,27 @@ function App() {
             />
           )}
 
-          {/* Join View for Players (player-only URL — Game Master uses the panel above) */}
-          {!isGameMaster && !isKnownPlayer && !isWaiting && wasEjected && <EjectedBanner />}
-          {!isGameMaster && !isKnownPlayer && !isWaiting && (
-            <JoinPanel
-              accessKey={accessKey}
-              playerName={playerName}
-              setPlayerName={setPlayerName}
-              playerId={playerId}
-              setPlayerId={setPlayerId}
-              title={joinPanelTitle}
-            />
-          )}
-
-          {/* Waiting players watch the round they joined during */}
-          {!isGameMaster && isWaiting && <WaitingBanner />}
-
           {/* Players may take over as Game Master when the Game Master may be offline */}
           {!isGameMaster && isKnownPlayer && takeover && (
             <GameMasterTakeoverBanner takeover={takeover} playerId={playerId} accessKey={accessKey} onBecameGameMaster={handleBecameGameMaster} />
           )}
+
+          {/* Joining: a name, and the game that's next or being played */}
+          {isJoining && wasEjected && <EjectedBanner />}
+          {isJoining && playerScreen && <JoinScreen {...playerScreen} />}
+
+          {/* A player waiting for the Game Master to start */}
+          {showPlayerLobby && playerScreen && <PlayerLobby {...playerScreen} />}
+
+          {/* Waiting players watch the round they joined during */}
+          {!isGameMaster && isWaiting && <WaitingBanner />}
+
           {isGameMaster && takeover?.request && (
             <TakeoverRequestDialog request={takeover.request} clockSkew={clockSkew} accessKey={accessKey} />
           )}
 
-          {/* Olympics Medal Tally — in the lobby, shown above game view and below any banners */}
-          {olympics && stage === 'lobby' && !showLobby && (
-            <OlympicsMedals tally={olympics} players={serverState?.players || []} playerName={playerName} colours={serverState?.playerColours} />
-          )}
-
           {/* Game View */}
-          {(!showConfig || !isGameMaster) && renderGameView()}
+          {(!showConfig || !isGameMaster) && !showPlayerLobby && renderGameView()}
 
           {/* Olympics Medal Tally — once a medal game is complete, shown below game view */}
           {olympics && stage === 'complete' && pluginConfig?.olympics && (
@@ -440,17 +420,6 @@ function App() {
               onUnauthorized={handleUnauthorized}
               onEnded={() => setShowConfig(true)}
             />
-          )}
-
-          {/* How to Play link — shown in the lobby for players */}
-          {howToPlay && stage === 'lobby' && !isGameMaster && isKnownPlayer && (
-            <button
-              type="button"
-              className="app-how-to-play"
-              onClick={() => setShowGameInfo(true)}
-            >
-              How to Play
-            </button>
           )}
 
           {/* App Links — shown when connected but no game in progress, or after a game finishes (e.g. with the medal tally); not inside the app itself */}

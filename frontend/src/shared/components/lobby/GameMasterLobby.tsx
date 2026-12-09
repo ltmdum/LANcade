@@ -96,7 +96,7 @@ export function GameMasterLobby(props: GameMasterLobbyProps) {
       )}
       <section className="lobby-section" aria-label="Players">
         <h2 className="lobby-label">Players · {players.length}</h2>
-        <YouRow you={you} colour={you ? colours[you.id] : undefined} isPlaying={isPlaying} onPlayingChange={props.onPlayingChange}
+        <YouRow you={you} colour={you ? colours[you.id] : undefined} playing={{ isPlaying, onChange: props.onPlayingChange }}
           suggestedName={props.playerName} accessKey={accessKey} onNameSaved={props.onNameSaved} />
         {others.length > 0 && <PlayerChips players={others} colours={colours} offlineIds={serverState.offlinePlayerIds ?? []} onEject={requests.eject} />}
       </section>

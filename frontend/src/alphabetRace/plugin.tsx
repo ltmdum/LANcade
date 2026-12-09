@@ -55,7 +55,6 @@ export const plugin: GamePlugin = {
       seconds: '10',
     },
     timerLabel: 'Time to vote',
-    joinPanelTitle: 'Join the Race',
     sharesWordPool: true,
     olympics: true,
   },

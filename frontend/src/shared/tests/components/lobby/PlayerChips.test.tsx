@@ -12,6 +12,12 @@ describe('PlayerChips', () => {
     expect(screen.getByText('Jo').closest('button')).not.toHaveTextContent('away');
   });
 
+  it('labels the Game Master', () => {
+    render(<PlayerChips players={players} colours={{}} offlineIds={[]} gameMasterId="b" />);
+    expect(screen.getByText('Priya').closest('button')).toHaveTextContent('Game Master');
+    expect(screen.getAllByText('Game Master')).toHaveLength(1);
+  });
+
   it('offers Eject under a tapped player, and ejects them', () => {
     const onEject = vi.fn();
     render(<PlayerChips players={players} colours={{}} offlineIds={[]} onEject={onEject} />);

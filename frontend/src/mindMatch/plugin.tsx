@@ -60,7 +60,6 @@ export const plugin: GamePlugin = {
       minutes: '00',
       seconds: '30',
     },
-    joinPanelTitle: 'Join the Game',
     hideTimer: true,
     gameSettings: [
       {

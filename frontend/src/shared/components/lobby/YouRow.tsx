@@ -5,13 +5,19 @@ import { LineIcon } from './LineIcon';
 import { NameSheet } from './NameSheet';
 import { submitPlayerName } from '../../utils/playerName';
 
+/** Whether the Game Master plays or only watches, and how to change it. */
+export interface PlayingChoice {
+  /** True when the Game Master plays, false when they only watch. */
+  isPlaying: boolean;
+  onChange: (playing: boolean) => void;
+}
+
 interface YouRowProps {
   /** This device's player, once they've joined. */
   you?: PlayerInfo;
   colour?: number;
-  /** Whether the Game Master plays (true) or only watches (false). */
-  isPlaying: boolean;
-  onPlayingChange: (playing: boolean) => void;
+  /** Playing / Watching, which only the Game Master has. */
+  playing?: PlayingChoice;
   /** The name last used on this device, to suggest when joining. */
   suggestedName: string;
   accessKey: string;
@@ -60,12 +66,13 @@ function JoinWithName({ suggestedName, accessKey, onNameSaved }: Pick<YouRowProp
 }
 
 /**
- * The Game Master's own row: their name with a way to change it, and Playing / Watching.
+ * Your own row: your name with a way to change it, and for the Game Master, Playing / Watching.
  * @param props Who you are, whether you play, and how to save a name.
  * @returns You row element.
  */
-export function YouRow({ you, colour, isPlaying, onPlayingChange, suggestedName, accessKey, onNameSaved }: YouRowProps) {
+export function YouRow({ you, colour, playing, suggestedName, accessKey, onNameSaved }: YouRowProps) {
   const [renaming, setRenaming] = useState(false);
+  const isPlaying = playing?.isPlaying ?? true;
   return (
     <div className="lobby-you">
       {you && (
@@ -79,7 +86,7 @@ export function YouRow({ you, colour, isPlaying, onPlayingChange, suggestedName,
       )}
       {!you && isPlaying && <JoinWithName suggestedName={suggestedName} accessKey={accessKey} onNameSaved={onNameSaved} />}
       {!isPlaying && <span className="lobby-sub">You're watching. Switch to Playing to join in.</span>}
-      <PlayingSwitch isPlaying={isPlaying} onChange={onPlayingChange} />
+      {playing && <PlayingSwitch isPlaying={playing.isPlaying} onChange={playing.onChange} />}
       {renaming && you && (
         <NameSheet currentName={you.name} playerId={you.id} accessKey={accessKey} onSaved={onNameSaved} onClose={() => setRenaming(false)} />
       )}

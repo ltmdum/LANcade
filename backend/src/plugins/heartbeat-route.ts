@@ -5,8 +5,10 @@ import type { Presence } from './presence.js';
 export interface HeartbeatRouteOptions {
   /** Where players' heartbeats are recorded. */
   presence: Pick<Presence, 'heartbeat'>;
-  /** Where Game Master pages' heartbeats are recorded. */
+  /** Where Game Master pages' heartbeats, and who the Game Master plays as, are recorded. */
   gameMasterRole: Pick<GameMasterRole, 'heartbeat'>;
+  /** Called when a heartbeat changes which player is the Game Master, so everyone hears. */
+  onGameMasterChange: () => void;
   /**
    * Whether the request carries the Game Master key.
    * @returns True for the Game Master.
@@ -28,14 +30,16 @@ export interface HeartbeatRouteOptions {
  * @param options Where heartbeats are recorded, and the key checks.
  */
 export function registerHeartbeatRoute(app: Express, options: HeartbeatRouteOptions): void {
-  const { presence, gameMasterRole, rejectUnlessPlayer, isGameMaster } = options;
+  const { presence, gameMasterRole, onGameMasterChange, rejectUnlessPlayer, isGameMaster } = options;
 
   app.post('/api/heartbeat', (req: Request, res: Response) => {
     if (rejectUnlessPlayer(req, res)) return;
-    const playerId = req.query.playerId;
-    if (typeof playerId === 'string' && playerId) presence.heartbeat(playerId);
+    const playerId = typeof req.query.playerId === 'string' && req.query.playerId ? req.query.playerId : undefined;
+    if (playerId) presence.heartbeat(playerId);
     const pageId = req.query.page;
-    if (isGameMaster(req) && typeof pageId === 'string' && pageId) gameMasterRole.heartbeat(pageId);
+    if (isGameMaster(req) && typeof pageId === 'string' && pageId && gameMasterRole.heartbeat(pageId, playerId)) {
+      onGameMasterChange();
+    }
     res.status(204).end();
   });
 }

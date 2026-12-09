@@ -35,7 +35,6 @@ export const plugin: GamePlugin = {
       seconds: '00',
     },
     timerLabel: 'Time per round',
-    joinPanelTitle: 'Join the Round',
     olympics: true,
   },
   canRender,

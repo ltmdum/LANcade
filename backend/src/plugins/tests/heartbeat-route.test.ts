@@ -20,17 +20,27 @@ function rejectUnlessPlayer(req: Request, res: Response): boolean {
 
 describe('heartbeat route', () => {
   let heartbeats: string[];
-  let gameMasterPages: string[];
+  let gameMasterPages: [string, string | undefined][];
+  let gameMasterChanges: number;
+  let changesGameMaster: boolean;
   let app: express.Express;
 
   beforeEach(() => {
     heartbeats = [];
     gameMasterPages = [];
+    gameMasterChanges = 0;
+    changesGameMaster = false;
     app = express();
     app.use(express.json());
     registerHeartbeatRoute(app, {
       presence: { heartbeat: (id) => heartbeats.push(id) },
-      gameMasterRole: { heartbeat: (page) => gameMasterPages.push(page) },
+      gameMasterRole: {
+        heartbeat: (page, playerId) => {
+          gameMasterPages.push([page, playerId]);
+          return changesGameMaster;
+        },
+      },
+      onGameMasterChange: () => { gameMasterChanges += 1; },
       rejectUnlessPlayer,
       isGameMaster: (req) => req.query.key === GAME_MASTER,
     });
@@ -62,8 +72,23 @@ describe('heartbeat route', () => {
     const res = await request(app).post(`/api/heartbeat?key=${GAME_MASTER}&playerId=p1&page=page-1`);
 
     expect(res.status).toBe(204);
-    expect(gameMasterPages).toEqual(['page-1']);
+    expect(gameMasterPages).toEqual([['page-1', 'p1']]);
     expect(heartbeats).toEqual(['p1']);
+  });
+
+  it('records a heartbeat from a Game Master page that only watches, with no player', async () => {
+    await request(app).post(`/api/heartbeat?key=${GAME_MASTER}&page=page-1`);
+
+    expect(gameMasterPages).toEqual([['page-1', undefined]]);
+  });
+
+  it('tells everyone when a heartbeat changes which player is the Game Master', async () => {
+    await request(app).post(`/api/heartbeat?key=${GAME_MASTER}&playerId=p1&page=page-1`);
+    expect(gameMasterChanges).toBe(0);
+
+    changesGameMaster = true;
+    await request(app).post(`/api/heartbeat?key=${GAME_MASTER}&playerId=p2&page=page-1`);
+    expect(gameMasterChanges).toBe(1);
   });
 
   it('records no Game Master heartbeat from a player page', async () => {
