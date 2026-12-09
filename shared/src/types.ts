@@ -493,7 +493,6 @@ export interface TradingExchangeMatchState {
   trades: TradingExchangeTrade[];
   roundEndsAt: number | null;
   autoSubmitEndsAt: Record<string, number>;
-  playerColours: Record<string, string>;
   participants: string[];
   auctionSubmittedIds: string[];
   winnerIds: string[];

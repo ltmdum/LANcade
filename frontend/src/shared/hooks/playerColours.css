@@ -1,0 +1,9 @@
+/* Text in a player's party colour (see usePlayerTextClass). */
+.player-text-0 { color: var(--player-0); }
+.player-text-1 { color: var(--player-1); }
+.player-text-2 { color: var(--player-2); }
+.player-text-3 { color: var(--player-3); }
+.player-text-4 { color: var(--player-4); }
+.player-text-5 { color: var(--player-5); }
+.player-text-6 { color: var(--player-6); }
+.player-text-7 { color: var(--player-7); }

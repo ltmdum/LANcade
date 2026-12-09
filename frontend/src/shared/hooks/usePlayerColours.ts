@@ -1,4 +1,5 @@
-import { createContext, useContext } from 'react';
+import { createContext, useCallback, useContext } from 'react';
+import './playerColours.css';
 
 const NO_COLOURS: Record<string, number> = {};
 
@@ -11,4 +12,16 @@ export const PlayerColoursContext = createContext<Record<string, number>>(NO_COL
  */
 export function usePlayerColours(): Record<string, number> {
   return useContext(PlayerColoursContext);
+}
+
+/**
+ * A way to write a player's name in their party colour.
+ * @returns For a player ID, the class that colours text in their colour, or "" for someone with none (who has left, or isn't a player).
+ */
+export function usePlayerTextClass(): (playerId: string) => string {
+  const colours = usePlayerColours();
+  return useCallback((playerId: string) => {
+    const colour = colours[playerId];
+    return colour === undefined ? '' : `player-text-${colour}`;
+  }, [colours]);
 }

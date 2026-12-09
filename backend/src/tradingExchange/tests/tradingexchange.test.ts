@@ -437,12 +437,11 @@ describe('tradingexchange', () => {
   });
 
   describe('player colours', () => {
-    it('assigns unique colours to each player', async () => {
+    it('leaves colours to the party, so players keep the colour they have everywhere else', async () => {
       await withFakeTimers(() => {
         const { game } = setupGame(['Alice', 'Bob', 'Charlie']);
         game.startRound(30000);
-        const colours = Object.values(getExchangeState(game).exchange.playerColours);
-        expect(new Set(colours).size).toBe(3);
+        expect(getExchangeState(game).exchange).not.toHaveProperty('playerColours');
       });
     });
   });

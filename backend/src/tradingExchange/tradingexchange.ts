@@ -25,12 +25,6 @@ const STAGE_BY_MATCH_STATE: Record<TradingExchangeMatchState['state'], Lifecycle
   finished: 'complete',
 };
 
-const PLAYER_COLOURS = [
-  '#FF6B6B', '#4ECDC4', '#FFE66D', '#A8E6CF', '#FF8A5C',
-  '#6C5CE7', '#00CEC9', '#FD79A8', '#55A3FF', '#FFEAA7',
-  '#DFE6E9', '#00B894',
-];
-
 const EXCHANGE_ID = '__exchange__';
 const EXCHANGE_NAME = 'Exchange';
 
@@ -68,7 +62,6 @@ interface Match {
   trades: InternalTrade[];
   roundEndsAt: number | null;
   autoSubmitEndsAt: Map<string, number>;
-  playerColours: Map<string, string>;
   participants: string[];
   auctionSubmittedIds: Set<string>;
   winnerIds: string[];
@@ -97,7 +90,6 @@ function createEmptyMatch(): Match {
     trades: [],
     roundEndsAt: null,
     autoSubmitEndsAt: new Map(),
-    playerColours: new Map(),
     participants: [],
     auctionSubmittedIds: new Set(),
     winnerIds: [],
@@ -201,15 +193,6 @@ export function createGame(options: TradingExchangeGameOptions = {}) {
       if (side === 'sell' && t.sellerId === playerId) return Math.ceil(t.price);
     }
     return null;
-  }
-
-  /** Assign a colour to each player from the palette. */
-  function assignColours(playerIds: string[]): Map<string, string> {
-    const colours = new Map<string, string>();
-    playerIds.forEach((id, i) => {
-      colours.set(id, PLAYER_COLOURS[i % PLAYER_COLOURS.length]);
-    });
-    return colours;
   }
 
   /** Calculate the sum of all dealt cards. */
@@ -498,15 +481,6 @@ export function createGame(options: TradingExchangeGameOptions = {}) {
     return result;
   }
 
-  /** Build the player colours map for broadcast. */
-  function buildPlayerColours(): Record<string, string> {
-    const result: Record<string, string> = {};
-    for (const [id, colour] of match.playerColours) {
-      result[id] = colour;
-    }
-    return result;
-  }
-
   /** Build the full public state for broadcasting. */
   function getState(): Omit<TradingExchangeState, 'game' | 'games'> {
     return {
@@ -526,7 +500,6 @@ export function createGame(options: TradingExchangeGameOptions = {}) {
         trades: match.trades.map(buildTrade),
         roundEndsAt: match.roundEndsAt,
         autoSubmitEndsAt: Object.fromEntries(match.autoSubmitEndsAt),
-        playerColours: buildPlayerColours(),
         participants: match.participants.slice(),
         auctionSubmittedIds: Array.from(match.auctionSubmittedIds),
         winnerIds: match.winnerIds,
@@ -605,7 +578,6 @@ export function createGame(options: TradingExchangeGameOptions = {}) {
       trades: [],
       roundEndsAt: null,
       autoSubmitEndsAt: new Map(),
-      playerColours: assignColours(playerIds),
       participants: playerIds,
       auctionSubmittedIds: new Set(),
       winnerIds: [],

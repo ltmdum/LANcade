@@ -7,7 +7,7 @@ describe('Leaderboard', () => {
     const { container } = renderWithColours(
       <Leaderboard
         leaderboard={[{ playerId: 'a', playerName: 'Priya', pnl: 12 }, { playerId: 'b', playerName: 'Kai', pnl: -3 }]}
-        winnerIds={['a']} trueValue={40} playerColours={{}}
+        winnerIds={['a']} trueValue={40}
       />,
       { a: 3, b: 6 },
     );

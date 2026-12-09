@@ -1,9 +1,9 @@
 import type { Card } from '@lancade/shared';
 import { CardTile, HiddenCardTile } from '../../shared/cards/CardTile';
+import { usePlayerTextClass } from '../../shared/hooks/usePlayerColours';
 
 interface OtherPlayersCardsProps {
   playerCards: Record<string, Card[]>;
-  playerColours: Record<string, string>;
   playerNames: Record<string, string>;
   revealedCount: number;
   currentPlayerId: string;
@@ -18,12 +18,12 @@ interface OtherPlayersCardsProps {
  */
 export function OtherPlayersCards({
   playerCards,
-  playerColours,
   playerNames,
   revealedCount,
   currentPlayerId,
   participants,
 }: OtherPlayersCardsProps) {
+  const textClass = usePlayerTextClass();
   const others = participants.filter((id) => id !== currentPlayerId);
   if (others.length === 0 || revealedCount === 0) return null;
 
@@ -35,7 +35,7 @@ export function OtherPlayersCards({
           <OtherPlayerColumn
             key={id}
             cards={playerCards[id] || []}
-            colour={playerColours[id] || '#888'}
+            nameClass={textClass(id)}
             name={playerNames[id] || 'Unknown'}
             revealedCount={revealedCount}
           />
@@ -47,17 +47,18 @@ export function OtherPlayersCards({
 
 interface OtherPlayerColumnProps {
   cards: Card[];
-  colour: string;
+  /** Colours the name in the player's party colour. */
+  nameClass: string;
   name: string;
   revealedCount: number;
 }
 
 /** A single other player's name and revealed/hidden cards. */
-function OtherPlayerColumn({ cards, colour, name, revealedCount }: OtherPlayerColumnProps) {
+function OtherPlayerColumn({ cards, nameClass, name, revealedCount }: OtherPlayerColumnProps) {
   const truncated = name.length > 8 ? name.slice(0, 7) + '\u2026' : name;
   return (
     <div className="te-other-cards__col">
-      <span className="te-other-cards__name" style={{ color: colour }}>
+      <span className={`te-other-cards__name ${nameClass}`}>
         {truncated}
       </span>
       <div className="te-other-cards__cards">

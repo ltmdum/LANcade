@@ -48,7 +48,6 @@ function createBaseState(): TradingExchangeState {
       trades: [],
       roundEndsAt: null,
       autoSubmitEndsAt: {},
-      playerColours: {},
       participants: ['player-1', 'player-2'],
       auctionSubmittedIds: [],
       winnerIds: [],

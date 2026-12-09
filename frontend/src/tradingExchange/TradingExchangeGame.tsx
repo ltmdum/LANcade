@@ -170,7 +170,6 @@ export function TradingExchangeGame(props: GameComponentProps) {
       {ex.revealedCardCount > 0 && (
         <OtherPlayersCards
           playerCards={ex.playerCards}
-          playerColours={ex.playerColours}
           playerNames={playerNames}
           revealedCount={ex.revealedCardCount}
           currentPlayerId={playerId}
@@ -239,9 +238,9 @@ function SpectatorTradingSection({ ex, liveTrades }: SpectatorTradingSectionProp
   return (
     <div className="te-trading-area">
       <div className="te-trading-area__lists">
-        <TradesList trades={liveTrades} playerColours={ex.playerColours} title="Market Trades" maxRows={0} />
+        <TradesList trades={liveTrades} title="Market Trades" maxRows={0} />
       </div>
-      <OrderbookLadder orders={ex.orders} playerColours={ex.playerColours} />
+      <OrderbookLadder orders={ex.orders} />
     </div>
   );
 }
@@ -272,16 +271,15 @@ function TradingSection({
       <PositionTable trades={ex.trades} playerId={playerId} estimateSeed={estimateSeed} />
       <div className="te-trading-area">
         <div className="te-trading-area__lists">
-          <TradesList trades={liveTrades} playerColours={ex.playerColours} title="Market Trades" maxRows={0} />
+          <TradesList trades={liveTrades} title="Market Trades" maxRows={0} />
           <TradesList
             trades={myTrades}
-            playerColours={ex.playerColours}
             title="My Trades"
             highlightPlayerId={playerId}
             maxRows={0}
           />
         </div>
-        <OrderbookLadder orders={ex.orders} playerColours={ex.playerColours} />
+        <OrderbookLadder orders={ex.orders} />
       </div>
       <OrderInput
         onSubmit={onSubmit}
@@ -322,11 +320,10 @@ function FinishedSection({
             leaderboard={ex.leaderboard}
             winnerIds={ex.winnerIds}
             trueValue={ex.trueValue}
-            playerColours={ex.playerColours}
           />
         </>
       )}
-      <TradesList trades={liveTrades} playerColours={ex.playerColours} title="Market Trades" />
+      <TradesList trades={liveTrades} title="Market Trades" />
       {isGameMaster && (
         <PlayAgainPanel
           onPlayAgain={onPlayAgain}

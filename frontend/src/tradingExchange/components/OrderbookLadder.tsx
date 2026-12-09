@@ -1,9 +1,9 @@
 import { useMemo } from 'react';
 import type { TradingExchangeOrder } from '@lancade/shared';
+import { usePlayerTextClass } from '../../shared/hooks/usePlayerColours';
 
 interface OrderbookLadderProps {
   orders: TradingExchangeOrder[];
-  playerColours: Record<string, string>;
 }
 
 const MAX_HEIGHT_REM = 9 * 1.75;
@@ -14,7 +14,7 @@ const MAX_HEIGHT_REM = 9 * 1.75;
  * @param props Orderbook ladder props.
  * @returns Orderbook ladder element.
  */
-export function OrderbookLadder({ orders, playerColours }: OrderbookLadderProps) {
+export function OrderbookLadder({ orders }: OrderbookLadderProps) {
   const { bidsByPrice, offersByPrice, priceLevels } = useMemo(
     () => buildPriceLevels(orders),
     [orders],
@@ -40,7 +40,6 @@ export function OrderbookLadder({ orders, playerColours }: OrderbookLadderProps)
               price={price}
               bids={bidsByPrice.get(price) || []}
               offers={offersByPrice.get(price) || []}
-              playerColours={playerColours}
             />
           ))}
         </tbody>
@@ -53,18 +52,17 @@ interface LadderRowProps {
   price: number;
   bids: { id: string; initial: string }[];
   offers: { id: string; initial: string }[];
-  playerColours: Record<string, string>;
 }
 
-function LadderRow({ price, bids, offers, playerColours }: LadderRowProps) {
+function LadderRow({ price, bids, offers }: LadderRowProps) {
   return (
     <tr className="te-ladder__row">
       <td className="te-ladder__cell te-ladder__cell--bids">
-        <InitialsList entries={bids} colours={playerColours} />
+        <InitialsList entries={bids} />
       </td>
       <td className="te-ladder__cell te-ladder__cell--price">{price}</td>
       <td className="te-ladder__cell te-ladder__cell--offers">
-        <InitialsList entries={offers} colours={playerColours} />
+        <InitialsList entries={offers} />
       </td>
     </tr>
   );
@@ -72,17 +70,17 @@ function LadderRow({ price, bids, offers, playerColours }: LadderRowProps) {
 
 interface InitialsListProps {
   entries: { id: string; initial: string }[];
-  colours: Record<string, string>;
 }
 
-function InitialsList({ entries, colours }: InitialsListProps) {
+function InitialsList({ entries }: InitialsListProps) {
+  const textClass = usePlayerTextClass();
   if (entries.length === 0) return null;
   return (
     <span>
       {entries.map((e, i) => (
         <span key={e.id}>
           {i > 0 && ','}
-          <span style={{ color: colours[e.id] || '#888' }}>{e.initial}</span>
+          <span className={textClass(e.id)}>{e.initial}</span>
         </span>
       ))}
     </span>

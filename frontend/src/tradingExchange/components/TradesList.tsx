@@ -1,9 +1,9 @@
 import { useRef, useEffect, useState } from 'react';
 import type { TradingExchangeTrade } from '@lancade/shared';
+import { usePlayerTextClass } from '../../shared/hooks/usePlayerColours';
 
 interface TradesListProps {
   trades: TradingExchangeTrade[];
-  playerColours: Record<string, string>;
   title: string;
   /** If set, highlight buy rows green and sell rows red for this player. */
   highlightPlayerId?: string;
@@ -19,7 +19,6 @@ interface TradesListProps {
  */
 export function TradesList({
   trades,
-  playerColours,
   title,
   highlightPlayerId,
   maxRows = 5,
@@ -63,7 +62,6 @@ export function TradesList({
           <TradeRow
             key={`${t.timestamp}-${i}`}
             trade={t}
-            colours={playerColours}
             highlightPlayerId={highlightPlayerId}
           />
         ))}
@@ -74,11 +72,11 @@ export function TradesList({
 
 interface TradeRowProps {
   trade: TradingExchangeTrade;
-  colours: Record<string, string>;
   highlightPlayerId?: string;
 }
 
-function TradeRow({ trade, colours, highlightPlayerId }: TradeRowProps) {
+function TradeRow({ trade, highlightPlayerId }: TradeRowProps) {
+  const textClass = usePlayerTextClass();
   let rowClass = 'te-trades-list__row';
   if (highlightPlayerId) {
     if (trade.buyerId === highlightPlayerId) rowClass += ' te-trades-list__row--buy';
@@ -88,15 +86,13 @@ function TradeRow({ trade, colours, highlightPlayerId }: TradeRowProps) {
   return (
     <div className={rowClass}>
       <span
-        className="te-trades-list__name"
-        style={{ color: colours[trade.buyerId] || 'inherit' }}
+        className={`te-trades-list__name ${textClass(trade.buyerId)}`}
         title={trade.buyerName}
       >
         {truncate(trade.buyerName, 8)}
       </span>
       <span
-        className="te-trades-list__name"
-        style={{ color: colours[trade.sellerId] || 'inherit' }}
+        className={`te-trades-list__name ${textClass(trade.sellerId)}`}
         title={trade.sellerName}
       >
         {truncate(trade.sellerName, 8)}

@@ -329,7 +329,7 @@ export function YourGame({ serverState, playerId, ... }) {
 }
 ```
 
-Wherever your game lists players (scores, results, votes), show each one with `<PlayerAvatar name={name} playerId={id} />` from `shared/components/PlayerAvatar`. It picks up the player's party colour, so they look the same as in the lobby, and shows someone who has left in grey. The shared `ScoreBoard` already does this.
+Wherever your game lists players (scores, results, votes), show each one with `<PlayerAvatar name={name} playerId={id} />` from `shared/components/PlayerAvatar`. It picks up the player's party colour, so they look the same as in the lobby, and shows someone who has left in grey. The shared `ScoreBoard` already does this. To write a name itself in the player's colour, use `usePlayerTextClass()` from `shared/hooks/usePlayerColours` and add the class it gives for their ID.
 
 ### 5. Create the Frontend Plugin
 
