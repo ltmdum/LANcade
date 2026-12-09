@@ -20,7 +20,3 @@
   @apply btn btn-primary w-full;
 }
 
-.join-panel-status {
-  @apply text-sm;
-  color: var(--success);
-}

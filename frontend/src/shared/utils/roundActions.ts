@@ -28,9 +28,10 @@ export async function handlePlayAgain(
         statusMessage: 'Could not start the round.',
       };
     }
+    // The round starting says so itself.
     return {
       success: true,
-      statusMessage: 'Round started.',
+      statusMessage: '',
     };
   } catch {
     return {

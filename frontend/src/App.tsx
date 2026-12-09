@@ -15,6 +15,7 @@ import { Notice } from './shared/components/Notice';
 import { useSustainedConnectionLoss } from './shared/hooks/useSustainedConnectionLoss';
 import { JoinPanel } from './shared/components/JoinPanel';
 import { PlayerList } from './shared/components/PlayerList';
+import { WaitingToJoin } from './shared/components/WaitingToJoin';
 import { EndGameButton } from './shared/components/EndGameButton';
 import { GameInfoModal } from './shared/components/GameInfoModal';
 import { OlympicsMedals } from './shared/components/OlympicsMedals';
@@ -413,11 +414,9 @@ function App() {
 
           {/* Players waiting to join, which only the Game Master sees */}
           {isGameMaster && !showConfig && waitingPlayers.length > 0 && (
-            <PlayerList
-              colours={serverState?.playerColours}
-              title="Waiting to Join"
+            <WaitingToJoin
               players={waitingPlayers}
-              offlineIds={offlinePlayerIds}
+              offlineIds={offlinePlayerIds ?? []}
               accessKey={accessKey}
               onUnauthorized={handleUnauthorized}
             />
@@ -427,7 +426,7 @@ function App() {
           {isGameMaster && !showConfig && inactivePlayers.length > 0 && (
             <PlayerList
               colours={serverState?.playerColours}
-              title="Inactive"
+              title="Holding up the game"
               players={inactivePlayers}
               offlineIds={offlinePlayerIds}
               accessKey={accessKey}

@@ -31,7 +31,6 @@ export function JoinPanel({
   submitLabel = 'Join Game',
 }: JoinPanelProps) {
   const [joinError, setJoinError] = useState('');
-  const [joinStatus, setJoinStatus] = useState('');
   const baseId = useId();
 
   /**
@@ -41,7 +40,6 @@ export function JoinPanel({
   async function handleJoin(e: React.FormEvent) {
     e.preventDefault();
     setJoinError('');
-    setJoinStatus('');
 
     const result = await submitPlayerName(playerName, playerId, accessKey);
     if (!result.ok) {
@@ -50,7 +48,6 @@ export function JoinPanel({
     }
     setPlayerId(result.playerId);
     setPlayerName(result.name);
-    setJoinStatus('Player profile saved.');
   }
 
   return (
@@ -73,7 +70,6 @@ export function JoinPanel({
         <button type="submit" className="join-panel-submit">
           {submitLabel}
         </button>
-        {joinStatus && <p className="join-panel-status">{joinStatus}</p>}
       </form>
     </Panel>
   );

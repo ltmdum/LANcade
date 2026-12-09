@@ -69,6 +69,7 @@ function createServerState(stage: LifecycleStage = mockStage) {
     games: [{ id: 'testgame', name: 'Test Game' }],
     match: { state: 'finished', winnerId: 'player-1' },
     waitingPlayers: [] as { id: string; name: string }[],
+    offlinePlayerIds: [] as string[],
     sessionId: 'session-1',
     playerColours: {},
     joinPath: '/p/PLAYERKEY',
@@ -752,13 +753,14 @@ describe('App', () => {
       expect(screen.queryByText(WAITING_MESSAGE)).toBeNull();
     });
 
-    it('lists waiting players for the Game Master, with a button to eject each one', async () => {
+    it('shows the Game Master waiting players as chips; tapping one offers Eject', async () => {
       const fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({ ok: true }) });
       vi.stubGlobal('fetch', fetchMock);
       renderWaiting('/gm/ABCDEFGH', 'player-1');
 
       expect(screen.getByRole('heading', { name: 'Waiting to Join' })).toBeInTheDocument();
-      expect(screen.getByText('Bob')).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Eject' })).toBeNull();
+      fireEvent.click(screen.getByRole('button', { name: 'Bob' }));
       fireEvent.click(screen.getByRole('button', { name: 'Eject' }));
 
       await waitFor(() => {
@@ -954,21 +956,21 @@ describe('App', () => {
     it('shows the Game Master who is holding up the round, with a button to eject them', () => {
       renderWithBob('/gm/ABCDEFGH', 'playing', { inactivePlayerIds: ['player-2'] });
 
-      expect(screen.getByRole('heading', { name: 'Inactive' })).toBeInTheDocument();
+      expect(screen.getByRole('heading', { name: 'Holding up the game' })).toBeInTheDocument();
       expect(screen.getByText('Bob')).toBeInTheDocument();
       expect(screen.getByRole('button', { name: 'Eject' })).toBeInTheDocument();
     });
 
-    it('hides the Inactive panel while nobody is holding up the round', () => {
+    it('hides the Holding up the game panel while nobody is holding up the round', () => {
       renderWithBob('/gm/ABCDEFGH', 'playing', { offlinePlayerIds: ['player-2'] });
 
-      expect(screen.queryByRole('heading', { name: 'Inactive' })).toBeNull();
+      expect(screen.queryByRole('heading', { name: 'Holding up the game' })).toBeNull();
     });
 
-    it('does not show players the Inactive panel', () => {
+    it('does not show players the Holding up the game panel', () => {
       renderWithBob('/p/ABCDEFGH', 'playing', { inactivePlayerIds: ['player-2'] });
 
-      expect(screen.queryByRole('heading', { name: 'Inactive' })).toBeNull();
+      expect(screen.queryByRole('heading', { name: 'Holding up the game' })).toBeNull();
     });
 
     it('asks before ejecting someone mid-round, and ejects them on Confirm', async () => {
@@ -1014,7 +1016,7 @@ describe('App', () => {
         offlinePlayerIds: ['player-2'],
       });
 
-      expect(screen.getByRole('heading', { name: 'Inactive' })).toBeInTheDocument();
+      expect(screen.getByRole('heading', { name: 'Holding up the game' })).toBeInTheDocument();
       fireEvent.click(screen.getByRole('button', { name: 'Eject' }));
 
       await waitFor(() => {
@@ -1131,7 +1133,7 @@ describe('App', () => {
       expect(screen.getByText('Bob').closest('button')).toHaveTextContent('away');
     });
 
-    it('marks offline waiting players', () => {
+    it('marks offline waiting players as away', () => {
       setPathname('/gm/ABCDEFGH');
       mockStage = 'playing';
       mockUseServerState.mockReturnValue({
@@ -1140,7 +1142,7 @@ describe('App', () => {
       });
       render(<App />);
 
-      expect(screen.getByText('Carol').closest('li')).toHaveTextContent('Offline');
+      expect(screen.getByText('Carol').closest('button')).toHaveTextContent('away');
     });
 
     it('sends heartbeats with the player id', () => {

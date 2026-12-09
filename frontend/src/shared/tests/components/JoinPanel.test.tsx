@@ -128,6 +128,22 @@ describe('JoinPanel component', () => {
     });
   });
 
+  it('says nothing more once the name is saved, since the page moves on', async () => {
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      json: () => Promise.resolve({ playerId: 'new-player-id', name: 'Alice' }),
+    });
+    const setPlayerId = vi.fn();
+    const { container } = render(<JoinPanel {...defaultProps} playerName="Alice" setPlayerId={setPlayerId} />);
+
+    fireEvent.click(screen.getByRole('button', { name: /join game/i }));
+
+    await waitFor(() => expect(setPlayerId).toHaveBeenCalledWith('new-player-id'));
+    expect(container.querySelector('.join-panel-status')).toBeNull();
+    expect(screen.queryByText(/saved/i)).toBeNull();
+  });
+
   it('shows error when key is invalid (401)', async () => {
     mockFetch.mockResolvedValueOnce({
       ok: false,

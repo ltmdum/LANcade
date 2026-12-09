@@ -1,6 +1,7 @@
 import { useCallback, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import type { PlayerInfo } from '@lancade/shared';
 import { PlayerAvatar } from '../PlayerAvatar';
+import './PlayerChips.css';
 
 interface PlayerChipsProps {
   players: PlayerInfo[];

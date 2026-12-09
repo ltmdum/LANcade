@@ -1,0 +1,80 @@
+/* Players as chips, with the Eject bubble under the tapped one (the lobby and Waiting to Join) */
+.lobby-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4375rem;
+  position: relative;
+}
+.lobby-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4375rem;
+  background: #273449;
+  border: 1px solid transparent;
+  border-radius: 9999px;
+  padding: 0.1875rem 0.6875rem 0.1875rem 0.1875rem;
+  font-size: 0.8125rem;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+.lobby-chip:disabled {
+  cursor: default;
+}
+.lobby-chip-name {
+  max-width: 7rem;
+}
+.lobby-chip-selected {
+  border-color: var(--border);
+}
+.lobby-chip-away {
+  color: var(--text-secondary);
+}
+.lobby-chip-away .player-avatar {
+  filter: saturate(0.3) brightness(0.7);
+}
+.lobby-away {
+  font-size: 0.625rem;
+  font-weight: 700;
+  color: var(--warning);
+}
+.lobby-bubble-row {
+  flex-basis: 100%;
+  padding-top: 0.1875rem;
+  padding-left: max(0px, calc(var(--bubble-centre) - 1.5rem));
+  animation: bubble-fade 0.15s;
+}
+.lobby-bubble {
+  position: relative;
+  display: inline-block;
+  background: #0b1220;
+  border: 1px solid var(--border);
+  border-radius: 0.625rem;
+  padding: 0.375rem;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+}
+.lobby-bubble::before {
+  content: '';
+  position: absolute;
+  top: -0.375rem;
+  left: min(1.2rem, calc(var(--bubble-centre) - 0.3125rem));
+  width: 0.625rem;
+  height: 0.625rem;
+  background: #0b1220;
+  border-left: 1px solid var(--border);
+  border-top: 1px solid var(--border);
+  transform: rotate(45deg);
+}
+.lobby-eject {
+  background: var(--danger);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.75rem;
+  border: 0;
+  border-radius: 0.375rem;
+  padding: 0.25rem 0.75rem;
+  cursor: pointer;
+}
+
+@keyframes bubble-fade {
+  from { opacity: 0; }
+}

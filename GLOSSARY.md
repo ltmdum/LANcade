@@ -27,7 +27,7 @@ What the Game Master does to take a player or waiting player out of the session.
 _Avoid_: remove, kick
 
 **Inactive**:
-A player who is holding the game up: the game has been waiting on them for longer than a short grace period. They stay in the game until the Game Master ejects them.
+A player who is holding the game up: the game has been waiting on them for longer than a short grace period. They stay in the game until the Game Master ejects them. On screen the Game Master sees them under "Holding up the game".
 _Avoid_: idle, away
 
 **Offline**:

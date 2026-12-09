@@ -242,7 +242,7 @@ Your game never has to handle a player arriving mid-round. Someone who joins whi
 
 Every game must implement `getWaitingOn()`. It returns the players your game can't move on without right now: those who still have to act before the current step can end, such as the player whose turn it is, or those who haven't voted. Leave out anyone a timer will move past, and anyone whose waiting is part of play (Telepathy's card holders). Return an empty list in the lobby, between rounds and once complete.
 
-The server marks a player **inactive** once your game has waited on them for 15 seconds (see `GLOSSARY.md`), and shows them to the Game Master in an Inactive panel. Only then can the Game Master eject them during a round, so a game that waits on nobody never has a player ejected mid-round.
+The server marks a player **inactive** once your game has waited on them for 15 seconds (see `GLOSSARY.md`), and shows them to the Game Master under "Holding up the game". Only then can the Game Master eject them during a round, so a game that waits on nobody never has a player ejected mid-round.
 
 #### Ejecting
 
