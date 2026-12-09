@@ -30,15 +30,6 @@ export const plugin: GamePlugin = {
     id: "undercoveragent",
     name: "Undercover Agent",
     slogan: "Find the imposter among you!",
-    description: "Earn points by bluffing or catching the undercover agent.",
-    instructions: [
-      { heading: "Roles", text: "Everyone is shown the same secret word, except the undercover agent." },
-      { heading: "Clues", text: "Take turns submitting a clue word related to the secret word. The agent must bluff!" },
-      { heading: "Danger", text: "If anyone submits the actual secret word, the agent wins the round immediately." },
-      { heading: "Vote", text: "Vote for who you think the agent is. The player with the most votes is the result. If there is a tie, everyone votes again." },
-      { heading: "Guess", text: "If the agent is voted out, they get one final guess at the secret word to earn points." },
-      { heading: "Score", text: "Points accumulate across rounds. The first player to reach the winning score wins." },
-    ],
     joinPanelTitle: 'Join the Game',
     hideTimer: true,
     gameSettings: [

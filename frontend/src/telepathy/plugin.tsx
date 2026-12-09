@@ -41,17 +41,6 @@ export const plugin: GamePlugin = {
     id: "telepathy",
     name: "Telepathy",
     slogan: "Can you read the deck?",
-    description:
-      "A cooperative card game where players must place their numbered cards onto the shared pile in ascending order.",
-    instructions: [
-      { heading: "No Communication", text: "Absolutely no discussion of cards or strategy during a round. This is the core of the game. Read the table, not each other." },
-      { heading: "Deal", text: "Each player is dealt a hand of numbered cards (1–100)." },
-      { heading: "Rounds", text: "Round 1 gives each player 1 card, round 2 gives 2 cards, and so on." },
-      { heading: "Play", text: 'Press "Place" to put your lowest card onto the shared pile.' },
-      { heading: "Loss", text: "If you place a card higher than another player's unplayed card, the round is lost immediately." },
-      { heading: "Penalty", text: "On a loss, the game drops back one round and everyone gets new cards." },
-      { heading: "Goal", text: "See how high you can go!" },
-    ],
     joinPanelTitle: 'Join the Game',
     hideTimer: true,
     gameSettings: [

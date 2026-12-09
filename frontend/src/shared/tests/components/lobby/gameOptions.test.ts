@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { buildOptionRows, rowValue, summariseOptions, NO_REPEAT_WORDS, ROUND_TIMER, type OptionSources } from '../../../components/lobby/gameOptions';
 import type { GamePluginConfig } from '../../../../plugins/types';
 
-const base: GamePluginConfig = { id: 'g', name: 'G', slogan: '', description: '', instructions: [], joinPanelTitle: 'Join' };
+const base: GamePluginConfig = { id: 'g', name: 'G', slogan: '', joinPanelTitle: 'Join' };
 
 /**
  * Build rows from a config, with these sources changed.

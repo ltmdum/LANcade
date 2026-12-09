@@ -30,17 +30,6 @@ export const plugin: GamePlugin = {
     id: "doublebluff",
     name: "Undercover Agent: Double Bluff",
     slogan: "Find the imposter among you! Two simultaneous clues each.",
-    description: "Everyone submits two clues at the same time, but only one is revealed. Can you spot the impostor?",
-    instructions: [
-      { heading: "Roles", text: "Everyone is shown the same secret word, except the undercover agent." },
-      { heading: "First Clue", text: "All players submit a clue at the same time. The agent writes whatever they like, it won't be used." },
-      { heading: "Second Clue", text: "All players submit a second clue while the agent is also shown everyone's first clues." },
-      { heading: "Reveal", text: "One random clue from each civilian pair is displayed. Only the agent's second clue is shown." },
-      { heading: "Danger", text: "If anyone submits the actual secret word, the agent wins the round immediately." },
-      { heading: "Vote", text: "Vote for who you think the agent is. The player with the most votes is the result. If there is a tie, everyone votes again." },
-      { heading: "Guess", text: "If the agent is voted out, they get one final guess at the secret word to earn points." },
-      { heading: "Score", text: "Points accumulate across rounds. The first player to reach the winning score wins." },
-    ],
     joinPanelTitle: 'Join the Game',
     hideTimer: true,
     gameSettings: [

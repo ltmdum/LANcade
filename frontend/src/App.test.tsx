@@ -1,10 +1,10 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, act, cleanup } from '@testing-library/react';
 import { CONNECTION_LOSS_GRACE_MS } from './shared/hooks/useSustainedConnectionLoss';
 import App from './App';
 import { PlayerAvatar } from './shared/components/PlayerAvatar';
 import type { GamePluginConfig } from './plugins/types';
-import type { LifecycleStage } from '@lancade/shared';
+import type { GameCatalogueEntry, LifecycleStage } from '@lancade/shared';
 
 // Mock useServerState to control server state in tests
 const mockUseServerState = vi.fn();
@@ -12,6 +12,16 @@ vi.mock('./shared/hooks/useServerState', async (importOriginal) => ({
   ...(await importOriginal<typeof import('./shared/hooks/useServerState')>()),
   useServerState: (...args: unknown[]) => mockUseServerState(...args),
 }));
+
+// The game catalogue, which the How to play sheet reads; empty unless a test fills it.
+const { mockCatalogue } = vi.hoisted(() => ({ mockCatalogue: { games: [] as GameCatalogueEntry[] } }));
+vi.mock('./shared/hooks/useCatalogue', () => ({ useCatalogue: () => mockCatalogue.games }));
+
+/** The test game's catalogue entry. */
+const TEST_GAME_ENTRY: GameCatalogueEntry = {
+  id: 'testgame', name: 'Test Game', shortName: 'Test Game', tagline: 'A game for tests', medals: false,
+  minPlayers: 1, icon: '<svg></svg>', howToPlay: ['First line', 'Second line', 'Third line'],
+};
 
 // Mock the game plugin registry
 const mockRender = vi.fn(
@@ -31,8 +41,6 @@ const baseConfig: GamePluginConfig = {
   id: 'testgame',
   name: 'Test Game',
   slogan: '',
-  description: '',
-  instructions: [],
   joinPanelTitle: 'Join',
 };
 const mockPlugin = {
@@ -96,6 +104,7 @@ describe('App', () => {
     vi.clearAllMocks();
     mockStage = 'playing';
     mockPlugin.config = { ...baseConfig };
+    mockCatalogue.games = [];
     originalPathname = window.location.pathname;
     localStorage.clear();
   });
@@ -439,7 +448,7 @@ describe('App', () => {
         expect(screen.queryByText(/Enjoying the games/i)).toBeNull();
         expect(screen.queryByTestId('game-view')).toBeNull();
         expect(screen.queryByRole('heading', { name: 'Test Game' })).toBeNull();
-        expect(screen.queryByLabelText('How to play Test Game')).toBeNull();
+        expect(screen.queryByRole('button', { name: 'Rules' })).toBeNull();
       }
     );
 
@@ -694,6 +703,68 @@ describe('App', () => {
       moveToStage(rerender, 'complete', { olympics: { Alice: { gold: 1, silver: 0, bronze: 0, total: 1 } } });
 
       expect(screen.queryByText('Medal Tally')).toBeNull();
+    });
+  });
+
+  describe('how to play', () => {
+    /**
+     * Render App for a player or the Game Master, with the test game in the catalogue.
+     * @param pathname Invite path (player or Game Master).
+     * @param stage Lifecycle stage the server reports.
+     */
+    function renderWithCatalogue(pathname: string, stage: LifecycleStage) {
+      mockCatalogue.games = [TEST_GAME_ENTRY];
+      setPathname(pathname);
+      localStorage.setItem('playerId', 'player-1');
+      mockStage = stage;
+      mockUseServerState.mockReturnValue({ serverState: createServerState(), connection: 'Connected' });
+      return render(<App />);
+    }
+
+    it.each(['/p/ABCDEFGH', '/gm/ABCDEFGH'])('shows Rules in the corner during a game, which opens how to play (%s)', (pathname) => {
+      renderWithCatalogue(pathname, 'playing');
+
+      fireEvent.click(screen.getByRole('button', { name: 'Rules' }));
+
+      const sheet = screen.getByRole('dialog', { name: 'How to play Test Game' });
+      expect(sheet).toHaveTextContent('First lineSecond lineThird line');
+      fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+      expect(screen.queryByRole('dialog')).toBeNull();
+    });
+
+    it("waits for the game's details before offering Rules", () => {
+      renderWithCatalogue('/p/ABCDEFGH', 'playing');
+      cleanup();
+      mockCatalogue.games = [];
+      render(<App />);
+
+      expect(screen.queryByRole('button', { name: 'Rules' })).toBeNull();
+    });
+
+    it('lets a player in the lobby open how to play', () => {
+      renderWithCatalogue('/p/ABCDEFGH', 'lobby');
+
+      fireEvent.click(screen.getByRole('button', { name: 'How to Play' }));
+
+      expect(screen.getByRole('dialog', { name: 'How to play Test Game' })).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Rules' })).toBeNull();
+    });
+
+    it("keeps Rules out of the Game Master's lobby", () => {
+      renderWithCatalogue('/gm/ABCDEFGH', 'lobby');
+
+      expect(screen.queryByRole('button', { name: 'Rules' })).toBeNull();
+    });
+
+    it('closes how to play when the game starts', () => {
+      const { rerender } = renderWithCatalogue('/p/ABCDEFGH', 'lobby');
+      fireEvent.click(screen.getByRole('button', { name: 'How to Play' }));
+
+      mockStage = 'playing';
+      mockUseServerState.mockReturnValue({ serverState: createServerState('playing'), connection: 'Connected' });
+      rerender(<App />);
+
+      expect(screen.queryByRole('dialog')).toBeNull();
     });
   });
 

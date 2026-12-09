@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { GameCatalogueEntry } from '@lancade/shared';
 import { GameIcon } from '../GameIcon';
 import { GamePreviewSheet } from './GamePreviewSheet';
+import { whoFor } from '../HowToPlaySheet';
 
 interface GamePickerProps {
   games: GameCatalogueEntry[];
@@ -21,7 +22,7 @@ interface GamePickerProps {
  */
 export function playersLine(game: GameCatalogueEntry, playerCount: number): string {
   if (playerCount < game.minPlayers) return `Needs ${game.minPlayers}+ players`;
-  return `${game.minPlayers}+ players${game.medals ? ' · Medals' : ''}`;
+  return whoFor(game);
 }
 
 /**

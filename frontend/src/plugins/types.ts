@@ -31,10 +31,6 @@ export interface GamePluginConfig {
   name: string;
   /** Short slogan or tagline for the game */
   slogan: string;
-  /** Longer description explaining how the game works (shown in hover tooltips) */
-  description: string;
-  /** Step-by-step instructions for how to play (shown in info modal). Each entry has a bold heading and the explanation text. */
-  instructions: { heading: string; text: string }[];
   /** The round timer's default length (optional if hideTimer is true) */
   defaultTimer?: {
     minutes: string;

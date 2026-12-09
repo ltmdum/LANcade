@@ -297,7 +297,7 @@ export const plugin: GamePlugin = {
 - `tagline` — one line, at most 45 characters
 - `howToPlay` — exactly three lines, at most 55 characters each
 - `icon` — shapes for a 24×24 line drawing, wrapped by `lineIcon` so screens can colour it
-- `videoUrl` — optional link to a short portrait video of the game being played
+- `videoUrl` — optional link to a short portrait video of the game being played, hosted on the LANcade website (`https://ltmdum.github.io/...`); the server's Content-Security-Policy blocks videos from anywhere else. The How to play sheet shows it as a thumbnail that plays almost full screen; without one, or without internet, the sheet shows the icon instead
 - `medals` — whether the game awards medals
 
 Optional definition fields:
@@ -343,11 +343,6 @@ export const plugin: GamePlugin = {
     id: 'yourgame',
     name: 'Your Game Name',
     slogan: 'A short tagline for your game.',
-    description: 'A brief description of your game.',
-    instructions: [
-      { heading: "Step 1", text: "Description of the first step." },
-      { heading: "Step 2", text: "Description of the second step." },
-    ],
     defaultTimer: { minutes: '01', seconds: '00' },
     timerLabel: 'Time per round',
     joinPanelTitle: 'Join the Game',
@@ -422,7 +417,7 @@ Create tests for your game logic in `backend/src/tests/yourgame/`. If your game 
 
 ### 10. Create a Tutorial Page
 
-Every game must ship with an HTML tutorial page at `docs/games/<gameid>.html`. This page is linked from the in-app "How to Play" modal and serves as the primary reference for players.
+Every game must ship with an HTML tutorial page at `docs/games/<gameid>.html`. This page is the **Full guide ›** link in the game's How to play sheet and serves as the primary reference for players.
 
 The page should follow the same structure as existing game pages:
 

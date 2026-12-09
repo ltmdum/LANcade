@@ -46,17 +46,6 @@ export const plugin: GamePlugin = {
     id: "fiveletterword",
     name: "5 Letter Word",
     slogan: "Race to guess the word before anyone else!",
-    description: "Everyone races to guess a 5-letter word in 6 tries. First to solve wins!",
-    instructions: [
-      { heading: "Goal", text: "Guess the secret 5-letter word in 6 attempts." },
-      { heading: "Green", text: "Correct letter in the right position." },
-      { heading: "Yellow", text: "Correct letter in the wrong position." },
-      { heading: "Gray", text: "Letter is not in the word." },
-      { heading: "Race", text: "Everyone plays simultaneously. Be the first to solve it!" },
-      { heading: "Side Display", text: "A mini display on the right of screen shows the current leader's result on each row." },
-      { heading: "Hard Mode", text: "Green letters are locked in place and you must reuse all yellow letters." },
-      { heading: "Grace Period", text: "After someone wins, a countdown will start for the rest to finish." },
-    ],
     hideTimer: true,
     joinPanelTitle: 'Join the Game',
     gameSettings: [

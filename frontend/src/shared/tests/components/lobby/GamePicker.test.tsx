@@ -36,7 +36,7 @@ describe('GamePicker', () => {
     const onChoose = vi.fn();
     render(<GamePicker {...base} onChoose={onChoose} />);
     fireEvent.click(screen.getByRole('button', { name: /Telepathy/ }));
-    const preview = screen.getByRole('dialog', { name: 'Telepathy' });
+    const preview = screen.getByRole('dialog', { name: 'How to play Telepathy' });
     expect(preview).toHaveTextContent('telepathy onetelepathy twotelepathy three');
     expect(preview).not.toHaveTextContent('Medals');
     fireEvent.click(screen.getByRole('button', { name: 'Play Telepathy' }));
@@ -47,7 +47,7 @@ describe('GamePicker', () => {
   it("shows a game's family and medals in its preview", () => {
     render(<GamePicker {...base} />);
     fireEvent.click(screen.getByRole('button', { name: /Quick Fire/ }));
-    const preview = screen.getByRole('dialog', { name: 'Quick Fire' });
+    const preview = screen.getByRole('dialog', { name: 'How to play Quick Fire' });
     expect(preview).toHaveTextContent('Category Clash');
     expect(preview).toHaveTextContent('Medals');
   });

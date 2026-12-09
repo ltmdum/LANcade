@@ -1,0 +1,136 @@
+/* How to play: the same sheet everywhere a game is explained */
+.how-to-play-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.how-to-play-names {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.how-to-play-family {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+.how-to-play-name {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.how-to-play-who {
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+.how-to-play-body {
+  display: flex;
+  gap: 0.75rem;
+  align-items: stretch;
+}
+/* Portrait, like the phone screen recordings it shows */
+.how-to-play-video {
+  position: relative;
+  flex: none;
+  width: 6.5rem;
+  height: 11.5rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--border);
+  background: #0b1220;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  cursor: pointer;
+}
+.how-to-play-video video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.6;
+}
+.how-to-play-video-icon {
+  cursor: default;
+}
+.how-to-play-video-play {
+  position: relative;
+  width: 2.375rem;
+  height: 2.375rem;
+  border-radius: 50%;
+  background: rgba(0, 198, 245, 0.92);
+  color: #062033;
+  display: grid;
+  place-items: center;
+  font-size: 0.875rem;
+}
+.how-to-play-lines {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+  color: #cbd5e1;
+}
+.how-to-play-lines li::before {
+  content: '•';
+  color: var(--accent);
+  margin-right: 0.5rem;
+}
+.how-to-play-guide {
+  align-self: center;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+.how-to-play-close {
+  width: 100%;
+  padding: 0.75rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-primary);
+  font-weight: 600;
+  cursor: pointer;
+}
+/* The video, almost full screen */
+.how-to-play-full {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: #000;
+  display: flex;
+  flex-direction: column;
+  animation: sheet-fade 0.2s;
+}
+.how-to-play-full-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 1.125rem 0.625rem;
+  color: #fff;
+  font-weight: 700;
+}
+.how-to-play-full-close {
+  background: none;
+  border: 0;
+  color: #cbd5e1;
+  font-size: 1.375rem;
+  cursor: pointer;
+}
+.how-to-play-full-video {
+  flex: 1;
+  min-height: 0;
+  width: calc(100% - 2.25rem);
+  margin: 0 auto 1.125rem;
+  border-radius: 0.875rem;
+  background: #0b1220;
+  object-fit: contain;
+}
+.how-to-play-full-problem {
+  margin: auto;
+  color: var(--text-secondary);
+}

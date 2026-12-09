@@ -5,7 +5,7 @@ import { GameMasterLobby, type GameMasterLobbyProps } from '../../../components/
 import type { GamePluginConfig } from '../../../../plugins/types';
 
 const config: GamePluginConfig = {
-  id: 'quickfire', name: 'Category Clash: Quick Fire', slogan: '', description: '', instructions: [],
+  id: 'quickfire', name: 'Category Clash: Quick Fire', slogan: '',
   defaultTimer: { minutes: '01', seconds: '30' }, timerLabel: 'Time per round', joinPanelTitle: 'Join', sharesWordPool: true,
 };
 const entry = { id: 'quickfire', name: 'Category Clash: Quick Fire', shortName: 'Quick Fire', family: 'Category Clash', tagline: 't', howToPlay: ['a', 'b', 'c'], icon: '<svg/>', medals: true, minPlayers: 2 };

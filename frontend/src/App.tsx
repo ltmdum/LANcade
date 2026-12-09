@@ -17,7 +17,8 @@ import { JoinPanel } from './shared/components/JoinPanel';
 import { PlayerList } from './shared/components/PlayerList';
 import { WaitingToJoin } from './shared/components/WaitingToJoin';
 import { EndGameButton } from './shared/components/EndGameButton';
-import { GameInfoModal } from './shared/components/GameInfoModal';
+import { HowToPlaySheet } from './shared/components/HowToPlaySheet';
+import { useCatalogue } from './shared/hooks/useCatalogue';
 import { OlympicsMedals } from './shared/components/OlympicsMedals';
 import { AppLinks } from './shared/components/AppLinks';
 import { StartCountdown } from './shared/components/StartCountdown';
@@ -115,6 +116,8 @@ function App() {
   const gameInfo = serverState?.game;
   const gameId = gameInfo?.id || '';
   const gameName = gameInfo?.name || 'Game';
+  const catalogue = useCatalogue(accessKey);
+  const howToPlay = catalogue.find((game) => game.id === gameId);
 
   const olympics = (serverState as GameState & { olympics?: Record<string, MedalCounts> })?.olympics;
 
@@ -312,15 +315,10 @@ function App() {
         {/* Shared notice for every game while the live connection is down */}
         {serverState && connection === CONNECTION_LOST_MESSAGE && <ConnectionLostBanner />}
         <div className={showLobby ? 'card app-card-plain' : 'card'}>
-          {/* Game Info Button */}
-          {pluginConfig && !showConfig && (
-            <button
-              type="button"
-              className="app-info-button"
-              onClick={() => setShowGameInfo(true)}
-              aria-label={`How to play ${gameName}`}
-            >
-              i
+          {/* Rules: how to play the game, in the corner once it's going */}
+          {howToPlay && !showConfig && stage !== 'lobby' && (
+            <button type="button" className="app-rules-button" onClick={() => setShowGameInfo(true)}>
+              Rules
             </button>
           )}
 
@@ -445,7 +443,7 @@ function App() {
           )}
 
           {/* How to Play link — shown in the lobby for players */}
-          {pluginConfig && stage === 'lobby' && !isGameMaster && isKnownPlayer && (
+          {howToPlay && stage === 'lobby' && !isGameMaster && isKnownPlayer && (
             <button
               type="button"
               className="app-how-to-play"
@@ -469,15 +467,9 @@ function App() {
         </div>
       </div>
 
-      {/* Game Info Modal */}
-      {showGameInfo && pluginConfig && (
-        <GameInfoModal
-          name={pluginConfig.name}
-          description={pluginConfig.description}
-          instructions={pluginConfig.instructions}
-          gameId={gameId}
-          onClose={() => setShowGameInfo(false)}
-        />
+      {/* How to play the current game */}
+      {showGameInfo && howToPlay && (
+        <HowToPlaySheet game={howToPlay} onClose={() => setShowGameInfo(false)} />
       )}
 
       {/* Pre-round 3-2-1-GO Countdown, for players in the round only */}
