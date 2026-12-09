@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { Panel } from '../../shared/components/Panel';
+import { PlayerAvatar } from '../../shared/components/PlayerAvatar';
 import type { MindMatchClaim } from '@lancade/shared';
 import './VoteResultsPanel.css';
 
@@ -28,12 +29,12 @@ export function VoteResultsPanel({
 }: VoteResultsPanelProps) {
   const involvedPlayers = useMemo(() => {
     const seen = new Set<string>();
-    const result: { name: string; word: string }[] = [];
+    const result: { id: string; name: string; word: string }[] = [];
     for (const claim of claims) {
       for (const [pid, word] of Object.entries(claim.involvedPlayers || {})) {
         if (!seen.has(pid)) {
           seen.add(pid);
-          result.push({ name: playerLookup[pid] || 'Unknown', word });
+          result.push({ id: pid, name: playerLookup[pid] || 'Unknown', word });
         }
       }
     }
@@ -97,6 +98,7 @@ export function VoteResultsPanel({
           <p className="vote-results-players-heading">Original Words</p>
           {involvedPlayers.map((pv, j) => (
             <div key={j} className="vote-results-player">
+              <PlayerAvatar name={pv.name} playerId={pv.id} />
               <span className="vote-results-player-name">{pv.name}</span>
               <span className="vote-results-player-word">{pv.word.toLowerCase()}</span>
             </div>

@@ -100,7 +100,7 @@ Target words for **5 Letter Word** and seed words for **Nine Dash** are drawn fr
 
 - Each server start generates a random Game Master key and a random player key, and prints both as invite URLs to the console.
 - Visiting `/gm/<game-master-key>` grants Game Master access. Visiting `/p/<player-key>` grants player access. Both are LAN-only.
-- Players pick a unique display name of up to 20 characters when they join; long names end in "…" where space is tight. Each player is shown in their own colour, the same on every screen, for as long as they stay.
+- Players pick a unique display name of up to 20 characters when they join; long names end in "…" where space is tight. Each player is shown in their own colour, the same on every screen (lobby, medals, scoreboards and results), for as long as they stay.
 - Someone who joins while a round is being played watches it with a "You'll join at the start of the next round" banner, and joins the game when the round ends. Only players in the round see the 3-2-1-GO countdown before it starts. In Telepathy each level is a round, so newcomers are dealt in from the next level, and the final level adjusts to the number of players.
 - The Game Master page opens on the lobby:
   - **Invite friends** opens in place into a QR code of the player link, "Must be on the same Wi-Fi" and **Share link** (the system share sheet, or a copy of the link where there isn't one). It starts open while the Game Master is the only one there. With `FIRST_PLAYER_GAME_MASTER=true` the host screen shows the QR code instead, so the lobby leaves it out.

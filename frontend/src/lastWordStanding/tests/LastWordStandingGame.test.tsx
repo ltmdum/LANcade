@@ -119,7 +119,7 @@ describe('LastWordStandingGame', () => {
 
       render(<LastWordStandingGame {...createDefaultProps(state)} />);
 
-      expect(screen.getByText('A')).toBeInTheDocument();
+      expect(screen.getByText('A', { selector: '.letter-display' })).toBeInTheDocument();
     });
 
     it('renders word input form when it is current player turn', () => {

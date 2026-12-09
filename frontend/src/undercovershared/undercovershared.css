@@ -64,6 +64,12 @@
   vertical-align: top;
 }
 
+.round-result-player {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
 .undercover-clue {
   display: inline-block;
   margin-right: 0.75rem;

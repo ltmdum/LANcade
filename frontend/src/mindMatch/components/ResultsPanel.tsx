@@ -1,4 +1,5 @@
 import { Panel } from '../../shared/components/Panel';
+import { PlayerAvatar } from '../../shared/components/PlayerAvatar';
 import type { MindMatchRoundResult } from '@lancade/shared';
 import './ResultsPanel.css';
 
@@ -22,7 +23,12 @@ export function ResultsPanel({ result }: ResultsPanelProps) {
           >
             <div className="results-panel-word">{group.word.toLowerCase()}</div>
             <div className="results-panel-players">
-              {group.playerNames.join(', ')}
+              {group.playerNames.map((name, i) => (
+                <span key={group.playerIds[i] ?? name} className="results-panel-player">
+                  <PlayerAvatar name={name} playerId={group.playerIds[i]} />
+                  {name}
+                </span>
+              ))}
             </div>
             <div className="results-panel-points">
               {group.points > 0 ? `+${group.points} each` : 'No points'}

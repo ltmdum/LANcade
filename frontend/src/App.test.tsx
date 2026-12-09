@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
 import { CONNECTION_LOSS_GRACE_MS } from './shared/hooks/useSustainedConnectionLoss';
 import App from './App';
+import { PlayerAvatar } from './shared/components/PlayerAvatar';
 import type { GamePluginConfig } from './plugins/types';
 import type { LifecycleStage } from '@lancade/shared';
 
@@ -608,6 +609,22 @@ describe('App', () => {
         expect(screen.getByRole('heading', { name: 'Category' })).toBeInTheDocument();
       }
     );
+
+    it("gives the game's screens everyone's party colours", () => {
+      const original = mockRender.getMockImplementation();
+      mockRender.mockImplementation(() => <div data-testid="game-view"><PlayerAvatar name="Alice" playerId="player-1" /></div>);
+      try {
+        setPathname('/p/ABCDEFGH');
+        localStorage.setItem('playerId', 'player-1');
+        mockStage = 'complete';
+        mockUseServerState.mockReturnValue({ serverState: { ...createServerState(), playerColours: { 'player-1': 6 } }, connection: 'Connected' });
+        render(<App />);
+
+        expect(screen.getByTestId('game-view').querySelector('.player-avatar')).toHaveClass('player-avatar-6');
+      } finally {
+        mockRender.mockImplementation(original!);
+      }
+    });
 
     it('shows the full game title in the lobby', () => {
       renderInStage('/p/ABCDEFGH', 'lobby');

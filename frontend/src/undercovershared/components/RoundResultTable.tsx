@@ -1,5 +1,6 @@
 import '../undercovershared.css';
 import type { UndercoverVoteRound } from '@lancade/shared';
+import { PlayerAvatar } from '../../shared/components/PlayerAvatar';
 
 export interface RoundResultClue {
   text: string;
@@ -39,10 +40,15 @@ export function RoundResultTable({ rows }: RoundResultTableProps) {
           {rows.map((row) => (
             <tr key={row.id}>
               <td>
-                <strong>{row.name}</strong>
-                {row.isUndercover && (
-                  <span className="undercover-agent-tag"> (Agent)</span>
-                )}
+                <span className="round-result-player">
+                  <PlayerAvatar name={row.name} playerId={row.id} />
+                  <span>
+                    <strong>{row.name}</strong>
+                    {row.isUndercover && (
+                      <span className="undercover-agent-tag"> (Agent)</span>
+                    )}
+                  </span>
+                </span>
               </td>
               <td>
                 {row.clues.map((clue, i) => (

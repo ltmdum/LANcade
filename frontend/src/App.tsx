@@ -25,10 +25,14 @@ import type { StartPending } from '@lancade/shared';
 import { isInApp, parseAccess } from './shared/utils/accessMode';
 import { ejectPlayer, selectGame } from './shared/utils/api';
 import { GameMasterLobby } from './shared/components/lobby/GameMasterLobby';
+import { PlayerColoursContext } from './shared/hooks/usePlayerColours';
 import { gamePluginRegistry } from './plugins';
 import type { GameState, LifecycleStage, MedalCounts, ServerState } from '@lancade/shared';
 import iconImg from './assets/icon.png';
 import './App.css';
+
+/** Shared by every render before the first state arrives, so colour readers don't re-render for nothing. */
+const NO_COLOURS: Record<string, number> = {};
 
 function App() {
   const access = useMemo(() => parseAccess(window.location.pathname), []);
@@ -301,7 +305,7 @@ function App() {
     );
   }
 
-  return (
+  const page = (
     <div className="app-container">
       <div className="app-content">
         {/* Shared notice for every game while the live connection is down */}
@@ -483,6 +487,7 @@ function App() {
       )}
     </div>
   );
+  return <PlayerColoursContext.Provider value={serverState?.playerColours ?? NO_COLOURS}>{page}</PlayerColoursContext.Provider>;
 }
 
 export default App;

@@ -1,5 +1,6 @@
 import type { PlayerGameState, PlayerFinishInfo, PlayerGridRow, LetterStatus } from '@lancade/shared';
 import { medalEmojiForPodium } from '@lancade/shared';
+import { PlayerAvatar } from '../../shared/components/PlayerAvatar';
 import './GameResult.css';
 
 interface GameResultProps {
@@ -97,6 +98,7 @@ export function GameResult({
               >
                 <div className="game-result-player-header">
                   <span className="game-result-player-rank">{index + 1}.</span>
+                  <PlayerAvatar name={entry.playerName} playerId={entry.playerId} />
                   <span className="game-result-player-name">{medalEmojiForPodium(podium, finishOrder.length, entry.playerName)} {entry.playerName}</span>
                   <span className="game-result-player-status">
                     {entry.solved ? (

@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { Panel } from './Panel';
+import { PlayerAvatar } from './PlayerAvatar';
 import { buildPodiumFromScores, medalEmojiForPodium } from '@lancade/shared';
 import './ScoreBoard.css';
 
@@ -48,6 +49,7 @@ export function ScoreBoard({
           return (
             <li key={player.id} className={rowClass}>
               <span className="live-scoreboard-name">
+                <PlayerAvatar name={player.name} playerId={player.id} />
                 <span className="name-cut">
                   {medalEmojiForPodium(podium, playerCount, player.name)} {player.name}
                   {isIneligible ? ' (out)' : ''}

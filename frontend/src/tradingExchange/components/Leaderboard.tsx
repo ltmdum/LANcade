@@ -1,5 +1,6 @@
 import type { TradingExchangeLeaderboardEntry } from '@lancade/shared';
 import { buildPodiumFromScores, medalEmojiForPodium } from '@lancade/shared';
+import { PlayerAvatar } from '../../shared/components/PlayerAvatar';
 
 interface LeaderboardProps {
   leaderboard: TradingExchangeLeaderboardEntry[];
@@ -59,6 +60,7 @@ function LeaderboardRow({ rank, entry, colour, isWinner, medalEmoji }: Leaderboa
   return (
     <div className={`te-leaderboard__row ${isWinner ? 'te-leaderboard__row--winner' : ''}`}>
       <span className="te-leaderboard__rank">{rank}.</span>
+      <PlayerAvatar name={entry.playerName} playerId={entry.playerId} />
       <span className="te-leaderboard__name" style={{ color: colour }}>
         {medalEmoji} {entry.playerName}
       </span>

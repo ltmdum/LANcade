@@ -35,10 +35,19 @@
 }
 
 .results-panel-players {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.75rem;
   color: var(--text-secondary);
   font-size: 0.875rem;
   /* All groups share one grid column, so every name list starts at the same x */
   text-align: left;
+}
+
+.results-panel-player {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
 }
 
 .results-panel-points {
