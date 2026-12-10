@@ -1,4 +1,5 @@
 import React from 'react';
+import { useKeepInputFocus } from '../hooks/useKeepInputFocus';
 import './WordSubmitForm.css';
 
 interface WordSubmitFormProps {
@@ -14,7 +15,8 @@ interface WordSubmitFormProps {
 }
 
 /**
- * Reusable form for submitting words.
+ * Reusable form for submitting words. The text box keeps focus after each submit, so the
+ * on-screen keyboard stays up for the next word.
  * @param props Word submit form props.
  * @returns Word submit form element.
  */
@@ -29,12 +31,14 @@ export function WordSubmitForm({
   statusType,
 }: WordSubmitFormProps) {
   const isEmpty = value.trim() === '';
+  const { inputRef, holdFocus, refocus } = useKeepInputFocus();
   const inputClass = `word-submit-input${statusType === 'success' ? ' word-submit-input-success' : ''}${statusType === 'error' ? ' word-submit-input-error' : ''}`;
 
   return (
-    <form onSubmit={onSubmit} className="word-submit-form">
+    <form onSubmit={(e) => { onSubmit(e); refocus(); }} className="word-submit-form">
       <input
         type="text"
+        ref={inputRef}
         className={inputClass}
         value={value}
         onChange={(e) => onChange(e.target.value)}
@@ -42,7 +46,7 @@ export function WordSubmitForm({
         disabled={disabled}
         maxLength={100}
       />
-      <button type="submit" className="btn btn-primary" disabled={disabled || isEmpty}>
+      <button type="submit" className="btn btn-primary" disabled={disabled || isEmpty} onMouseDown={holdFocus}>
         {buttonText}
       </button>
     </form>

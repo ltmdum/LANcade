@@ -1,4 +1,5 @@
 import React from 'react';
+import { useKeepInputFocus } from '../../shared/hooks/useKeepInputFocus';
 import './CategoryWordInput.css';
 
 interface CategoryWordInputProps {
@@ -13,7 +14,8 @@ interface CategoryWordInputProps {
 }
 
 /**
- * Input row for a single category entry.
+ * Input row for a single category entry. The text box keeps focus after submitting, so the
+ * on-screen keyboard stays up.
  * @param props Category word input props.
  * @returns Category word input element.
  */
@@ -32,14 +34,16 @@ export function CategoryWordInput({
   const containerClass = `category-word-input ${acceptedWord ? 'category-word-input-accepted' : 'category-word-input-default'}`;
   const inputStatusClass = isSubmitted ? 'category-word-input-field-submitted' : hasError ? 'category-word-input-field-error' : '';
   const inputClass = `category-word-input-field ${inputStatusClass}`;
+  const { inputRef, holdFocus, refocus } = useKeepInputFocus();
 
   return (
     <div className={containerClass}>
       <div className="category-word-input-label">{category}</div>
-      <form onSubmit={(e) => onSubmit(category, e)} className="category-word-input-form">
+      <form onSubmit={(e) => { onSubmit(category, e); refocus(); }} className="category-word-input-form">
         <div className="category-word-input-wrapper">
           <input
             type="text"
+            ref={inputRef}
             className={inputClass}
             value={currentInput}
             onChange={(e) => onInputChange(category, e.target.value)}
@@ -55,6 +59,7 @@ export function CategoryWordInput({
           type="submit"
           className="btn btn-primary"
           disabled={timeUp || !hasChanged}
+          onMouseDown={holdFocus}
         >
           {acceptedWord ? 'Update' : 'Submit'}
         </button>
