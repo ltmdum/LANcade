@@ -338,9 +338,6 @@
 .lobby-game-card-selected {
   border-color: var(--accent);
 }
-.lobby-game-card-dim {
-  opacity: 0.45;
-}
 .lobby-game-card-tagline {
   font-size: 0.71875rem;
   line-height: 1.3;

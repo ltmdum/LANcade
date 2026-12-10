@@ -7,7 +7,7 @@ import { whoFor } from '../HowToPlaySheet';
 interface GamePickerProps {
   games: GameCatalogueEntry[];
   selectedGameId: string;
-  /** How many players are here, to dim games that need more. */
+  /** How many players are here, to say which games need more. */
   playerCount: number;
   onBack: () => void;
   /** Choose a game for next; resolves once the server has it. */
@@ -31,8 +31,7 @@ export function playersLine(game: GameCatalogueEntry, playerCount: number): stri
  * @returns Card element.
  */
 function GameCard({ game, selected, playerCount, onTap }: { game: GameCatalogueEntry; selected: boolean; playerCount: number; onTap: () => void }) {
-  const dim = playerCount < game.minPlayers;
-  const className = `lobby-game-card${selected ? ' lobby-game-card-selected' : ''}${dim ? ' lobby-game-card-dim' : ''}`;
+  const className = `lobby-game-card${selected ? ' lobby-game-card-selected' : ''}`;
   return (
     <button type="button" className={className} onClick={onTap} aria-current={selected || undefined}>
       <GameIcon svg={game.icon} size="small" />

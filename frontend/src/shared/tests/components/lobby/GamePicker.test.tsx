@@ -18,11 +18,10 @@ describe('GamePicker', () => {
     expect(screen.getByRole('button', { name: /Quick Fire/ })).toHaveAttribute('aria-current', 'true');
   });
 
-  it('dims games that need more players than are here', () => {
+  it('says which games need more players than are here, without dimming them', () => {
     render(<GamePicker {...base} />);
-    expect(screen.getByRole('button', { name: /Double Bluff/ })).toHaveClass('lobby-game-card-dim');
     expect(screen.getByRole('button', { name: /Double Bluff/ })).toHaveTextContent('Needs 3+ players');
-    expect(screen.getByRole('button', { name: /Telepathy/ })).not.toHaveClass('lobby-game-card-dim');
+    expect(screen.getByRole('button', { name: /Double Bluff/ })).not.toHaveClass('lobby-game-card-dim');
   });
 
   it('goes back to the lobby', () => {
@@ -52,10 +51,20 @@ describe('GamePicker', () => {
     expect(preview).toHaveTextContent('Medals');
   });
 
-  it("can't play a game that needs more players", () => {
-    render(<GamePicker {...base} />);
+  it('chooses a game that needs more players, saying it needs them to start', () => {
+    const onChoose = vi.fn();
+    render(<GamePicker {...base} onChoose={onChoose} />);
     fireEvent.click(screen.getByRole('button', { name: /Double Bluff/ }));
-    expect(screen.getByRole('button', { name: 'Needs 3+ players' })).toBeDisabled();
+    const preview = screen.getByRole('dialog', { name: 'How to play Double Bluff' });
+    expect(preview).toHaveTextContent('Needs 3+ players to start');
+    fireEvent.click(screen.getByRole('button', { name: 'Play Double Bluff' }));
+    expect(onChoose).toHaveBeenCalledWith('doublebluff');
+  });
+
+  it('says nothing about players when there are enough', () => {
+    render(<GamePicker {...base} />);
+    fireEvent.click(screen.getByRole('button', { name: /Telepathy/ }));
+    expect(screen.getByRole('dialog', { name: 'How to play Telepathy' })).not.toHaveTextContent('to start');
   });
 
   it('closes the preview without choosing', () => {
