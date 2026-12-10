@@ -67,7 +67,7 @@ Each name links to the game's full guide. `games.config.json` chooses which game
 | Variable | Default | |
 |---|---|---|
 | `HOST` | best private interface | Bind address. Must be a private or loopback IP; anything else (including `0.0.0.0`) stops the server starting. |
-| `PORT` | random 3000–3100 | |
+| `PORT` | random 3000–3100 | Listening port, e.g. `PORT=3000 npm start`. Set one your firewall allows. |
 | `KEY_LENGTH` | `8` (min `6`) | Length of the access keys. |
 | `CLIENT_GRACE_MS` | `5000` | Wait after the timer ends for a client that never reports in. |
 | `HTTPS_REQUIRED` | `false` | Require HTTPS, with `HTTPS_KEY_PATH` / `HTTPS_CERT_PATH` (default `certs/lan-key.pem`, `certs/lan-cert.pem`). |
