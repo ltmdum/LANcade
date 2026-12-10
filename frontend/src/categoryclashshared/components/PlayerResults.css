@@ -1,79 +1,70 @@
-/* PlayerResults component styles */
-.player-results-table-container {
-  overflow-x: auto;
-  /* cqw below is relative to this container's width */
-  container-type: inline-size;
+/* PlayerResults: one row per word, the outcome on the right */
+.player-results-summary {
+  margin: -0.25rem 0 0.5rem;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
 }
 
-.player-results-table {
-  border-collapse: separate;
-  border-spacing: 0;
-  text-align: center;
+.player-results-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
 }
 
-.player-results-table th,
-.player-results-table td {
-  padding: 0.375rem 0.5rem;
-  vertical-align: middle;
-  overflow-wrap: anywhere;
+.player-results-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.5rem 0;
   border-bottom: 1px solid var(--border);
-  border-right: 1px solid var(--border);
 }
 
-.player-results-table th {
-  font-weight: normal;
+.player-results-row:last-child {
+  border-bottom: none;
 }
 
-/* The sticky cells' containing block is the table itself, so the column
- * stays fixed for the whole horizontal scroll range. */
-.player-results-fixed-col {
-  position: sticky;
-  left: 0;
-  background-color: var(--bg-card);
-  border-left: 1px solid var(--border);
-  box-shadow: 4px 0 8px -6px rgba(0, 0, 0, 0.6);
-  z-index: 1;
-}
-
-/* Chrome sizes sticky table cells to their min-content and ignores width, so
- * the column width lives on a plain block inside the sticky cell instead.
- * 33.33cqw caps it at one third of the available width; the first line is
- * the fallback for browsers without container query units. */
-.player-results-fixed-content {
-  width: 6.5rem;
-  width: min(6.5rem, 33.33cqw);
-}
-
-.player-results-table thead .player-results-fixed-col {
-  z-index: 2;
-}
-
-.player-results-heading {
-  border-top: 1px solid var(--border);
-}
-
-/* Word columns are sized by their min-width so the table stays wider than the
- * container and scrolls (keeping at least three columns partially visible);
- * max-width caps long content, wrapping beyond it, and the cqw term ties the
- * cap to one third of the available width like the fixed column. */
-.player-results-word-heading,
-.player-results-table tbody td {
-  min-width: 6rem;
-  max-width: 10rem;
-  max-width: min(10rem, 33.33cqw);
-}
-
-.player-results-word,
-.player-results-category {
-  white-space: normal;
+.player-results-word-cell {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .player-results-word {
-  display: block;
-  color: var(--accent);
+  color: var(--text-primary);
+}
+
+.player-results-row-missed .player-results-word {
+  color: var(--text-muted);
+  text-decoration: line-through;
 }
 
 .player-results-category {
-  display: block;
   color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+.player-results-outcome {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+  max-width: 60%;
+  text-align: right;
+  font-size: 0.875rem;
+}
+
+.player-results-tick {
+  color: var(--success);
+  font-weight: 700;
+}
+
+.player-results-note {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+.player-results-reason {
+  color: var(--danger);
 }

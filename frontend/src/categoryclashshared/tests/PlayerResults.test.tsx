@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { PlayerResults } from '../components/PlayerResults';
 import type { PlayerWordResult } from '@lancade/shared';
 
@@ -35,52 +35,64 @@ const blocked: PlayerWordResult = {
   downvotedByNames: [],
 };
 
+const invalid: PlayerWordResult = {
+  word: 'Eggplant',
+  category: 'Food',
+  status: 'rejected',
+  blockedByName: null,
+  downvotedByNames: [],
+};
+
+/**
+ * The words in the order they're listed.
+ * @returns Each row's word.
+ */
+function listedWords() {
+  return screen.getAllByRole('listitem').map((row) => row.querySelector('.player-results-word')?.textContent);
+}
+
 describe('PlayerResults', () => {
-  it('renders the words as column headings', () => {
-    render(<PlayerResults words={[accepted, downvotedAccepted, votedOut, blocked]} />);
-    expect(screen.getByText('Word')).toBeInTheDocument();
-    expect(screen.getByText('Apple')).toBeInTheDocument();
-    expect(screen.getByText('Banana')).toBeInTheDocument();
-    expect(screen.getByText('Cherry')).toBeInTheDocument();
-    expect(screen.getByText('Dates')).toBeInTheDocument();
+  it('lists the scored words first, then the rest, each in the order played', () => {
+    render(<PlayerResults words={[votedOut, accepted, blocked, downvotedAccepted]} />);
+    expect(listedWords()).toEqual(['Apple', 'Banana', 'Cherry', 'Dates']);
   });
 
-  it('renders the fixed row headings without category by default', () => {
+  it('says how many words scored', () => {
+    render(<PlayerResults words={[votedOut, accepted, blocked, downvotedAccepted]} />);
+    expect(screen.getByText('2 of 4 words scored')).toBeInTheDocument();
+  });
+
+  it('ticks a scored word, noting anyone who voted against it', () => {
     render(<PlayerResults words={[accepted, downvotedAccepted]} />);
-    expect(screen.getByText('Status')).toBeInTheDocument();
-    expect(screen.getByText('Votes to Reject')).toBeInTheDocument();
-    expect(screen.getByText('Already Taken')).toBeInTheDocument();
-    expect(screen.queryByText(/Animals/)).not.toBeInTheDocument();
+    const [apple, banana] = screen.getAllByRole('listitem');
+    expect(within(apple).getByLabelText('Scored')).toBeInTheDocument();
+    expect(within(banana).getByText('Bob and Carol voted against')).toBeInTheDocument();
   });
 
-  it('shows the category in brackets when showCategory is set', () => {
-    render(<PlayerResults words={[accepted, blocked]} showCategory />);
-    expect(screen.getByText(/Animals/)).toBeInTheDocument();
-    expect(screen.getByText(/Food/)).toBeInTheDocument();
-    expect(screen.queryByText('Category')).not.toBeInTheDocument();
+  it('says who rejected a word voted out', () => {
+    render(<PlayerResults words={[{ ...votedOut, downvotedByNames: ['Bob', 'Carol', 'Dave'] }]} />);
+    expect(screen.getByText('Rejected by Bob, Carol and Dave')).toBeInTheDocument();
   });
 
-  it('shows the status emoji for each word', () => {
-    render(<PlayerResults words={[accepted, downvotedAccepted, votedOut, blocked]} />);
-    expect(screen.getAllByText('✅').length).toBe(2);
-    expect(screen.getByText('❌')).toBeInTheDocument();
-    expect(screen.getByText('⛔')).toBeInTheDocument();
+  it('says who took a word first', () => {
+    render(<PlayerResults words={[blocked]} />);
+    expect(screen.getByText('Taken by Dave')).toBeInTheDocument();
   });
 
-  it('lists the players who voted to reject each word', () => {
-    render(<PlayerResults words={[accepted, downvotedAccepted, votedOut]} />);
-    expect(screen.getByText('Bob, Carol')).toBeInTheDocument();
-    expect(screen.getByText('Bob')).toBeInTheDocument();
-    expect(screen.getAllByText('-').length).toBeGreaterThan(0);
+  it("says when a word wasn't accepted for another reason", () => {
+    render(<PlayerResults words={[invalid]} />);
+    expect(screen.getByText('Not accepted')).toBeInTheDocument();
   });
 
-  it('lists the player who took each word', () => {
-    render(<PlayerResults words={[accepted, blocked]} />);
-    expect(screen.getByText('Dave')).toBeInTheDocument();
+  it('shows the category under each word only when showCategory is set', () => {
+    const { rerender } = render(<PlayerResults words={[accepted]} />);
+    expect(screen.queryByText('Animals')).not.toBeInTheDocument();
+    rerender(<PlayerResults words={[accepted]} showCategory />);
+    expect(screen.getByText('Animals')).toBeInTheDocument();
   });
 
   it('renders a fallback when there are no words', () => {
     render(<PlayerResults words={[]} />);
-    expect(screen.getByText(/no words this round/i)).toBeInTheDocument();
+    expect(screen.getByText('No words this round.')).toBeInTheDocument();
   });
 });
