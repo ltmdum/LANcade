@@ -5,3 +5,6 @@
  * entries, and enterKeyHint keeps "Go" on the keyboard's Enter key instead of a magnifying glass.
  */
 export const NO_AUTOFILL = { type: 'search', autoComplete: 'off', enterKeyHint: 'go' } as const;
+
+/** NO_AUTOFILL for whole numbers: the number pad, with Done on its Enter key. */
+export const NO_AUTOFILL_NUMBER = { ...NO_AUTOFILL, inputMode: 'numeric', enterKeyHint: 'done' } as const;

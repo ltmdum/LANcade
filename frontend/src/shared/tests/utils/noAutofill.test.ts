@@ -18,12 +18,12 @@ function sourceFiles(dir: string): string[] {
 }
 
 describe('text boxes', () => {
-  it("all use NO_AUTOFILL, so Chrome doesn't cover them with its saved passwords, cards and addresses strip", () => {
+  it("all use NO_AUTOFILL (or NO_AUTOFILL_NUMBER), so Chrome doesn't cover them with its saved passwords, cards and addresses strip", () => {
     const missing = sourceFiles(SRC).flatMap((file) => {
       const inputs = fs.readFileSync(file, 'utf8').match(/<input\b[\s\S]*?\/>/g) ?? [];
       return inputs
-        .filter((tag) => !/type="(checkbox|number)"|readOnly/.test(tag))
-        .filter((tag) => !tag.includes('{...NO_AUTOFILL}'))
+        .filter((tag) => !/type="checkbox"|readOnly/.test(tag))
+        .filter((tag) => !/\{\.\.\.NO_AUTOFILL(_NUMBER)?\}/.test(tag))
         .map(() => path.relative(SRC, file));
     });
     expect(missing).toEqual([]);

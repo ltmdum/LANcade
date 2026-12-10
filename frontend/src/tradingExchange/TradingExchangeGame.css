@@ -418,16 +418,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-.te-number-field__input::-webkit-inner-spin-button,
-.te-number-field__input::-webkit-outer-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
-}
-
-.te-number-field__input[type='number'] {
-  -moz-appearance: textfield;
-}
-
 /* Wrapper positions ghosts relative to the controls */
 .te-number-field__wrapper {
   position: relative;

@@ -1,4 +1,5 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
+import { NO_AUTOFILL_NUMBER } from '../../shared/utils/noAutofill';
 
 interface NumberFieldProps {
   label: string;
@@ -120,13 +121,10 @@ export function NumberField({ label, value, onChange, disabled, className = '', 
           onTouchMove={onTouchMove}
         >
           <button type="button" className="te-number-field__btn" onClick={decrement} disabled={disabled}>-</button>
-          <input
-            type="number"
-            min="0"
-            step="1"
+          <input {...NO_AUTOFILL_NUMBER}
             className="te-number-field__input"
             value={value}
-            onChange={(e) => onChange(e.target.value)}
+            onChange={(e) => onChange(e.target.value.replace(/\D/g, ''))}
             onFocus={() => setActive(true)}
             disabled={disabled}
           />
