@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Game Master Console — LANcade</title>
+  <title>Game Master — LANcade</title>
   <style>
     body { margin: 0; padding: 24px 16px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0f172a; color: #e2e8f0; line-height: 1.6; }
     .container { max-width: 720px; margin: 0 auto; }
@@ -35,122 +35,98 @@
       <div class="logo-row"><img src="../icon.png" alt="LANcade" class="logo"></div>
     </div>
     <h1>Game Master</h1>
-    <p class="slogan">Set up, run, and manage your game session.</p>
+    <p class="slogan">Choose the games and start each one for everyone.</p>
 
-    <h2>Mobile App</h2>
+    <h2>Starting a party</h2>
+    <p>Everyone joins the same Wi-Fi (or your phone's hotspot). With <strong>Whoever joins first</strong>, your phone shows a QR code and the first to join runs the games.</p>
     <div class="screenshot-row">
       <div class="screenshot-col">
-        <img class="screenshot" src="screenshots/game-master/android_app_server_shareable_links.jpg" alt="Android app server shareable links">
+        <img class="screenshot" src="screenshots/game-master/app_home.jpg" alt="LANcade app home screen">
+        <p class="screenshot-caption">Choose who runs the games.</p>
       </div>
-      <div class="side-text">
-	<ul>
-          <li>When you start the server, you send players the link to join or they can scan the QR code off your device.</li>
-          <li>When all players have the link, click "open" to run the game session as the Game Master.</li>
-          <li>Players must be on the same local network (WiFi) as you to be able to join the game session.</li>
-          <li>If you are on a public WiFi or there is no WiFi available, then players can join the game session if they login to your hotspot network.</li>
-	</ul>
+      <div class="screenshot-col">
+        <img class="screenshot" src="screenshots/game-master/app_lobby.jpg" alt="Lobby with the Party on bar">
+        <p class="screenshot-caption">The lobby opens straight away.</p>
       </div>
     </div>
 
-    <h2>Game Master Console</h2>
-
-    <p>The Game Master console is the control centre for the game host. From here you select the game to play and configure it, manage players, and start rounds.</p>
-
-    <h3>Console Overview</h3>
-    <p>The top of the Game Master console gives you the option of playing as well as being the Game Master, or only being the Game Master.</p>
+    <h2>The lobby</h2>
     <div class="screenshot-row">
       <div class="screenshot-col">
-        <img class="screenshot" src="screenshots/game-master/game_master_console_upper.jpg" alt="Game Master console upper section">
-        <p class="screenshot-caption">Player and Game Master.</p>
+        <img class="screenshot" src="screenshots/game-master/lobby_invite.jpg" alt="Invite friends card with QR code">
+        <p class="screenshot-caption">Invite people.</p>
       </div>
       <div class="screenshot-col">
-        <img class="screenshot" src="screenshots/game-master/game_master_view_only_config.jpg" alt="Game Master view only config">
-        <p class="screenshot-caption">View-only Game Master.</p>
+        <img class="screenshot" src="screenshots/game-master/lobby_players.jpg" alt="Lobby with players and the next game">
+        <p class="screenshot-caption">Everyone who has joined.</p>
+      </div>
+      <div class="screenshot-col">
+        <img class="screenshot" src="screenshots/game-master/lobby_eject.jpg" alt="Eject bubble under a player">
+        <p class="screenshot-caption">Tap a player to eject them.</p>
       </div>
     </div>
 
-    <h3>Game Configuration</h3>
-    <p>Each game has its own configuration panel. Choose categories, set timers, and customise game-specific options before starting.</p>
+    <h3>Choosing a game</h3>
     <div class="screenshot-row">
       <div class="screenshot-col">
-        <img class="screenshot" src="screenshots/game-master/game_master_console_quickfire_config.jpg" alt="Quick Fire Game Master configuration">
-        <p class="screenshot-caption">Choose the category or add your own for Category Clash: Quick Fire. Then set the round length and start.</p>
+        <img class="screenshot" src="screenshots/game-master/picker.jpg" alt="Choose a game grid">
+        <p class="screenshot-caption">Change shows every game.</p>
       </div>
       <div class="screenshot-col">
-        <img class="screenshot" src="screenshots/game-master/game_master_console_multicat_config.jpg" alt="Multicat Game Master configuration">
-        <p class="screenshot-caption">Choose the categories and/or add your own for Category Clash: Multcat. Then set the round length and start.</p>
-      </div>
-      <div class="screenshot-col">
-        <img class="screenshot" src="screenshots/game-master/game_master_console_lastwordstanding_config.jpg" alt="Last Word Standing Game Master configuration">
-        <p class="screenshot-caption">Choose the category or add your own for Last Word Standing. Then set the elimination timeout and start.</p>
-      </div>
-      <div class="screenshot-col">
-        <img class="screenshot" src="screenshots/game-master/game_master_console_5letterword_config.jpg" alt="5 Letter Word Game Master configuration">
-        <p class="screenshot-caption">Choose whether to turn on hard mode and how long players get to solve after the winner completes for 5 Letter Word.</p>
-      </div>
-      <div class="screenshot-col">
-        <img class="screenshot" src="screenshots/game-master/game_master_console_mindmatch_config.jpg" alt="Mind Match Game Master configuration">
-        <p class="screenshot-caption">Choose how many points a player must accumulate to win Mind Match.</p>
-      </div>
-      <div class="screenshot-col">
-        <img class="screenshot" src="screenshots/game-master/game_master_console_alphabet_config.jpg" alt="Alphabet Race Game Master configuration">
-        <p class="screenshot-caption">Choose the category or add your own for Alphabet Race. Then set the vote timeout and start.</p>
-      </div>
-      <div class="screenshot-col">
-        <img class="screenshot" src="screenshots/game-master/game_master_console_undercoveragent_config.jpg" alt="Undercover Agent Game Master configuration">
-        <p class="screenshot-caption">Choose the number of rounds for Undercover Agent and start.</p>
-      </div>
-      <div class="screenshot-col">
-        <img class="screenshot" src="screenshots/game-master/game_master_console_tradingexchange_config.jpg" alt="Trading Exchange Game Master configuration">
-        <p class="screenshot-caption">For Trading Exchange, choose the number of cards per player, set an auto-submit timer if desired, and choose the amount of time without trades before the next set of cards will be revealed.</p>
-      </div>
-      <div class="screenshot-col">
-        <img class="screenshot" src="screenshots/game-master/game_master_console_ninedash_config.jpg" alt="Nine Dash Game Master configuration">
-        <p class="screenshot-caption">Choose the round length for Nine Dash, then start.</p>
-      </div>
-      <div class="screenshot-col">
-        <img class="screenshot" src="screenshots/game-master/game_master_console_telepathy_config.jpg" alt="Telepathy Game Master configuration">
-        <p class="screenshot-caption">Choose the starting round (cards-per-player) for Telepathy, then start.</p>
+        <img class="screenshot" src="screenshots/game-master/picker_preview.jpg" alt="Game preview with Play button">
+        <p class="screenshot-caption">Start waits until there are enough players.</p>
       </div>
     </div>
 
-    <h3><a href="word-reuse.html">Cross-Game Word Reuse</a></h3>
-    <p>Games that share a word pool show a <strong>Prevent reusing words</strong> toggle.</p>
+    <h3>Options</h3>
     <div class="screenshot-row">
       <div class="screenshot-col">
-        <img class="screenshot" src="screenshots/game-master/game_master_cross_game_words.jpg" alt="Game Master cross-game word reuse toggle">
-        <p class="screenshot-caption">Enabling the prevention of word reuse means words will only be permitted once per session.</p>
+        <img class="screenshot" src="screenshots/game-master/options.jpg" alt="Options sheet with a time wheel">
+        <p class="screenshot-caption">Every option has a default. See <a href="word-reuse.html">No repeat words</a>.</p>
+      </div>
+      <div class="screenshot-col">
+        <img class="screenshot" src="screenshots/game-master/categories.jpg" alt="Categories screen">
+        <p class="screenshot-caption">Search, add your own, or Surprise me.</p>
       </div>
     </div>
 
-    <h3>In-Game Controls</h3>
-    <p>During a game, the Game Master can manage the round or end it early.</p>
+    <h3>Playing or watching</h3>
     <div class="screenshot-row">
       <div class="screenshot-col">
-        <img class="screenshot" src="screenshots/game-master/game_master_ingame_playing.jpg" alt="Game Master in-game playing view">
-        <p class="screenshot-caption">Different games give the Game Master different responsibilities. Category Clash games allows them to regenerate the letter.</p>
-      </div>
-      <div class="screenshot-col">
-        <img class="screenshot" src="screenshots/game-master/game_master_endgame.jpg" alt="Game Master end game screen">
-        <p class="screenshot-caption">Forcing an end to the game will lose all progress in the current game and go back to the Game Master Console.</p>
+        <img class="screenshot" src="screenshots/game-master/watching.jpg" alt="Watching selected in the Game Master row">
+        <p class="screenshot-caption">Run the games without playing.</p>
       </div>
     </div>
 
-    <h3>View Only</h3>
+    <h2>During a game</h2>
     <div class="screenshot-row">
       <div class="screenshot-col">
-        <img class="screenshot" src="screenshots/game-master/game_master_ingame_view_only.jpg" alt="Game Master in-game view only mode">
-        <p class="screenshot-caption">View-only mode allows the Game Master to observe without playing.</p>
+        <img class="screenshot" src="screenshots/game-master/ingame.jpg" alt="Game Master view during Quick Fire">
+        <p class="screenshot-caption">Some games have extra controls.</p>
       </div>
       <div class="screenshot-col">
-        <img class="screenshot" src="screenshots/game-master/game_master_voting_view_only.jpg" alt="Game Master voting view only">
-        <p class="screenshot-caption">The Game Master can monitor progress.</p>
+        <img class="screenshot" src="screenshots/game-master/waiting_to_join.jpg" alt="Waiting to Join list">
+        <p class="screenshot-caption">Late arrivals join next round.</p>
       </div>
       <div class="screenshot-col">
-        <img class="screenshot" src="screenshots/game-master/game_master_tradingexchange_view_only.jpg" alt="Game Master Trading Exchange view only">
-        <p class="screenshot-caption">Different games give different view-only views.</p>
+        <img class="screenshot" src="screenshots/game-master/holding_up.jpg" alt="Holding up the game list">
+        <p class="screenshot-caption">Players the game has waited on for 15 seconds.</p>
+      </div>
+      <div class="screenshot-col">
+        <img class="screenshot" src="screenshots/game-master/endgame_confirm.jpg" alt="End Game confirmation">
+        <p class="screenshot-caption">End Game returns to the lobby.</p>
       </div>
     </div>
+
+    <h2><a href="medals.html">Medals</a></h2>
+    <div class="screenshot-row">
+      <div class="screenshot-col">
+        <img class="screenshot" src="screenshots/game-master/medals.jpg" alt="Medals card in the lobby">
+        <p class="screenshot-caption">Medals add up across the party.</p>
+      </div>
+    </div>
+
+    <p>If the Game Master stops responding for 20 seconds while everyone is waiting, players can take over.</p>
 
     <a href="index.html" class="back">&lsaquo; All Games</a>
   </div>

@@ -62,14 +62,14 @@
 
     <h3>How does a trade occur?</h3>
     <p>A trade will occur instantaneously whenever one player's bid order is higher than or equal to another player's offer order.</p>
-    <p>Conceptually, if Player A is willing to buy a gold nugget for $15 and Player B is willing to sell their gold nugget for $13, then they can make a deal. In this example, the game will automatically match them at the mid point of $14</p>
+    <p>Conceptually, if Player A is willing to buy a gold nugget for $15 and Player B is willing to sell their gold nugget for $13, then they can make a deal. In the opening auction they're matched at the midpoint, $14. During trading, a new order trades at the price of the order already in the market.</p>
 
     <h3>Auction</h3>
     <p>To start the game, players are given unlimited time to submit their auction orders.</p> 
     <div class="screenshot-row">
       <div class="screenshot-col">
         <img class="screenshot" src="screenshots/tradingexchange/tradingexchange_auction.jpg" alt="Trading Exchange — auction view">
-        <p class="screenshot-caption">We are willing to buy for 48 and sell for 52.</p>
+        <p class="screenshot-caption">We hold a 7 and a 9, so we bid 56 and offer 60.</p>
       </div>
     </div>
 
@@ -79,24 +79,25 @@
     <div class="screenshot-row">
       <div class="screenshot-col">
         <img class="screenshot" src="screenshots/tradingexchange/tradingexchange_rd1_no_trades.jpg" alt="Trading Exchange — round 1, no trades yet">
-        <p class="screenshot-caption">No trades occur from the initial auction orders because no player's bid is higher than any other player's offer.</p>
+        <p class="screenshot-caption">No trades happen in the auction, because nobody's bid is higher than anyone's offer.</p>
       </div>
       <div class="screenshot-col">
         <img class="screenshot" src="screenshots/tradingexchange/tradingexchange_rd1_no_trades_estimate_adjust.jpg" alt="Trading Exchange — round 1, no trades, estimate adjusts">
-        <p class="screenshot-caption">The estimate defaults to the mid point of the highest bid in the market and the lowest offer. Adjusting this to your estimate helps to keep track as new information is revealed later.</p>
+        <p class="screenshot-caption">The estimate starts halfway between the best bid and the best offer. We set ours to 58.</p>
       </div>
       <div class="screenshot-col">
         <img class="screenshot" src="screenshots/tradingexchange/tradingexchange_rd1_update_orders.jpg" alt="Trading Exchange — round 1, updating orders">
-        <p class="screenshot-caption">We adjust our orders up to 50 and 54.</p>
+        <p class="screenshot-caption">We raise our orders to 58 and 62.</p>
       </div>
     </div>
     <div class="screenshot-row">
       <div class="screenshot-col">
         <img class="screenshot" src="screenshots/tradingexchange/tradingexchange_rd1_trade.jpg" alt="Trading Exchange — round 1, trade executed">
+        <p class="screenshot-caption">Our bid of 58 is above Jane's offer, so we buy from Jane at 57.</p>
       </div>
       <div class="side-text">
-        <p>Upon submission, our 50 bid immediately trades with Jane's 50 offer and our position goes to +1. In other words, we have bought 1 gold nugget for $50 from Jane.</p>
-        <p>Based on our current estimated price, our profit is going to be $2.</p>
+        <p>Our position goes to +1: we have bought 1 gold nugget for $57 from Jane.</p>
+        <p>At our estimate of 58, we expect a profit of $1.</p>
         <p>Now that our bid has traded, it is no longer in the market, and Jane also does not have an offer in the market.</p>
         <p>After every trade, the cards reveal timer is reset.</p>
       </div>
@@ -104,10 +105,11 @@
     <div class="screenshot-row">
       <div class="screenshot-col">
         <img class="screenshot" src="screenshots/tradingexchange/tradingexchange_rd1_market_reacts.jpg" alt="Trading Exchange — round 1, market reacts">
+        <p class="screenshot-caption">Jane and John move their prices up.</p>
       </div>
       <div class="side-text">
-        <p>Trades can give insight into the value of other players' cards. For example, our estimate is above 50, but Jane's estimate is probably below that. Since we were the aggressor in this trade, it is probably a strong signal to Jane that her estimate might too low.</p>
-        <p>The cards reveal timer resetting allows time to react to any trades. In this instance, Jane "retreats" and increases her offer while we reassert our willingness to buy at 50.</p>
+        <p>Trades can give insight into the value of other players' cards. For example, our estimate is above 57, but Jane's is probably below that. Since we were the aggressor in this trade, it's a strong signal to Jane that the estimate might be too low.</p>
+        <p>The cards reveal timer resetting allows time to react to any trades. In this instance, Jane and John "retreat" and raise their prices.</p>
         <p>In a more advanced version of the game, the Game Master can set an auto-submit timer. This puts pressure on players to adjust their order prices quickly upon trading before the game just submits whatever values are in their bid and offer inputs. Players who are not quick enough may find themselves accumulating big positions at adverse prices. The game is most fun when players are actively in the market, so even if this setting is not turned on, try to get your orders back in the market soon after trading.</p>
       </div>
     </div>
@@ -117,23 +119,23 @@
     <div class="screenshot-row">
       <div class="screenshot-col">
         <img class="screenshot" src="screenshots/tradingexchange/tradingexchange_rd2_update_estimate.jpg" alt="Trading Exchange — round 2, updating estimate">
-	<p class="screenshot-caption">We adjust our estimate up in reaction to the new information. This is good news because we bought low at $50.</p>
+        <p class="screenshot-caption">One card from each player is revealed: a king, a 9 and an 8. That is good news, so we raise our estimate to 67.</p>
       </div>
       <div class="screenshot-col">
         <img class="screenshot" src="screenshots/tradingexchange/tradingexchange_rd2_update_orders_trades.jpg" alt="Trading Exchange — round 2, updating orders with trades">
-        <p class="screenshot-caption">We're the first to update our orders and we submit and resubmit to buy both Jane's and John's $51 offers.</p>
+        <p class="screenshot-caption">We're first to react, and buy from Jane at 59 and John at 60.</p>
       </div>
       <div class="screenshot-col">
         <img class="screenshot" src="screenshots/tradingexchange/tradingexchange_rd2_market_reacts.jpg" alt="Trading Exchange — round 2, market reacts">
-        <p class="screenshot-caption">Jane and John react by adjusting their prices up.</p>
+        <p class="screenshot-caption">Jane and John react by raising their prices.</p>
       </div>
       <div class="screenshot-col">
         <img class="screenshot" src="screenshots/tradingexchange/tradingexchange_rd2_update_orders_again_trades.jpg" alt="Trading Exchange — round 2, updating orders again with trades">
-        <p class="screenshot-caption">Jane's offer is still pretty low, so we decide to buy her $53 offer as well. We now have +4 nuggets which we've bought for an average $51.30</p>
+        <p class="screenshot-caption">Jane's offer of 61 is still cheap, so we buy again. We now hold +4.</p>
       </div>
       <div class="screenshot-col">
         <img class="screenshot" src="screenshots/tradingexchange/trading_exchange_rd2_market_reacts_again.jpg" alt="Trading Exchange — round 2, market reacts again">
-        <p class="screenshot-caption">Jane adjusts again to join John's offer at $54.</p>
+        <p class="screenshot-caption">Jane moves up again, to 58 and 62.</p>
       </div>
     </div>
 
@@ -142,19 +144,19 @@
     <div class="screenshot-row">
       <div class="screenshot-col">
         <img class="screenshot" src="screenshots/tradingexchange/tradingexchange_finalrd_update_estimate.jpg" alt="Trading Exchange — final round, updating estimate">
-        <p class="screenshot-caption">We update our final estimate to the true value, $60.</p>
+        <p class="screenshot-caption">Every card is now showing, so we know the true value: $65.</p>
       </div>
       <div class="screenshot-col">
         <img class="screenshot" src="screenshots/tradingexchange/tradingexchange_finalrd_update_orders_trades.jpg" alt="Trading Exchange — final round, updating orders with trades">
-        <p class="screenshot-caption">We spam the submit button to buy any offers that are still below $60.</p>
+        <p class="screenshot-caption">We keep submitting to buy any offer still below 65: Jane's and John's at 62.</p>
       </div>
       <div class="screenshot-col">
         <img class="screenshot" src="screenshots/tradingexchange/tradingexchange_finalrd_reinsert.jpg" alt="Trading Exchange — final round, reinserting orders">
-        <p class="screenshot-caption">During trading, we've agreed to buy 6 gold nuggets for an average price of $52.20. We're expecting $47 profit.</p>
+        <p class="screenshot-caption">We've bought 6 gold nuggets for an average of $60.20. They're worth $65 each, so we expect to make $29.</p>
       </div>
       <div class="screenshot-col">
         <img class="screenshot" src="screenshots/tradingexchange/tradingexchange_finalrd_market_reacts.jpg" alt="Trading Exchange — final round, market reacts">
-        <p class="screenshot-caption">Jane and John react but it's too late.</p>
+        <p class="screenshot-caption">Jane and John catch up, but it is too late.</p>
       </div>
     </div>
 
@@ -163,7 +165,7 @@
     <div class="screenshot-row">
       <div class="screenshot-col">
         <img class="screenshot" src="screenshots/tradingexchange/tradingexchange_leaderboard.jpg" alt="Trading Exchange leaderboard">
-        <p class="screenshot-caption">Our calculations were correct, Jane and John lost money because they sold their gold nuggets for under value.</p>
+        <p class="screenshot-caption">Our sums were right: Jane and John sold their gold nuggets too cheaply and lost money.</p>
       </div>
     </div>
 
