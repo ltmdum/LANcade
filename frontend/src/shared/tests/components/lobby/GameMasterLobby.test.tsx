@@ -128,6 +128,13 @@ describe('GameMasterLobby', () => {
     expect(screen.getByText('Priya')).toBeInTheDocument();
   });
 
+  it('puts the medals below the next game and Start, so the Game Master can start without scrolling', () => {
+    renderLobby({ serverState: state({ olympics: { Priya: { gold: 1, silver: 0, bronze: 0, total: 1 } } }) });
+    const start = screen.getByRole('button', { name: 'Start' });
+    const medals = screen.getByRole('table');
+    expect(start.compareDocumentPosition(medals) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it('opens the options, and closes them with Done', () => {
     renderLobby();
     fireEvent.click(screen.getByRole('button', { name: 'Options' }));

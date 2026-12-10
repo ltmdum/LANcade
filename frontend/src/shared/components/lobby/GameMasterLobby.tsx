@@ -100,12 +100,12 @@ export function GameMasterLobby(props: GameMasterLobbyProps) {
           suggestedName={props.playerName} accessKey={accessKey} onNameSaved={props.onNameSaved} />
         {others.length > 0 && <PlayerChips players={others} colours={colours} offlineIds={serverState.offlinePlayerIds ?? []} onEject={requests.eject} />}
       </section>
-      <LobbyMedals tally={(serverState as { olympics?: MedalTally }).olympics ?? {}} players={players} colours={colours} />
       <NextGameCard entry={entry} name={serverState.game.name} summary={summariseOptions(rows)} onChange={() => setView('picker')} onOptions={() => setView('options')} />
       {requests.problem && <p className="lobby-error" role="alert">{requests.problem}</p>}
       <StartButton accessKey={accessKey} onUnauthorized={onUnauthorized} onStarted={props.onStarted}
         blockedBy={startBlockedBy(gameName, players.length, serverState.minPlayers ?? 1, isPlaying && !you)}
         durationMs={config?.hideTimer ? 1000 : (timer.minutes * 60 + timer.seconds) * 1000} />
+      <LobbyMedals tally={(serverState as { olympics?: MedalTally }).olympics ?? {}} players={players} colours={colours} />
       {view === 'options' && (
         <OptionsSheet gameName={gameName} rows={rows} onClose={() => setView('lobby')}
           {...optionHandlers(rows, timer, setNoRepeatWords, requests, () => setView('categories'))} />
