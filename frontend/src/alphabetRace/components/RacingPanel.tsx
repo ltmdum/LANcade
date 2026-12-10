@@ -3,6 +3,7 @@ import { Panel } from '../../shared/components/Panel';
 import { WordSubmitForm } from '../../shared/components/WordSubmitForm';
 import { ConfirmDialog } from '../../shared/components/ConfirmDialog';
 import '../../alphabetRace/AlphabetRaceGame.css';
+import { StatusLine } from '../../shared/components/StatusLine';
 
 interface RacingPanelProps {
   currentLetter: string | null;
@@ -45,7 +46,7 @@ export function RacingPanel({
     <Panel>
       {category && <p className="alphabet-race-category">Category: {category}</p>}
       <div className="alphabet-race-letter">{currentLetter || '-'}</div>
-      {statusMessage && <p className={statusClass}>{statusMessage}</p>}
+      <StatusLine className={statusClass} message={statusMessage} />
       {isParticipating && (
         isEligible ? (
           <WordSubmitForm

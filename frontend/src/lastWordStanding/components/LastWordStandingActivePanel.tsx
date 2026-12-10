@@ -3,6 +3,7 @@ import { Panel } from '../../shared/components/Panel';
 import { LetterDisplay } from '../../shared/components/LetterDisplay';
 import { WordSubmitForm } from '../../shared/components/WordSubmitForm';
 import './LastWordStandingActivePanel.css';
+import { StatusLine } from '../../shared/components/StatusLine';
 
 interface LastWordStandingActivePanelProps {
   playerName: string;
@@ -52,7 +53,7 @@ export function LastWordStandingActivePanel({
         {lastChance && <span className="tag wordrush-active-last-chance">Last Chance</span>}
       </div>
       <LetterDisplay letter={letter} countdown={countdown} showCountdown />
-      <div className={statusClass}>{statusMessage}</div>
+      <StatusLine className={statusClass} message={statusMessage} />
       {isParticipating && isCurrentPlayer && !isEliminated && (
         <WordSubmitForm
           value={wordInput}

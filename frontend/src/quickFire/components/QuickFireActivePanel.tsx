@@ -5,6 +5,7 @@ import { WordSubmitForm } from '../../shared/components/WordSubmitForm';
 import { PlayerScoreTags } from '../../shared/components/PlayerScoreTags';
 import { ConfirmDialog } from '../../shared/components/ConfirmDialog';
 import './QuickFireActivePanel.css';
+import { StatusLine } from '../../shared/components/StatusLine';
 
 interface QuickFireActivePanelProps {
   letter: string | null;
@@ -49,7 +50,7 @@ export function QuickFireActivePanel({
     <Panel className="categoryclash1-active-panel">
       {isParticipating && <PlayerScoreTags playerName={playerName} score={myScore} />}
       <LetterDisplay letter={letter} countdown={countdown} showCountdown />
-      <div className={statusClass}>{statusMessage}</div>
+      <StatusLine className={statusClass} message={statusMessage} />
       {isGameMaster && (
         <button type="button" className="btn btn-secondary" onClick={() => setShowConfirm(true)}>
           New Letter
