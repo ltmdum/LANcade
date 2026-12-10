@@ -98,7 +98,7 @@ describe('PlayerLobby', () => {
     const onNameSaved = vi.fn();
     render(<PlayerLobby {...props({ onNameSaved })} />);
     fireEvent.click(screen.getByRole('button', { name: 'Change your name' }));
-    fireEvent.change(screen.getByRole('textbox', { name: 'Your name' }), { target: { value: 'Joanna' } });
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Your name' }), { target: { value: 'Joanna' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(onNameSaved).toHaveBeenCalledWith('me', 'Joanna'));
   });

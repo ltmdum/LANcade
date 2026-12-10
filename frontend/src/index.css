@@ -242,3 +242,11 @@
     box-shadow: inset 3px 0 0 var(--accent);
   }
 }
+
+@layer base {
+  /* Text boxes are search boxes (see NO_AUTOFILL): hide the clear button so they look like plain text boxes. */
+  [type='search']::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    display: none;
+  }
+}

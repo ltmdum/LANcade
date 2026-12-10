@@ -110,7 +110,7 @@ describe('QuickFireGame', () => {
 
       render(<QuickFireGame {...createDefaultProps(state)} />);
 
-      expect(screen.getByRole('textbox')).toBeInTheDocument();
+      expect(screen.getByRole('searchbox')).toBeInTheDocument();
       expect(screen.getByRole('button', { name: /submit/i })).toBeInTheDocument();
     });
 
@@ -172,7 +172,7 @@ describe('QuickFireGame', () => {
       const props = createDefaultProps(state);
       const { rerender } = render(<QuickFireGame {...props} />);
 
-      const input = screen.getByRole('textbox');
+      const input = screen.getByRole('searchbox');
       fireEvent.change(input, { target: { value: 'antelope' } });
       expect((input as HTMLInputElement).value).toBe('antelope');
 
@@ -190,7 +190,7 @@ describe('QuickFireGame', () => {
 
       rerender(<QuickFireGame {...props} />);
 
-      const nextInput = screen.getByRole('textbox');
+      const nextInput = screen.getByRole('searchbox');
       expect((nextInput as HTMLInputElement).value).toBe('');
     });
   });
@@ -432,7 +432,7 @@ describe('QuickFireGame', () => {
 
       // Letter is shown but the word submit form is hidden for non-participating Game Master
       expect(screen.getByText('A')).toBeInTheDocument();
-      expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+      expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
     });
 
     it('Game Master with stale playerId sees active panel without word input', () => {
@@ -451,7 +451,7 @@ describe('QuickFireGame', () => {
       render(<QuickFireGame {...props} />);
 
       expect(screen.getByText('A')).toBeInTheDocument();
-      expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+      expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
     });
 
     it('Game Master with stale playerId sees controls in results state', () => {

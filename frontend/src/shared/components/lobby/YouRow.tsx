@@ -4,6 +4,7 @@ import { PlayerAvatar } from '../PlayerAvatar';
 import { LineIcon } from './LineIcon';
 import { NameSheet } from './NameSheet';
 import { submitPlayerName } from '../../utils/playerName';
+import { NO_AUTOFILL } from '../../utils/noAutofill';
 
 /** Whether the Game Master plays or only watches, and how to change it. */
 export interface PlayingChoice {
@@ -57,7 +58,7 @@ function JoinWithName({ suggestedName, accessKey, onNameSaved }: Pick<YouRowProp
 
   return (
     <form className="lobby-you-join" onSubmit={handleJoin}>
-      <input className="lobby-input" aria-label="Your name" placeholder="Your name" value={name}
+      <input {...NO_AUTOFILL} className="lobby-input" aria-label="Your name" placeholder="Your name" value={name}
         maxLength={MAX_PLAYER_NAME_LENGTH} onChange={(event) => setName(event.target.value)} />
       <button type="submit" className="lobby-small-button">Join</button>
       {error && <p className="lobby-error" role="alert">{error}</p>}

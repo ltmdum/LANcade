@@ -759,7 +759,7 @@ describe('App', () => {
       renderPlayer('player-1', 'lobby');
 
       fireEvent.click(screen.getByRole('button', { name: 'Change your name' }));
-      fireEvent.change(screen.getByRole('textbox', { name: 'Your name' }), { target: { value: 'Ali' } });
+      fireEvent.change(screen.getByRole('searchbox', { name: 'Your name' }), { target: { value: 'Ali' } });
       fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
       await waitFor(() => expect(localStorage.getItem('playerName')).toBe('Ali'));
@@ -966,7 +966,7 @@ describe('App', () => {
       renderLobby('player-1');
 
       fireEvent.click(screen.getByRole('button', { name: 'Change your name' }));
-      fireEvent.change(screen.getByRole('textbox', { name: 'Your name' }), { target: { value: 'Al' } });
+      fireEvent.change(screen.getByRole('searchbox', { name: 'Your name' }), { target: { value: 'Al' } });
 
       expect(screen.getByText('Alice')).toBeInTheDocument();
     });

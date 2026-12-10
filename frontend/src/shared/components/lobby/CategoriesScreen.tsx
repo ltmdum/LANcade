@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { CategorySettings } from '@lancade/shared';
 import { addCustomCategory, selectCategories, selectCategory, selectRandomCategory } from '../../utils/api';
 import { compareCategories } from './gameOptions';
+import { NO_AUTOFILL } from '../../utils/noAutofill';
 
 interface CategoriesScreenProps {
   settings: CategorySettings;
@@ -91,7 +92,7 @@ export function CategoriesScreen({ settings, accessKey, onUnauthorized, onBack }
         <h1 className="lobby-title">{multi ? 'Categories' : 'Category'}</h1>
         <p className="lobby-sub">{multi ? `${picked.length} picked` : 'Pick one'}</p>
       </div>
-      <input className="lobby-input" aria-label="Search categories" placeholder="Search, or type your own…" value={query}
+      <input {...NO_AUTOFILL} className="lobby-input" aria-label="Search categories" placeholder="Search, or type your own…" value={query}
         maxLength={50} onChange={(event) => setQuery(event.target.value)} />
       {problem && <p className="lobby-error" role="alert">{problem}</p>}
       <div className="lobby-card lobby-rows">

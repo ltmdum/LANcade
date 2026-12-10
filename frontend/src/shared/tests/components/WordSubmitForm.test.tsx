@@ -17,6 +17,13 @@ describe('WordSubmitForm', () => {
     expect(fireEvent.mouseDown(button)).toBe(false);
   });
 
+  it("is a search box with autocomplete off, so Chrome shows no autofill strip, and the keyboard's Enter key says Go", () => {
+    const { input } = renderForm();
+    expect(input).toHaveAttribute('type', 'search');
+    expect(input).toHaveAttribute('autocomplete', 'off');
+    expect(input).toHaveAttribute('enterkeyhint', 'go');
+  });
+
   it('puts focus back in the box after submitting, ready for the next word', () => {
     const { input, button, onSubmit } = renderForm();
     button.focus();

@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { MAX_PLAYER_NAME_LENGTH } from '@lancade/shared';
 import { Sheet } from '../Sheet';
 import { submitPlayerName } from '../../utils/playerName';
+import { NO_AUTOFILL } from '../../utils/noAutofill';
 
 interface NameSheetProps {
   /** The name this device's player has now. */
@@ -37,7 +38,7 @@ export function NameSheet({ currentName, playerId, accessKey, onSaved, onClose }
     <Sheet label="Your name" onClose={onClose}>
       <form className="lobby-form" onSubmit={handleSave}>
         <label className="lobby-sheet-title" htmlFor="lobby-new-name">Your name</label>
-        <input id="lobby-new-name" className="lobby-input" value={name} maxLength={MAX_PLAYER_NAME_LENGTH}
+        <input {...NO_AUTOFILL} id="lobby-new-name" className="lobby-input" value={name} maxLength={MAX_PLAYER_NAME_LENGTH}
           onChange={(event) => setName(event.target.value)} autoFocus />
         {error && <p className="lobby-error" role="alert">{error}</p>}
         <button type="submit" className="lobby-primary">Save</button>

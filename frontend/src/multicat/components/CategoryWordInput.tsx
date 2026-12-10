@@ -1,6 +1,7 @@
 import React from 'react';
 import { useKeepInputFocus } from '../../shared/hooks/useKeepInputFocus';
 import './CategoryWordInput.css';
+import { NO_AUTOFILL } from '../../shared/utils/noAutofill';
 
 interface CategoryWordInputProps {
   category: string;
@@ -41,8 +42,7 @@ export function CategoryWordInput({
       <div className="category-word-input-label">{category}</div>
       <form onSubmit={(e) => { onSubmit(category, e); refocus(); }} className="category-word-input-form">
         <div className="category-word-input-wrapper">
-          <input
-            type="text"
+          <input {...NO_AUTOFILL}
             ref={inputRef}
             className={inputClass}
             value={currentInput}

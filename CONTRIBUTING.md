@@ -83,7 +83,7 @@ Optional `config` fields:
 - `ejectingEndsRound`: see Ejecting.
 - `countdownBetweenRounds`: play the 3-2-1 countdown when a round starts from `between-rounds` without the Game Master's Start.
 
-Register it in `frontend/src/plugins/games.ts`. Wherever your game lists players, use `<PlayerAvatar name={name} playerId={id} />` so each shows in their party colour (grey once they've left); `usePlayerTextClass()` colours a name itself. The shared `ScoreBoard` already does this.
+Register it in `frontend/src/plugins/games.ts`. Wherever your game lists players, use `<PlayerAvatar name={name} playerId={id} />` so each shows in their party colour (grey once they've left); `usePlayerTextClass()` colours a name itself. The shared `ScoreBoard` already does this. Spread `{...NO_AUTOFILL}` into every box players type in, so Chrome's autofill strip doesn't cover it (a test checks).
 
 ### 4. Full guide
 

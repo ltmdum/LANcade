@@ -109,7 +109,7 @@ describe('MindMatchGame', () => {
       render(<MindMatchGame {...createDefaultProps(state)} />);
 
       expect(screen.getByText('Your Answer')).toBeInTheDocument();
-      expect(screen.getByRole('textbox')).toBeInTheDocument();
+      expect(screen.getByRole('searchbox')).toBeInTheDocument();
       expect(screen.getByRole('button', { name: /submit/i })).toBeInTheDocument();
     });
 
@@ -453,7 +453,7 @@ describe('MindMatchGame', () => {
 
       // Non-participating Game Master sees prompt + scoreboard but no submit form
       expect(screen.queryByText('Your Answer')).not.toBeInTheDocument();
-      expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+      expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
     });
 
     it('Game Master with stale playerId does not render submit panel during submitting state', () => {
@@ -471,7 +471,7 @@ describe('MindMatchGame', () => {
       render(<MindMatchGame {...props} />);
 
       expect(screen.queryByText('Your Answer')).not.toBeInTheDocument();
-      expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+      expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
     });
 
     it('Game Master with stale playerId sees controls in results state', () => {

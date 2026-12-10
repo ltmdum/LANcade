@@ -131,7 +131,7 @@ describe('LastWordStandingGame', () => {
 
       render(<LastWordStandingGame {...createDefaultProps(state)} />);
 
-      expect(screen.getByRole('textbox')).toBeInTheDocument();
+      expect(screen.getByRole('searchbox')).toBeInTheDocument();
       expect(screen.getByRole('button', { name: /submit/i })).toBeInTheDocument();
     });
 
@@ -145,7 +145,7 @@ describe('LastWordStandingGame', () => {
       const props = createDefaultProps(state);
       const { rerender } = render(<LastWordStandingGame {...props} />);
 
-      const input = screen.getByRole('textbox');
+      const input = screen.getByRole('searchbox');
       fireEvent.change(input, { target: { value: 'Apple' } });
 
       (fetch as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
@@ -200,7 +200,7 @@ describe('LastWordStandingGame', () => {
       const props = createDefaultProps(state);
       const { rerender } = render(<LastWordStandingGame {...props} />);
 
-      const input = screen.getByRole('textbox');
+      const input = screen.getByRole('searchbox');
       fireEvent.change(input, { target: { value: 'Apple' } });
       expect((input as HTMLInputElement).value).toBe('Apple');
 
@@ -209,7 +209,7 @@ describe('LastWordStandingGame', () => {
       state.match.turnEndsAt = Date.now() + 10000;
 
       rerender(<LastWordStandingGame {...props} />);
-      expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+      expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
 
       // The turn cycles back to this player — the old input must not be pre-filled
       state.match.currentPlayerId = 'player-1';
@@ -217,7 +217,7 @@ describe('LastWordStandingGame', () => {
 
       rerender(<LastWordStandingGame {...props} />);
 
-      const nextInput = screen.getByRole('textbox');
+      const nextInput = screen.getByRole('searchbox');
       expect((nextInput as HTMLInputElement).value).toBe('');
     });
 
@@ -231,7 +231,7 @@ describe('LastWordStandingGame', () => {
       const props = createDefaultProps(state);
       const { rerender } = render(<LastWordStandingGame {...props} />);
 
-      const input = screen.getByRole('textbox');
+      const input = screen.getByRole('searchbox');
       fireEvent.change(input, { target: { value: 'Apple' } });
 
       // The match ends and a new one begins (new match id)
@@ -250,7 +250,7 @@ describe('LastWordStandingGame', () => {
 
       rerender(<LastWordStandingGame {...props} />);
 
-      const nextInput = screen.getByRole('textbox');
+      const nextInput = screen.getByRole('searchbox');
       expect((nextInput as HTMLInputElement).value).toBe('');
     });
 
@@ -347,7 +347,7 @@ describe('LastWordStandingGame', () => {
       expect(screen.getByText(/Everyone failed to get their 5th word/)).toBeInTheDocument();
       expect(screen.getByText(/You're back in!/)).toBeInTheDocument();
       expect(screen.getByRole('button', { name: /ready/i })).toBeInTheDocument();
-      expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+      expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
     });
 
     it('shows a waiting message to revived players who have readied', () => {
@@ -610,7 +610,7 @@ describe('LastWordStandingGame', () => {
       render(<LastWordStandingGame {...props} />);
 
       expect(screen.getByText('Sound On!')).toBeInTheDocument();
-      expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+      expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
     });
 
     it('shows waiting message during voting state', () => {
@@ -715,7 +715,7 @@ describe('LastWordStandingGame', () => {
 
       // Non-participating Game Master sees the letter but no submit form, no "waiting" message
       expect(screen.getByText('A')).toBeInTheDocument();
-      expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+      expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
       expect(screen.queryByText(/waiting for next game/i)).not.toBeInTheDocument();
     });
 
@@ -738,7 +738,7 @@ describe('LastWordStandingGame', () => {
       render(<LastWordStandingGame {...props} />);
 
       expect(screen.getByText('A')).toBeInTheDocument();
-      expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+      expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
     });
 
     it('Game Master with stale playerId sees PlayAgainPanel in finished state', () => {

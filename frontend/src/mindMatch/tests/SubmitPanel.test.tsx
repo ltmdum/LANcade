@@ -31,7 +31,7 @@ describe('SubmitPanel', () => {
       />
     );
 
-    expect(screen.getByRole('textbox')).toBeInTheDocument();
+    expect(screen.getByRole('searchbox')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /submit/i })).toBeInTheDocument();
   });
 
@@ -72,7 +72,7 @@ describe('SubmitPanel', () => {
       />
     );
 
-    const input = screen.getByRole('textbox');
+    const input = screen.getByRole('searchbox');
     const submitButton = screen.getByRole('button', { name: /submit/i });
 
     fireEvent.change(input, { target: { value: 'myLocalWord' } });

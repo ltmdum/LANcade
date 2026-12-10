@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { Panel } from '../../shared/components/Panel';
 import { submitWord } from '../../shared/utils/api';
 import '../../mindMatch/components/SubmitPanel.css';
+import { NO_AUTOFILL } from '../../shared/utils/noAutofill';
 
 interface UndercoverGuessPanelProps {
   playerId: string;
@@ -85,8 +86,7 @@ export function UndercoverGuessPanel({
         You have been identified! Guess the secret word to steal the win.
       </div>
       <form onSubmit={handleSubmit} className="submit-panel-form">
-        <input
-          type="text"
+        <input {...NO_AUTOFILL}
           value={guessInput}
           onChange={(e) => handleInputChange(e.target.value)}
           placeholder="Guess the secret word..."

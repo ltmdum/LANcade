@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { MAX_PLAYER_NAME_LENGTH } from '@lancade/shared';
 import { submitPlayerName } from '../../utils/playerName';
+import { NO_AUTOFILL } from '../../utils/noAutofill';
 
 interface JoinFormProps {
   accessKey: string;
@@ -32,7 +33,7 @@ export function JoinForm({ accessKey, playerName, playerId, onNameSaved }: JoinF
 
   return (
     <form className="lobby-form" onSubmit={handleJoin}>
-      <input className="lobby-input join-input" aria-label="Your name" placeholder="Your name" value={name}
+      <input {...NO_AUTOFILL} className="lobby-input join-input" aria-label="Your name" placeholder="Your name" value={name}
         maxLength={MAX_PLAYER_NAME_LENGTH} onChange={(event) => setName(event.target.value)} />
       {error && <p className="lobby-error" role="alert">{error}</p>}
       <button type="submit" className="lobby-primary">Join</button>

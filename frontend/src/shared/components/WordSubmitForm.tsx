@@ -1,6 +1,7 @@
 import React from 'react';
 import { useKeepInputFocus } from '../hooks/useKeepInputFocus';
 import './WordSubmitForm.css';
+import { NO_AUTOFILL } from '../utils/noAutofill';
 
 interface WordSubmitFormProps {
   value: string;
@@ -36,8 +37,7 @@ export function WordSubmitForm({
 
   return (
     <form onSubmit={(e) => { onSubmit(e); refocus(); }} className="word-submit-form">
-      <input
-        type="text"
+      <input {...NO_AUTOFILL}
         ref={inputRef}
         className={inputClass}
         value={value}

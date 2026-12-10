@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Panel } from '../../shared/components/Panel';
 import { submitWord } from '../../shared/utils/api';
 import '../../mindMatch/components/SubmitPanel.css';
+import { NO_AUTOFILL } from '../../shared/utils/noAutofill';
 
 interface UndercoverSubmitPanelProps {
   playerId: string;
@@ -55,8 +56,7 @@ export function UndercoverSubmitPanel({
             It's your turn! Submit a one-word clue.
           </p>
           <form onSubmit={handleSubmit} className="submit-panel-form">
-            <input
-              type="text"
+            <input {...NO_AUTOFILL}
               value={wordInput}
               onChange={(e) => setWordInput(e.target.value)}
               placeholder="Your clue word..."

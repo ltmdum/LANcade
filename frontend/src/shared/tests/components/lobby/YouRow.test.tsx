@@ -64,7 +64,7 @@ describe('YouRow', () => {
     const onNameSaved = vi.fn();
     render(<YouRow {...base} you={sam} onNameSaved={onNameSaved} />);
     fireEvent.click(screen.getByRole('button', { name: 'Change your name' }));
-    fireEvent.change(screen.getByRole('textbox', { name: 'Your name' }), { target: { value: 'Sammy' } });
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Your name' }), { target: { value: 'Sammy' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     await vi.waitFor(() => expect(onNameSaved).toHaveBeenCalledWith('p1', 'Sammy'));
     expect(screen.queryByRole('dialog')).toBeNull();
@@ -82,6 +82,6 @@ describe('YouRow', () => {
   it('stops names at 20 characters', () => {
     render(<YouRow {...base} you={sam} />);
     fireEvent.click(screen.getByRole('button', { name: 'Change your name' }));
-    expect(screen.getByRole('textbox', { name: 'Your name' })).toHaveAttribute('maxLength', '20');
+    expect(screen.getByRole('searchbox', { name: 'Your name' })).toHaveAttribute('maxLength', '20');
   });
 });

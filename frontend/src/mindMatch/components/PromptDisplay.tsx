@@ -1,5 +1,6 @@
 import type { MindMatchPrompt } from '@lancade/shared';
 import './PromptDisplay.css';
+import { NO_AUTOFILL } from '../../shared/utils/noAutofill';
 
 interface PromptDisplayProps {
   prompt: MindMatchPrompt;
@@ -24,9 +25,8 @@ export function PromptDisplay({
       <div className="blankslate-prompt editable">
         {prompt.blankPosition === 'before' ? (
           <>
-            <input
+            <input {...NO_AUTOFILL}
               className="blank-input"
-              type="text"
               value={word || ''}
               onChange={(e) => onWordChange?.(e.target.value)}
               autoFocus
@@ -37,9 +37,8 @@ export function PromptDisplay({
         ) : (
           <>
             <span>{prompt.text}</span>
-            <input
+            <input {...NO_AUTOFILL}
               className="blank-input"
-              type="text"
               value={word || ''}
               onChange={(e) => onWordChange?.(e.target.value)}
               autoFocus

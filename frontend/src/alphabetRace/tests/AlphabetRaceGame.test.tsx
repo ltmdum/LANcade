@@ -117,7 +117,7 @@ describe('AlphabetRaceGame', () => {
 
       render(<AlphabetRaceGame {...createDefaultProps(state)} />);
 
-      expect(screen.getByRole('textbox')).toBeInTheDocument();
+      expect(screen.getByRole('searchbox')).toBeInTheDocument();
       expect(screen.getByRole('button', { name: /submit/i })).toBeInTheDocument();
     });
 
@@ -130,7 +130,7 @@ describe('AlphabetRaceGame', () => {
       render(<AlphabetRaceGame {...createDefaultProps(state)} />);
 
       expect(screen.getByText(/sitting out/i)).toBeInTheDocument();
-      expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+      expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
     });
 
     it('shows letter progress', () => {
@@ -176,7 +176,7 @@ describe('AlphabetRaceGame', () => {
 
       const { rerender } = render(<AlphabetRaceGame {...createDefaultProps(state)} />);
 
-      const input = screen.getByRole('textbox');
+      const input = screen.getByRole('searchbox');
       fireEvent.change(input, { target: { value: 'apple' } });
       expect(input).toHaveValue('apple');
 
@@ -185,7 +185,7 @@ describe('AlphabetRaceGame', () => {
       state.match.completedCount = 1;
       rerender(<AlphabetRaceGame {...createDefaultProps(state)} />);
 
-      expect(screen.getByRole('textbox')).toHaveValue('');
+      expect(screen.getByRole('searchbox')).toHaveValue('');
     });
   });
 
@@ -353,7 +353,7 @@ describe('AlphabetRaceGame', () => {
       render(<AlphabetRaceGame {...props} />);
 
       // Non-participating Game Master still sees the letter and category, but no submit form
-      expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+      expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
       expect(screen.queryByRole('button', { name: /submit/i })).not.toBeInTheDocument();
     });
 
@@ -371,7 +371,7 @@ describe('AlphabetRaceGame', () => {
 
       render(<AlphabetRaceGame {...props} />);
 
-      expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+      expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
       expect(screen.queryByRole('button', { name: /submit/i })).not.toBeInTheDocument();
     });
 

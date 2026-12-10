@@ -4,6 +4,7 @@ import { submitWord } from '../../shared/utils/api';
 import '../../mindMatch/components/SubmitPanel.css';
 import '../../undercovershared/undercovershared.css';
 import '../../doubleBluff/doublebluff.css';
+import { NO_AUTOFILL } from '../../shared/utils/noAutofill';
 
 interface DoubleBluffSubmitPanelProps {
   playerId: string;
@@ -90,8 +91,7 @@ export function DoubleBluffSubmitPanel({
         </p>
       ) : (
         <form onSubmit={handleSubmit} className="submit-panel-form">
-          <input
-            type="text"
+          <input {...NO_AUTOFILL}
             value={wordInput}
             onChange={(e) => setWordInput(e.target.value)}
             placeholder="Your clue word..."
