@@ -110,6 +110,34 @@ describe('PlayerLobby', () => {
   });
 });
 
+describe('the categories of a game with several', () => {
+  const multicat = state({
+    game: { id: 'multicat', name: 'Category Clash: Multicat' },
+    settings: { categories: [], selectedCategory: '', selectedCategories: ['Things You Find in a Car', 'Bands', 'Actors'], categoryMode: 'multi' },
+  });
+
+  it('shows how many there are instead of a list cut short', () => {
+    render(<PlayerLobby {...props({ serverState: multicat })} />);
+    expect(screen.getByRole('button', { name: '3 categories ›' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Next game' })).not.toHaveTextContent('Bands');
+  });
+
+  it('opens them all, alphabetically, and closes again', () => {
+    render(<JoinScreen {...props({ playerId: '', serverState: multicat })} />);
+    fireEvent.click(screen.getByRole('button', { name: '3 categories ›' }));
+    const sheet = screen.getByRole('dialog', { name: 'Categories' });
+    expect(within(sheet).getAllByRole('listitem').map((item) => item.textContent)).toEqual(['Actors', 'Bands', 'Things You Find in a Car']);
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Close' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('says category, not categories, when there is one', () => {
+    const one = state({ settings: { categories: [], selectedCategory: '', selectedCategories: ['Bands'], categoryMode: 'multi' } });
+    render(<PlayerLobby {...props({ serverState: one })} />);
+    expect(screen.getByRole('button', { name: '1 category ›' })).toBeInTheDocument();
+  });
+});
+
 describe('JoinScreen', () => {
   it('asks for a name, with the game that is up next', () => {
     render(<JoinScreen {...props({ playerId: '' })} />);

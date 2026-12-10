@@ -28,3 +28,18 @@
   align-items: center;
   gap: 0.3125rem;
 }
+
+/* A game's categories, opened from the game card */
+.up-next-categories {
+  list-style: none;
+  /* Grows with the list, then scrolls, so the sheet stays around half the screen at most */
+  max-height: 40vh;
+  overflow-y: auto;
+}
+.up-next-categories li {
+  padding: 0.625rem 0;
+  font-size: 0.9375rem;
+}
+.up-next-categories li + li {
+  border-top: 1px solid #263449;
+}

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { buildOptionRows, rowValue, summariseForPlayers, summariseOptions, NO_REPEAT_WORDS, ROUND_TIMER, type OptionSources } from '../../../components/lobby/gameOptions';
+import { buildOptionRows, pickedCategories, rowValue, summariseForPlayers, summariseOptions, NO_REPEAT_WORDS, ROUND_TIMER, type OptionSources } from '../../../components/lobby/gameOptions';
 import type { GamePluginConfig } from '../../../../plugins/types';
 
 const base: GamePluginConfig = { id: 'g', name: 'G', slogan: '' };
@@ -100,5 +100,22 @@ describe('summariseForPlayers', () => {
 
   it('says nothing before a game is chosen', () => {
     expect(summariseForPlayers(undefined, undefined, {})).toBe('');
+  });
+
+  it('leaves out the categories of a game with several, which players open on their own', () => {
+    const settings = { categories: ['Animals', 'Bands'], selectedCategory: '', selectedCategories: ['Bands', 'Animals'], categoryMode: 'multi' as const };
+    expect(summariseForPlayers(base, settings, {})).toBe('');
+  });
+});
+
+describe('pickedCategories', () => {
+  it("lists a game's several categories alphabetically", () => {
+    expect(pickedCategories({ categories: [], selectedCategory: '', selectedCategories: ['Bands', '6 Letter Words', 'animals'], categoryMode: 'multi' }))
+      .toEqual(['animals', 'Bands', '6 Letter Words']);
+  });
+
+  it('lists none for a game with one category, or none at all', () => {
+    expect(pickedCategories({ categories: ['Animals'], selectedCategory: 'Animals' })).toEqual([]);
+    expect(pickedCategories(undefined)).toEqual([]);
   });
 });

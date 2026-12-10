@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { CategorySettings } from '@lancade/shared';
 import { addCustomCategory, selectCategories, selectCategory, selectRandomCategory } from '../../utils/api';
+import { compareCategories } from './gameOptions';
 
 interface CategoriesScreenProps {
   settings: CategorySettings;
@@ -12,6 +13,19 @@ interface CategoriesScreenProps {
 
 /** How many categories Surprise me picks for a game with several when none are picked. */
 const SURPRISE_COUNT = 3;
+
+/**
+ * Put the picked categories first, then the rest, each group in listing order (see
+ * compareCategories), so everything picked is in one place to unpick.
+ * @param categories The categories to list.
+ * @param picked The ones picked.
+ * @returns The categories in order.
+ */
+export function orderCategories(categories: string[], picked: string[]): string[] {
+  const chosen = categories.filter((category) => picked.includes(category)).sort(compareCategories);
+  const rest = categories.filter((category) => !picked.includes(category)).sort(compareCategories);
+  return [...chosen, ...rest];
+}
 
 /**
  * Send a category change, and say what went wrong if it didn't work.
@@ -33,7 +47,8 @@ async function send(request: Promise<{ response: Response; data: { reason?: stri
 }
 
 /**
- * The categories to play with: search, pick, add your own, or let Surprise me pick.
+ * The categories to play with: search, pick, add your own, or let Surprise me pick. The picked
+ * ones are listed first.
  * @param props The category settings and how to go back.
  * @returns Categories screen element.
  */
@@ -43,7 +58,7 @@ export function CategoriesScreen({ settings, accessKey, onUnauthorized, onBack }
   const multi = settings.categoryMode === 'multi';
   const picked = multi ? settings.selectedCategories ?? [] : [settings.selectedCategory];
   const typed = query.trim();
-  const shown = settings.categories.filter((category) => category.toLowerCase().includes(typed.toLowerCase()));
+  const shown = orderCategories(settings.categories, picked).filter((category) => category.toLowerCase().includes(typed.toLowerCase()));
   const exists = settings.categories.some((category) => category.toLowerCase() === typed.toLowerCase());
   useEffect(() => { document.documentElement.scrollTop = 0; }, []);
 

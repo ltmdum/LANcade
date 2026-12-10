@@ -1,6 +1,6 @@
 import type { GameCatalogueEntry, MedalTally, ServerState } from '@lancade/shared';
 import type { GamePluginConfig } from '../../../plugins/types';
-import { summariseForPlayers } from './gameOptions';
+import { pickedCategories, summariseForPlayers } from './gameOptions';
 import { UpNextCard } from './UpNextCard';
 import { JoinForm } from './JoinForm';
 import { YouRow } from './YouRow';
@@ -34,7 +34,7 @@ export interface PlayerScreenProps {
 function GameCard({ label, serverState, config, entry, onHowToPlay }: PlayerScreenProps & { label: string }) {
   const gameSettings = (serverState as { gameSettings?: Record<string, number> }).gameSettings ?? {};
   return <UpNextCard label={label} entry={entry} name={serverState.game.name} onHowToPlay={onHowToPlay}
-    summary={summariseForPlayers(config, serverState.settings, gameSettings)} />;
+    summary={summariseForPlayers(config, serverState.settings, gameSettings)} categories={pickedCategories(serverState.settings)} />;
 }
 
 /**

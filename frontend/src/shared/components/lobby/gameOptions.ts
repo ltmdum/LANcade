@@ -101,8 +101,31 @@ export function summariseOptions(rows: OptionRow[]): string {
 }
 
 /**
+ * Compare two category names for listing: alphabetical, ignoring case, with names that start
+ * with a number (such as "6 Letter Words") after the rest.
+ * @param a One name.
+ * @param b The other.
+ * @returns Negative if a comes first, positive if b does.
+ */
+export function compareCategories(a: string, b: string): number {
+  const startsWithNumber = (name: string) => (/^\d/.test(name) ? 1 : 0);
+  return startsWithNumber(a) - startsWithNumber(b) || a.localeCompare(b, undefined, { sensitivity: 'base' });
+}
+
+/**
+ * A game's several categories, in listing order, for players to open on their own.
+ * @param settings The category settings, if the game has categories.
+ * @returns The picked categories, or none for a game with one category or none.
+ */
+export function pickedCategories(settings: CategorySettings | undefined): string[] {
+  if (settings?.categoryMode !== 'multi') return [];
+  return [...(settings.selectedCategories ?? [])].sort(compareCategories);
+}
+
+/**
  * Sum up the options players can know about before the game starts: everything but the round
- * timer, which stays on the Game Master's device until then.
+ * timer, which stays on the Game Master's device until then, and a game's several categories,
+ * which players open on their own (see pickedCategories).
  * @param config The game's config, or undefined when no game is chosen.
  * @param settings The categories, if the game has them.
  * @param gameSettings The game's own settings from the server.
@@ -111,5 +134,6 @@ export function summariseOptions(rows: OptionRow[]): string {
 export function summariseForPlayers(config: GamePluginConfig | undefined, settings: CategorySettings | undefined, gameSettings: Record<string, number>): string {
   if (!config) return '';
   const rows = buildOptionRows({ config, settings, gameSettings, timerSeconds: 0, noRepeatWords: false });
-  return summariseOptions(rows.filter((row) => row.kind !== 'time' || row.key !== ROUND_TIMER));
+  const several = settings?.categoryMode === 'multi';
+  return summariseOptions(rows.filter((row) => (row.kind !== 'time' || row.key !== ROUND_TIMER) && !(several && row.kind === 'categories')));
 }

@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import type { CategorySettings } from '@lancade/shared';
-import { CategoriesScreen } from '../../../components/lobby/CategoriesScreen';
+import { CategoriesScreen, orderCategories } from '../../../components/lobby/CategoriesScreen';
 
 const single: CategorySettings = { categories: ['Animals', 'Bands', 'Cars'], selectedCategory: 'Bands' };
 const multi: CategorySettings = { ...single, selectedCategory: '', selectedCategories: ['Animals', 'Cars'], categoryMode: 'multi' };
@@ -56,6 +56,20 @@ describe('CategoriesScreen', () => {
     renderScreen({ ...multi, selectedCategories: ['Animals'] });
     fireEvent.click(screen.getByRole('button', { name: /Animals/ }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Keep at least one category');
+  });
+
+  it('lists the picked categories first, then the rest, each in alphabetical order', () => {
+    renderScreen({ ...multi, categories: ['Cars', 'Zoo', 'animals', 'Bands', 'Drinks'], selectedCategories: ['Zoo', 'Bands'] });
+    const names = screen.getAllByRole('button', { pressed: undefined }).filter((button) => button.hasAttribute('aria-pressed'))
+      .map((button) => button.textContent?.replace('✓', ''));
+    expect(names).toEqual(['Bands', 'Zoo', 'animals', 'Cars', 'Drinks']);
+  });
+
+  it('keeps the picked ones first while searching', () => {
+    renderScreen({ ...multi, categories: ['Cars', 'Cartoons', 'Animals'], selectedCategories: ['Cartoons'] });
+    fireEvent.change(screen.getByLabelText('Search categories'), { target: { value: 'car' } });
+    const names = screen.getAllByRole('button').filter((button) => button.hasAttribute('aria-pressed')).map((button) => button.textContent?.replace('✓', ''));
+    expect(names).toEqual(['Cartoons', 'Cars']);
   });
 
   it('searches as you type', () => {
@@ -140,5 +154,20 @@ describe('CategoriesScreen', () => {
     const props = renderScreen(single);
     fireEvent.click(screen.getByRole('button', { name: '‹ Options' }));
     expect(props.onBack).toHaveBeenCalled();
+  });
+});
+
+describe('orderCategories', () => {
+  it('puts the picked categories first, sorting both groups alphabetically, ignoring case', () => {
+    expect(orderCategories(['b', 'D', 'a', 'C'], ['D', 'b'])).toEqual(['b', 'D', 'a', 'C']);
+  });
+
+  it('puts categories starting with a number after the rest, in each group', () => {
+    expect(orderCategories(['7 Letter Words', 'Bands', '6 Letter Words', 'Animals', '8 Letter Words'], ['8 Letter Words', 'Bands']))
+      .toEqual(['Bands', '8 Letter Words', 'Animals', '6 Letter Words', '7 Letter Words']);
+  });
+
+  it('leaves out nothing and repeats nothing', () => {
+    expect(orderCategories(['Cars', 'Animals'], [])).toEqual(['Animals', 'Cars']);
   });
 });
