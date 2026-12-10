@@ -56,6 +56,11 @@
   color: var(--text-secondary);
 }
 
+/* Keeps the game's name clear of the Rules pill on narrow phones */
+.app-header-playing .app-header-label {
+  padding: 0 3.5rem;
+}
+
 .app-rules-button {
   @apply absolute top-3 right-3 cursor-pointer;
   border: 1px solid var(--border);

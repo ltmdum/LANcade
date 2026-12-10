@@ -47,7 +47,7 @@ export function AppHeader(props: AppHeaderProps) {
       );
     case 'playing':
       return (
-        <header className="app-header">
+        <header className="app-header app-header-playing">
           <p className="app-header-label">{props.gameName}</p>
           <h1 className="app-header-title-small">{props.category}</h1>
         </header>
