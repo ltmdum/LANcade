@@ -48,9 +48,11 @@ describe('game catalogue', () => {
       expect(game.about.icon).toMatch(/^<svg [^>]*viewBox="0 0 24 24"[^>]*stroke="currentColor"[^>]*>.+<\/svg>$/);
     });
 
-    it('links any video to a file published from docs/videos', () => {
-      const name = game.about.videoUrl?.match(/^https:\/\/ltmdum\.github\.io\/LANcade\/videos\/(\w+\.mp4)$/)?.[1];
-      if (game.about.videoUrl) expect(name && fs.existsSync(path.join(DOCS_VIDEOS, name))).toBeTruthy();
+    it("links any video to a file published from docs/videos, with the still the app's tiles show", () => {
+      const name = game.about.videoUrl?.match(/^https:\/\/ltmdum\.github\.io\/LANcade\/videos\/(\w+)\.mp4$/)?.[1];
+      if (!game.about.videoUrl) return;
+      expect(name && fs.existsSync(path.join(DOCS_VIDEOS, `${name}.mp4`))).toBeTruthy();
+      expect(fs.existsSync(path.join(DOCS_VIDEOS, `${name}.jpg`))).toBe(true);
     });
   });
 
