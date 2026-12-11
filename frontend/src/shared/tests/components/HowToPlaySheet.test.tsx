@@ -110,6 +110,17 @@ describe('HowToPlaySheet', () => {
     expect(play).toHaveBeenCalled();
   });
 
+  it('shows the spinner while the video catches up, and ▶ to play again once it ends', () => {
+    vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
+    const video = openFullVideo();
+    fireEvent.playing(video);
+    fireEvent.waiting(video);
+    expect(screen.getByRole('button', { name: 'Loading the video' })).toBeInTheDocument();
+    fireEvent.playing(video);
+    fireEvent.ended(video);
+    expect(screen.getByRole('button', { name: 'Play' })).toHaveTextContent('▶');
+  });
+
   it('shows how far through the video is and how long it runs, in minutes and seconds', () => {
     const video = openFullVideo();
     Object.defineProperty(video, 'duration', { value: 84.6 });
