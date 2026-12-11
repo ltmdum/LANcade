@@ -40,13 +40,12 @@ export function RacingPanel({
   onSkipLetter,
 }: RacingPanelProps) {
   const [showSkipConfirm, setShowSkipConfirm] = useState(false);
-  const statusClass = submitStatus ? `alphabet-race-status text-${submitStatus}` : 'alphabet-race-status';
 
   return (
     <Panel>
       {category && <p className="alphabet-race-category">Category: {category}</p>}
       <div className="alphabet-race-letter">{currentLetter || '-'}</div>
-      <StatusLine className={statusClass} message={statusMessage} />
+      <StatusLine className="alphabet-race-status" message={statusMessage} status={submitStatus} />
       {isParticipating && (
         isEligible ? (
           <WordSubmitForm

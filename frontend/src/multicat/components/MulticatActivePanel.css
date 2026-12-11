@@ -3,10 +3,6 @@
   @apply text-center space-y-4;
 }
 
-.categoryclash2-status-message {
-  color: var(--text-secondary);
-}
-
 .categoryclash2-categories {
   @apply space-y-3 text-left;
 }

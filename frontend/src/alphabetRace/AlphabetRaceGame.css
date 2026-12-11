@@ -98,7 +98,6 @@
 }
 
 .alphabet-race-status {
-  color: var(--text-secondary);
   @apply text-center;
 }
 

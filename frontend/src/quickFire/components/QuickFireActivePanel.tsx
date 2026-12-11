@@ -44,13 +44,12 @@ export function QuickFireActivePanel({
   onNewLetter,
 }: QuickFireActivePanelProps) {
   const [showConfirm, setShowConfirm] = useState(false);
-  const statusClass = submitStatus ? `categoryclash1-status-message text-${submitStatus}` : 'categoryclash1-status-message';
 
   return (
     <Panel className="categoryclash1-active-panel">
       {isParticipating && <PlayerScoreTags playerName={playerName} score={myScore} />}
       <LetterDisplay letter={letter} countdown={countdown} showCountdown />
-      <StatusLine className={statusClass} message={statusMessage} />
+      <StatusLine className="categoryclash1-status-message" message={statusMessage} status={submitStatus} />
       {isGameMaster && (
         <button type="button" className="btn btn-secondary" onClick={() => setShowConfirm(true)}>
           New Letter

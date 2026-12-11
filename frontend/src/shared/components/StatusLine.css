@@ -1,0 +1,12 @@
+/* The message above a word box: grey, green after an accepted word, red after a rejected one */
+.status-line {
+  color: var(--text-secondary);
+}
+
+.status-line-success {
+  color: var(--success);
+}
+
+.status-line-error {
+  color: var(--danger);
+}

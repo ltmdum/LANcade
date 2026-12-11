@@ -44,7 +44,6 @@ export function LastWordStandingActivePanel({
   onWordInputChange,
   onWordSubmit,
 }: LastWordStandingActivePanelProps) {
-  const statusClass = submitStatus ? `wordrush-active-status text-${submitStatus}` : 'wordrush-active-status';
   const myTurn = isParticipating && isCurrentPlayer && !isEliminated;
 
   return (
@@ -58,7 +57,7 @@ export function LastWordStandingActivePanel({
         <TurnAlert key={`${letter}-${lastChance}`} warning={lastChance}>{lastChance ? 'Last chance' : 'Your turn!'}</TurnAlert>
       )}
       <LetterDisplay letter={letter} countdown={countdown} showCountdown />
-      <StatusLine className={statusClass} message={statusMessage} />
+      <StatusLine className="wordrush-active-status" message={statusMessage} status={submitStatus} />
       {myTurn && (
         <WordSubmitForm
           value={wordInput}

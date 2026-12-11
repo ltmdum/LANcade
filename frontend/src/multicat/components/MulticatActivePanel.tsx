@@ -5,6 +5,7 @@ import { PlayerScoreTags } from '../../shared/components/PlayerScoreTags';
 import { CategoryWordInput } from './CategoryWordInput';
 import { ConfirmDialog } from '../../shared/components/ConfirmDialog';
 import './MulticatActivePanel.css';
+import { StatusLine } from '../../shared/components/StatusLine';
 
 interface MulticatActivePanelProps {
   letter: string | null;
@@ -54,13 +55,12 @@ export function MulticatActivePanel({
     return hasUserInput ? wordInputs[category] : (acceptedWord ?? '');
   }
 
-  const statusClass = submitStatus ? `categoryclash2-status-message text-${submitStatus}` : 'categoryclash2-status-message';
 
   return (
     <Panel className="categoryclash2-active-panel">
       {isParticipating && <PlayerScoreTags score={myScore} />}
       <LetterDisplay letter={letter} countdown={countdown} showCountdown />
-      <div className={statusClass}>{statusMessage}</div>
+      <StatusLine className="categoryclash2-status-message" message={statusMessage} status={submitStatus} />
       {isGameMaster && (
         <button type="button" className="btn btn-secondary" onClick={() => setShowConfirm(true)}>
           New Letter

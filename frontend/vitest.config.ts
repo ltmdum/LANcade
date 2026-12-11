@@ -24,7 +24,7 @@ export default defineConfig({
         // Raised automatically by local coverage runs; CI only enforces them.
         autoUpdate: !process.env.CI,
         statements: 75.29,
-        branches: 75.17,
+        branches: 75.19,
         functions: 78.45,
         lines: 75.8,
       },

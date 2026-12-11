@@ -12,10 +12,6 @@
   color: var(--danger);
 }
 
-.wordrush-active-status {
-  color: var(--text-secondary);
-}
-
 .wordrush-active-eliminated {
   color: var(--text-secondary);
   background-color: var(--bg-input);
