@@ -103,6 +103,24 @@ describe('NineDashGame', () => {
       expect(screen.getByText(/Score: 7/)).toBeInTheDocument();
     });
 
+    it('shows double points beside the source word in the player word list', () => {
+      const state = createBaseState();
+      state.round.state = 'active';
+      state.round.letters = TILES;
+      state.round.durationMs = 120000;
+      state.round.sourceWord = 'TRIANGLES';
+      state.round.wordsByPlayer = [{
+        playerId: 'player-1',
+        playerName: 'Alice',
+        words: [{ id: 'w1', word: 'rain', category: '' }, { id: 'w2', word: 'triangles', category: '' }],
+      }];
+
+      render(<NineDashGame {...createDefaultProps(state)} />);
+
+      expect(screen.getByText('+4')).toBeInTheDocument();
+      expect(screen.getByText('+18')).toBeInTheDocument();
+    });
+
     it('hides the word input for a non-participating Game Master', () => {
       const state = createBaseState();
       state.round.state = 'active';

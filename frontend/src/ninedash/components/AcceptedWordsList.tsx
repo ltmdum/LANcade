@@ -1,8 +1,10 @@
 import './AcceptedWordsList.css';
 
-interface AcceptedWord {
+/** An accepted word and the points it earned. */
+export interface AcceptedWord {
   id: string;
   word: string;
+  points: number;
 }
 
 interface AcceptedWordsListProps {
@@ -11,7 +13,7 @@ interface AcceptedWordsListProps {
 
 /**
  * Show the player's accepted words this round with the points each one earned
- * (one point per letter).
+ * (one point per letter, doubled for the source word).
  * @param props Accepted words list props.
  * @returns Accepted words list element.
  */
@@ -24,7 +26,7 @@ export function AcceptedWordsList({ words }: AcceptedWordsListProps) {
       {words.map((entry) => (
         <li key={entry.id} className="accepted-words-item">
           <span className="accepted-words-word">{entry.word}</span>
-          <span className="accepted-words-points">+{entry.word.length}</span>
+          <span className="accepted-words-points">+{entry.points}</span>
         </li>
       ))}
     </ul>

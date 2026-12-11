@@ -148,8 +148,12 @@ export function NineDashGame({
 
   const myWords = useMemo(() => {
     const myGroup = (round.wordsByPlayer || []).find((group) => group.playerId === playerId);
-    return (myGroup?.words || []).map((entry) => ({ id: entry.id, word: entry.word }));
-  }, [round.wordsByPlayer, playerId]);
+    return (myGroup?.words || []).map((entry) => ({
+      id: entry.id,
+      word: entry.word,
+      points: entry.word.length * (entry.word.toUpperCase() === sourceWord.toUpperCase() ? 2 : 1),
+    }));
+  }, [round.wordsByPlayer, playerId, sourceWord]);
 
   const myWordIds = useMemo(() => new Set(myWords.map((entry) => entry.id)), [myWords]);
 

@@ -2,13 +2,8 @@ import React from 'react';
 import { Panel } from '../../shared/components/Panel';
 import { PlayerScoreTags } from '../../shared/components/PlayerScoreTags';
 import { LetterGrid } from './LetterGrid';
-import { AcceptedWordsList } from './AcceptedWordsList';
+import { AcceptedWordsList, type AcceptedWord } from './AcceptedWordsList';
 import './NineDashActivePanel.css';
-
-interface AcceptedWord {
-  id: string;
-  word: string;
-}
 
 interface NineDashActivePanelProps {
   letters: string[];
