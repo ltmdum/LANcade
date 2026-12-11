@@ -17,6 +17,7 @@ import type { GameMasterTakeoverState, EjectionNotice, MedalTally, PlayerInfo } 
 import { START_COUNTDOWN_TAIL_MS, type LifecycleStage, type StartPending } from '@lancade/shared';
 import { createRateLimiter } from './shared/utils/rate-limiter.js';
 import { resolveBindAddress } from './shared/utils/resolve-bind-addresses.js';
+import { chooseLanAddresses } from './shared/utils/lan-addresses.js';
 import { isPrivateIp } from './shared/utils/private-ip.js';
 import { ROOT_STATIC_FILES } from './shared/utils/root-static-files.js';
 import { validatePlayerName, validateCategory } from './shared/utils/input-validation.js';
@@ -173,62 +174,6 @@ function loadTlsConfig(): { key: Buffer; cert: Buffer } | null {
   } catch {
     return null;
   }
-}
-
-/**
- * Score a network interface entry so the most likely user-facing LAN
- * address sorts first. Higher score = more likely to be the right one.
- * @param name OS interface name (e.g. "wlan0", "eth0", "docker0").
- * @param address IPv4 address string.
- * @returns Numeric score.
- */
-function scoreLanInterface(name: string, address: string): number {
-  const lower = name.toLowerCase();
-  let score = 0;
-
-  // Prefer WiFi interfaces (most common for mobile / laptop)
-  if (/^(wlan|wlp|wi-?fi|en0$)/.test(lower)) score += 40;
-  // Ethernet is good too
-  else if (/^(eth|enp|en[1-9])/.test(lower)) score += 30;
-
-  // Deprioritize virtual / container / VPN interfaces
-  if (/^(docker|br-|veth|virbr|tun|tap|wg|tailscale|zt)/.test(lower)) score -= 50;
-
-  // 192.168.x.x is overwhelmingly the most common home network range
-  if (address.startsWith('192.168.')) score += 20;
-  // 10.x.x.x is often VPN / mobile hotspot / enterprise
-  else if (address.startsWith('10.')) score += 5;
-
-  // Addresses ending in .1 are typically gateways or hotspot hosts
-  if (address.endsWith('.1')) score -= 15;
-
-  return score;
-}
-
-/**
- * Get all LAN IPv4 addresses for this host, sorted so the most likely
- * user-facing address is first.
- * @returns Array of LAN IP addresses.
- */
-function getLanAddresses(): string[] {
-  const interfaces = os.networkInterfaces();
-  const entries: { name: string; address: string; score: number }[] = [];
-  for (const [name, ifaceEntries] of Object.entries(interfaces)) {
-    for (const entry of ifaceEntries || []) {
-      if (entry.family !== 'IPv4' || entry.internal) {
-        continue;
-      }
-      if (isPrivateIp(entry.address)) {
-        entries.push({
-          name,
-          address: entry.address,
-          score: scoreLanInterface(name, entry.address),
-        });
-      }
-    }
-  }
-  entries.sort((a, b) => b.score - a.score);
-  return Array.from(new Set(entries.map((e) => e.address)));
 }
 
 /**
@@ -994,7 +939,7 @@ function createServer(): http.Server | https.Server {
 warnIfUntrustedNetwork();
 
 // Resolve which address to bind to
-const bindAddress = resolveBindAddress(EXPLICIT_HOST, getLanAddresses());
+const bindAddress = resolveBindAddress(EXPLICIT_HOST, chooseLanAddresses(os.networkInterfaces()));
 
 const scheme = tlsConfig ? 'https' : 'http';
 const server = createServer();
