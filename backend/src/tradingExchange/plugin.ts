@@ -1,5 +1,6 @@
 import type { GamePlugin, GameFactoryOptions, BaseGame } from '../plugins/types.js';
 import { lineIcon } from '../plugins/line-icon.js';
+import { demoVideo } from '../plugins/demo-video.js';
 import { createGame } from './tradingexchange.js';
 import { buildPodiumFromScores } from '@lancade/shared';
 
@@ -48,6 +49,7 @@ export const plugin: GamePlugin = {
         'Most profit when the cards are revealed wins',
       ],
       icon: lineIcon('<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>'),
+      videoUrl: demoVideo('tradingexchange'),
       medals: true,
     },
     minPlayers: 2,

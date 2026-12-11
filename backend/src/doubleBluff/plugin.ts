@@ -1,5 +1,6 @@
 import type { GamePlugin, GameFactoryOptions, BaseGame } from '../plugins/types.js';
 import { lineIcon } from '../plugins/line-icon.js';
+import { demoVideo } from '../plugins/demo-video.js';
 import { createGame, DoubleBluffGame } from './doublebluff.js';
 import { buildPodiumFromScores } from '@lancade/shared';
 
@@ -50,6 +51,7 @@ export const plugin: GamePlugin = {
         'Vote out the agent, or fool everyone',
       ],
       icon: lineIcon('<circle cx="7" cy="9" r="3"/><circle cx="17" cy="9" r="3"/><path d="M1 20c.6-3 3-5 6-5s5.4 2 6 5M13 17c1-1.3 2.4-2 4-2 3 0 5.4 2 6 5M3 8h8M13 8h8"/>'),
+      videoUrl: demoVideo('doublebluff'),
       medals: true,
     },
     minPlayers: 3,

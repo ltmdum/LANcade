@@ -1,5 +1,6 @@
 import type { GamePlugin, GameFactoryOptions, BaseGame } from '../plugins/types.js';
 import { lineIcon } from '../plugins/line-icon.js';
+import { demoVideo } from '../plugins/demo-video.js';
 import { START_COUNTDOWN_MS } from '@lancade/shared';
 import { createGame } from './fiveletterword.js';
 
@@ -57,6 +58,7 @@ export const plugin: GamePlugin = {
         'First to solve it wins',
       ],
       icon: lineIcon('<rect x="2" y="8" width="4" height="8" rx="1"/><rect x="7" y="8" width="4" height="8" rx="1"/><rect x="12" y="8" width="4" height="8" rx="1"/><rect x="17" y="8" width="4" height="8" rx="1"/>'),
+      videoUrl: demoVideo('fiveletterword'),
       medals: true,
     },
     startCountdownMs: START_COUNTDOWN_MS,

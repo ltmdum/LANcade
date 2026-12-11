@@ -8,6 +8,8 @@ import { gameRegistry } from '../games.js';
 import { buildGameCatalogue, catalogueEntry, registerCatalogueRoute, writeGameCatalogue } from '../catalogue.js';
 import type { GameDefinition } from '../types.js';
 
+const DOCS_VIDEOS = path.resolve(import.meta.dirname, '../../../../docs/videos');
+
 /**
  * A game definition with just enough to describe it.
  * @param overrides Fields to change.
@@ -44,6 +46,11 @@ describe('game catalogue', () => {
 
     it('has a line icon that screens can colour', () => {
       expect(game.about.icon).toMatch(/^<svg [^>]*viewBox="0 0 24 24"[^>]*stroke="currentColor"[^>]*>.+<\/svg>$/);
+    });
+
+    it('links any video to a file published from docs/videos', () => {
+      const name = game.about.videoUrl?.match(/^https:\/\/ltmdum\.github\.io\/LANcade\/videos\/(\w+\.mp4)$/)?.[1];
+      if (game.about.videoUrl) expect(name && fs.existsSync(path.join(DOCS_VIDEOS, name))).toBeTruthy();
     });
   });
 

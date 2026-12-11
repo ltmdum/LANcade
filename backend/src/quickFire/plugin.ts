@@ -1,5 +1,6 @@
 import type { GamePlugin, GameFactoryOptions, BaseGame } from '../plugins/types.js';
 import { lineIcon } from '../plugins/line-icon.js';
+import { demoVideo } from '../plugins/demo-video.js';
 import { START_COUNTDOWN_MS } from '@lancade/shared';
 import { createGame } from './quickfire.js';
 
@@ -31,6 +32,7 @@ export const plugin: GamePlugin = {
         'Vote out the dodgy ones; most words wins',
       ],
       icon: lineIcon('<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>'),
+      videoUrl: demoVideo('quickfire'),
       medals: true,
     },
     startCountdownMs: START_COUNTDOWN_MS,

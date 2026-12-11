@@ -1,5 +1,6 @@
 import type { GamePlugin, GameFactoryOptions, BaseGame } from '../plugins/types.js';
 import { lineIcon } from '../plugins/line-icon.js';
+import { demoVideo } from '../plugins/demo-video.js';
 import { START_COUNTDOWN_MS } from '@lancade/shared';
 import { createGame } from './multicat.js';
 
@@ -31,6 +32,7 @@ export const plugin: GamePlugin = {
         'Vote out the dodgy ones; most words wins',
       ],
       icon: lineIcon('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M9 4v16"/>'),
+      videoUrl: demoVideo('multicat'),
       medals: true,
     },
     startCountdownMs: START_COUNTDOWN_MS,

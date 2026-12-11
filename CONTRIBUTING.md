@@ -58,7 +58,7 @@ export const plugin: GamePlugin = {
 - `shortName`: the name alone. A game in a family also sets `family`, with `name` reading `Family: Short name`.
 - `tagline` at most 45 characters; `howToPlay` exactly three lines of at most 55.
 - `icon`: shapes for a 24×24 line drawing, wrapped by `lineIcon`.
-- `videoUrl` (optional): a short portrait video hosted on `https://ltmdum.github.io/...`; the Content-Security-Policy blocks other hosts. Without one, the sheet shows the icon.
+- `videoUrl` (optional): `demoVideo(name)`, for a short portrait video at `docs/videos/<name>.mp4`, published to `https://ltmdum.github.io` (the only host the Content-Security-Policy allows). Without one, the sheet shows the icon.
 
 Optional `definition` fields: `minPlayers` (default 1; Start needs this many), `maxPlayers` (counting waiting players; extra joins get `game_full`), `startCountdownMs` (3-2-1-GO before the round clock).
 

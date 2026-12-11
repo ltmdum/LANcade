@@ -1,5 +1,6 @@
 import type { GamePlugin, GameFactoryOptions, BaseGame } from '../plugins/types.js';
 import { lineIcon } from '../plugins/line-icon.js';
+import { demoVideo } from '../plugins/demo-video.js';
 import { createGame, UndercoverAgentGame } from './undercoveragent.js';
 import { buildPodiumFromScores } from '@lancade/shared';
 
@@ -49,6 +50,7 @@ export const plugin: GamePlugin = {
         'Vote out the agent, or fool everyone',
       ],
       icon: lineIcon('<circle cx="12" cy="9" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6M6 8h12"/>'),
+      videoUrl: demoVideo('undercoveragent'),
       medals: true,
     },
     minPlayers: 3,

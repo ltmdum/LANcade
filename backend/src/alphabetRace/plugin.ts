@@ -1,5 +1,6 @@
 import type { GamePlugin, GameFactoryOptions, BaseGame } from '../plugins/types.js';
 import { lineIcon } from '../plugins/line-icon.js';
+import { demoVideo } from '../plugins/demo-video.js';
 import { createGame } from './alphabetrace.js';
 import { START_COUNTDOWN_MS, buildPodiumFromScores } from '@lancade/shared';
 
@@ -48,6 +49,7 @@ export const plugin: GamePlugin = {
         'Most accepted words wins',
       ],
       icon: lineIcon('<path d="M4 20 8.5 6h1L14 20M5.5 15h7"/><path d="M16 4v16M16 4h5l-1.5 3L21 10h-5"/>'),
+      videoUrl: demoVideo('alphabetrace'),
       medals: true,
     },
     startCountdownMs: START_COUNTDOWN_MS,

@@ -1,5 +1,6 @@
 import type { GamePlugin, GameFactoryOptions, BaseGame } from '../plugins/types.js';
 import { lineIcon } from '../plugins/line-icon.js';
+import { demoVideo } from '../plugins/demo-video.js';
 import { createGame, MindMatchGame } from './mindmatch.js';
 import { buildPodiumFromScores } from '@lancade/shared';
 
@@ -50,6 +51,7 @@ export const plugin: GamePlugin = {
         'First to the target score wins',
       ],
       icon: lineIcon('<circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/>'),
+      videoUrl: demoVideo('mindmatch'),
       medals: true,
     },
     minPlayers: 3,

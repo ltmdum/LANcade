@@ -1,5 +1,6 @@
 import type { GamePlugin, GameFactoryOptions, BaseGame } from '../plugins/types.js';
 import { lineIcon } from '../plugins/line-icon.js';
+import { demoVideo } from '../plugins/demo-video.js';
 import { createGame } from './telepathy.js';
 import { START_COUNTDOWN_MS } from '@lancade/shared';
 
@@ -23,6 +24,7 @@ export const plugin: GamePlugin = {
         'No communication, vibes only',
       ],
       icon: lineIcon('<rect x="4" y="6" width="10" height="14" rx="2"/><path d="M10 6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-4"/>'),
+      videoUrl: demoVideo('telepathy'),
       medals: false,
     },
     startCountdownMs: START_COUNTDOWN_MS,
