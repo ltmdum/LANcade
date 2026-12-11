@@ -121,14 +121,38 @@
   font-size: 1.375rem;
   cursor: pointer;
 }
-.how-to-play-full-video {
+.how-to-play-full-time {
+  margin: 0 0.75rem 0 auto;
+  color: #cbd5e1;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+/* Tapping anywhere on the video pauses it */
+.how-to-play-full-stage {
+  position: relative;
   flex: 1;
   min-height: 0;
-  width: calc(100% - 2.25rem);
-  margin: 0 auto 1.125rem;
+  display: flex;
+  padding: 0 1.125rem 1.125rem;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.how-to-play-full-video {
+  flex: 1;
+  min-width: 0;
   border-radius: 0.875rem;
   background: #0b1220;
   object-fit: contain;
+}
+.how-to-play-full-paused {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 4rem;
+  height: 4rem;
+  font-size: 1.5rem;
 }
 .how-to-play-full-problem {
   margin: auto;

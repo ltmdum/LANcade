@@ -10,6 +10,16 @@ const game: GameCatalogueEntry = {
 };
 const withVideo = { ...game, videoUrl: 'https://example.com/multicat.mp4' };
 
+/**
+ * Open the full screen video from the sheet.
+ * @returns The playing video element.
+ */
+function openFullVideo(): HTMLVideoElement {
+  render(<HowToPlaySheet game={withVideo} onClose={vi.fn()} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Watch Multicat being played' }));
+  return screen.getByRole('dialog', { name: 'Multicat video' }).querySelector('video')!;
+}
+
 describe('whoFor', () => {
   it('says how many can play, and whether it awards medals', () => {
     expect(whoFor(game)).toBe('1+ players · Medals');
@@ -66,6 +76,29 @@ describe('HowToPlaySheet', () => {
     expect(full.querySelector('video')).toHaveAttribute('src', withVideo.videoUrl);
     fireEvent.click(screen.getByRole('button', { name: 'Close the video' }));
     expect(screen.queryByRole('dialog', { name: 'Multicat video' })).toBeNull();
+  });
+
+  it('pauses and plays again with a tap anywhere on the video', () => {
+    const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
+    const pause = vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {});
+    const video = openFullVideo();
+    Object.defineProperty(video, 'paused', { configurable: true, value: false });
+    fireEvent.click(screen.getByRole('button', { name: 'Pause' }));
+    expect(pause).toHaveBeenCalled();
+    Object.defineProperty(video, 'paused', { configurable: true, value: true });
+    fireEvent.pause(video);
+    fireEvent.click(screen.getByRole('button', { name: 'Play' }));
+    expect(play).toHaveBeenCalled();
+  });
+
+  it('shows how far through the video is, in minutes and seconds', () => {
+    const video = openFullVideo();
+    Object.defineProperty(video, 'duration', { value: 84.6 });
+    fireEvent.loadedMetadata(video);
+    expect(screen.getByText('0:00 / 1:25')).toBeInTheDocument();
+    Object.defineProperty(video, 'currentTime', { value: 12.4 });
+    fireEvent.timeUpdate(video);
+    expect(screen.getByText('0:12 / 1:25')).toBeInTheDocument();
   });
 
   it('closes just the video with Escape, leaving the sheet open', () => {
