@@ -2,6 +2,7 @@ import React from 'react';
 import { useKeepInputFocus } from '../hooks/useKeepInputFocus';
 import './WordSubmitForm.css';
 import { NO_AUTOFILL } from '../utils/noAutofill';
+import { inputStatusClass } from '../utils/inputStatus';
 
 interface WordSubmitFormProps {
   value: string;
@@ -33,7 +34,7 @@ export function WordSubmitForm({
 }: WordSubmitFormProps) {
   const isEmpty = value.trim() === '';
   const { inputRef, holdFocus, refocus } = useKeepInputFocus();
-  const inputClass = `word-submit-input${statusType === 'success' ? ' word-submit-input-success' : ''}${statusType === 'error' ? ' word-submit-input-error' : ''}`;
+  const inputClass = `word-submit-input ${inputStatusClass(statusType)}`;
 
   return (
     <form onSubmit={(e) => { onSubmit(e); refocus(); }} className="word-submit-form">

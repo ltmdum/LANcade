@@ -2,6 +2,7 @@ import React from 'react';
 import { useKeepInputFocus } from '../../shared/hooks/useKeepInputFocus';
 import './CategoryWordInput.css';
 import { NO_AUTOFILL } from '../../shared/utils/noAutofill';
+import { inputStatusClass } from '../../shared/utils/inputStatus';
 
 interface CategoryWordInputProps {
   category: string;
@@ -33,8 +34,8 @@ export function CategoryWordInput({
   const isSubmitted = acceptedWord && currentInput === acceptedWord;
   const hasChanged = currentInput.trim() !== '' && currentInput !== acceptedWord;
   const containerClass = `category-word-input ${acceptedWord ? 'category-word-input-accepted' : 'category-word-input-default'}`;
-  const inputStatusClass = isSubmitted ? 'category-word-input-field-submitted' : hasError ? 'category-word-input-field-error' : '';
-  const inputClass = `category-word-input-field ${inputStatusClass}`;
+  const statusClass = isSubmitted ? `category-word-input-field-submitted ${inputStatusClass('success')}` : inputStatusClass(hasError ? 'error' : '');
+  const inputClass = `category-word-input-field ${statusClass}`;
   const { inputRef, holdFocus, refocus } = useKeepInputFocus();
 
   return (

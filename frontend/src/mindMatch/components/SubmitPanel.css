@@ -33,14 +33,6 @@
   margin-top: 0.5rem;
 }
 
-.submit-panel-input-success {
-  border-color: var(--success);
-}
-
-.submit-panel-input-error {
-  border-color: var(--danger);
-}
-
 .submit-panel-waiting {
   margin-top: 1rem;
   padding: 0.5rem;

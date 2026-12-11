@@ -31,4 +31,11 @@ describe('WordSubmitForm', () => {
     expect(onSubmit).toHaveBeenCalled();
     expect(document.activeElement).toBe(input);
   });
+
+  it('outlines the box green or red after a word, keeping the colour while the box has focus', () => {
+    const { rerender } = render(<WordSubmitForm value="Tiger" onChange={() => {}} onSubmit={vi.fn()} letter="T" statusType="success" />);
+    expect(screen.getByPlaceholderText('Word starting with T')).toHaveClass('input-success');
+    rerender(<WordSubmitForm value="Tiger" onChange={() => {}} onSubmit={vi.fn()} letter="T" statusType="error" />);
+    expect(screen.getByPlaceholderText('Word starting with T')).toHaveClass('input-error');
+  });
 });

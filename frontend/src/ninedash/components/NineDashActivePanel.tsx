@@ -4,6 +4,7 @@ import { PlayerScoreTags } from '../../shared/components/PlayerScoreTags';
 import { LetterGrid } from './LetterGrid';
 import { AcceptedWordsList, type AcceptedWord } from './AcceptedWordsList';
 import './NineDashActivePanel.css';
+import { inputStatusClass } from '../../shared/utils/inputStatus';
 
 interface NineDashActivePanelProps {
   letters: string[];
@@ -46,7 +47,7 @@ export function NineDashActivePanel({
   onWordSubmit,
 }: NineDashActivePanelProps) {
   const statusClass = submitStatus ? `ninedash-status-message text-${submitStatus}` : 'ninedash-status-message';
-  const inputClass = `ninedash-input${submitStatus === 'success' ? ' ninedash-input-success' : ''}${submitStatus === 'error' ? ' ninedash-input-error' : ''}`;
+  const inputClass = `ninedash-input ${inputStatusClass(submitStatus)}`;
 
   return (
     <Panel className="ninedash-active-panel">

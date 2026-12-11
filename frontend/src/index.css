@@ -250,3 +250,17 @@
     display: none;
   }
 }
+
+/* Outside the layers, so the build keeps these although their class names are put together in code. */
+
+/* Green after an accepted word, red after a rejected one, kept while the box has focus */
+input.input-success,
+input.input-success:focus {
+  border-color: var(--success);
+  box-shadow: 0 0 0 2px var(--success-muted);
+}
+input.input-error,
+input.input-error:focus {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 2px var(--danger-muted);
+}

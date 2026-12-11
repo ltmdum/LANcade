@@ -37,14 +37,6 @@
   border-bottom-right-radius: 0;
 }
 
-.ninedash-input-success {
-  border-color: var(--success);
-}
-
-.ninedash-input-error {
-  border-color: var(--danger);
-}
-
 .ninedash-backspace {
   @apply flex items-center justify-center cursor-pointer;
   width: 2.75rem;

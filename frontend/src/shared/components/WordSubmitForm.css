@@ -7,10 +7,4 @@
   min-width: 0;
 }
 
-.word-submit-input-success {
-  border-color: var(--success);
-}
 
-.word-submit-input-error {
-  border-color: var(--danger);
-}

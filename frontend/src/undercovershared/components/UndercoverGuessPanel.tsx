@@ -4,6 +4,7 @@ import { Panel } from '../../shared/components/Panel';
 import { submitWord } from '../../shared/utils/api';
 import '../../mindMatch/components/SubmitPanel.css';
 import { NO_AUTOFILL } from '../../shared/utils/noAutofill';
+import { inputStatusClass } from '../../shared/utils/inputStatus';
 
 interface UndercoverGuessPanelProps {
   playerId: string;
@@ -66,7 +67,7 @@ export function UndercoverGuessPanel({
     setSubmitStatus('');
   }
 
-  const inputClass = `submit-panel-input${submitStatus === 'success' ? ' submit-panel-input-success' : ''}${submitStatus === 'error' ? ' submit-panel-input-error' : ''}`;
+  const inputClass = `submit-panel-input ${inputStatusClass(submitStatus)}`;
   const statusClass = `undercover-turn-info${submitStatus ? ` text-${submitStatus}` : ''}`;
 
   if (!isUndercover) {
