@@ -93,7 +93,7 @@ export function AlphabetRaceGame({
       } else if (prevSubmittedByRef.current === playerId) {
         triggerFlash('error');
         playWarningSound();
-        setStatus('Your word was rejected. Try again.');
+        setStatus('Your word was rejected.');
         setSubmitStatus('error');
         setVoteStatus('');
         setWordInput('');

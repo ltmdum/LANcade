@@ -58,7 +58,7 @@ export function RacingPanel({
           />
         ) : (
           <p className="alphabet-race-ineligible">
-            You are sitting out this round. Waiting for submissions...
+            You sit out this letter, but you can still vote.
           </p>
         )
       )}

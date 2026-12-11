@@ -129,8 +129,24 @@ describe('AlphabetRaceGame', () => {
 
       render(<AlphabetRaceGame {...createDefaultProps(state)} />);
 
-      expect(screen.getByText(/sitting out/i)).toBeInTheDocument();
+      expect(screen.getByText(/sit out this letter/i)).toBeInTheDocument();
       expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
+    });
+
+    it('says your word was rejected and that you sit out the letter, without asking you to try again', () => {
+      const state = createBaseState();
+      state.match.state = 'voting';
+      state.match.currentLetter = 'B';
+      state.match.currentLetterIndex = 1;
+      state.match.submittedBy = 'player-1';
+      state.match.submittedWord = 'Banana';
+      const { rerender } = render(<AlphabetRaceGame {...createDefaultProps(state)} />);
+      state.match = { ...state.match, state: 'racing', submittedBy: null, submittedWord: null, ineligiblePlayerIds: ['player-1'] };
+      rerender(<AlphabetRaceGame {...createDefaultProps(state)} />);
+
+      expect(screen.getByText('Your word was rejected.')).toBeInTheDocument();
+      expect(screen.getByText('You sit out this letter, but you can still vote.')).toBeInTheDocument();
+      expect(screen.queryByText(/try again/i)).not.toBeInTheDocument();
     });
 
     it('shows letter progress', () => {
@@ -247,7 +263,7 @@ describe('AlphabetRaceGame', () => {
 
       render(<AlphabetRaceGame {...createDefaultProps(state)} />);
 
-      expect(screen.queryByText(/sitting out/i)).not.toBeInTheDocument();
+      expect(screen.queryByText(/sit out this letter/i)).not.toBeInTheDocument();
       expect(screen.getByRole('button', { name: /accept/i })).toBeInTheDocument();
       expect(screen.getByRole('button', { name: /reject/i })).toBeInTheDocument();
     });
