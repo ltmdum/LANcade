@@ -264,3 +264,56 @@ input.input-error:focus {
   border-color: var(--danger);
   box-shadow: 0 0 0 2px var(--danger-muted);
 }
+
+/*
+ * A burst that says "this is about you": a quick pop, a flash of colour and a spreading ring.
+ * The element sets --attention-rest-bg and --attention-rest-fg to its own colours, and needs a
+ * position (relative or absolute) for the ring. A small element can keep the ring close with
+ * --attention-glow (its starting glow) and --attention-spread (how far it spreads).
+ */
+.attention-burst {
+  --attention: var(--accent, #00C6F5);
+  --attention-text: var(--accent-text, #0f172a);
+  animation:
+    attention-pulse 0.4s ease-out,
+    attention-flash 0.9s ease-out;
+}
+.attention-burst::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  pointer-events: none;
+  animation: attention-ring 0.8s ease-out;
+}
+@keyframes attention-pulse {
+  0% { transform: scale(1.18); }
+  100% { transform: none; }
+}
+/* The colours swap quickly, because the words can't be read halfway through. */
+@keyframes attention-flash {
+  0%, 60% {
+    background: var(--attention);
+    color: var(--attention-text);
+  }
+  68%, 100% {
+    background: var(--attention-rest-bg);
+    color: var(--attention-rest-fg);
+  }
+}
+@keyframes attention-ring {
+  0% { box-shadow: 0 0 0 0 var(--attention), 0 0 var(--attention-glow, 24px 8px) var(--attention); }
+  100% {
+    box-shadow:
+      0 0 0 var(--attention-spread, 60px) transparent,
+      0 0 var(--attention-spread, 60px) var(--attention-spread, 60px) transparent;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .attention-burst {
+    animation: attention-flash 0.9s ease-out;
+  }
+  .attention-burst::after {
+    animation: none;
+  }
+}

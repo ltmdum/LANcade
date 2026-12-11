@@ -3,6 +3,7 @@ import { Panel } from '../../shared/components/Panel';
 import { submitWord } from '../../shared/utils/api';
 import '../../mindMatch/components/SubmitPanel.css';
 import { NO_AUTOFILL } from '../../shared/utils/noAutofill';
+import { TurnAlert } from '../../shared/components/TurnAlert';
 
 interface UndercoverSubmitPanelProps {
   playerId: string;
@@ -51,10 +52,9 @@ export function UndercoverSubmitPanel({
           <strong>{currentTurnPlayerName}</strong> to submit...
         </p>
       ) : isMyTurn ? (
-        <div>
-          <p className="undercover-turn-info undercover-turn-info--active">
-            It's your turn! Submit a one-word clue.
-          </p>
+        <div className="undercover-your-turn">
+          <TurnAlert>Your turn!</TurnAlert>
+          <p className="undercover-turn-info undercover-turn-info--active">Submit a one-word clue.</p>
           <form onSubmit={handleSubmit} className="submit-panel-form">
             <input {...NO_AUTOFILL}
               value={wordInput}

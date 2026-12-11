@@ -17,7 +17,7 @@ vi.mock('../../shared/utils/sounds', () => ({
   playPopSound: vi.fn(),
 }));
 
-import { playWinSound } from '../../shared/utils/sounds';
+import { playWarningSound, playWinSound } from '../../shared/utils/sounds';
 
 vi.mock('canvas-confetti', () => ({ default: vi.fn() }));
 
@@ -299,6 +299,48 @@ describe('LastWordStandingGame', () => {
 
       expect(screen.queryByText(/play again/i)).not.toBeInTheDocument();
       expect(screen.queryByText(/back to menu/i)).not.toBeInTheDocument();
+    });
+
+    /**
+     * An active match on a turn, from Alice's side.
+     * @param currentPlayerId Whose turn it is.
+     * @param lastChance Whether it's their last chance after a rejection.
+     * @returns The state.
+     */
+    function turnState(currentPlayerId: string, lastChance = false): LastWordStandingState {
+      const state = createBaseState();
+      state.match = { ...state.match, state: 'active', currentLetter: 'F', currentPlayerId, lastChance, turnEndsAt: Date.now() + 10000 };
+      return state;
+    }
+
+    it("makes it obvious when it's your turn", () => {
+      render(<LastWordStandingGame {...createDefaultProps(turnState('player-1'))} />);
+      expect(screen.getByText('Your turn!')).toHaveClass('attention-burst');
+    });
+
+    it('says it is your last chance after a rejection, with the same small burst', () => {
+      render(<LastWordStandingGame {...createDefaultProps(turnState('player-1', true))} />);
+      expect(screen.getByText('Last chance', { selector: '.turn-alert' })).toHaveClass('attention-burst');
+      expect(screen.queryByText('Last Chance', { selector: '.tag' })).not.toBeInTheDocument();
+      expect(screen.queryByText('Your turn!')).not.toBeInTheDocument();
+    });
+
+    it("stays calm on someone else's turn, tagging their last chance", () => {
+      const { container } = render(<LastWordStandingGame {...createDefaultProps(turnState('player-2', true))} />);
+      expect(container.querySelector('.attention-burst, .turn-alert')).toBeNull();
+      expect(screen.getByText('Last Chance', { selector: '.tag' })).toBeInTheDocument();
+    });
+
+    it('plays the warning sound when you go out', () => {
+      const state = turnState('player-1', true);
+      const { rerender } = render(<LastWordStandingGame {...createDefaultProps(state)} />);
+      vi.mocked(playWarningSound).mockClear();
+      const out = turnState('player-2');
+      out.match.eliminatedPlayerIds = ['player-1'];
+      out.match.activePlayerIds = ['player-2', 'player-3'];
+      rerender(<LastWordStandingGame {...createDefaultProps(out)} />);
+      expect(screen.getByText(/You're out for now/)).toBeInTheDocument();
+      expect(playWarningSound).toHaveBeenCalledTimes(1);
     });
 
     it('shows that an eliminated player could come back', () => {

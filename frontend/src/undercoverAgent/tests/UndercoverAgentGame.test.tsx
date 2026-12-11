@@ -159,7 +159,8 @@ describe('UndercoverAgentGame', () => {
 
       render(<UndercoverAgentGame {...createDefaultProps(state)} />);
 
-      expect(screen.getByText(/it's your turn/i)).toBeInTheDocument();
+      expect(screen.getByText('Your turn!')).toHaveClass('attention-burst');
+      expect(screen.getByText('Submit a one-word clue.')).toBeInTheDocument();
       expect(
         screen.getByPlaceholderText(/your clue word/i)
       ).toBeInTheDocument();
@@ -466,7 +467,7 @@ describe('UndercoverAgentGame', () => {
 
       render(<UndercoverAgentGame {...createDefaultProps(state)} />);
 
-      expect(screen.getByText(/you have been identified/i)).toBeInTheDocument();
+      expect(screen.getByText(/you have been identified/i)).toHaveClass('attention-burst');
       expect(
         screen.getByPlaceholderText(/guess the secret word/i)
       ).toBeInTheDocument();
@@ -578,7 +579,7 @@ describe('UndercoverAgentGame', () => {
       expect(
         screen.queryByPlaceholderText(/your clue word/i)
       ).not.toBeInTheDocument();
-      expect(screen.queryByText(/it's your turn/i)).not.toBeInTheDocument();
+      expect(screen.queryByText('Your turn!')).not.toBeInTheDocument();
     });
 
     it('does not render vote panel during voting', () => {

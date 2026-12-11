@@ -139,6 +139,13 @@ export function LastWordStandingGame({
     prevMatchStateRef.current = match.state;
   }, [match.state, match.winnerIds, playerId]);
 
+  // Starts from the current state, so reloading the page while out stays quiet.
+  const wasEliminatedRef = useRef(!!isEliminated);
+  useEffect(() => {
+    if (isEliminated && !wasEliminatedRef.current) playWarningSound();
+    wasEliminatedRef.current = !!isEliminated;
+  }, [isEliminated]);
+
   const prevCurrentPlayerIdRef = useRef<string | null>(null);
   const prevLastOutcomeRef = useRef<string | null>(null);
 

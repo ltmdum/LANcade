@@ -228,7 +228,7 @@ function SharedPile({ pile }: { pile: Pile }) {
         )}
         <div
           key={pile.top}
-          className={`telepathy-pile-card telepathy-pile-card-top${pile.isNew ? ' telepathy-pile-card-new' : ''}`}
+          className={`telepathy-pile-card telepathy-pile-card-top${pile.isNew ? ' telepathy-pile-card-new attention-burst' : ''}`}
         >
           {pile.top ?? '—'}
         </div>

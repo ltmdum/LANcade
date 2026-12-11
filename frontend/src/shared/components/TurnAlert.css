@@ -1,0 +1,21 @@
+/* A small pill, so its burst stays close: blue news, or a red warning */
+.turn-alert {
+  --attention-rest-bg: var(--accent-muted);
+  --attention-rest-fg: var(--accent);
+  --attention-glow: 8px 2px;
+  --attention-spread: 12px;
+  position: relative;
+  display: inline-block;
+  padding: 0.375rem 1rem;
+  border-radius: 9999px;
+  font-weight: 700;
+  color: var(--attention-rest-fg);
+  background-color: var(--attention-rest-bg);
+}
+
+.turn-alert-warning.attention-burst {
+  --attention: var(--danger);
+  --attention-text: #fff;
+  --attention-rest-bg: var(--danger-muted);
+  --attention-rest-fg: var(--danger);
+}

@@ -21,6 +21,17 @@
   border: 2px solid var(--danger);
 }
 
+/* The agent's own screen when caught: a small red burst as it appears */
+.undercover-role-box--caught.attention-burst {
+  --attention: var(--danger);
+  --attention-text: #fff;
+  --attention-rest-bg: var(--danger-muted);
+  --attention-rest-fg: var(--danger);
+  --attention-glow: 8px 2px;
+  --attention-spread: 16px;
+  position: relative;
+}
+
 .undercover-word-display {
   font-size: 1.5rem;
   text-align: center;
@@ -31,6 +42,10 @@
   text-align: center;
   font-size: 1.1rem;
   padding: 0.5rem;
+}
+
+.undercover-your-turn {
+  text-align: center;
 }
 
 .undercover-turn-info--active {

@@ -83,7 +83,7 @@ export function UndercoverGuessPanel({
 
   return (
     <Panel title="Final Guess">
-      <div className="undercover-role-box undercover-role-box--undercover">
+      <div className="undercover-role-box undercover-role-box--undercover undercover-role-box--caught attention-burst">
         You have been identified! Guess the secret word to steal the win.
       </div>
       <form onSubmit={handleSubmit} className="submit-panel-form">
