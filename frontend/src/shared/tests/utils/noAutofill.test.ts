@@ -22,7 +22,7 @@ describe('text boxes', () => {
     const missing = sourceFiles(SRC).flatMap((file) => {
       const inputs = fs.readFileSync(file, 'utf8').match(/<input\b[\s\S]*?\/>/g) ?? [];
       return inputs
-        .filter((tag) => !/type="checkbox"|readOnly/.test(tag))
+        .filter((tag) => !/type="checkbox"|type="range"|readOnly/.test(tag))
         .filter((tag) => !/\{\.\.\.NO_AUTOFILL(_NUMBER)?\}/.test(tag))
         .map(() => path.relative(SRC, file));
     });

@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest';
+import { afterEach, describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import type { GameCatalogueEntry } from '@lancade/shared';
 import { HowToPlaySheet, whoFor } from '../../components/HowToPlaySheet';
@@ -19,6 +19,8 @@ function openFullVideo(): HTMLVideoElement {
   fireEvent.click(screen.getByRole('button', { name: 'Watch Multicat being played' }));
   return screen.getByRole('dialog', { name: 'Multicat video' }).querySelector('video')!;
 }
+
+afterEach(() => vi.restoreAllMocks());
 
 describe('whoFor', () => {
   it('says how many can play, and whether it awards medals', () => {
@@ -78,10 +80,27 @@ describe('HowToPlaySheet', () => {
     expect(screen.queryByRole('dialog', { name: 'Multicat video' })).toBeNull();
   });
 
+  it('starts the video by itself once enough has loaded, showing it is loading until then', async () => {
+    const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
+    const video = openFullVideo();
+    expect(screen.getByRole('button', { name: 'Loading the video' })).toBeInTheDocument();
+    fireEvent.canPlay(video);
+    expect(play).toHaveBeenCalled();
+    fireEvent.playing(video);
+    expect(screen.getByRole('button', { name: 'Pause' })).toBeInTheDocument();
+  });
+
+  it("shows ▶ to tap when the phone won't start the video by itself", async () => {
+    vi.spyOn(HTMLMediaElement.prototype, 'play').mockRejectedValue(new Error('NotAllowedError'));
+    fireEvent.canPlay(openFullVideo());
+    expect(await screen.findByRole('button', { name: 'Play' })).toHaveTextContent('▶');
+  });
+
   it('pauses and plays again with a tap anywhere on the video', () => {
     const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
     const pause = vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {});
     const video = openFullVideo();
+    fireEvent.playing(video);
     Object.defineProperty(video, 'paused', { configurable: true, value: false });
     fireEvent.click(screen.getByRole('button', { name: 'Pause' }));
     expect(pause).toHaveBeenCalled();
@@ -91,14 +110,26 @@ describe('HowToPlaySheet', () => {
     expect(play).toHaveBeenCalled();
   });
 
-  it('shows how far through the video is, in minutes and seconds', () => {
+  it('shows how far through the video is and how long it runs, in minutes and seconds', () => {
     const video = openFullVideo();
     Object.defineProperty(video, 'duration', { value: 84.6 });
     fireEvent.loadedMetadata(video);
-    expect(screen.getByText('0:00 / 1:25')).toBeInTheDocument();
-    Object.defineProperty(video, 'currentTime', { value: 12.4 });
+    expect(screen.getByText('0:00')).toBeInTheDocument();
+    expect(screen.getByText('1:25')).toBeInTheDocument();
+    Object.defineProperty(video, 'currentTime', { configurable: true, value: 12.4 });
     fireEvent.timeUpdate(video);
-    expect(screen.getByText('0:12 / 1:25')).toBeInTheDocument();
+    expect(screen.getByText('0:12')).toBeInTheDocument();
+  });
+
+  it('rewinds or skips ahead with the seek bar', () => {
+    const video = openFullVideo();
+    Object.defineProperty(video, 'duration', { value: 84.6 });
+    fireEvent.loadedMetadata(video);
+    let at = 0;
+    Object.defineProperty(video, 'currentTime', { configurable: true, get: () => at, set: (value: number) => { at = value; } });
+    fireEvent.change(screen.getByRole('slider', { name: 'Position in the video' }), { target: { value: '40' } });
+    expect(at).toBe(40);
+    expect(screen.getByText('0:40')).toBeInTheDocument();
   });
 
   it('closes just the video with Escape, leaving the sheet open', () => {
