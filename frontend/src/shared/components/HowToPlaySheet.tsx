@@ -4,6 +4,7 @@ import { Sheet } from './Sheet';
 import { GameIcon } from './GameIcon';
 import { FullVideo } from './FullVideo';
 import { fullGuideUrl } from '../utils/fullGuide';
+import { useCaptivePortal } from '../hooks/useCaptivePortal';
 import './HowToPlaySheet.css';
 
 interface HowToPlaySheetProps {
@@ -21,6 +22,18 @@ interface HowToPlaySheetProps {
 export function whoFor(game: GameCatalogueEntry): string {
   const players = game.maxPlayers ? `${game.minPlayers}–${game.maxPlayers}` : `${game.minPlayers}+`;
   return `${players} players${game.medals ? ' · Medals' : ''}`;
+}
+
+/**
+ * The link to a game's full guide: on the website in a new tab, or in captive-portal mode the
+ * server's own copy in the same window, since the sign-in window can't open another.
+ * @param props The game's ID.
+ * @returns Link element.
+ */
+function FullGuideLink({ gameId }: { gameId: string }) {
+  const local = useCaptivePortal();
+  const newTab = local ? {} : { target: '_blank', rel: 'noopener noreferrer' };
+  return <a className="how-to-play-guide" href={fullGuideUrl(gameId, local)} {...newTab}>Full guide ›</a>;
 }
 
 /**
@@ -48,7 +61,7 @@ export function HowToPlaySheet({ game, onClose, action }: HowToPlaySheetProps) {
             {game.howToPlay.map((line) => <li key={line}>{line}</li>)}
           </ul>
         </div>
-        <a className="how-to-play-guide" href={fullGuideUrl(game.id)} target="_blank" rel="noopener noreferrer">Full guide ›</a>
+        <FullGuideLink gameId={game.id} />
         {action ?? <button type="button" className="how-to-play-close" onClick={onClose}>Close</button>}
       </Sheet>
       {watching && game.videoUrl && <FullVideo name={game.shortName} url={game.videoUrl} onClose={() => setWatching(false)} />}

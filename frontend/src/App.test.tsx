@@ -81,6 +81,7 @@ function createServerState(stage: LifecycleStage = mockStage) {
     playerColours: {},
     joinPath: '/p/PLAYERKEY',
     firstPlayerGameMaster: false,
+    captivePortal: false,
     gameMasterId: null as string | null,
     takeover: { available: false, noGameMasterYet: false, request: null } as GameMasterTakeoverState,
   };
@@ -311,6 +312,22 @@ describe('App', () => {
 
     render(<App />);
     expect(screen.getByText(/Enjoying the games/i)).toBeDefined();
+  });
+
+  it("on a beacon, offers the beacon's app code instead of links, and keeps the page off the very top", () => {
+    setPathname('/p/ABCDEFGH');
+    mockStage = 'complete';
+    mockUseServerState.mockReturnValue({
+      serverState: { ...createServerState(), captivePortal: true },
+      connection: 'Connected',
+    });
+
+    const { unmount } = render(<App />);
+    expect(screen.getByRole('button', { name: 'Get the LANcade app' })).toBeDefined();
+    expect(screen.queryByLabelText('Get LANcade on Google Play')).toBeNull();
+    expect(document.documentElement.classList.contains('keep-off-top')).toBe(true);
+    unmount();
+    expect(document.documentElement.classList.contains('keep-off-top')).toBe(false);
   });
 
   it('does not show the app download links inside the app', () => {

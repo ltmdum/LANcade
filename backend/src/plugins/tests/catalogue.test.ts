@@ -102,5 +102,17 @@ describe('game catalogue', () => {
     it('needs a valid key', async () => {
       expect((await request(app).get('/api/catalogue')).status).toBe(401);
     });
+
+    it("points the videos at the server's own copies in captive-portal mode, where there is no internet", async () => {
+      const local = express();
+      const games = [
+        definition({ about: { ...definition().about, videoUrl: 'https://ltmdum.github.io/LANcade/videos/sample.mp4' } }),
+        definition({ id: 'novideo' }),
+      ];
+      registerCatalogueRoute(local, { getGames: () => games, rejectUnlessPlayer, localVideos: true });
+      const res = await request(local).get('/api/catalogue?key=KEY');
+      expect(res.body.games[0].videoUrl).toBe('/docs/videos/sample.mp4');
+      expect(res.body.games[1].videoUrl).toBeUndefined();
+    });
   });
 });

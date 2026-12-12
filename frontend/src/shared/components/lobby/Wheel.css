@@ -65,3 +65,8 @@
   color: var(--text-secondary);
   pointer-events: none;
 }
+
+/* Captive-portal mode: the wheel keeps its overscroll, so the sign-in window never refreshes. */
+.keep-off-top .wheel-list {
+  overscroll-behavior: contain;
+}

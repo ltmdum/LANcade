@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import express from 'express';
 import request from 'supertest';
-import { securityHeaders, CONTENT_SECURITY_POLICY } from '../utils/security-headers.js';
+import { securityHeaders, CONTENT_SECURITY_POLICY, portalOrigin } from '../utils/security-headers.js';
 
 /**
  * Create a minimal Express app using the server's security headers middleware.
@@ -59,8 +59,23 @@ describe('security headers', () => {
     expect(csp).not.toContain('unsafe-eval');
   });
 
+  it("in captive-portal mode, plays videos only from the server itself, and lets pages ask the beacon's portal for the app code", async () => {
+    const app = express();
+    app.use(securityHeaders(false, 'http://192.168.73.1'));
+    app.get('/test', (_req, res) => res.json({ ok: true }));
+    const directives: string[] = (await request(app).get('/test')).headers['content-security-policy'].split('; ');
+    expect(directives).toContain("media-src 'self'");
+    expect(directives).toContain("connect-src 'self' http://192.168.73.1");
+    expect(directives).toContain("script-src 'self'");
+  });
+
   it('sets Referrer-Policy to no-referrer', async () => {
     const res = await request(createAppWithHeaders()).get('/test');
     expect(res.headers['referrer-policy']).toBe('no-referrer');
+  });
+
+  it("finds the captive portal on port 80 of the server's own address", () => {
+    expect(portalOrigin('192.168.73.1')).toBe('http://192.168.73.1');
+    expect(portalOrigin('fd00::1')).toBe('http://[fd00::1]');
   });
 });

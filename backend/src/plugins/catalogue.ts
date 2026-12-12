@@ -3,6 +3,7 @@ import path from 'path';
 import type { Express, Request, Response } from 'express';
 import type { GameCatalogueEntry } from '@lancade/shared';
 import type { GameDefinition } from './types.js';
+import { localDemoVideo } from './demo-video.js';
 
 /**
  * Everything a screen can show about a game, from its definition.
@@ -34,6 +35,17 @@ export interface CatalogueRouteOptions {
    * @returns True when a rejection response was already sent.
    */
   rejectUnlessPlayer: (req: Request, res: Response) => boolean;
+  /** Point the videos at the server's own copies (captive-portal mode, with no internet). */
+  localVideos?: boolean;
+}
+
+/**
+ * A catalogue entry with its video at the server's own copy.
+ * @param entry Catalogue entry.
+ * @returns The entry, its video (if any) served locally.
+ */
+function withLocalVideo(entry: GameCatalogueEntry): GameCatalogueEntry {
+  return entry.videoUrl ? { ...entry, videoUrl: localDemoVideo(entry.videoUrl) } : entry;
 }
 
 /**
@@ -46,7 +58,8 @@ export interface CatalogueRouteOptions {
 export function registerCatalogueRoute(app: Express, options: CatalogueRouteOptions): void {
   app.get('/api/catalogue', (req: Request, res: Response) => {
     if (options.rejectUnlessPlayer(req, res)) return;
-    res.json({ games: buildGameCatalogue(options.getGames()) });
+    const games = buildGameCatalogue(options.getGames());
+    res.json({ games: options.localVideos ? games.map(withLocalVideo) : games });
   });
 }
 

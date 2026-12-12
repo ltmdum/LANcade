@@ -29,6 +29,8 @@ import { isInApp, parseAccess } from './shared/utils/accessMode';
 import { ejectPlayer, selectGame } from './shared/utils/api';
 import { GameMasterLobby } from './shared/components/lobby/GameMasterLobby';
 import { PlayerColoursContext } from './shared/hooks/usePlayerColours';
+import { CaptivePortalContext } from './shared/hooks/useCaptivePortal';
+import { useKeepOffTop } from './shared/hooks/useKeepOffTop';
 import { gamePluginRegistry } from './plugins';
 import type { GameState, LifecycleStage, MedalCounts, ServerState } from '@lancade/shared';
 import iconImg from './assets/icon.png';
@@ -113,6 +115,10 @@ function App() {
         : 'Connecting...',
     onUnauthorized: handleUnauthorized,
   });
+
+  // On a beacon, the page is inside the phone's Wi-Fi sign-in window, with no way out of it.
+  const captivePortal = serverState?.captivePortal ?? false;
+  useKeepOffTop(captivePortal);
 
   const gameInfo = serverState?.game;
   const gameId = gameInfo?.id || '';
@@ -287,7 +293,7 @@ function App() {
       <div className="app-container">
         <div className="app-content">
           <div className="card">
-            <AppLinks heading="Did you enjoy the games?" />
+            <AppLinks heading="Did you enjoy the games?" captivePortal={captivePortal} />
           </div>
         </div>
       </div>
@@ -425,7 +431,7 @@ function App() {
 
           {/* App Links — shown when connected but no game in progress, or after a game finishes (e.g. with the medal tally); not inside the app itself */}
           {serverState && isBetweenGames && !inApp && (
-            <AppLinks />
+            <AppLinks captivePortal={captivePortal} />
           )}
 
           {/* Connection Status */}
@@ -448,7 +454,11 @@ function App() {
       )}
     </div>
   );
-  return <PlayerColoursContext.Provider value={serverState?.playerColours ?? NO_COLOURS}>{page}</PlayerColoursContext.Provider>;
+  return (
+    <CaptivePortalContext.Provider value={captivePortal}>
+      <PlayerColoursContext.Provider value={serverState?.playerColours ?? NO_COLOURS}>{page}</PlayerColoursContext.Provider>
+    </CaptivePortalContext.Provider>
+  );
 }
 
 export default App;

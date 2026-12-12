@@ -22,7 +22,8 @@ import { isPrivateIp } from './shared/utils/private-ip.js';
 import { ROOT_STATIC_FILES } from './shared/utils/root-static-files.js';
 import { validatePlayerName, validateCategory } from './shared/utils/input-validation.js';
 import { createConnectionTracker } from './shared/utils/connection-tracker.js';
-import { securityHeaders } from './shared/utils/security-headers.js';
+import { securityHeaders, portalOrigin } from './shared/utils/security-headers.js';
+import { registerLocalGuides } from './shared/routes/local-guides.js';
 import { registerWordReuseRoutes } from './shared/routes/word-reuse.js';
 import { registerRoundRoutes } from './plugins/round-routes.js';
 import { registerHeartbeatRoute } from './plugins/heartbeat-route.js';
@@ -44,6 +45,7 @@ const CLIENT_GRACE_MS = parseInt(process.env.CLIENT_GRACE_MS || '5000', 10);
 const KEY_LENGTH = Math.max(6, parseInt(process.env.KEY_LENGTH || '8', 10));
 const FIRST_PLAYER_GAME_MASTER = process.env.FIRST_PLAYER_GAME_MASTER === 'true';
 const RESET_WHEN_EMPTY_MS = parseInt(process.env.RESET_WHEN_EMPTY_MS || String(RESET_WHEN_EMPTY_AFTER_MS), 10);
+const CAPTIVE_PORTAL = process.env.CAPTIVE_PORTAL === 'true';
 
 const KEY_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
@@ -307,6 +309,7 @@ interface PublicState {
   playerColours: Record<string, number>;
   joinPath: string;
   firstPlayerGameMaster: boolean;
+  captivePortal: boolean;
 }
 
 /**
@@ -340,6 +343,7 @@ function buildPublicState(): PublicState {
     playerColours: playerColours.update(sessionPlayerIds()),
     joinPath: `/p/${PLAYER_KEY}`,
     firstPlayerGameMaster: FIRST_PLAYER_GAME_MASTER,
+    captivePortal: CAPTIVE_PORTAL,
   };
 }
 
@@ -423,12 +427,17 @@ function removeSseClient(client: Response): void {
   }
 }
 
+warnIfUntrustedNetwork();
+
+// Resolve which address to bind to
+const bindAddress = resolveBindAddress(EXPLICIT_HOST, chooseLanAddresses(os.networkInterfaces()));
+
 // Create Express app
 const app = express();
 app.use(express.json({ limit: '10kb' }));
 
-// Security headers
-app.use(securityHeaders(HTTPS_REQUIRED));
+// Security headers; in captive-portal mode, pages may also reach the portal on this address.
+app.use(securityHeaders(HTTPS_REQUIRED, CAPTIVE_PORTAL ? portalOrigin(bindAddress) : undefined));
 
 // Reject requests from non-private IPs
 app.use((req: Request, res: Response, next: NextFunction) => {
@@ -646,6 +655,7 @@ app.post('/api/players/join', (req: Request, res: Response) => {
 registerCatalogueRoute(app, {
   getGames: () => Object.values(gameRegistry.getEnabledGames()),
   rejectUnlessPlayer,
+  localVideos: CAPTIVE_PORTAL,
 });
 
 registerHeartbeatRoute(app, {
@@ -847,6 +857,11 @@ app.post('/api/game-master/settings', (req: Request, res: Response) => {
   res.json({ ok: true });
 });
 
+// In captive-portal mode phones can't reach the LANcade website, so serve the guides and videos here.
+if (CAPTIVE_PORTAL) {
+  registerLocalGuides(app, path.join(__dirname, '..', '..', 'docs'));
+}
+
 // Serve static files from frontend build in production
 const frontendDistPath =
   process.env.STATIC_DIR ||              // ← mobile bridge sets this
@@ -935,11 +950,6 @@ function createServer(): http.Server | https.Server {
     ? https.createServer(tlsConfig, app)
     : http.createServer(app);
 }
-
-warnIfUntrustedNetwork();
-
-// Resolve which address to bind to
-const bindAddress = resolveBindAddress(EXPLICIT_HOST, chooseLanAddresses(os.networkInterfaces()));
 
 const scheme = tlsConfig ? 'https' : 'http';
 const server = createServer();

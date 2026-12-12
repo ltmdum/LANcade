@@ -71,3 +71,8 @@
 .app-links-link:hover {
   text-decoration: underline;
 }
+
+/* In captive-portal mode: asks the beacon to show the app's code. */
+.app-links-get-app {
+  margin: 0.75rem 0 1.25rem;
+}

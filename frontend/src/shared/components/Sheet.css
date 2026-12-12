@@ -39,3 +39,7 @@
   from { opacity: 0; }
   to { opacity: 1; }
 }
+
+.keep-off-top .sheet {
+  overscroll-behavior: contain;
+}

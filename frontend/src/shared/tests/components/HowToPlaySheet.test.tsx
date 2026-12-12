@@ -2,6 +2,7 @@ import { afterEach, describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import type { GameCatalogueEntry } from '@lancade/shared';
 import { HowToPlaySheet, whoFor } from '../../components/HowToPlaySheet';
+import { CaptivePortalContext } from '../../hooks/useCaptivePortal';
 
 const game: GameCatalogueEntry = {
   id: 'multicat', name: 'Category Clash: Multicat', shortName: 'Multicat', family: 'Category Clash',
@@ -44,6 +45,13 @@ describe('HowToPlaySheet', () => {
     const guide = screen.getByRole('link', { name: 'Full guide ›' });
     expect(guide).toHaveAttribute('href', 'https://ltmdum.github.io/LANcade/games/multicat.html');
     expect(guide).toHaveAttribute('target', '_blank');
+  });
+
+  it("links to the server's own copy of the guide in captive-portal mode, in the same window, since the sign-in window can't open another", () => {
+    render(<CaptivePortalContext.Provider value={true}><HowToPlaySheet game={game} onClose={vi.fn()} /></CaptivePortalContext.Provider>);
+    const guide = screen.getByRole('link', { name: 'Full guide ›' });
+    expect(guide).toHaveAttribute('href', '/docs/games/multicat.html');
+    expect(guide).not.toHaveAttribute('target');
   });
 
   it('closes with Close', () => {

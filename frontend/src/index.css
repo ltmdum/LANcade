@@ -317,3 +317,12 @@ input.input-error:focus {
     animation: none;
   }
 }
+
+/*
+ * Captive-portal mode (useKeepOffTop): the page is a pixel taller than the window, so it can
+ * always sit a pixel down and the sign-in window's pull-to-refresh never starts. Lists that
+ * scroll by themselves keep their overscroll, instead of handing it to the page.
+ */
+.keep-off-top body {
+  min-height: calc(var(--window-height) + 1px);
+}
