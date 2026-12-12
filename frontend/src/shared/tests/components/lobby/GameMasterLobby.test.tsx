@@ -9,6 +9,7 @@ const config: GamePluginConfig = {
   defaultTimer: { minutes: '01', seconds: '30' }, timerLabel: 'Time per round', sharesWordPool: true,
 };
 const entry = { id: 'quickfire', name: 'Category Clash: Quick Fire', shortName: 'Quick Fire', family: 'Category Clash', tagline: 't', howToPlay: ['a', 'b', 'c'], icon: '<svg/>', medals: true, minPlayers: 2 };
+const otherEntry = { id: 'telepathy', name: 'Telepathy', shortName: 'Telepathy', tagline: 't', howToPlay: ['a', 'b', 'c'], icon: '<svg/>', medals: false, minPlayers: 2 };
 
 /**
  * The server's state in the lobby, with these changes.
@@ -54,7 +55,7 @@ describe('GameMasterLobby', () => {
   beforeEach(() => {
     fetchMock = vi.fn(async (url: string) => ({
       ok: true, status: 200,
-      json: async () => (url.startsWith('/api/catalogue') ? { games: [entry] } : { enabled: true }),
+      json: async () => (url.startsWith('/api/catalogue') ? { games: [entry, otherEntry] } : { enabled: true }),
     }));
     vi.stubGlobal('fetch', fetchMock);
   });
@@ -214,9 +215,9 @@ describe('GameMasterLobby', () => {
     renderLobby({ serverState: state({ players: [{ id: 'gm', name: 'Sam' }, { id: 'jo', name: 'Jo' }] }) });
     await screen.findByText('Quick Fire');
     fireEvent.click(screen.getByRole('button', { name: 'Change' }));
-    fireEvent.click(screen.getByRole('button', { name: /Quick Fire/ }));
-    fireEvent.click(screen.getByRole('button', { name: 'Play Quick Fire' }));
-    await waitFor(() => expect(bodySentTo('/api/game-master/game')).toEqual({ gameId: 'quickfire', key: 'GKEY' }));
+    fireEvent.click(screen.getByRole('button', { name: /Telepathy/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Switch to Telepathy' }));
+    await waitFor(() => expect(bodySentTo('/api/game-master/game')).toEqual({ gameId: 'telepathy', key: 'GKEY' }));
     expect(screen.getByRole('button', { name: 'Start' })).toBeInTheDocument();
   });
 
@@ -225,8 +226,8 @@ describe('GameMasterLobby', () => {
     await screen.findByText('Quick Fire');
     fetchMock.mockResolvedValue({ ok: false, status: 409, json: async () => ({}) });
     fireEvent.click(screen.getByRole('button', { name: 'Change' }));
-    fireEvent.click(screen.getByRole('button', { name: /Quick Fire/ }));
-    fireEvent.click(screen.getByRole('button', { name: 'Play Quick Fire' }));
+    fireEvent.click(screen.getByRole('button', { name: /Telepathy/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Switch to Telepathy' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Could not change the game. Try again.');
   });
 
@@ -235,8 +236,8 @@ describe('GameMasterLobby', () => {
     await screen.findByText('Quick Fire');
     fetchMock.mockRejectedValue(new Error('offline'));
     fireEvent.click(screen.getByRole('button', { name: 'Change' }));
-    fireEvent.click(screen.getByRole('button', { name: /Quick Fire/ }));
-    fireEvent.click(screen.getByRole('button', { name: 'Play Quick Fire' }));
+    fireEvent.click(screen.getByRole('button', { name: /Telepathy/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Switch to Telepathy' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Could not change the game. Try again.');
   });
 
@@ -245,8 +246,8 @@ describe('GameMasterLobby', () => {
     await screen.findByText('Quick Fire');
     fetchMock.mockResolvedValue({ ok: false, status: 401, json: async () => ({}) });
     fireEvent.click(screen.getByRole('button', { name: 'Change' }));
-    fireEvent.click(screen.getByRole('button', { name: /Quick Fire/ }));
-    fireEvent.click(screen.getByRole('button', { name: 'Play Quick Fire' }));
+    fireEvent.click(screen.getByRole('button', { name: /Telepathy/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Switch to Telepathy' }));
     await waitFor(() => expect(props.onUnauthorized).toHaveBeenCalled());
   });
 });

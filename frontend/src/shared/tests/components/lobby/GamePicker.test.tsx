@@ -31,16 +31,24 @@ describe('GamePicker', () => {
     expect(onBack).toHaveBeenCalled();
   });
 
-  it('previews a tapped game and plays it', () => {
+  it('previews a tapped game and switches to it, rather than seeming to start it', () => {
     const onChoose = vi.fn();
     render(<GamePicker {...base} onChoose={onChoose} />);
     fireEvent.click(screen.getByRole('button', { name: /Telepathy/ }));
     const preview = screen.getByRole('dialog', { name: 'How to play Telepathy' });
     expect(preview).toHaveTextContent('telepathy onetelepathy twotelepathy three');
     expect(preview).not.toHaveTextContent('Medals');
-    fireEvent.click(screen.getByRole('button', { name: 'Play Telepathy' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Switch to Telepathy' }));
     expect(onChoose).toHaveBeenCalledWith('telepathy');
     expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('offers to keep the game that is already chosen', () => {
+    const onChoose = vi.fn();
+    render(<GamePicker {...base} onChoose={onChoose} />);
+    fireEvent.click(screen.getByRole('button', { name: /Quick Fire/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Keep Quick Fire' }));
+    expect(onChoose).toHaveBeenCalledWith('quickfire');
   });
 
   it("shows a game's family and medals in its preview", () => {
@@ -57,7 +65,7 @@ describe('GamePicker', () => {
     fireEvent.click(screen.getByRole('button', { name: /Double Bluff/ }));
     const preview = screen.getByRole('dialog', { name: 'How to play Double Bluff' });
     expect(preview).toHaveTextContent('Needs 3+ players to start');
-    fireEvent.click(screen.getByRole('button', { name: 'Play Double Bluff' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Switch to Double Bluff' }));
     expect(onChoose).toHaveBeenCalledWith('doublebluff');
   });
 

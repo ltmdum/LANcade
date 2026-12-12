@@ -64,7 +64,7 @@ export function GamePicker({ games, selectedGameId, playerCount, onBack, onChoos
       </div>
       {preview && (
         <GamePreviewSheet game={preview} playerCount={playerCount} onClose={() => setPreview(null)}
-          onPlay={() => { setPreview(null); onChoose(preview.id); }} />
+          chosen={preview.id === selectedGameId} onChoose={() => { setPreview(null); onChoose(preview.id); }} />
       )}
     </div>
   );
