@@ -67,8 +67,8 @@ describe('AppLinks in captive-portal mode', () => {
     const fetchMock = askForTheApp(async () => new Response(null, { status: 204 }));
     const dialog = await screen.findByRole('dialog', { name: 'Get the LANcade app' });
     expect(fetchMock).toHaveBeenCalledWith(`http://${window.location.hostname}/app`, { method: 'POST' });
-    expect(dialog).toHaveTextContent("Scan the code on the beacon's screen with your camera.");
-    expect(dialog).toHaveTextContent('It can take up to 15 seconds to appear.');
+    expect(dialog).toHaveTextContent("The app code will appear on the beacon's screen. Scan it with your camera.");
+    expect(dialog).not.toHaveTextContent(/\d/);
     fireEvent.click(screen.getByRole('button', { name: 'Close' }));
     expect(screen.queryByRole('dialog')).toBeNull();
   });

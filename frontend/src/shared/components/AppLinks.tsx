@@ -59,7 +59,7 @@ function GetAppFromBeacon() {
             <h3 className="confirm-popup-title">Get the LANcade app</h3>
             <p className="confirm-popup-message">
               {answer === 'shown'
-                ? "Scan the code on the beacon's screen with your camera. It can take up to 15 seconds to appear."
+                ? "The app code will appear on the beacon's screen. Scan it with your camera."
                 : "Couldn't reach the beacon. Try again in a moment."}
             </p>
             <div className="confirm-popup-actions">
