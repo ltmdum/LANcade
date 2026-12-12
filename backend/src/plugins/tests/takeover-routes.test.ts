@@ -58,6 +58,16 @@ describe('take-over routes', () => {
     return request(app).post(`/api/takeover/request?key=${PLAYER}`).send({ playerId });
   }
 
+  it('confirms the Game Master key, so a returning Game Master can open their link again', async () => {
+    const res = await request(app).get(`/api/takeover/check?key=${GAME_MASTER}`);
+    expect(res.status).toBe(204);
+  });
+
+  it('refuses to confirm the player key', async () => {
+    const res = await request(app).get(`/api/takeover/check?key=${PLAYER}`);
+    expect(res.status).toBe(401);
+  });
+
   it('refuses while the Game Master is around', async () => {
     const res = await ask(alice);
     expect(res.status).toBe(409);

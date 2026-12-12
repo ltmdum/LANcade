@@ -6,6 +6,7 @@ import { EjectedBanner } from './shared/components/EjectedBanner';
 import { EjectionBanner } from './shared/components/EjectionBanner';
 import { useWasEjected } from './shared/hooks/useWasEjected';
 import { useHeartbeat } from './shared/hooks/useHeartbeat';
+import { useReturnToGameMaster } from './shared/hooks/useReturnToGameMaster';
 import { useHandoverNotice, markBecameGameMaster } from './shared/hooks/useHandoverNotice';
 import { ejectConfirmation } from './shared/utils/ejectConfirmation';
 import { useClockSkew } from './shared/hooks/useClockSkew';
@@ -115,6 +116,8 @@ function App() {
         : 'Connecting...',
     onUnauthorized: handleUnauthorized,
   });
+
+  useReturnToGameMaster(access, serverState !== null, serverState?.firstPlayerGameMaster ?? false);
 
   // On a beacon, the page is inside the phone's Wi-Fi sign-in window, with no way out of it.
   const captivePortal = serverState?.captivePortal ?? false;

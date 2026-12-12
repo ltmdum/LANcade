@@ -25,12 +25,18 @@ export interface TakeoverRouteOptions {
  * Register the endpoints for taking over as Game Master: a current player asks
  * (`request`, which returns a private claim token), the Game Master answers
  * (`answer`), and once granted the player swaps their token for the new
- * Game Master key (`claim`).
+ * Game Master key (`claim`). A device that was Game Master can also `check`
+ * its key is still current, to go back to its Game Master link when it returns.
  * @param app Express app to register the routes on.
  * @param options The Game Master role, the player store, a change callback and the key checks.
  */
 export function registerTakeoverRoutes(app: Express, options: TakeoverRouteOptions): void {
   const { gameMasterRole, playerStore, onChange, rejectUnlessPlayer, rejectUnlessGameMaster } = options;
+
+  app.get('/api/takeover/check', (req: Request, res: Response) => {
+    if (rejectUnlessGameMaster(req, res)) return;
+    res.status(204).end();
+  });
 
   app.post('/api/takeover/request', (req: Request, res: Response) => {
     if (rejectUnlessPlayer(req, res)) return;

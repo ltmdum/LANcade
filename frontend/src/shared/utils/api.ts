@@ -297,6 +297,22 @@ export function claimTakeover(token: string, key: string) {
 }
 
 /**
+ * Whether a Game Master key this device held is still the Game Master key.
+ * @param key The remembered Game Master key.
+ * @returns 'current' if it is, 'stale' once the server refuses it, or
+ *   'unknown' if the server couldn't be asked.
+ */
+export async function checkGameMasterKey(key: string): Promise<'current' | 'stale' | 'unknown'> {
+  try {
+    const response = await fetch(`/api/takeover/check?key=${encodeURIComponent(key)}`);
+    if (response.ok) return 'current';
+    return response.status === 401 || response.status === 410 ? 'stale' : 'unknown';
+  } catch {
+    return 'unknown';
+  }
+}
+
+/**
  * Read what every enabled game says about itself: names, taglines, how to play, icons.
  * @param key Player or Game Master access key.
  * @returns Response and parsed payload (`{ games: GameCatalogueEntry[] }`).
