@@ -72,10 +72,11 @@ jobs:
             --notes "LANcade $(git rev-parse --short HEAD), built from main for LANcade beacons." --draft
           gh release edit "$TAG" --draft=false --latest
 
-      - name: Keep the ten newest bundles
+      # Beacons only install signed bundles, so the two newest signed ones stay too:
+      # one to update to and one to fall back on. scripts/stale-bundles.jq picks the rest.
+      - name: Keep the ten newest bundles and the two newest signed ones
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release list --limit 100 --json tagName,createdAt \
-            --jq '[.[] | select(.tagName | startswith("bundle-"))] | sort_by(.createdAt) | reverse | .[10:] | .[].tagName' |
+          gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq "$(cat scripts/stale-bundles.jq)" |
             xargs -r -n1 gh release delete --yes --cleanup-tag

@@ -75,7 +75,7 @@ Each name links to the game's full guide. `games.config.json` chooses which game
 | `RESET_WHEN_EMPTY_MS` | `600000` | With `FIRST_PLAYER_GAME_MASTER=true`, how long the server can be empty before the session starts afresh (same player link). |
 | `CAPTIVE_PORTAL` | `false` | For a beacon, where phones play inside their Wi-Fi sign-in window with no internet: serves the guides and videos from `docs/` at `/docs`, hides links that leave the page, and asks the beacon to show the app's QR code instead. |
 
-Beacons install the build of `main` that CI publishes as the latest release, `lancade-bundle.tar.gz`, packaged by `scripts/package-bundle.sh`.
+CI publishes each build of `main` as a release, `lancade-bundle.tar.gz`, packaged by `scripts/package-bundle.sh`. Beacons install only releases signed with `lancade-bundle.tar.gz.minisig`.
 
 For HTTPS without browser warnings, use [mkcert](https://github.com/FiloSottile/mkcert): `mkcert -install`, then `mkcert -key-file certs/lan-key.pem -cert-file certs/lan-cert.pem <lan-ip> localhost 127.0.0.1`, and trust the mkcert root CA on each device.
 
