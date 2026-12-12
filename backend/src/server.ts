@@ -378,7 +378,7 @@ let lastTakeover = '';
 // Reset an empty session, mark players inactive or offline, offer and grant take-overs on time,
 // broadcasting only when something changed.
 setInterval(() => {
-  emptySessionReset?.tick(sseClients.size);
+  emptySessionReset?.tick();
   const presenceChanged = trackPresence();
   const handedOver = gameMasterRole.tick();
   const takeover = JSON.stringify(gameMasterRole.state(gameNeedsGameMaster()));
@@ -662,6 +662,7 @@ registerHeartbeatRoute(app, {
   presence,
   gameMasterRole,
   onGameMasterChange: broadcastState,
+  emptySessionReset,
   rejectUnlessPlayer,
   isGameMaster: (req) => classifyRequest(req) === 'gameMaster',
 });

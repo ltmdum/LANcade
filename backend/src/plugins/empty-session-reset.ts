@@ -2,11 +2,11 @@ import { clearCustomCategories } from '@lancade/shared';
 import type { PlayerStore } from '../shared/stores/player-store.js';
 import type { SessionStore } from '../shared/stores/session-store.js';
 import type { GameMasterRole } from './game-master-role.js';
-import type { Presence } from './presence.js';
+import { OFFLINE_AFTER_MS, type Presence } from './presence.js';
 import type { WaitingPlayers } from './waiting-players.js';
 import type { PlayerColours } from './player-colours.js';
 
-/** How long the server must have nobody connected before the session resets. */
+/** How long the server must have no device connected before the session resets. */
 export const RESET_WHEN_EMPTY_AFTER_MS = 10 * 60_000;
 
 /** Everything a session remembers that a reset forgets. */
@@ -20,20 +20,26 @@ export interface SessionParts {
 }
 
 /**
- * Resets the session once nobody has been connected for a while, so whoever
+ * Resets the session once no device has been connected for a while, so whoever
  * arrives next starts fresh instead of seeing medals from people who have gone.
+ * A device counts as connected until it has sent no heartbeat for
+ * OFFLINE_AFTER_MS: a phone that leaves the Wi-Fi can leave its live
+ * connection open for many minutes, so open connections aren't counted.
  * A reset forgets the players, waiting players, medals, used words, custom
  * categories, players' colours and who the Game Master is. Only a session
- * someone has connected to resets: an untouched one is already fresh.
+ * a device has visited resets: an untouched one is already fresh.
  */
 export interface EmptySessionReset {
   /**
-   * Record how many live connections there are, and reset the session if it
-   * has been empty long enough. Call about once a second.
-   * @param connections Number of live connections.
+   * Record that a device is still there. Call for every heartbeat.
+   */
+  heartbeat(): void;
+
+  /**
+   * Reset the session if it has been empty long enough. Call about once a second.
    * @returns True if the session was just reset.
    */
-  tick(connections: number): boolean;
+  tick(): boolean;
 }
 
 /**
@@ -51,7 +57,7 @@ export function createEmptySessionReset(options: {
 }): EmptySessionReset {
   const now = options.now ?? Date.now;
   const afterMs = options.afterMs ?? RESET_WHEN_EMPTY_AFTER_MS;
-  let used = false;
+  let lastHeartbeat: number | null = null;
   let emptySince: number | null = null;
 
   /**
@@ -69,20 +75,24 @@ export function createEmptySessionReset(options: {
     options.onReset();
   }
 
-  function tick(connections: number): boolean {
-    if (connections > 0) {
-      used = true;
+  function tick(): boolean {
+    if (lastHeartbeat === null) return false;
+    if (now() - lastHeartbeat < OFFLINE_AFTER_MS) {
       emptySince = null;
       return false;
     }
-    if (!used) return false;
     emptySince ??= now();
     if (now() - emptySince < afterMs) return false;
-    used = false;
+    lastHeartbeat = null;
     emptySince = null;
     reset();
     return true;
   }
 
-  return { tick };
+  return {
+    heartbeat: () => {
+      lastHeartbeat = now();
+    },
+    tick,
+  };
 }

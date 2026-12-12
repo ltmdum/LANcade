@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { categories } from '@lancade/shared';
 import { createEmptySessionReset, RESET_WHEN_EMPTY_AFTER_MS, type SessionParts } from '../empty-session-reset.js';
 import { createGameMasterRole } from '../game-master-role.js';
-import { createPresence } from '../presence.js';
+import { createPresence, OFFLINE_AFTER_MS } from '../presence.js';
 import { createPlayerColours } from '../player-colours.js';
 import { createWaitingPlayers } from '../waiting-players.js';
 import { createPlayerStore } from '../../shared/stores/player-store.js';
@@ -45,58 +45,75 @@ function setup(afterMs?: number) {
   return { reset, clock, session, onReset };
 }
 
-describe('empty-session reset', () => {
-  it('resets once nobody has been connected for long enough', () => {
-    const { reset, clock, onReset } = setup();
-    reset.tick(2);
-    clock.now = 1000;
-    reset.tick(0);
+/** When a device that last sent a heartbeat at 0 stops counting as connected. */
+const GONE = OFFLINE_AFTER_MS;
 
-    clock.now = 1000 + RESET_WHEN_EMPTY_AFTER_MS - 1;
-    expect(reset.tick(0)).toBe(false);
-    clock.now = 1000 + RESET_WHEN_EMPTY_AFTER_MS;
-    expect(reset.tick(0)).toBe(true);
+describe('empty-session reset', () => {
+  it('resets once no device has sent a heartbeat for long enough', () => {
+    const { reset, clock, onReset } = setup();
+    reset.heartbeat();
+    reset.tick();
+    clock.now = GONE;
+    reset.tick();
+
+    clock.now = GONE + RESET_WHEN_EMPTY_AFTER_MS - 1;
+    expect(reset.tick()).toBe(false);
+    clock.now = GONE + RESET_WHEN_EMPTY_AFTER_MS;
+    expect(reset.tick()).toBe(true);
     expect(onReset).toHaveBeenCalledTimes(1);
   });
 
-  it('starts the wait again when someone connects', () => {
-    const { reset, clock, onReset } = setup();
-    reset.tick(1);
-    reset.tick(0);
-    clock.now = RESET_WHEN_EMPTY_AFTER_MS - 1;
-    reset.tick(1);
-    reset.tick(0);
-
-    clock.now = RESET_WHEN_EMPTY_AFTER_MS;
-    expect(reset.tick(0)).toBe(false);
+  it('counts a device as connected until it has gone quiet', () => {
+    const { reset, clock, onReset } = setup(5000);
+    reset.heartbeat();
+    clock.now = GONE - 1;
+    reset.tick();
+    clock.now = GONE - 1 + 5000;
+    expect(reset.tick()).toBe(false);
     expect(onReset).not.toHaveBeenCalled();
   });
 
-  it('leaves a session nobody has connected to alone', () => {
+  it('starts the wait again when a device sends a heartbeat', () => {
     const { reset, clock, onReset } = setup();
-    reset.tick(0);
+    reset.heartbeat();
+    clock.now = GONE;
+    reset.tick();
+    clock.now = GONE + RESET_WHEN_EMPTY_AFTER_MS - 1;
+    reset.heartbeat();
+    reset.tick();
+
+    clock.now = GONE + RESET_WHEN_EMPTY_AFTER_MS;
+    expect(reset.tick()).toBe(false);
+    expect(onReset).not.toHaveBeenCalled();
+  });
+
+  it('leaves a session no device has visited alone', () => {
+    const { reset, clock, onReset } = setup();
+    reset.tick();
     clock.now = RESET_WHEN_EMPTY_AFTER_MS * 2;
-    expect(reset.tick(0)).toBe(false);
+    expect(reset.tick()).toBe(false);
     expect(onReset).not.toHaveBeenCalled();
   });
 
-  it('resets only once until someone connects again', () => {
+  it('resets only once until a device comes back', () => {
     const { reset, clock, onReset } = setup();
-    reset.tick(1);
-    reset.tick(0);
-    clock.now = RESET_WHEN_EMPTY_AFTER_MS;
-    reset.tick(0);
-    clock.now = RESET_WHEN_EMPTY_AFTER_MS * 3;
-    expect(reset.tick(0)).toBe(false);
+    reset.heartbeat();
+    clock.now = GONE;
+    reset.tick();
+    clock.now = GONE + RESET_WHEN_EMPTY_AFTER_MS;
+    reset.tick();
+    clock.now = GONE + RESET_WHEN_EMPTY_AFTER_MS * 3;
+    expect(reset.tick()).toBe(false);
     expect(onReset).toHaveBeenCalledTimes(1);
   });
 
   it('waits as long as it is told to', () => {
     const { reset, clock } = setup(5000);
-    reset.tick(1);
-    reset.tick(0);
-    clock.now = 5000;
-    expect(reset.tick(0)).toBe(true);
+    reset.heartbeat();
+    clock.now = GONE;
+    reset.tick();
+    clock.now = GONE + 5000;
+    expect(reset.tick()).toBe(true);
   });
 
   it('forgets the players, medals, used words, custom categories, colours and Game Master', () => {
@@ -109,10 +126,11 @@ describe('empty-session reset', () => {
     session.gameMasterRole.request({ id: 'alice-id', name: 'Alice' });
     session.playerColours.update(['alice-id', 'bob-id']);
 
-    reset.tick(1);
-    reset.tick(0);
-    clock.now = RESET_WHEN_EMPTY_AFTER_MS;
-    reset.tick(0);
+    reset.heartbeat();
+    clock.now = GONE;
+    reset.tick();
+    clock.now = GONE + RESET_WHEN_EMPTY_AFTER_MS;
+    reset.tick();
 
     expect(session.playerStore.listPlayers()).toEqual([]);
     expect(session.sessionStore.get('shared:used-words')).toBeUndefined();

@@ -1,6 +1,7 @@
 import type { Express, Request, Response } from 'express';
 import type { GameMasterRole } from './game-master-role.js';
 import type { Presence } from './presence.js';
+import type { EmptySessionReset } from './empty-session-reset.js';
 
 export interface HeartbeatRouteOptions {
   /** Where players' heartbeats are recorded. */
@@ -9,6 +10,12 @@ export interface HeartbeatRouteOptions {
   gameMasterRole: Pick<GameMasterRole, 'heartbeat'>;
   /** Called when a heartbeat changes which player is the Game Master, so everyone hears. */
   onGameMasterChange: () => void;
+  /**
+   * Told about every heartbeat with a valid key, whether or not the device has
+   * joined, so the session resets only once every device has gone; null when
+   * sessions don't reset.
+   */
+  emptySessionReset: Pick<EmptySessionReset, 'heartbeat'> | null;
   /**
    * Whether the request carries the Game Master key.
    * @returns True for the Game Master.
@@ -30,10 +37,11 @@ export interface HeartbeatRouteOptions {
  * @param options Where heartbeats are recorded, and the key checks.
  */
 export function registerHeartbeatRoute(app: Express, options: HeartbeatRouteOptions): void {
-  const { presence, gameMasterRole, onGameMasterChange, rejectUnlessPlayer, isGameMaster } = options;
+  const { presence, gameMasterRole, onGameMasterChange, emptySessionReset, rejectUnlessPlayer, isGameMaster } = options;
 
   app.post('/api/heartbeat', (req: Request, res: Response) => {
     if (rejectUnlessPlayer(req, res)) return;
+    emptySessionReset?.heartbeat();
     const playerId = typeof req.query.playerId === 'string' && req.query.playerId ? req.query.playerId : undefined;
     if (playerId) presence.heartbeat(playerId);
     const pageId = req.query.page;
