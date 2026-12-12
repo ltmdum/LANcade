@@ -30,3 +30,52 @@ jobs:
 
       - name: Run tests with coverage minimums
         run: npm run test:coverage
+
+  # Every change to main that passes CI becomes the newest beacon bundle, at
+  # https://github.com/ltmdum/LANcade/releases/latest/download/lancade-bundle.tar.gz
+  bundle:
+    needs: ci
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    concurrency:
+      group: bundle
+      cancel-in-progress: false
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run build
+
+      - name: Package the runtime bundle
+        run: |
+          npm prune --omit=dev
+          scripts/package-bundle.sh bundle
+
+      # A draft first, so "latest" never points at a release whose files are still uploading.
+      - name: Publish it as the latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="bundle-$(git rev-parse --short HEAD)"
+          gh release create "$TAG" bundle/lancade-bundle.tar.gz bundle/lancade-bundle.tar.gz.sha256 \
+            --target "$GITHUB_SHA" --title "Beacon bundle $(git rev-parse --short HEAD)" \
+            --notes "LANcade $(git rev-parse --short HEAD), built from main for LANcade beacons." --draft
+          gh release edit "$TAG" --draft=false --latest
+
+      - name: Keep the ten newest bundles
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release list --limit 100 --json tagName,createdAt \
+            --jq '[.[] | select(.tagName | startswith("bundle-"))] | sort_by(.createdAt) | reverse | .[10:] | .[].tagName' |
+            xargs -r -n1 gh release delete --yes --cleanup-tag
