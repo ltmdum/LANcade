@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import type { GameMasterTakeoverState } from '@lancade/shared';
+import { ANSWER_WITHIN_MS, type GameMasterTakeoverState } from '@lancade/shared';
 import { claimTakeover, requestTakeover } from '../utils/api';
 import { Notice } from './Notice';
 import './lobby/GameMasterLobby.css';
@@ -100,10 +100,13 @@ export function GameMasterTakeoverBanner({ takeover, playerId, accessKey, onBeca
     return <TakeoverCard tone="accent" title="No Game Master yet" button="Become the Game Master" onPress={ask}
       text="The Game Master picks the games and starts each round for everyone." />;
   }
-  const asking = request?.playerId === playerId;
+  // The Game Master may have left without their connection closing, so don't promise they'll see the request.
+  if (request?.playerId === playerId) {
+    return <TakeoverCard tone="warning" title="The Game Master may be offline" button="Taking over…"
+      text={`You'll take over in ${ANSWER_WITHIN_MS / 1000} seconds unless the Game Master says no.`} />;
+  }
   return (
-    <TakeoverCard tone="warning" title="The Game Master may be offline" onPress={asking ? undefined : ask}
-      text={`${gameMasterName ?? 'They'} ${gameMasterName ? "hasn't" : "haven't"} been seen for a while. You can take over so the games carry on.`}
-      button={asking ? 'Asking the Game Master…' : 'Take over as Game Master'} />
+    <TakeoverCard tone="warning" title="The Game Master may be offline" onPress={ask} button="Take over as Game Master"
+      text={`${gameMasterName ?? 'They'} ${gameMasterName ? "hasn't" : "haven't"} been seen for a while. You can take over so the games carry on.`} />
   );
 }

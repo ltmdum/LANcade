@@ -65,9 +65,10 @@ describe('GameMasterTakeoverBanner', () => {
     expect(container).toBeEmptyDOMElement();
   });
 
-  it('tells the player who asked that the Game Master is being asked, with the button held', () => {
+  it('tells the player who asked when they take over, without claiming the Game Master is there, with the button held', () => {
     renderFor({ ...none, request: { playerId: 'bob', name: 'Bob', endsAt: 0 } });
-    expect(screen.getByRole('button', { name: 'Asking the Game Master…' })).toBeDisabled();
+    expect(screen.getByRole('region')).toHaveTextContent("You'll take over in 5 seconds unless the Game Master says no.");
+    expect(screen.getByRole('button', { name: 'Taking over…' })).toBeDisabled();
   });
 
   it('tells everyone else who asked', () => {

@@ -1,12 +1,9 @@
 import crypto from 'crypto';
-import type { GameMasterTakeoverState, PlayerInfo } from '@lancade/shared';
+import { ANSWER_WITHIN_MS, type GameMasterTakeoverState, type PlayerInfo } from '@lancade/shared';
 import { OFFLINE_AFTER_MS } from './presence.js';
 
 /** How long the Game Master must have been away before players may ask to take over. */
 export const TAKEOVER_AFTER_MS = 20_000;
-
-/** How long the Game Master has to answer a request before it is granted anyway. */
-export const ANSWER_WITHIN_MS = 5_000;
 
 /** The outcome of asking to take over. */
 export type TakeoverRequestOutcome =

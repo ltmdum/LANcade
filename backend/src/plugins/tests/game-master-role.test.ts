@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
-import { createGameMasterRole, TAKEOVER_AFTER_MS, ANSWER_WITHIN_MS } from '../game-master-role.js';
+import { ANSWER_WITHIN_MS } from '@lancade/shared';
+import { createGameMasterRole, TAKEOVER_AFTER_MS } from '../game-master-role.js';
 import { OFFLINE_AFTER_MS } from '../presence.js';
 
 const ALICE = { id: 'alice-id', name: 'Alice' };
