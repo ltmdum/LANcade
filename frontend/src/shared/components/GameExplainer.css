@@ -1,4 +1,4 @@
-/* How to play: the same sheet everywhere a game is explained */
+/* A game explained, the same everywhere: in the How to play sheet and on the lobby's game cards */
 .how-to-play-head {
   display: flex;
   align-items: center;
@@ -45,7 +45,7 @@
   padding: 0;
   cursor: pointer;
 }
-.how-to-play-video video {
+.how-to-play-video img {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -67,7 +67,18 @@
   place-items: center;
   font-size: 0.875rem;
 }
+.how-to-play-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.how-to-play-text .how-to-play-guide {
+  align-self: flex-start;
+}
 .how-to-play-lines {
+  flex: 1;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -96,4 +107,3 @@
   font-weight: 600;
   cursor: pointer;
 }
-

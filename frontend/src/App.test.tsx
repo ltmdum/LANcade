@@ -527,7 +527,7 @@ describe('App', () => {
       advance(CONNECTION_LOSS_GRACE_MS);
 
       expect(screen.queryByText('Did you enjoy the games?')).toBeNull();
-      expect(screen.getByRole('button', { name: 'Start' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /^Play / })).toBeInTheDocument();
     });
 
     it('does not show the ad when the first connection attempt fails', () => {
@@ -1234,7 +1234,7 @@ describe('App', () => {
       mockUseServerState.mockReturnValue(twoPlayerState('lobby', { minPlayers: 3 }));
       render(<App />);
 
-      expect(screen.getByRole('button', { name: 'Start' })).toBeDisabled();
+      expect(screen.getByRole('button', { name: 'Play Test Game' })).toBeDisabled();
       expect(screen.getByText('Test Game needs 1 more player')).toBeInTheDocument();
     });
   });

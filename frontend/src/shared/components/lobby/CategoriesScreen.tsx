@@ -8,7 +8,7 @@ interface CategoriesScreenProps {
   settings: CategorySettings;
   accessKey: string;
   onUnauthorized: () => void;
-  /** Back to the options. */
+  /** Back to the lobby. */
   onBack: () => void;
 }
 
@@ -85,7 +85,7 @@ export function CategoriesScreen({ settings, accessKey, onUnauthorized, onBack }
   return (
     <div className="lobby">
       <div className="lobby-row">
-        <button type="button" className="lobby-link" onClick={onBack}>‹ Options</button>
+        <button type="button" className="lobby-link" onClick={onBack}>‹ Lobby</button>
         <button type="button" className="lobby-link" onClick={() => run(selectRandomCategory(accessKey, multi ? picked.length || SURPRISE_COUNT : undefined))}>Surprise me</button>
       </div>
       <div>

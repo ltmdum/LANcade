@@ -9,12 +9,11 @@ import { InviteCard } from './InviteCard';
 import { YouRow } from './YouRow';
 import { PlayerChips } from './PlayerChips';
 import { LobbyMedals } from './LobbyMedals';
-import { NextGameCard } from './NextGameCard';
+import { GameCarousel } from './GameCarousel';
 import { StartButton, startBlockedBy } from './StartButton';
-import { OptionsSheet, type OptionHandlers } from './OptionsSheet';
-import { GamePicker } from './GamePicker';
+import { OptionRows, type OptionHandlers } from './OptionRows';
 import { CategoriesScreen } from './CategoriesScreen';
-import { buildOptionRows, NO_REPEAT_WORDS, ROUND_TIMER, summariseOptions, type OptionRow } from './gameOptions';
+import { buildOptionRows, NO_REPEAT_WORDS, ROUND_TIMER, type OptionRow } from './gameOptions';
 import { useLobbyRequests, type LobbyRequests } from './useLobbyRequests';
 import './GameMasterLobby.css';
 
@@ -69,7 +68,7 @@ export function GameMasterLobby(props: GameMasterLobbyProps) {
   const timer = useRoundTimer(serverState.game.id, config?.defaultTimer);
   const [noRepeatWords, setNoRepeatWords] = useWordReuse(accessKey);
   const requests = useLobbyRequests(accessKey, onUnauthorized);
-  const [view, setView] = useState<'lobby' | 'options' | 'picker' | 'categories'>('lobby');
+  const [view, setView] = useState<'lobby' | 'categories'>('lobby');
 
   const players = serverState.players;
   const you = players.find((player) => player.id === playerId);
@@ -82,12 +81,8 @@ export function GameMasterLobby(props: GameMasterLobbyProps) {
     gameSettings: (serverState as { gameSettings?: Record<string, number> }).gameSettings ?? {},
   }) : [];
 
-  if (view === 'picker') {
-    return <GamePicker games={catalogue} selectedGameId={serverState.game.id} playerCount={players.length}
-      onBack={() => setView('lobby')} onChoose={(id) => { setView('lobby'); requests.chooseGame(id); }} />;
-  }
   if (view === 'categories' && serverState.settings) {
-    return <CategoriesScreen settings={serverState.settings} accessKey={accessKey} onUnauthorized={onUnauthorized} onBack={() => setView('options')} />;
+    return <CategoriesScreen settings={serverState.settings} accessKey={accessKey} onUnauthorized={onUnauthorized} onBack={() => setView('lobby')} />;
   }
   return (
     <div className="lobby">
@@ -100,16 +95,17 @@ export function GameMasterLobby(props: GameMasterLobbyProps) {
           suggestedName={props.playerName} accessKey={accessKey} onNameSaved={props.onNameSaved} />
         {others.length > 0 && <PlayerChips players={others} colours={colours} offlineIds={serverState.offlinePlayerIds ?? []} onEject={requests.eject} />}
       </section>
-      <NextGameCard entry={entry} name={serverState.game.name} summary={summariseOptions(rows)} onChange={() => setView('picker')} onOptions={() => setView('options')} />
+      <GameCarousel games={catalogue} selected={{ id: serverState.game.id, shortName: gameName, minPlayers: serverState.minPlayers ?? 1 }}
+        playerCount={players.length} onChoose={requests.chooseGame}
+        options={<OptionRows title={`${gameName} options`} rows={rows} {...optionHandlers(rows, timer, setNoRepeatWords, requests, () => setView('categories'))} />}
+        play={(game) => (
+          <StartButton label={`Play ${game.shortName}`} ready={game.id === serverState.game.id} onChoose={() => requests.chooseGame(game.id)}
+            accessKey={accessKey} onUnauthorized={onUnauthorized} onStarted={props.onStarted}
+            blockedBy={startBlockedBy(game.shortName, players.length, game.minPlayers, isPlaying && !you)}
+            durationMs={config?.hideTimer ? 1000 : (timer.minutes * 60 + timer.seconds) * 1000} />
+        )} />
       {requests.problem && <p className="lobby-error" role="alert">{requests.problem}</p>}
-      <StartButton accessKey={accessKey} onUnauthorized={onUnauthorized} onStarted={props.onStarted}
-        blockedBy={startBlockedBy(gameName, players.length, serverState.minPlayers ?? 1, isPlaying && !you)}
-        durationMs={config?.hideTimer ? 1000 : (timer.minutes * 60 + timer.seconds) * 1000} />
       <LobbyMedals tally={(serverState as { olympics?: MedalTally }).olympics ?? {}} players={players} colours={colours} />
-      {view === 'options' && (
-        <OptionsSheet gameName={gameName} rows={rows} onClose={() => setView('lobby')}
-          {...optionHandlers(rows, timer, setNoRepeatWords, requests, () => setView('categories'))} />
-      )}
     </div>
   );
 }

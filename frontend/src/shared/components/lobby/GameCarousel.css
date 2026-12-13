@@ -1,0 +1,104 @@
+/* The next game: a row of cards to swipe through, running to the screen's edges so the next ones peek in */
+.game-carousel {
+  display: flex;
+  gap: 0.625rem;
+  margin-inline: -1rem;
+  padding-inline: 2rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.game-carousel::-webkit-scrollbar {
+  display: none;
+}
+.game-carousel-card {
+  flex: 0 0 100%;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  background: var(--bg-card);
+  border: 1px solid #263449;
+  border-radius: 0.875rem;
+  padding: 0.875rem;
+  min-width: 0;
+}
+.game-carousel-steps {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.game-carousel-arrow {
+  width: 2.75rem;
+  height: 2.25rem;
+  background: none;
+  border: 0;
+  color: var(--text-secondary);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.game-carousel-arrow:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.game-carousel-dot {
+  width: 1.25rem;
+  height: 2.25rem;
+  background: none;
+  border: 0;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.game-carousel-dot::after {
+  content: '';
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 0.1875rem;
+  background: #475569;
+  transition: width 0.2s;
+}
+.game-carousel-dot[aria-current]::after {
+  width: 1rem;
+  background: var(--accent);
+}
+
+/* All games */
+.game-carousel-title {
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+.game-carousel-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+.game-carousel-tile {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 3rem;
+  padding: 0.375rem 0.625rem;
+  border-radius: 0.75rem;
+  background: var(--bg-primary);
+  border: 1px solid #263449;
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+}
+.game-carousel-tile[aria-current] {
+  background: var(--accent-muted);
+  border-color: var(--accent);
+}
+.game-carousel-tile-names {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.game-carousel-tile-names b {
+  font-size: 0.875rem;
+}

@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { Sheet } from '../Sheet';
 import { Wheel, type WheelColumnProps } from './Wheel';
 import { rowValue, SHORTEST_TIME_SECONDS, type OptionRow } from './gameOptions';
 import './Wheel.css';
@@ -12,10 +11,10 @@ export interface OptionHandlers {
   onCategories: () => void;
 }
 
-interface OptionsSheetProps extends OptionHandlers {
-  gameName: string;
+interface OptionRowsProps extends OptionHandlers {
+  /** The heading over the rows, naming the game they're for. */
+  title: string;
   rows: OptionRow[];
-  onClose: () => void;
 }
 
 const MINUTES = Array.from({ length: 11 }, (_, minutes) => ({ value: minutes, label: String(minutes) }));
@@ -68,19 +67,20 @@ function SwitchRow({ row, onSwitch }: { row: Extract<OptionRow, { kind: 'switch'
 }
 
 /**
- * The next game's options as a list of rows. Times and choices open a wheel under their row;
- * categories open their own screen; switches flip in place.
- * @param props The game's name, its rows, and what changing them does.
- * @returns Options sheet element.
+ * The next game's options as a list of rows, under the lobby's game cards. Times and choices open a
+ * wheel under their row; categories open their own screen; switches flip in place.
+ * @param props The heading, the game's rows, and what changing them does.
+ * @returns Option rows element, or nothing for a game without options.
  */
-export function OptionsSheet({ gameName, rows, onClose, ...handlers }: OptionsSheetProps) {
+export function OptionRows({ title, rows, ...handlers }: OptionRowsProps) {
   const [open, setOpen] = useState<string | null>(null);
   const listed = rows.filter((row) => row.kind !== 'switch');
   const switches = rows.filter((row): row is Extract<OptionRow, { kind: 'switch' }> => row.kind === 'switch');
+  if (rows.length === 0) return null;
 
   return (
-    <Sheet label={`${gameName} options`} onClose={onClose}>
-      <b className="lobby-sheet-title">{gameName} options</b>
+    <div className="lobby-options" role="group" aria-label={title}>
+      <h3 className="lobby-label">{title}</h3>
       {listed.length > 0 && (
         <div className="lobby-card lobby-rows">
           {listed.map((row) => {
@@ -100,7 +100,6 @@ export function OptionsSheet({ gameName, rows, onClose, ...handlers }: OptionsSh
         </div>
       )}
       {switches.map((row) => <SwitchRow key={row.key} row={row} onSwitch={handlers.onSwitch} />)}
-      <button type="button" className="lobby-primary" onClick={onClose}>Done</button>
-    </Sheet>
+    </div>
   );
 }

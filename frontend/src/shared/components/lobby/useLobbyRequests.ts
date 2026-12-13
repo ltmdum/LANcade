@@ -5,7 +5,8 @@ import { ejectPlayer, selectGame, updateGameSettings } from '../../utils/api';
 export interface LobbyRequests {
   problem: string;
   eject: (playerId: string) => void;
-  chooseGame: (gameId: string) => void;
+  /** Make a game the next game; resolves true once the server has it. */
+  chooseGame: (gameId: string) => Promise<boolean>;
   changeSetting: (key: string, value: number) => void;
 }
 
@@ -18,14 +19,16 @@ export interface LobbyRequests {
 export function useLobbyRequests(accessKey: string, onUnauthorized: () => void): LobbyRequests {
   const [problem, setProblem] = useState('');
 
-  const send = useCallback(async (request: Promise<{ response: Response }>, failure: string) => {
+  const send = useCallback(async (request: Promise<{ response: Response }>, failure: string): Promise<boolean> => {
     setProblem('');
     try {
       const { response } = await request;
       if (response.status === 401) onUnauthorized();
       else if (!response.ok) setProblem(failure);
+      return response.ok;
     } catch {
       setProblem(failure);
+      return false;
     }
   }, [onUnauthorized]);
 

@@ -64,6 +64,11 @@ describe('game catalogue', () => {
     expect(catalogueEntry(definition({ minPlayers: 2, maxPlayers: 20 }))).toMatchObject({ minPlayers: 2, maxPlayers: 20 });
   });
 
+  it("gives a game's demo video the still published beside it", () => {
+    const entry = catalogueEntry(definition({ about: { ...definition().about, videoUrl: 'https://ltmdum.github.io/LANcade/videos/sample.mp4' } }));
+    expect(entry.posterUrl).toBe('https://ltmdum.github.io/LANcade/videos/sample.jpg');
+  });
+
   it('keeps the games in the order given', () => {
     const ids = buildGameCatalogue([definition({ id: 'b' }), definition({ id: 'a' })]).map((entry) => entry.id);
     expect(ids).toEqual(['b', 'a']);
@@ -112,7 +117,9 @@ describe('game catalogue', () => {
       registerCatalogueRoute(local, { getGames: () => games, rejectUnlessPlayer, localVideos: true });
       const res = await request(local).get('/api/catalogue?key=KEY');
       expect(res.body.games[0].videoUrl).toBe('/docs/videos/sample.mp4');
+      expect(res.body.games[0].posterUrl).toBe('/docs/videos/sample.jpg');
       expect(res.body.games[1].videoUrl).toBeUndefined();
+      expect(res.body.games[1].posterUrl).toBeUndefined();
     });
   });
 });

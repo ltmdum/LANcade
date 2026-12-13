@@ -1,7 +1,8 @@
 import { afterEach, describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import type { GameCatalogueEntry } from '@lancade/shared';
-import { HowToPlaySheet, whoFor } from '../../components/HowToPlaySheet';
+import { HowToPlaySheet } from '../../components/HowToPlaySheet';
+import { whoFor } from '../../components/GameExplainer';
 import { CaptivePortalContext } from '../../hooks/useCaptivePortal';
 
 const game: GameCatalogueEntry = {
@@ -9,7 +10,7 @@ const game: GameCatalogueEntry = {
   tagline: 'One letter, lots of categories', medals: true, minPlayers: 1, icon: '<svg viewBox="0 0 24 24"></svg>',
   howToPlay: ['Everyone gets the same letter', 'Write a word for each category', 'Vote out the dodgy ones'],
 };
-const withVideo = { ...game, videoUrl: 'https://example.com/multicat.mp4' };
+const withVideo = { ...game, videoUrl: 'https://example.com/multicat.mp4', posterUrl: 'https://example.com/multicat.jpg' };
 
 /**
  * Open the full screen video from the sheet.
@@ -61,21 +62,30 @@ describe('HowToPlaySheet', () => {
     expect(onClose).toHaveBeenCalled();
   });
 
-  it('shows another action instead of Close when given one', () => {
-    render(<HowToPlaySheet game={game} onClose={vi.fn()} action={<button type="button">Play Multicat</button>} />);
-    expect(screen.getByRole('button', { name: 'Play Multicat' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Close' })).toBeNull();
-  });
-
   it("shows the game's icon in the video space when there is no video", () => {
     render(<HowToPlaySheet game={game} onClose={vi.fn()} />);
     expect(screen.getByTestId('video-icon')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Watch/ })).toBeNull();
   });
 
-  it("shows the game's icon instead when the video can't load, as without internet", () => {
+  it('shows a still from the video, with a drawn play button (never an emoji), and loads none of the video until it is tapped', () => {
     const { container } = render(<HowToPlaySheet game={withVideo} onClose={vi.fn()} />);
-    fireEvent.error(container.querySelector('video')!);
+    const tile = screen.getByRole('button', { name: 'Watch Multicat being played' });
+    expect(tile.querySelector('img')).toHaveAttribute('src', withVideo.posterUrl);
+    expect(tile.querySelector('svg.play-icon')).toBeInTheDocument();
+    expect(container.querySelector('video')).toBeNull();
+  });
+
+  it('shows just the play button for a video without a still', () => {
+    render(<HowToPlaySheet game={{ ...withVideo, posterUrl: undefined }} onClose={vi.fn()} />);
+    const tile = screen.getByRole('button', { name: 'Watch Multicat being played' });
+    expect(tile.querySelector('img')).toBeNull();
+    expect(tile.querySelector('svg.play-icon')).toBeInTheDocument();
+  });
+
+  it("shows the game's icon instead when the still can't load, as without internet", () => {
+    const { container } = render(<HowToPlaySheet game={withVideo} onClose={vi.fn()} />);
+    fireEvent.error(container.querySelector('img')!);
     expect(screen.getByTestId('video-icon')).toBeInTheDocument();
   });
 
@@ -98,10 +108,10 @@ describe('HowToPlaySheet', () => {
     expect(screen.getByRole('button', { name: 'Pause' })).toBeInTheDocument();
   });
 
-  it("shows ▶ to tap when the phone won't start the video by itself", async () => {
+  it("shows the play button to tap when the phone won't start the video by itself", async () => {
     vi.spyOn(HTMLMediaElement.prototype, 'play').mockRejectedValue(new Error('NotAllowedError'));
     fireEvent.canPlay(openFullVideo());
-    expect(await screen.findByRole('button', { name: 'Play' })).toHaveTextContent('▶');
+    expect((await screen.findByRole('button', { name: 'Play' })).querySelector('svg.play-icon')).toBeInTheDocument();
   });
 
   it('pauses and plays again with a tap anywhere on the video', () => {
@@ -118,7 +128,7 @@ describe('HowToPlaySheet', () => {
     expect(play).toHaveBeenCalled();
   });
 
-  it('shows the spinner while the video catches up, and ▶ to play again once it ends', () => {
+  it('shows the spinner while the video catches up, and the play button to play again once it ends', () => {
     vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
     const video = openFullVideo();
     fireEvent.playing(video);
@@ -126,7 +136,7 @@ describe('HowToPlaySheet', () => {
     expect(screen.getByRole('button', { name: 'Loading the video' })).toBeInTheDocument();
     fireEvent.playing(video);
     fireEvent.ended(video);
-    expect(screen.getByRole('button', { name: 'Play' })).toHaveTextContent('▶');
+    expect(screen.getByRole('button', { name: 'Play' }).querySelector('svg.play-icon')).toBeInTheDocument();
   });
 
   it('shows how far through the video is and how long it runs, in minutes and seconds', () => {

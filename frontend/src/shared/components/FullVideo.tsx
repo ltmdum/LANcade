@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { formatRoundTime } from '../hooks/useRoundTimer';
+import { PlayIcon } from './PlayIcon';
 import './FullVideo.css';
 
 /** Where the video is: waiting for enough to play, playing, or stopped. */
@@ -46,7 +47,7 @@ export function FullVideo({ name, url, onClose }: { name: string; url: string; o
 
 /**
  * The video, which starts by itself once enough has loaded, pauses or plays again with a tap
- * anywhere on it, and has a seek bar beneath it. If the phone won't start it, ▶ shows instead.
+ * anywhere on it, and has a seek bar beneath it. If the phone won't start it, a play button shows instead.
  * @param props The video's address, and what to do when it can't play.
  * @returns The video and its seek bar.
  */
@@ -84,7 +85,7 @@ function Player({ url, onError }: { url: string; onError: () => void }) {
           onError={onError}
         />
         {playback === 'loading' && <span className="how-to-play-full-spinner" aria-hidden="true" />}
-        {playback === 'paused' && <span className="how-to-play-full-paused" aria-hidden="true">▶</span>}
+        {playback === 'paused' && <span className="how-to-play-full-paused" aria-hidden="true"><PlayIcon /></span>}
       </button>
       {time.length > 0 && <SeekBar time={time} onSeek={seek} />}
     </>

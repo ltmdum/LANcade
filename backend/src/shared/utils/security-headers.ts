@@ -6,11 +6,11 @@ const VIDEO_HOST = 'https://ltmdum.github.io';
 /**
  * Content Security Policy for every response. Pages may only load scripts,
  * styles, fonts and data from the LANcade server itself; images may also be
- * inlined `data:` URIs (Vite inlines small assets). The games' videos may also
- * come from the LANcade website. No plugins, no framing, no `<base>` rewriting,
+ * inlined `data:` URIs (Vite inlines small assets). The games' videos, and the stills
+ * shown before they play, may also come from the LANcade website. No plugins, no framing, no `<base>` rewriting,
  * and forms may only submit back to the server.
  *
- * In captive-portal mode there is no internet, so videos come only from the server
+ * In captive-portal mode there is no internet, so videos and stills come only from the server
  * itself, and pages may also reach the portal (`portalOrigin`), to ask it to show the
  * app's QR code.
  * @param portalOrigin The captive portal's origin, in captive-portal mode.
@@ -21,7 +21,7 @@ export function contentSecurityPolicy(portalOrigin?: string): string {
     "default-src 'self'",
     "script-src 'self'",
     "style-src 'self'",
-    "img-src 'self' data:",
+    portalOrigin ? "img-src 'self' data:" : `img-src 'self' data: ${VIDEO_HOST}`,
     portalOrigin ? "media-src 'self'" : `media-src 'self' ${VIDEO_HOST}`,
     portalOrigin ? `connect-src 'self' ${portalOrigin}` : "connect-src 'self'",
     "font-src 'self'",

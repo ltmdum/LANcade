@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 /** How long a round lasts, as the Game Master set it. */
 export interface RoundTimer {
@@ -17,13 +17,14 @@ export interface RoundTimer {
 export function useRoundTimer(gameId: string, defaultTimer?: { minutes: string; seconds: string }): RoundTimer {
   const defaultMinutes = Number(defaultTimer?.minutes ?? 1);
   const defaultSeconds = Number(defaultTimer?.seconds ?? 30);
-  const [time, setTime] = useState({ minutes: defaultMinutes, seconds: defaultSeconds });
+  // Which game and default a set time belongs to, so a new game starts from its own default in
+  // the same render, never a render late.
+  const key = `${gameId}:${defaultMinutes}:${defaultSeconds}`;
+  const [time, setTime] = useState({ key, minutes: defaultMinutes, seconds: defaultSeconds });
+  const current = time.key === key ? time : { key, minutes: defaultMinutes, seconds: defaultSeconds };
+  if (current !== time) setTime(current);
 
-  useEffect(() => {
-    setTime({ minutes: defaultMinutes, seconds: defaultSeconds });
-  }, [gameId, defaultMinutes, defaultSeconds]);
-
-  return { ...time, set: (minutes, seconds) => setTime({ minutes, seconds }) };
+  return { minutes: current.minutes, seconds: current.seconds, set: (minutes, seconds) => setTime({ key, minutes, seconds }) };
 }
 
 /**

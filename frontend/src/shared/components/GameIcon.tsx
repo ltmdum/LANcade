@@ -3,7 +3,7 @@ import './GameIcon.css';
 interface GameIconProps {
   /** The game's line icon, as SVG markup from the game catalogue. */
   svg?: string;
-  /** "small" for picker cards; standard size otherwise. */
+  /** "small" for the All games list; standard size otherwise. */
   size?: 'small' | 'standard';
 }
 

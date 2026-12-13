@@ -97,4 +97,43 @@ describe('handleWordSubmission', () => {
 
     expect(mockSubmitWord).toHaveBeenCalledWith('p1', 'Apple', 'KEY123', 'Animals');
   });
+
+  const config = { playerId: 'p1', accessKey: 'KEY123', letter: 'A' };
+
+  it.each([
+    [{ reason: 'already_used_by_self', blockedWord: 'Apple' }, "Honk! You've already used Apple, you silly goose!"],
+    [{ reason: 'duplicate', blockedByName: 'Jo' }, 'Already used by Jo.'],
+    [{ reason: 'duplicate' }, 'Already used by another player.'],
+    [{ reason: 'used_in_previous_game', blockedWord: 'Apple' }, '"Apple" was used in a previous game.'],
+    [{ reason: 'used_in_previous_game' }, 'That word was used in a previous game.'],
+    [{ reason: 'invalid_letter' }, 'Word must start with A.'],
+    [{ reason: 'invalid_letters' }, 'Word uses letters that are not on the grid.'],
+    [{ reason: 'time_up' }, 'Time is up.'],
+    [{ reason: 'something_else' }, 'Word rejected.'],
+  ])('says why the server turned a word down (%o)', async (body, message) => {
+    stubSubmitWord(400, { ok: false, ...body });
+    expect(await handleWordSubmission('Apple', config)).toEqual({ success: false, statusMessage: message });
+  });
+
+  it('accepts a word the server takes', async () => {
+    stubSubmitWord(200, { ok: true });
+    expect(await handleWordSubmission('  Apple ', config)).toEqual({ success: true, statusMessage: 'Accepted.' });
+    expect(mockSubmitWord).toHaveBeenCalledWith('p1', 'Apple', 'KEY123', undefined);
+  });
+
+  it("doesn't send a word that starts with the wrong letter", async () => {
+    expect(await handleWordSubmission('Banana', config)).toEqual({ success: false, statusMessage: 'Word must start with A.' });
+    expect(mockSubmitWord).not.toHaveBeenCalled();
+  });
+
+  it("uses the game's own check when it has one", async () => {
+    const validate = vi.fn(() => ({ valid: false, errorMessage: 'Not on the grid.' }));
+    expect(await handleWordSubmission('Apple', { ...config, validate })).toEqual({ success: false, statusMessage: 'Not on the grid.' });
+    expect(validate).toHaveBeenCalledWith('Apple');
+  });
+
+  it("says it couldn't submit when the request fails", async () => {
+    (mockSubmitWord as ReturnType<typeof vi.fn>).mockRejectedValue(new Error('offline'));
+    expect(await handleWordSubmission('Apple', config)).toEqual({ success: false, statusMessage: 'Unable to submit.' });
+  });
 });

@@ -41,10 +41,11 @@ describe('security headers', () => {
     expect(res.headers['strict-transport-security']).toBe('max-age=31536000; includeSubDomains');
   });
 
-  it("lets pages play the games' videos from the LANcade website, and from nowhere else", async () => {
+  it("lets pages show the games' videos and their stills from the LANcade website, and from nowhere else", async () => {
     const res = await request(createAppWithHeaders()).get('/test');
     const csp: string = res.headers['content-security-policy'];
     expect(csp.split('; ')).toContain("media-src 'self' https://ltmdum.github.io");
+    expect(csp.split('; ')).toContain("img-src 'self' data: https://ltmdum.github.io");
   });
 
   it('sets a Content-Security-Policy that only allows the server itself', async () => {
@@ -65,6 +66,7 @@ describe('security headers', () => {
     app.get('/test', (_req, res) => res.json({ ok: true }));
     const directives: string[] = (await request(app).get('/test')).headers['content-security-policy'].split('; ');
     expect(directives).toContain("media-src 'self'");
+    expect(directives).toContain("img-src 'self' data:");
     expect(directives).toContain("connect-src 'self' http://192.168.73.1");
     expect(directives).toContain("script-src 'self'");
   });

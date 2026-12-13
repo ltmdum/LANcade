@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import type { ServerState } from '@lancade/shared';
 import { GameMasterLobby, type GameMasterLobbyProps } from '../../../components/lobby/GameMasterLobby';
 import type { GamePluginConfig } from '../../../../plugins/types';
@@ -98,29 +98,32 @@ describe('GameMasterLobby', () => {
     await waitFor(() => expect(props.onUnauthorized).toHaveBeenCalled());
   });
 
-  it('shows the next game from the catalogue, with its options summed up', async () => {
+  it('shows the next game from the catalogue, with its options under the cards', async () => {
     renderLobby();
     expect(await screen.findByText('Quick Fire')).toBeInTheDocument();
     expect(screen.getByText('Category Clash')).toBeInTheDocument();
-    expect(screen.getByText('1:30 · Animals')).toBeInTheDocument();
+    const options = screen.getByRole('group', { name: 'Quick Fire options' });
+    expect(within(options).getByRole('heading', { name: 'Quick Fire options' })).toBeInTheDocument();
+    expect(within(options).getByRole('button', { name: 'Time per round 1:30' })).toBeInTheDocument();
+    expect(within(options).getByRole('button', { name: 'Category Animals' })).toBeInTheDocument();
   });
 
   it('says how many more players the game needs', async () => {
     renderLobby();
     expect(await screen.findByText('Quick Fire needs 1 more player')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Start' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Play Quick Fire' })).toBeDisabled();
   });
 
   it('starts the round with the chosen length', async () => {
     const props = renderLobby({ serverState: state({ players: [{ id: 'gm', name: 'Sam' }, { id: 'jo', name: 'Jo' }] }) });
-    fireEvent.click(screen.getByRole('button', { name: 'Start' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Play Quick Fire' }));
     await waitFor(() => expect(props.onStarted).toHaveBeenCalled());
     expect(bodySentTo('/api/game-master/start')).toMatchObject({ durationMs: 90000 });
   });
 
   it('starts a game without a round timer', async () => {
     renderLobby({ config: { ...config, hideTimer: true }, serverState: state({ players: [{ id: 'gm', name: 'Sam' }, { id: 'jo', name: 'Jo' }] }) });
-    fireEvent.click(screen.getByRole('button', { name: 'Start' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Play Quick Fire' }));
     await waitFor(() => expect(bodySentTo('/api/game-master/start')).toMatchObject({ durationMs: 1000 }));
   });
 
@@ -129,29 +132,19 @@ describe('GameMasterLobby', () => {
     expect(screen.getByText('Priya')).toBeInTheDocument();
   });
 
-  it('puts the medals below the next game and Start, so the Game Master can start without scrolling', () => {
+  it('puts the medals below the next game and Play, so the Game Master can start without scrolling', async () => {
     renderLobby({ serverState: state({ olympics: { Priya: { gold: 1, silver: 0, bronze: 0, total: 1 } } }) });
-    const start = screen.getByRole('button', { name: 'Start' });
+    const start = await screen.findByRole('button', { name: 'Play Quick Fire' });
     const medals = screen.getByRole('table');
     expect(start.compareDocumentPosition(medals) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it('opens the options, and closes them with Done', () => {
-    renderLobby();
-    fireEvent.click(screen.getByRole('button', { name: 'Options' }));
-    expect(screen.getByRole('dialog', { name: /options$/ })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Done' }));
-    expect(screen.queryByRole('dialog')).toBeNull();
-  });
-
   it('changes the round length in the options, and starts with it', async () => {
     const props = renderLobby({ serverState: state({ players: [{ id: 'gm', name: 'Sam' }, { id: 'jo', name: 'Jo' }] }) });
-    fireEvent.click(screen.getByRole('button', { name: 'Options' }));
     fireEvent.click(screen.getByRole('button', { name: 'Time per round 1:30' }));
     fireEvent.click(screen.getByRole('option', { name: '2' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Done' }));
-    expect(screen.getByText('2:30 · Animals')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Start' }));
+    expect(screen.getByRole('button', { name: 'Time per round 2:30' })).toBeInTheDocument();
+    fireEvent.click(await screen.findByRole('button', { name: 'Play Quick Fire' }));
     await waitFor(() => expect(props.onStarted).toHaveBeenCalled());
     expect(bodySentTo('/api/game-master/start')).toMatchObject({ durationMs: 150000 });
   });
@@ -162,7 +155,6 @@ describe('GameMasterLobby', () => {
       { key: 'hardMode', label: 'Hard mode', type: 'switch', help: 'Green letters stay', defaultValue: 0 },
       { key: 'graceMs', label: 'Time to finish', type: 'duration', valueMultiplier: 1000 },
     ] } });
-    fireEvent.click(screen.getByRole('button', { name: 'Options' }));
     fireEvent.click(screen.getByRole('button', { name: 'Points to win 25' }));
     fireEvent.click(screen.getByRole('option', { name: '30' }));
     await waitFor(() => expect(bodySentTo('/api/game-master/settings')).toEqual({ settings: { winningScore: 30 }, key: 'GKEY' }));
@@ -179,75 +171,69 @@ describe('GameMasterLobby', () => {
       { key: 'winningScore', label: 'Points to win', type: 'select', options: [{ label: '25', value: 25 }, { label: '30', value: 30 }], defaultValue: 25 },
     ] } });
     fetchMock.mockResolvedValue({ ok: false, status: 400, json: async () => ({}) });
-    fireEvent.click(screen.getByRole('button', { name: 'Options' }));
     fireEvent.click(screen.getByRole('button', { name: 'Points to win 25' }));
     fireEvent.click(screen.getByRole('option', { name: '30' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Done' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Could not change that option. Try again.');
   });
 
   it('turns No repeat words off', async () => {
     renderLobby();
-    fireEvent.click(screen.getByRole('button', { name: 'Options' }));
     fireEvent.click(screen.getByRole('checkbox', { name: /No repeat words/ }));
     await waitFor(() => expect(bodySentTo('/api/game-master/word-reuse')).toEqual({ enabled: false, key: 'GKEY' }));
   });
 
-  it('opens the categories from the options, and goes back to them', () => {
+  it('opens the categories from the options, and goes back to the lobby', () => {
     renderLobby();
-    fireEvent.click(screen.getByRole('button', { name: 'Options' }));
     fireEvent.click(screen.getByRole('button', { name: 'Category Animals' }));
     expect(screen.getByRole('heading', { name: 'Category' })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: '‹ Options' }));
-    expect(screen.getByRole('dialog', { name: /options$/ })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: '‹ Lobby' }));
+    expect(screen.getByRole('button', { name: 'Category Animals' })).toBeInTheDocument();
   });
 
-  it('opens the games to choose from, and goes back', async () => {
-    renderLobby();
-    await screen.findByText('Quick Fire');
-    fireEvent.click(screen.getByRole('button', { name: 'Change' }));
-    expect(screen.getByRole('heading', { name: 'Choose a game' })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: '‹ Back' }));
-    expect(screen.getByRole('button', { name: 'Start' })).toBeInTheDocument();
-  });
-
-  it('chooses the next game from its preview', async () => {
+  it('shows the next game among the games to swipe through, with a game master stepping to another', async () => {
     renderLobby({ serverState: state({ players: [{ id: 'gm', name: 'Sam' }, { id: 'jo', name: 'Jo' }] }) });
-    await screen.findByText('Quick Fire');
-    fireEvent.click(screen.getByRole('button', { name: 'Change' }));
-    fireEvent.click(screen.getByRole('button', { name: /Telepathy/ }));
-    fireEvent.click(screen.getByRole('button', { name: 'Switch to Telepathy' }));
+    expect(await screen.findByRole('heading', { name: 'Next game · 1 of 2' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Next game' }));
     await waitFor(() => expect(bodySentTo('/api/game-master/game')).toEqual({ gameId: 'telepathy', key: 'GKEY' }));
-    expect(screen.getByRole('button', { name: 'Start' })).toBeInTheDocument();
   });
+
+  it("plays the game in the middle, choosing it first when the server hasn't taken it yet", async () => {
+    renderLobby({ serverState: state({ players: [{ id: 'gm', name: 'Sam' }, { id: 'jo', name: 'Jo' }] }) });
+    await stepToTelepathy();
+    fireEvent.click(await screen.findByRole('button', { name: 'Play Telepathy' }));
+    await waitFor(() => expect(bodySentTo('/api/game-master/game')).toEqual({ gameId: 'telepathy', key: 'GKEY' }));
+    expect(bodySentTo('/api/game-master/start')).toBeUndefined();
+  });
+
+  /**
+   * Step to Telepathy, and wait for the lobby to try to make it the next game.
+   */
+  async function stepToTelepathy() {
+    await screen.findByRole('heading', { name: 'Next game · 1 of 2' });
+    fireEvent.click(screen.getByRole('button', { name: 'Next game' }));
+  }
 
   it('says when the game could not be changed', async () => {
     renderLobby({ serverState: state({ players: [{ id: 'gm', name: 'Sam' }, { id: 'jo', name: 'Jo' }] }) });
-    await screen.findByText('Quick Fire');
+    await screen.findByRole('heading', { name: 'Next game · 1 of 2' });
     fetchMock.mockResolvedValue({ ok: false, status: 409, json: async () => ({}) });
-    fireEvent.click(screen.getByRole('button', { name: 'Change' }));
-    fireEvent.click(screen.getByRole('button', { name: /Telepathy/ }));
-    fireEvent.click(screen.getByRole('button', { name: 'Switch to Telepathy' }));
+    await stepToTelepathy();
     expect(await screen.findByRole('alert')).toHaveTextContent('Could not change the game. Try again.');
   });
 
   it('says when the server could not be reached to change the game', async () => {
     renderLobby({ serverState: state({ players: [{ id: 'gm', name: 'Sam' }, { id: 'jo', name: 'Jo' }] }) });
-    await screen.findByText('Quick Fire');
+    await screen.findByRole('heading', { name: 'Next game · 1 of 2' });
     fetchMock.mockRejectedValue(new Error('offline'));
-    fireEvent.click(screen.getByRole('button', { name: 'Change' }));
-    fireEvent.click(screen.getByRole('button', { name: /Telepathy/ }));
-    fireEvent.click(screen.getByRole('button', { name: 'Switch to Telepathy' }));
+    await stepToTelepathy();
     expect(await screen.findByRole('alert')).toHaveTextContent('Could not change the game. Try again.');
   });
 
   it('hands a refused key back when changing the game', async () => {
     const props = renderLobby({ serverState: state({ players: [{ id: 'gm', name: 'Sam' }, { id: 'jo', name: 'Jo' }] }) });
-    await screen.findByText('Quick Fire');
+    await screen.findByRole('heading', { name: 'Next game · 1 of 2' });
     fetchMock.mockResolvedValue({ ok: false, status: 401, json: async () => ({}) });
-    fireEvent.click(screen.getByRole('button', { name: 'Change' }));
-    fireEvent.click(screen.getByRole('button', { name: /Telepathy/ }));
-    fireEvent.click(screen.getByRole('button', { name: 'Switch to Telepathy' }));
+    await stepToTelepathy();
     await waitFor(() => expect(props.onUnauthorized).toHaveBeenCalled());
   });
 });

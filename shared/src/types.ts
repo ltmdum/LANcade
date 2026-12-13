@@ -12,7 +12,7 @@ export interface GameInfo {
 
 /**
  * What hosts and players are told about a game before they play it: in the
- * game picker, the How to play sheet and the app's home screen.
+ * lobby's game cards, the How to play sheet and the app's home screen.
  */
 export interface GameAbout {
   /** Name on its own, without the family (e.g. "Multicat"). */
@@ -39,6 +39,8 @@ export interface GameCatalogueEntry extends GameAbout {
   minPlayers: number;
   /** Most players the game takes, if it has a limit. */
   maxPlayers?: number;
+  /** A still from the game's video, to show until someone taps to watch it. */
+  posterUrl?: string;
 }
 
 // Category settings

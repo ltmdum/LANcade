@@ -20,6 +20,25 @@ describe('useRoundTimer', () => {
     rerender({ id: 'b' });
     expect(result.current).toMatchObject({ minutes: 2, seconds: 0 });
   });
+
+  it("goes back to the default when an earlier game comes back, rather than its old time", () => {
+    const { result, rerender } = renderHook(({ id }) => useRoundTimer(id, { minutes: '02', seconds: '00' }), { initialProps: { id: 'a' } });
+    act(() => result.current.set(5, 15));
+    rerender({ id: 'b' });
+    rerender({ id: 'a' });
+    expect(result.current).toMatchObject({ minutes: 2, seconds: 0 });
+  });
+
+  it("has the new game's time in the very render the game changes, so a start sent then uses it", () => {
+    const seen: number[] = [];
+    const { rerender } = renderHook(({ id, minutes }) => {
+      const timer = useRoundTimer(id, { minutes, seconds: '00' });
+      seen.push(timer.minutes);
+      return timer;
+    }, { initialProps: { id: 'a', minutes: '02' } });
+    rerender({ id: 'b', minutes: '03' });
+    expect(seen.slice(1)).toEqual(seen.slice(1).map(() => 3));
+  });
 });
 
 describe('formatRoundTime', () => {

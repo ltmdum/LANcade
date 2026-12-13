@@ -3,7 +3,7 @@ import path from 'path';
 import type { Express, Request, Response } from 'express';
 import type { GameCatalogueEntry } from '@lancade/shared';
 import type { GameDefinition } from './types.js';
-import { localDemoVideo } from './demo-video.js';
+import { demoPoster, localDemoVideo } from './demo-video.js';
 
 /**
  * Everything a screen can show about a game, from its definition.
@@ -12,7 +12,8 @@ import { localDemoVideo } from './demo-video.js';
  */
 export function catalogueEntry(definition: GameDefinition): GameCatalogueEntry {
   const { id, name, about, minPlayers = 1, maxPlayers } = definition;
-  return { id, name, ...about, minPlayers, ...(maxPlayers === undefined ? {} : { maxPlayers }) };
+  const posterUrl = about.videoUrl && demoPoster(about.videoUrl);
+  return { id, name, ...about, minPlayers, ...(maxPlayers === undefined ? {} : { maxPlayers }), ...(posterUrl ? { posterUrl } : {}) };
 }
 
 /**
@@ -40,17 +41,18 @@ export interface CatalogueRouteOptions {
 }
 
 /**
- * A catalogue entry with its video at the server's own copy.
+ * A catalogue entry with its video, and the video's still, at the server's own copies.
  * @param entry Catalogue entry.
- * @returns The entry, its video (if any) served locally.
+ * @returns The entry, its video and still (if any) served locally.
  */
 function withLocalVideo(entry: GameCatalogueEntry): GameCatalogueEntry {
-  return entry.videoUrl ? { ...entry, videoUrl: localDemoVideo(entry.videoUrl) } : entry;
+  if (!entry.videoUrl) return entry;
+  return { ...entry, videoUrl: localDemoVideo(entry.videoUrl), ...(entry.posterUrl ? { posterUrl: localDemoVideo(entry.posterUrl) } : {}) };
 }
 
 /**
  * Register `GET /api/catalogue`, which describes each game players can play
- * here, for the game picker and the How to play sheet. It doesn't change
+ * here, for the lobby's game cards and the How to play sheet. It doesn't change
  * while the server runs, so pages fetch it once.
  * @param app Express app to register the route on.
  * @param options Where the games come from, and the key check.

@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
-import { OptionsSheet, timeColumns } from '../../../components/lobby/OptionsSheet';
+import { OptionRows, timeColumns } from '../../../components/lobby/OptionRows';
 import type { OptionRow } from '../../../components/lobby/gameOptions';
 
 const rows: OptionRow[] = [
@@ -11,25 +11,27 @@ const rows: OptionRow[] = [
 ];
 
 /**
- * Show the sheet with spies for every handler.
+ * Show the rows with spies for every handler.
+ * @returns The handlers.
  */
-function renderSheet() {
-  const handlers = { onTime: vi.fn(), onChoice: vi.fn(), onSwitch: vi.fn(), onCategories: vi.fn(), onClose: vi.fn() };
-  render(<OptionsSheet gameName="Multicat" rows={rows} {...handlers} />);
+function renderRows() {
+  const handlers = { onTime: vi.fn(), onChoice: vi.fn(), onSwitch: vi.fn(), onCategories: vi.fn() };
+  render(<OptionRows title="Quick Fire options" rows={rows} {...handlers} />);
   return handlers;
 }
 
-describe('OptionsSheet', () => {
+describe('OptionRows', () => {
   it('lists each option with its value', () => {
-    renderSheet();
-    expect(screen.getByRole('dialog', { name: 'Multicat options' })).toBeInTheDocument();
+    renderRows();
+    expect(screen.getByRole('group', { name: 'Quick Fire options' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Quick Fire options' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Time per round 1:30' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Categories Animals, Bands' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Points to win 25 points' })).toBeInTheDocument();
   });
 
   it('opens a time wheel under its row, with minutes and seconds', () => {
-    const { onTime } = renderSheet();
+    const { onTime } = renderRows();
     fireEvent.click(screen.getByRole('button', { name: 'Time per round 1:30' }));
     expect(screen.getByRole('listbox', { name: 'Minutes' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('option', { name: '45' }));
@@ -37,7 +39,7 @@ describe('OptionsSheet', () => {
   });
 
   it('opens one wheel at a time, and closes it when its row is tapped again', () => {
-    renderSheet();
+    renderRows();
     fireEvent.click(screen.getByRole('button', { name: 'Time per round 1:30' }));
     fireEvent.click(screen.getByRole('button', { name: 'Points to win 25 points' }));
     expect(screen.queryByRole('listbox', { name: 'Minutes' })).toBeNull();
@@ -47,29 +49,28 @@ describe('OptionsSheet', () => {
   });
 
   it('changes a choice from its wheel', () => {
-    const { onChoice } = renderSheet();
+    const { onChoice } = renderRows();
     fireEvent.click(screen.getByRole('button', { name: 'Points to win 25 points' }));
     fireEvent.click(screen.getByRole('option', { name: '30 points' }));
     expect(onChoice).toHaveBeenCalledWith('winningScore', 30);
   });
 
   it('opens the categories screen', () => {
-    const { onCategories } = renderSheet();
+    const { onCategories } = renderRows();
     fireEvent.click(screen.getByRole('button', { name: 'Categories Animals, Bands' }));
     expect(onCategories).toHaveBeenCalled();
   });
 
   it('flips a switch, with the line saying what it does', () => {
-    const { onSwitch } = renderSheet();
+    const { onSwitch } = renderRows();
     expect(screen.getByText("Words from earlier games can't be used again")).toBeInTheDocument();
     fireEvent.click(screen.getByRole('checkbox', { name: /No repeat words/ }));
     expect(onSwitch).toHaveBeenCalledWith('noRepeatWords', false);
   });
 
-  it('closes with Done', () => {
-    const { onClose } = renderSheet();
-    fireEvent.click(screen.getByRole('button', { name: 'Done' }));
-    expect(onClose).toHaveBeenCalled();
+  it('shows nothing for a game without options', () => {
+    const { container } = render(<OptionRows title="Quick Fire options" rows={[]} onTime={vi.fn()} onChoice={vi.fn()} onSwitch={vi.fn()} onCategories={vi.fn()} />);
+    expect(container).toBeEmptyDOMElement();
   });
 });
 

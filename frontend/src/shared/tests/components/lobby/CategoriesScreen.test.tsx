@@ -152,7 +152,7 @@ describe('CategoriesScreen', () => {
 
   it('goes back to the options', () => {
     const props = renderScreen(single);
-    fireEvent.click(screen.getByRole('button', { name: '‹ Options' }));
+    fireEvent.click(screen.getByRole('button', { name: '‹ Lobby' }));
     expect(props.onBack).toHaveBeenCalled();
   });
 });
