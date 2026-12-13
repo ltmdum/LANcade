@@ -7,7 +7,7 @@
 #   games.config.json, package.json, node_modules/ (runtime dependencies only)
 #   backend/ and shared/        package.json and dist/
 #   frontend/dist/
-#   docs/games/, docs/videos/, docs/icon.png   the guides and videos, served in beacon mode
+#   docs/games/, docs/videos/, docs/icon.png   the guides and videos, served with OFFLINE_HOST=true
 set -euo pipefail
 
 OUT=$(mkdir -p "${1:-bundle}" && cd "${1:-bundle}" && pwd)

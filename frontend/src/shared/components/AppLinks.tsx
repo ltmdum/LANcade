@@ -13,43 +13,38 @@ const APP_PAGE_URL = 'https://ltmdum.github.io/LANcade/app.html';
 interface AppLinksProps {
   /** Heading shown above the links. */
   heading?: string;
-  /** On a beacon, where the party Wi-Fi has no internet: link to the app for later instead. */
-  beacon?: boolean;
-  /** Whether a game has just ended, so a player on a beacon may be leaving. */
-  gameOver?: boolean;
+  /** On an offline host, with no internet: link to the app for later instead. */
+  offlineHost?: boolean;
 }
 
 /**
  * Download/feedback links panel shown when no game is in progress, after a game
  * finishes, or once a player's connection to the server has been lost.
- * Aims to convert players into app downloaders. On a beacon nothing outside it loads, so it
+ * Aims to convert players into app downloaders. On an offline host nothing else loads, so it
  * offers the app page for later instead.
- * @param props Optional heading override, whether the page is on a beacon, and whether a game has ended.
+ * @param props Optional heading override, and whether the page comes from an offline host.
  */
-export function AppLinks({ heading = 'Enjoying the games?', beacon = false, gameOver = false }: AppLinksProps) {
+export function AppLinks({ heading = 'Enjoying the games?', offlineHost = false }: AppLinksProps) {
   return (
     <div className="app-links">
       <h2 className="app-links-heading">{heading}</h2>
       <p className="app-links-subheading">Host your own LANcade parties</p>
-      {beacon ? <GetAppLater gameOver={gameOver} /> : <StoreAndSiteLinks />}
+      {offlineHost ? <GetAppLater /> : <StoreAndSiteLinks />}
     </div>
   );
 }
 
 /**
- * "Get the LANcade app": the app page, in a new tab, to load once the player is off the party
- * Wi-Fi (which has no internet), and how to get the internet back once the game has ended.
- * @param props Whether the game has ended.
- * @returns The link and notes.
+ * "Get the LANcade app": the app page, in a new tab, to load once the player has internet again.
+ * @returns The link and its note.
  */
-function GetAppLater({ gameOver }: { gameOver: boolean }) {
+function GetAppLater() {
   return (
     <>
       <a className="btn btn-primary app-links-get-app" href={APP_PAGE_URL} target="_blank" rel="noopener noreferrer">
         Get the LANcade app
       </a>
-      <p className="app-links-secondary">It'll open once you're off the party Wi-Fi.</p>
-      {gameOver && <p className="app-links-secondary">Leave the party Wi-Fi to get your internet back.</p>}
+      <p className="app-links-secondary">It'll open once you have internet again.</p>
     </>
   );
 }

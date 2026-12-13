@@ -40,14 +40,13 @@ describe('AppLinks', () => {
   });
 });
 
-describe('AppLinks on a beacon, where the party Wi-Fi has no internet', () => {
-  it('only links to the app page, in a new tab, for once the player is off the party Wi-Fi', () => {
-    render(<AppLinks beacon />);
+describe('AppLinks on an offline host', () => {
+  it('only links to the app page, in a new tab, for once the player has internet again', () => {
+    render(<AppLinks offlineHost />);
     const links = screen.getAllByRole('link');
     expect(links).toHaveLength(1);
     expect(links[0]).toHaveAttribute('href', 'https://ltmdum.github.io/LANcade/app.html');
     expect(links[0]).toHaveAttribute('target', '_blank');
-    expect(screen.getByText("It'll open once you're off the party Wi-Fi.")).toBeInTheDocument();
-    expect(screen.queryByText('Leave the party Wi-Fi to get your internet back.')).toBeNull();
+    expect(screen.getByText("It'll open once you have internet again.")).toBeInTheDocument();
   });
 });

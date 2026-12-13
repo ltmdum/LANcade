@@ -60,7 +60,7 @@ describe('security headers', () => {
     expect(csp).not.toContain('unsafe-eval');
   });
 
-  it('on a beacon, with no internet, loads videos and stills only from the server itself', async () => {
+  it('on an offline host, loads videos and stills only from the server itself', async () => {
     const app = express();
     app.use(securityHeaders(false, true));
     app.get('/test', (_req, res) => res.json({ ok: true }));

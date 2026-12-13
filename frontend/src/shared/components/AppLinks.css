@@ -72,7 +72,7 @@
   text-decoration: underline;
 }
 
-/* On a beacon: the app page, for once the player is off the party Wi-Fi. */
+/* On an offline host: the app page, for once the player has internet again. */
 .app-links-get-app {
   display: inline-block;
   margin: 0.75rem 0;

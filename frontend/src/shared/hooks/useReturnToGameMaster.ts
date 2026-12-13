@@ -7,7 +7,7 @@ const GAME_MASTER_KEY = 'gameMasterKey';
 
 /**
  * Give the Game Master role back to a device that comes back on the player
- * link, as on a beacon, which sends everyone to the player link. A Game
+ * link, as on a host that sends everyone to the player link. A Game
  * Master page remembers its key once the server accepts it; when the first
  * player becomes Game Master, a player page checks that key and opens the Game
  * Master link while it is still current, or forgets it once it isn't.

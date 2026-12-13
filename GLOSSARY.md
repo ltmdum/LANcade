@@ -14,9 +14,9 @@ _Avoid_: admin, host (that's the device)
 The device running the LANcade server, often the Game Master's phone.
 _Avoid_: server (in player-facing text), Game Master (that's the person)
 
-**Beacon**:
-A pocket host device that makes its own Wi-Fi network. Phones join it and play in their normal browser; while on it they have no internet.
-_Avoid_: hotspot (that's the network it makes), box
+**Offline host**:
+A host whose network has no internet, so phones on it can't reach the LANcade website or app stores.
+_Avoid_: captive portal
 
 **Player**:
 Someone who has joined and takes part in the games.

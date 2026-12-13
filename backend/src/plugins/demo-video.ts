@@ -22,7 +22,7 @@ export function demoPoster(url: string): string | undefined {
 }
 
 /**
- * The same video (or its still) from the server's own copy, for beacon mode, where phones can't reach
+ * The same video (or its still) from the server's own copy, for an offline host, where phones can't reach
  * the LANcade website.
  * @param url A video's address, as {@link demoVideo} gives it, or its still's.
  * @returns The address of the server's copy, or the address unchanged for any other video.

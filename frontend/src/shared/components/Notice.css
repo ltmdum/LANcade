@@ -26,25 +26,6 @@
   color: #fca5a5;
 }
 
-/* A dismissible notice keeps its text clear of the × in the corner */
-.notice:has(.notice-dismiss) {
-  position: relative;
-  padding-inline: 2.5rem;
-}
-.notice-dismiss {
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: 2.5rem;
-  height: 100%;
-  background: none;
-  border: 0;
-  color: inherit;
-  font-size: 1.25rem;
-  line-height: 1;
-  cursor: pointer;
-}
-
 /* Stays for most of its 5 seconds, then fades away */
 .notice-fading {
   animation: notice-fade 5s forwards;

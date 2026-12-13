@@ -108,7 +108,7 @@ describe('game catalogue', () => {
       expect((await request(app).get('/api/catalogue')).status).toBe(401);
     });
 
-    it("points the videos at the server's own copies in beacon mode, where there is no internet", async () => {
+    it("points the videos at the server's own copies on an offline host", async () => {
       const local = express();
       const games = [
         definition({ about: { ...definition().about, videoUrl: 'https://ltmdum.github.io/LANcade/videos/sample.mp4' } }),

@@ -6,7 +6,7 @@ describe('demo videos', () => {
     expect(demoVideo('quickfire')).toBe('https://ltmdum.github.io/LANcade/videos/quickfire.mp4');
   });
 
-  it("come from the server's own copy in beacon mode", () => {
+  it("come from the server's own copy on an offline host", () => {
     expect(localDemoVideo(demoVideo('quickfire'))).toBe('/docs/videos/quickfire.mp4');
   });
 

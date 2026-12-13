@@ -36,7 +36,7 @@ export interface CatalogueRouteOptions {
    * @returns True when a rejection response was already sent.
    */
   rejectUnlessPlayer: (req: Request, res: Response) => boolean;
-  /** Point the videos at the server's own copies (beacon mode, with no internet). */
+  /** Point the videos at the server's own copies (on an offline host). */
   localVideos?: boolean;
 }
 

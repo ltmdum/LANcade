@@ -30,8 +30,7 @@ import { isInApp, parseAccess } from './shared/utils/accessMode';
 import { ejectPlayer, selectGame } from './shared/utils/api';
 import { GameMasterLobby } from './shared/components/lobby/GameMasterLobby';
 import { PlayerColoursContext } from './shared/hooks/usePlayerColours';
-import { BeaconContext } from './shared/hooks/useBeacon';
-import { InternetPausedNote } from './shared/components/InternetPausedNote';
+import { OfflineHostContext } from './shared/hooks/useOfflineHost';
 import { gamePluginRegistry } from './plugins';
 import type { GameState, LifecycleStage, MedalCounts, ServerState } from '@lancade/shared';
 import iconImg from './assets/icon.png';
@@ -119,8 +118,8 @@ function App() {
 
   useReturnToGameMaster(access, serverState !== null, serverState?.firstPlayerGameMaster ?? false);
 
-  // On a beacon, the party Wi-Fi has no internet.
-  const beacon = serverState?.beacon ?? false;
+  // On an offline host, phones have no internet.
+  const offlineHost = serverState?.offlineHost ?? false;
 
   const gameInfo = serverState?.game;
   const gameId = gameInfo?.id || '';
@@ -295,7 +294,7 @@ function App() {
       <div className="app-container">
         <div className="app-content">
           <div className="card">
-            <AppLinks heading="Did you enjoy the games?" beacon={beacon} gameOver />
+            <AppLinks heading="Did you enjoy the games?" offlineHost={offlineHost} />
           </div>
         </div>
       </div>
@@ -348,9 +347,6 @@ function App() {
           )}
 
           <AppHeader {...header} />
-
-          {/* On a beacon: the phone's internet is paused while it's on the party Wi-Fi */}
-          {beacon && <InternetPausedNote />}
 
           {/* After a take-over: who the Game Master is now */}
           {handoverNotice && <Notice tone="accent" fading>{handoverNotice}</Notice>}
@@ -436,7 +432,7 @@ function App() {
 
           {/* App Links — shown when connected but no game in progress, or after a game finishes (e.g. with the medal tally); not inside the app itself */}
           {serverState && isBetweenGames && !inApp && (
-            <AppLinks beacon={beacon} gameOver={stage === 'complete'} />
+            <AppLinks offlineHost={offlineHost} />
           )}
 
           {/* Connection Status */}
@@ -460,9 +456,9 @@ function App() {
     </div>
   );
   return (
-    <BeaconContext.Provider value={beacon}>
+    <OfflineHostContext.Provider value={offlineHost}>
       <PlayerColoursContext.Provider value={serverState?.playerColours ?? NO_COLOURS}>{page}</PlayerColoursContext.Provider>
-    </BeaconContext.Provider>
+    </OfflineHostContext.Provider>
   );
 }
 

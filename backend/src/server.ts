@@ -45,7 +45,7 @@ const CLIENT_GRACE_MS = parseInt(process.env.CLIENT_GRACE_MS || '5000', 10);
 const KEY_LENGTH = Math.max(6, parseInt(process.env.KEY_LENGTH || '8', 10));
 const FIRST_PLAYER_GAME_MASTER = process.env.FIRST_PLAYER_GAME_MASTER === 'true';
 const RESET_WHEN_EMPTY_MS = parseInt(process.env.RESET_WHEN_EMPTY_MS || String(RESET_WHEN_EMPTY_AFTER_MS), 10);
-const BEACON = process.env.BEACON === 'true';
+const OFFLINE_HOST = process.env.OFFLINE_HOST === 'true';
 
 const KEY_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
@@ -309,7 +309,7 @@ interface PublicState {
   playerColours: Record<string, number>;
   joinPath: string;
   firstPlayerGameMaster: boolean;
-  beacon: boolean;
+  offlineHost: boolean;
 }
 
 /**
@@ -343,7 +343,7 @@ function buildPublicState(): PublicState {
     playerColours: playerColours.update(sessionPlayerIds()),
     joinPath: `/p/${PLAYER_KEY}`,
     firstPlayerGameMaster: FIRST_PLAYER_GAME_MASTER,
-    beacon: BEACON,
+    offlineHost: OFFLINE_HOST,
   };
 }
 
@@ -436,8 +436,8 @@ const bindAddress = resolveBindAddress(EXPLICIT_HOST, chooseLanAddresses(os.netw
 const app = express();
 app.use(express.json({ limit: '10kb' }));
 
-// Security headers; on a beacon, with no internet, videos and stills come only from here.
-app.use(securityHeaders(HTTPS_REQUIRED, BEACON));
+// Security headers; on an offline host, videos and stills come only from here.
+app.use(securityHeaders(HTTPS_REQUIRED, OFFLINE_HOST));
 
 // Reject requests from non-private IPs
 app.use((req: Request, res: Response, next: NextFunction) => {
@@ -655,7 +655,7 @@ app.post('/api/players/join', (req: Request, res: Response) => {
 registerCatalogueRoute(app, {
   getGames: () => Object.values(gameRegistry.getEnabledGames()),
   rejectUnlessPlayer,
-  localVideos: BEACON,
+  localVideos: OFFLINE_HOST,
 });
 
 registerHeartbeatRoute(app, {
@@ -858,8 +858,8 @@ app.post('/api/game-master/settings', (req: Request, res: Response) => {
   res.json({ ok: true });
 });
 
-// In beacon mode phones can't reach the LANcade website, so serve the guides and videos here.
-if (BEACON) {
+// On an offline host phones can't reach the LANcade website, so serve the guides and videos here.
+if (OFFLINE_HOST) {
   registerLocalGuides(app, path.join(__dirname, '..', '..', 'docs'));
 }
 

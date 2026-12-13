@@ -5,7 +5,7 @@ import { GameIcon } from './GameIcon';
 import { FullVideo } from './FullVideo';
 import { PlayIcon } from './PlayIcon';
 import { fullGuideUrl } from '../utils/fullGuide';
-import { useBeacon } from '../hooks/useBeacon';
+import { useOfflineHost } from '../hooks/useOfflineHost';
 import './GameExplainer.css';
 
 /**
@@ -19,13 +19,13 @@ export function whoFor(game: GameCatalogueEntry): string {
 }
 
 /**
- * The link to a game's full guide, in a new tab: on the website, or on a beacon (with no
- * internet) the server's own copy.
+ * The link to a game's full guide, in a new tab: on the website, or on an offline host the
+ * server's own copy.
  * @param props The game's ID.
  * @returns Link element.
  */
 export function FullGuideLink({ gameId }: { gameId: string }) {
-  const local = useBeacon();
+  const local = useOfflineHost();
   return <a className="how-to-play-guide" href={fullGuideUrl(gameId, local)} target="_blank" rel="noopener noreferrer">Full guide ›</a>;
 }
 

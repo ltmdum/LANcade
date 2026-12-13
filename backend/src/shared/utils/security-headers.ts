@@ -10,9 +10,9 @@ const VIDEO_HOST = 'https://ltmdum.github.io';
  * shown before they play, may also come from the LANcade website. No plugins, no framing, no `<base>` rewriting,
  * and forms may only submit back to the server.
  *
- * On a beacon there is no internet, so videos and stills come only from
- * the server itself.
- * @param offline Whether the server runs on a beacon, with no internet.
+ * On an offline host there is no internet, so videos and stills come only from the server
+ * itself.
+ * @param offline Whether the server runs on an offline host.
  * @returns The policy.
  */
 export function contentSecurityPolicy(offline = false): string {
@@ -31,13 +31,13 @@ export function contentSecurityPolicy(offline = false): string {
   ].join('; ');
 }
 
-/** The policy outside beacon mode. */
+/** The policy with internet. */
 export const CONTENT_SECURITY_POLICY = contentSecurityPolicy();
 
 /**
  * Build middleware that sets the server's security headers on every response.
  * @param httpsRequired Whether the server runs over HTTPS (adds HSTS).
- * @param offline Whether the server runs on a beacon, with no internet.
+ * @param offline Whether the server runs on an offline host.
  * @returns Express middleware.
  */
 export function securityHeaders(httpsRequired: boolean, offline = false): RequestHandler {
