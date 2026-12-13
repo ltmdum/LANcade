@@ -43,7 +43,3 @@
 .up-next-categories li + li {
   border-top: 1px solid #263449;
 }
-
-.keep-off-top .up-next-categories {
-  overscroll-behavior: contain;
-}

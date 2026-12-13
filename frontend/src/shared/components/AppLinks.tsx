@@ -1,7 +1,4 @@
-import { useState } from 'react';
-import { askBeaconForAppCode } from '../utils/beacon';
 import './AppLinks.css';
-import './ConfirmDialog.css';
 import appStoreBadge from '../../assets/badges/app-store.svg';
 import googlePlayBadge from '../../assets/badges/google-play.png';
 import githubMarkBadge from '../../assets/badges/github-mark.svg';
@@ -10,64 +7,49 @@ const APP_STORE_URL = 'https://apps.apple.com/us/app/lancade-server/id6794334690
 const GOOGLE_PLAY_URL = 'https://play.google.com/store/apps/details?id=com.lancade.app';
 const GITHUB_URL = 'https://github.com/ltmdum/LANcade';
 const FEEDBACK_URL = 'https://ltmdum.github.io/LANcade/feedback.html';
+/** Sends each phone to its app store, once it has internet again. */
+const APP_PAGE_URL = 'https://ltmdum.github.io/LANcade/app.html';
 
 interface AppLinksProps {
   /** Heading shown above the links. */
   heading?: string;
-  /** In captive-portal mode, ask the beacon for the app's code instead of linking out. */
-  captivePortal?: boolean;
+  /** On a beacon, where the party Wi-Fi has no internet: link to the app for later instead. */
+  beacon?: boolean;
+  /** Whether a game has just ended, so a player on a beacon may be leaving. */
+  gameOver?: boolean;
 }
 
 /**
  * Download/feedback links panel shown when no game is in progress, after a game
  * finishes, or once a player's connection to the server has been lost.
- * Aims to convert players into app downloaders. In captive-portal mode no link can
- * leave the sign-in window, so it offers the beacon's app code instead.
- * @param props Optional heading override, and whether the page is in captive-portal mode.
+ * Aims to convert players into app downloaders. On a beacon nothing outside it loads, so it
+ * offers the app page for later instead.
+ * @param props Optional heading override, whether the page is on a beacon, and whether a game has ended.
  */
-export function AppLinks({ heading = 'Enjoying the games?', captivePortal = false }: AppLinksProps) {
+export function AppLinks({ heading = 'Enjoying the games?', beacon = false, gameOver = false }: AppLinksProps) {
   return (
     <div className="app-links">
       <h2 className="app-links-heading">{heading}</h2>
       <p className="app-links-subheading">Host your own LANcade parties</p>
-      {captivePortal ? <GetAppFromBeacon /> : <StoreAndSiteLinks />}
+      {beacon ? <GetAppLater gameOver={gameOver} /> : <StoreAndSiteLinks />}
     </div>
   );
 }
 
 /**
- * "Get the LANcade app": asks the beacon to show the app's QR code on its screen, then says
- * where to scan it, or that the beacon couldn't be reached.
- * @returns Button, and its dialog once asked.
+ * "Get the LANcade app": the app page, in a new tab, to load once the player is off the party
+ * Wi-Fi (which has no internet), and how to get the internet back once the game has ended.
+ * @param props Whether the game has ended.
+ * @returns The link and notes.
  */
-function GetAppFromBeacon() {
-  const [asking, setAsking] = useState(false);
-  const [answer, setAnswer] = useState<'shown' | 'unreachable' | null>(null);
-  const ask = async () => {
-    setAsking(true);
-    setAnswer((await askBeaconForAppCode(window.location.hostname)) ? 'shown' : 'unreachable');
-    setAsking(false);
-  };
+function GetAppLater({ gameOver }: { gameOver: boolean }) {
   return (
     <>
-      <button type="button" className="btn btn-primary app-links-get-app" onClick={ask} disabled={asking}>
+      <a className="btn btn-primary app-links-get-app" href={APP_PAGE_URL} target="_blank" rel="noopener noreferrer">
         Get the LANcade app
-      </button>
-      {answer && (
-        <div className="confirm-overlay" onClick={() => setAnswer(null)}>
-          <div className="confirm-popup" role="dialog" aria-label="Get the LANcade app" onClick={(e) => e.stopPropagation()}>
-            <h3 className="confirm-popup-title">Get the LANcade app</h3>
-            <p className="confirm-popup-message">
-              {answer === 'shown'
-                ? "The app code will appear on the beacon's screen. Scan it with your camera."
-                : "Couldn't reach the beacon. Try again in a moment."}
-            </p>
-            <div className="confirm-popup-actions">
-              <button type="button" className="btn btn-primary" onClick={() => setAnswer(null)}>Close</button>
-            </div>
-          </div>
-        </div>
-      )}
+      </a>
+      <p className="app-links-secondary">It'll open once you're off the party Wi-Fi.</p>
+      {gameOver && <p className="app-links-secondary">Leave the party Wi-Fi to get your internet back.</p>}
     </>
   );
 }

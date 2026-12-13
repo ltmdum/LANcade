@@ -1,5 +1,5 @@
-import { afterEach, describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { describe, it, expect } from 'vitest';
+import { render, screen } from '@testing-library/react';
 import { AppLinks } from '../../components/AppLinks';
 
 describe('AppLinks', () => {
@@ -40,56 +40,14 @@ describe('AppLinks', () => {
   });
 });
 
-afterEach(() => vi.unstubAllGlobals());
-
-/**
- * Show the links in captive-portal mode, with the beacon answering as given, and ask for the app.
- * @param answer What the beacon's portal does with the request.
- * @returns The stubbed fetch.
- */
-function askForTheApp(answer: () => Promise<Response>) {
-  const fetchMock = vi.fn(answer);
-  vi.stubGlobal('fetch', fetchMock);
-  render(<AppLinks captivePortal />);
-  fireEvent.click(screen.getByRole('button', { name: 'Get the LANcade app' }));
-  return fetchMock;
-}
-
-describe('AppLinks in captive-portal mode', () => {
-  it('leaves out every link out of the sign-in window: the stores, GitHub and feedback', () => {
-    render(<AppLinks captivePortal />);
-    expect(screen.getByRole('heading', { name: 'Enjoying the games?' })).toBeInTheDocument();
-    expect(screen.queryAllByRole('link')).toHaveLength(0);
-    expect(screen.getByRole('button', { name: 'Get the LANcade app' })).toBeInTheDocument();
-  });
-
-  it("asks the beacon's portal to show the app's code, then says where to scan it without promising it's there yet", async () => {
-    const fetchMock = askForTheApp(async () => new Response(null, { status: 204 }));
-    const dialog = await screen.findByRole('dialog', { name: 'Get the LANcade app' });
-    expect(fetchMock).toHaveBeenCalledWith(`http://${window.location.hostname}/app`, { method: 'POST' });
-    expect(dialog).toHaveTextContent("The app code will appear on the beacon's screen. Scan it with your camera.");
-    expect(dialog).not.toHaveTextContent(/\d/);
-    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
-    expect(screen.queryByRole('dialog')).toBeNull();
-  });
-
-  it("says the beacon couldn't be reached when the request fails", async () => {
-    askForTheApp(async () => { throw new TypeError('Failed to fetch'); });
-    expect(await screen.findByRole('dialog', { name: 'Get the LANcade app' })).toHaveTextContent("Couldn't reach the beacon. Try again in a moment.");
-  });
-
-  it("says the beacon couldn't be reached when it refuses", async () => {
-    askForTheApp(async () => new Response(null, { status: 500 }));
-    expect(await screen.findByRole('dialog', { name: 'Get the LANcade app' })).toHaveTextContent("Couldn't reach the beacon.");
-  });
-
-  it('asks once at a time', async () => {
-    let answer!: (response: Response) => void;
-    const fetchMock = askForTheApp(() => new Promise((resolve) => { answer = resolve; }));
-    expect(screen.getByRole('button', { name: 'Get the LANcade app' })).toBeDisabled();
-    fireEvent.click(screen.getByRole('button', { name: 'Get the LANcade app' }));
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-    answer(new Response(null, { status: 204 }));
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Get the LANcade app' })).toBeEnabled());
+describe('AppLinks on a beacon, where the party Wi-Fi has no internet', () => {
+  it('only links to the app page, in a new tab, for once the player is off the party Wi-Fi', () => {
+    render(<AppLinks beacon />);
+    const links = screen.getAllByRole('link');
+    expect(links).toHaveLength(1);
+    expect(links[0]).toHaveAttribute('href', 'https://ltmdum.github.io/LANcade/app.html');
+    expect(links[0]).toHaveAttribute('target', '_blank');
+    expect(screen.getByText("It'll open once you're off the party Wi-Fi.")).toBeInTheDocument();
+    expect(screen.queryByText('Leave the party Wi-Fi to get your internet back.')).toBeNull();
   });
 });

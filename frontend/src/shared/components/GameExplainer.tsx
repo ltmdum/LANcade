@@ -5,7 +5,7 @@ import { GameIcon } from './GameIcon';
 import { FullVideo } from './FullVideo';
 import { PlayIcon } from './PlayIcon';
 import { fullGuideUrl } from '../utils/fullGuide';
-import { useCaptivePortal } from '../hooks/useCaptivePortal';
+import { useBeacon } from '../hooks/useBeacon';
 import './GameExplainer.css';
 
 /**
@@ -19,15 +19,14 @@ export function whoFor(game: GameCatalogueEntry): string {
 }
 
 /**
- * The link to a game's full guide: on the website in a new tab, or in captive-portal mode the
- * server's own copy in the same window, since the sign-in window can't open another.
+ * The link to a game's full guide, in a new tab: on the website, or on a beacon (with no
+ * internet) the server's own copy.
  * @param props The game's ID.
  * @returns Link element.
  */
 export function FullGuideLink({ gameId }: { gameId: string }) {
-  const local = useCaptivePortal();
-  const newTab = local ? {} : { target: '_blank', rel: 'noopener noreferrer' };
-  return <a className="how-to-play-guide" href={fullGuideUrl(gameId, local)} {...newTab}>Full guide ›</a>;
+  const local = useBeacon();
+  return <a className="how-to-play-guide" href={fullGuideUrl(gameId, local)} target="_blank" rel="noopener noreferrer">Full guide ›</a>;
 }
 
 interface GameExplainerProps {

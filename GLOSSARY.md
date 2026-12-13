@@ -15,7 +15,7 @@ The device running the LANcade server, often the Game Master's phone.
 _Avoid_: server (in player-facing text), Game Master (that's the person)
 
 **Beacon**:
-A pocket host device that makes its own Wi-Fi network. Phones join it and play inside their Wi-Fi sign-in window, with no internet.
+A pocket host device that makes its own Wi-Fi network. Phones join it and play in their normal browser; while on it they have no internet.
 _Avoid_: hotspot (that's the network it makes), box
 
 **Player**:

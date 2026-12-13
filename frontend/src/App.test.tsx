@@ -81,7 +81,7 @@ function createServerState(stage: LifecycleStage = mockStage) {
     playerColours: {},
     joinPath: '/p/PLAYERKEY',
     firstPlayerGameMaster: false,
-    captivePortal: false,
+    beacon: false,
     gameMasterId: null as string | null,
     takeover: { available: false, noGameMasterYet: false, request: null } as GameMasterTakeoverState,
   };
@@ -314,20 +314,18 @@ describe('App', () => {
     expect(screen.getByText(/Enjoying the games/i)).toBeDefined();
   });
 
-  it("on a beacon, offers the beacon's app code instead of links, and keeps the page off the very top", () => {
+  it('on a beacon, says the internet is paused and links to the app page for later', () => {
     setPathname('/p/ABCDEFGH');
     mockStage = 'complete';
     mockUseServerState.mockReturnValue({
-      serverState: { ...createServerState(), captivePortal: true },
+      serverState: { ...createServerState(), beacon: true },
       connection: 'Connected',
     });
 
-    const { unmount } = render(<App />);
-    expect(screen.getByRole('button', { name: 'Get the LANcade app' })).toBeDefined();
-    expect(screen.queryByLabelText('Get LANcade on Google Play')).toBeNull();
-    expect(document.documentElement.classList.contains('keep-off-top')).toBe(true);
-    unmount();
-    expect(document.documentElement.classList.contains('keep-off-top')).toBe(false);
+    render(<App />);
+    expect(screen.getByText("Your phone's internet is paused while you're on the party Wi-Fi.")).toBeDefined();
+    expect(screen.getByText('Leave the party Wi-Fi to get your internet back.')).toBeDefined();
+    expect(screen.getByRole('link', { name: 'Get the LANcade app' })).toBeDefined();
   });
 
   it('does not show the app download links inside the app', () => {

@@ -556,9 +556,3 @@
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
-
-/* Captive-portal mode: lists keep their overscroll, so the sign-in window never refreshes. */
-.keep-off-top .te-trades-list__scroll,
-.keep-off-top .te-ladder {
-  overscroll-behavior: contain;
-}

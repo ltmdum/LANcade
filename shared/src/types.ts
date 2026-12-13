@@ -584,10 +584,10 @@ export type ServerState = GameState & {
   /** Whether the first player to join becomes Game Master (hands-off hosting). */
   firstPlayerGameMaster: boolean;
   /**
-   * Whether the server runs in captive-portal mode, on a beacon: phones play inside their Wi-Fi
-   * sign-in window, with no internet and no way out to the browser or other apps.
+   * Whether the server runs on a beacon (`BEACON=true`): phones play in their browser
+   * on the beacon's Wi-Fi, which has no internet.
    */
-  captivePortal: boolean;
+  beacon: boolean;
 };
 
 /** Players taking over as Game Master when the Game Master may be offline. */

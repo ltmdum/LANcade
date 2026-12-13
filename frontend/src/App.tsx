@@ -30,8 +30,8 @@ import { isInApp, parseAccess } from './shared/utils/accessMode';
 import { ejectPlayer, selectGame } from './shared/utils/api';
 import { GameMasterLobby } from './shared/components/lobby/GameMasterLobby';
 import { PlayerColoursContext } from './shared/hooks/usePlayerColours';
-import { CaptivePortalContext } from './shared/hooks/useCaptivePortal';
-import { useKeepOffTop } from './shared/hooks/useKeepOffTop';
+import { BeaconContext } from './shared/hooks/useBeacon';
+import { InternetPausedNote } from './shared/components/InternetPausedNote';
 import { gamePluginRegistry } from './plugins';
 import type { GameState, LifecycleStage, MedalCounts, ServerState } from '@lancade/shared';
 import iconImg from './assets/icon.png';
@@ -119,9 +119,8 @@ function App() {
 
   useReturnToGameMaster(access, serverState !== null, serverState?.firstPlayerGameMaster ?? false);
 
-  // On a beacon, the page is inside the phone's Wi-Fi sign-in window, with no way out of it.
-  const captivePortal = serverState?.captivePortal ?? false;
-  useKeepOffTop(captivePortal);
+  // On a beacon, the party Wi-Fi has no internet.
+  const beacon = serverState?.beacon ?? false;
 
   const gameInfo = serverState?.game;
   const gameId = gameInfo?.id || '';
@@ -296,7 +295,7 @@ function App() {
       <div className="app-container">
         <div className="app-content">
           <div className="card">
-            <AppLinks heading="Did you enjoy the games?" captivePortal={captivePortal} />
+            <AppLinks heading="Did you enjoy the games?" beacon={beacon} gameOver />
           </div>
         </div>
       </div>
@@ -349,6 +348,9 @@ function App() {
           )}
 
           <AppHeader {...header} />
+
+          {/* On a beacon: the phone's internet is paused while it's on the party Wi-Fi */}
+          {beacon && <InternetPausedNote />}
 
           {/* After a take-over: who the Game Master is now */}
           {handoverNotice && <Notice tone="accent" fading>{handoverNotice}</Notice>}
@@ -434,7 +436,7 @@ function App() {
 
           {/* App Links — shown when connected but no game in progress, or after a game finishes (e.g. with the medal tally); not inside the app itself */}
           {serverState && isBetweenGames && !inApp && (
-            <AppLinks captivePortal={captivePortal} />
+            <AppLinks beacon={beacon} gameOver={stage === 'complete'} />
           )}
 
           {/* Connection Status */}
@@ -458,9 +460,9 @@ function App() {
     </div>
   );
   return (
-    <CaptivePortalContext.Provider value={captivePortal}>
+    <BeaconContext.Provider value={beacon}>
       <PlayerColoursContext.Provider value={serverState?.playerColours ?? NO_COLOURS}>{page}</PlayerColoursContext.Provider>
-    </CaptivePortalContext.Provider>
+    </BeaconContext.Provider>
   );
 }
 

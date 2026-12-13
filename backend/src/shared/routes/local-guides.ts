@@ -20,7 +20,7 @@ export const GUIDE_CONTENT_SECURITY_POLICY = [
 
 /**
  * Serve this server's own copy of the guides, their screenshots, the icon they show and the
- * demo videos, under `/docs`, for captive-portal mode, where phones can't reach the LANcade
+ * demo videos, under `/docs`, for beacon mode, where phones can't reach the LANcade
  * website. Nothing else in the docs folder is served, and a missing file is answered here, so
  * it never counts against the player as a bad URL.
  * @param app Express app to register the routes on.

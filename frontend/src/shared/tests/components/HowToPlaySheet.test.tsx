@@ -3,7 +3,7 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import type { GameCatalogueEntry } from '@lancade/shared';
 import { HowToPlaySheet } from '../../components/HowToPlaySheet';
 import { whoFor } from '../../components/GameExplainer';
-import { CaptivePortalContext } from '../../hooks/useCaptivePortal';
+import { BeaconContext } from '../../hooks/useBeacon';
 
 const game: GameCatalogueEntry = {
   id: 'multicat', name: 'Category Clash: Multicat', shortName: 'Multicat', family: 'Category Clash',
@@ -48,11 +48,11 @@ describe('HowToPlaySheet', () => {
     expect(guide).toHaveAttribute('target', '_blank');
   });
 
-  it("links to the server's own copy of the guide in captive-portal mode, in the same window, since the sign-in window can't open another", () => {
-    render(<CaptivePortalContext.Provider value={true}><HowToPlaySheet game={game} onClose={vi.fn()} /></CaptivePortalContext.Provider>);
+  it("links to the server's own copy of the guide on a beacon, with no internet, in a new tab", () => {
+    render(<BeaconContext.Provider value={true}><HowToPlaySheet game={game} onClose={vi.fn()} /></BeaconContext.Provider>);
     const guide = screen.getByRole('link', { name: 'Full guide ›' });
     expect(guide).toHaveAttribute('href', '/docs/games/multicat.html');
-    expect(guide).not.toHaveAttribute('target');
+    expect(guide).toHaveAttribute('target', '_blank');
   });
 
   it('closes with Close', () => {

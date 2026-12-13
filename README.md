@@ -73,7 +73,7 @@ Each name links to the game's full guide. `games.config.json` chooses which game
 | `HTTPS_REQUIRED` | `false` | Require HTTPS, with `HTTPS_KEY_PATH` / `HTTPS_CERT_PATH` (default `certs/lan-key.pem`, `certs/lan-cert.pem`). |
 | `FIRST_PLAYER_GAME_MASTER` | `false` | Let the first player become Game Master when no Game Master has connected, for a host device nobody runs the Game Master page on. |
 | `RESET_WHEN_EMPTY_MS` | `600000` | With `FIRST_PLAYER_GAME_MASTER=true`, how long the server can be empty before the session starts afresh (same player link). |
-| `CAPTIVE_PORTAL` | `false` | For a beacon, where phones play inside their Wi-Fi sign-in window with no internet: serves the guides and videos from `docs/` at `/docs`, hides links that leave the page, and asks the beacon to show the app's QR code instead. |
+| `BEACON` | `false` | For a beacon, whose Wi-Fi has no internet: serves the guides and videos from `docs/` at `/docs`, hides links that need the internet, says the phone's internet is paused, and links to the app page for later. |
 
 CI publishes each build of `main` as a release, `lancade-bundle.tar.gz`, packaged by `scripts/package-bundle.sh`. Beacons install only releases signed with `lancade-bundle.tar.gz.minisig`.
 
