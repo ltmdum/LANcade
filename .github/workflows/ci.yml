@@ -40,6 +40,9 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: write
+      # Build provenance, which the beacon's signing script checks before it signs.
+      id-token: write
+      attestations: write
     concurrency:
       group: bundle
       cancel-in-progress: false
@@ -60,6 +63,11 @@ jobs:
         run: |
           npm prune --omit=dev
           scripts/package-bundle.sh bundle
+
+      # Proves the bundle was built here, from main, so a swapped one can't be signed.
+      - uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: bundle/lancade-bundle.tar.gz
 
       # A draft first, so "latest" never points at a release whose files are still uploading.
       - name: Publish it as the latest release
