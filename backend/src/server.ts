@@ -23,6 +23,7 @@ import { ROOT_STATIC_FILES } from './shared/utils/root-static-files.js';
 import { validatePlayerName, validateCategory } from './shared/utils/input-validation.js';
 import { createConnectionTracker } from './shared/utils/connection-tracker.js';
 import { securityHeaders } from './shared/utils/security-headers.js';
+import { jsonBody } from './shared/utils/json-body.js';
 import { registerLocalGuides } from './shared/routes/local-guides.js';
 import { registerWordReuseRoutes } from './shared/routes/word-reuse.js';
 import { registerRoundRoutes } from './plugins/round-routes.js';
@@ -434,7 +435,7 @@ const bindAddress = resolveBindAddress(EXPLICIT_HOST, chooseLanAddresses(os.netw
 
 // Create Express app
 const app = express();
-app.use(express.json({ limit: '10kb' }));
+app.use(jsonBody());
 
 // Security headers; on an offline host, videos and stills come only from here.
 app.use(securityHeaders(HTTPS_REQUIRED, OFFLINE_HOST));
