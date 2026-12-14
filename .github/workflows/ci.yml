@@ -6,6 +6,10 @@ on:
   pull_request:
     branches: [main]
 
+# Jobs get only what they ask for below.
+permissions:
+  contents: read
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -16,9 +20,11 @@ jobs:
     timeout-minutes: 15
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 20
           cache: npm
@@ -33,11 +39,44 @@ jobs:
 
   # Every change to main that passes CI becomes the newest beacon bundle, at
   # https://github.com/ltmdum/LANcade/releases/latest/download/lancade-bundle.tar.gz
+  # Built without any write access, so a bad dependency can't touch releases.
   bundle:
     needs: ci
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 20
+          cache: npm
+
+      # No dependency's install scripts run; the build doesn't need them.
+      - run: npm ci --ignore-scripts
+
+      - run: npm run build
+
+      - name: Package the runtime bundle
+        run: |
+          npm prune --omit=dev
+          scripts/package-bundle.sh bundle
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: bundle
+          path: bundle/
+          retention-days: 1
+
+  # Attests and publishes the bundle. Holds the write access, and runs no npm.
+  publish:
+    needs: bundle
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: write
       # Build provenance, which the beacon's signing script checks before it signs.
@@ -48,24 +87,17 @@ jobs:
       cancel-in-progress: false
 
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
-          node-version: 20
-          cache: npm
+          persist-credentials: false
 
-      - run: npm ci
-
-      - run: npm run build
-
-      - name: Package the runtime bundle
-        run: |
-          npm prune --omit=dev
-          scripts/package-bundle.sh bundle
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: bundle
+          path: bundle
 
       # Proves the bundle was built here, from main, so a swapped one can't be signed.
-      - uses: actions/attest-build-provenance@v2
+      - uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2.4.0
         with:
           subject-path: bundle/lancade-bundle.tar.gz
 
