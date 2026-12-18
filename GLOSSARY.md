@@ -86,3 +86,13 @@ _Avoid_: over, finished, results, ended
 **Custom category**:
 A category the Game Master adds during a session. It's offered in every category game until the session ends.
 _Avoid_: user category, extra category
+
+### Learning a game
+
+**Full guide**:
+A game's page of captioned screenshots and every rule, on the LANcade website or an offline host's own copy.
+_Avoid_: tutorial page, guide page
+
+**Demo video**:
+A game's short portrait recording of real play, shown wherever its rules are.
+_Avoid_: tutorial video
