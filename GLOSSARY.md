@@ -18,6 +18,10 @@ _Avoid_: server (in player-facing text), Game Master (that's the person)
 A host whose network has no internet, so phones on it can't reach the LANcade website or app stores.
 _Avoid_: captive portal
 
+**Beacon**:
+A dedicated device that a venue uses as an offline host. Players join the beacon's own Wi-Fi network.
+_Avoid_: router, hotspot (that's its Wi-Fi network)
+
 **Player**:
 Someone who has joined and takes part in the games.
 _Avoid_: user, participant (except for "in the current round")
