@@ -1,0 +1,20 @@
+{
+  "multi-category manager > selects defaults and prevents empty selection": [
+    "games/categoryclashshared/multi-category-manager.test.ts > multi-category manager > starts with the first three categories, takes a choice of known ones in the order given but not one with none, and holds it through the round"
+  ],
+  "multi-category manager > respects canChange guard": [
+    "games/categoryclashshared/multi-category-manager.test.ts > multi-category manager > starts with the first three categories, takes a choice of known ones in the order given but not one with none, and holds it through the round"
+  ],
+  "multi-category manager > adds a custom category": [
+    "games/categoryclashshared/multi-category-manager.test.ts > multi-category manager > adds a custom category to the list and to the choice, and refuses one already in the list"
+  ],
+  "multi-category manager > rejects duplicate custom category": [
+    "games/categoryclashshared/multi-category-manager.test.ts > multi-category manager > adds a custom category to the list and to the choice, and refuses one already in the list"
+  ],
+  "multi-category manager > rejects custom category when round is active": [
+    "games/categoryclashshared/multi-category-manager.test.ts > multi-category manager > starts with the first three categories, takes a choice of known ones in the order given but not one with none, and holds it through the round"
+  ],
+  "multi-category manager > selects random categories": [
+    "games/categoryclashshared/multi-category-manager.test.ts > multi-category manager > picks as many different categories as asked for at random"
+  ]
+}

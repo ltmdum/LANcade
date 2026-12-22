@@ -142,14 +142,16 @@ export function gameMaster<T = unknown>(server: TestServer, action: string, body
  * @param server The server.
  * @param playerId The player.
  * @param word The word.
+ * @param category In Multicat, the category it is for: the round's first when left out.
  * @returns The status and body.
  */
 export function submitWord(
   server: TestServer,
   playerId: string,
   word: string,
+  category?: string,
 ): Promise<Reply<SubmitWordResponse | WordRefusal | ErrorResponse>> {
-  const body: SubmitWordRequest = { key: server.playerKey, playerId, word };
+  const body: SubmitWordRequest = { key: server.playerKey, playerId, word, category };
   return post(server, '/api/round/submit', body);
 }
 
