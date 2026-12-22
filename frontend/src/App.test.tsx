@@ -109,9 +109,13 @@ describe('App', () => {
     mockCatalogue.games = [];
     originalPathname = window.location.pathname;
     localStorage.clear();
+    // No case reaches a server: a request it doesn't answer itself fails, as with none running.
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')));
   });
 
   afterEach(() => {
+    // Unmount before the real fetch is back, so nothing sent on the way out reaches a server either.
+    cleanup();
     vi.unstubAllGlobals();
     setPathname(originalPathname);
   });
@@ -777,7 +781,6 @@ describe('App', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
       await waitFor(() => expect(localStorage.getItem('playerName')).toBe('Ali'));
-      vi.unstubAllGlobals();
     });
   });
 
