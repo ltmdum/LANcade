@@ -1,0 +1,114 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Trading Exchange plugin > has no words or votes to submit 1`] = `
+"POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}
+POST /api/round/submit 400: {
+  ok: boolean
+  reason: string
+}
+POST /api/round/votes 400: {
+  ok: boolean
+  reason: string
+}"
+`;
+
+exports[`Trading Exchange plugin > waits on no one in the lobby, then on each player until they send their auction orders 1`] = `
+"GET /api/state 200: {
+  ejection: null
+  exchange: {
+    auctionSubmittedIds: string[]
+    autoSubmitEndsAt: {}
+    autoSubmitMs: number
+    cardsPerPlayer: number
+    currentRound: number
+    id: number
+    inactivityTimeoutMs: number
+    leaderboard: null
+    orders: {
+      bid: number | null
+      offer: number | null
+      playerId: string
+      playerName: string
+    }[]
+    participants: string[]
+    playerCards: {
+      <id>?: {
+        rank: string
+        suit: string
+        value: number
+      }[]
+    }
+    revealedCardCount: number
+    roundEndsAt: null
+    state: string
+    totalRounds: number
+    trades: []
+    trueValue: null
+    winnerIds: []
+    winnerNames: []
+  }
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    autoSubmitMs: number
+    cardsPerPlayer: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: string[]
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: string[]
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/game-master/start 200: {
+  ok: boolean
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}
+POST /api/round/action 200: {
+  ok: boolean
+}"
+`;

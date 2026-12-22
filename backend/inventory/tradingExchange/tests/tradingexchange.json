@@ -1,0 +1,134 @@
+{
+  "tradingexchange > start validation > rejects start with fewer than 2 players": [
+    "plugins/waiting-players.test.ts > waiting players > starts tradingexchange with 2 or more players, and no fewer"
+  ],
+  "tradingexchange > start validation > rejects start when already active": [
+    "games/tradingExchange/tradingexchange.test.ts > tradingexchange > answers a start mid-game, yet the game carries on unchanged"
+  ],
+  "tradingexchange > start validation > starts successfully with 2+ players": [
+    "games/tradingExchange/tradingexchange.test.ts > tradingexchange > deals each player their cards and opens the auction, tracking who has sent orders"
+  ],
+  "tradingexchange > auction phase > deals cards to all players": [
+    "games/tradingExchange/tradingexchange.test.ts > tradingexchange > deals each player their cards and opens the auction, tracking who has sent orders"
+  ],
+  "tradingexchange > auction phase > tracks auction submissions": [
+    "games/tradingExchange/tradingexchange.test.ts > tradingexchange > deals each player their cards and opens the auction, tracking who has sent orders"
+  ],
+  "tradingexchange > auction phase > transitions to trading after all players submit": [
+    "games/tradingExchange/tradingexchange.test.ts > tradingexchange > matches crossed auction orders at their midpoint, then opens the first trading round with the rest"
+  ],
+  "tradingexchange > auction phase > matches crossed auction orders": [
+    "games/tradingExchange/tradingexchange.test.ts > tradingexchange > matches crossed auction orders at their midpoint, then opens the first trading round with the rest"
+  ],
+  "tradingexchange > auction phase > leaves equal remaining bids and offers after auction": [
+    "games/tradingExchange/tradingexchange.test.ts > tradingexchange > matches crossed auction orders at their midpoint, then opens the first trading round with the rest"
+  ],
+  "tradingexchange > handleAction validation > rejects unknown action type": [
+    "games/tradingExchange/tradingexchange.test.ts > tradingexchange > refuses unknown actions, orders without a bid below the offer or with a negative price, and outsiders"
+  ],
+  "tradingexchange > handleAction validation > rejects bid >= offer": [
+    "games/tradingExchange/tradingexchange.test.ts > tradingexchange > refuses unknown actions, orders without a bid below the offer or with a negative price, and outsiders"
+  ],
+  "tradingexchange > handleAction validation > rejects negative values": [
+    "games/tradingExchange/tradingexchange.test.ts > tradingexchange > refuses unknown actions, orders without a bid below the offer or with a negative price, and outsiders"
+  ],
+  "tradingexchange > handleAction validation > rejects invalid payload": [
+    "games/tradingExchange/tradingexchange.test.ts > tradingexchange > refuses unknown actions, orders without a bid below the offer or with a negative price, and outsiders"
+  ],
+  "tradingexchange > handleAction validation > rejects non-participant submissions": [
+    "games/tradingExchange/tradingexchange.test.ts > tradingexchange > refuses unknown actions, orders without a bid below the offer or with a negative price, and outsiders"
+  ],
+  "tradingexchange > continuous trading > matches crossing continuous orders": [
+    "games/tradingExchange/tradingexchange.test.ts > tradingexchange > replaces orders sent again, and trades a crossing order at the resting price, clearing each traded side"
+  ],
+  "tradingexchange > continuous trading > clears traded side from player's order": [
+    "games/tradingExchange/tradingexchange.test.ts > tradingexchange > replaces orders sent again, and trades a crossing order at the resting price, clearing each traded side"
+  ],
+  "tradingexchange > continuous trading > replaces existing orders on resubmission": [
+    "games/tradingExchange/tradingexchange.test.ts > tradingexchange > replaces orders sent again, and trades a crossing order at the resting price, clearing each traded side"
+  ],
+  "tradingexchange > timer and rounds > advances round when inactivity timer expires": [
+    "games/tradingExchange/tradingexchange.test.ts > tradingexchange > moves on a round, revealing another card, each time the market goes quiet, and a trade restarts the wait"
+  ],
+  "tradingexchange > timer and rounds > reveals cards as rounds progress": [
+    "games/tradingExchange/tradingexchange.test.ts > tradingexchange > moves on a round, revealing another card, each time the market goes quiet, and a trade restarts the wait"
+  ],
+  "tradingexchange > timer and rounds > finishes game after all trading rounds complete": [
+    "games/tradingExchange/tradingexchange.test.ts > tradingexchange > settles open positions at the cards' total once the last round ends, ranking players by profit"
+  ],
+  "tradingexchange > timer and rounds > resets timer on trade during continuous trading": [
+    "games/tradingExchange/tradingexchange.test.ts > tradingexchange > moves on a round, revealing another card, each time the market goes quiet, and a trade restarts the wait"
+  ],
+  "tradingexchange > settlement and leaderboard > settles outstanding positions at true value": [
+    "games/tradingExchange/tradingexchange.test.ts > tradingexchange > settles open positions at the cards' total once the last round ends, ranking players by profit"
+  ],
+  "tradingexchange > settlement and leaderboard > produces a sorted leaderboard": [
+    "games/tradingExchange/tradingexchange.test.ts > tradingexchange > settles open positions at the cards' total once the last round ends, ranking players by profit"
+  ],
+  "tradingexchange > settlement and leaderboard > reveals true value only when finished": [
+    "games/tradingExchange/tradingexchange.test.ts > tradingexchange > settles open positions at the cards' total once the last round ends, ranking players by profit"
+  ],
+  "tradingexchange > updateSettings > updates cardsPerPlayer when idle": [
+    "games/tradingExchange/tradingexchange.test.ts > tradingexchange > takes setting changes only outside a game, and deals the next game by them"
+  ],
+  "tradingexchange > updateSettings > rejects invalid cardsPerPlayer values": [
+    "games/tradingExchange/tradingexchange.test.ts > tradingexchange > takes setting changes only outside a game, and deals the next game by them"
+  ],
+  "tradingexchange > updateSettings > accepts cardsPerPlayer up to 13": [
+    "games/tradingExchange/tradingexchange.test.ts > tradingexchange > takes setting changes only outside a game, and deals the next game by them"
+  ],
+  "tradingexchange > updateSettings > accepts autoSubmitMs setting": [
+    "games/tradingExchange/tradingexchange.test.ts > tradingexchange > takes setting changes only outside a game, and deals the next game by them"
+  ],
+  "tradingexchange > updateSettings > rejects settings changes during active game": [
+    "games/tradingExchange/tradingexchange.test.ts > tradingexchange > takes setting changes only outside a game, and deals the next game by them"
+  ],
+  "tradingexchange > updateSettings > accepts settings changes after a finished game": [
+    "games/tradingExchange/tradingexchange.test.ts > tradingexchange > declares every player on the top profit a winner, and takes setting changes once the game is over"
+  ],
+  "tradingexchange > updateSettings > rejects unknown settings": [
+    "games/tradingExchange/tradingexchange.test.ts > tradingexchange > takes setting changes only outside a game, and deals the next game by them"
+  ],
+  "tradingexchange > updateSettings > applies cardsPerPlayer to the next game": [
+    "games/tradingExchange/tradingexchange.test.ts > tradingexchange > takes setting changes only outside a game, and deals the next game by them"
+  ],
+  "tradingexchange > endGame > ends an active game and resets to idle": [
+    "games/tradingExchange/tradingexchange.test.ts > tradingexchange > lets the Game Master end a game early, back to the lobby, but not before it starts"
+  ],
+  "tradingexchange > endGame > rejects ending an idle game": [
+    "games/tradingExchange/tradingexchange.test.ts > tradingexchange > lets the Game Master end a game early, back to the lobby, but not before it starts"
+  ],
+  "tradingexchange > getPhase > returns idle initially": [
+    "games/tradingExchange/tradingexchange.test.ts > tradingexchange > deals each player their cards and opens the auction, tracking who has sent orders"
+  ],
+  "tradingexchange > getPhase > returns auction after start": [
+    "games/tradingExchange/tradingexchange.test.ts > tradingexchange > deals each player their cards and opens the auction, tracking who has sent orders"
+  ],
+  "tradingexchange > submitWord and submitVotes > both return not_supported": [
+    "games/tradingExchange/plugin.test.ts > Trading Exchange plugin > has no words or votes to submit"
+  ],
+  "tradingexchange > player colours > leaves colours to the party, so players keep the colour they have everywhere else": [
+    "games/tradingExchange/tradingexchange.test.ts > tradingexchange > deals each player their cards and opens the auction, tracking who has sent orders"
+  ],
+  "tradingexchange > gameSettings in state > includes gameSettings in broadcast state": [
+    "games/tradingExchange/tradingexchange.test.ts > tradingexchange > deals each player their cards and opens the auction, tracking who has sent orders"
+  ],
+  "tradingexchange > tie detection > declares a tie when players have the same P&L": [
+    "games/tradingExchange/tradingexchange.test.ts > tradingexchange > declares every player on the top profit a winner, and takes setting changes once the game is over"
+  ],
+  "tradingexchange > tie detection > broadcasts winnerIds and winnerNames in state": [
+    "games/tradingExchange/tradingexchange.test.ts > tradingexchange > settles open positions at the cards' total once the last round ends, ranking players by profit",
+    "games/tradingExchange/tradingexchange.test.ts > tradingexchange > declares every player on the top profit a winner, and takes setting changes once the game is over"
+  ],
+  "tradingexchange > getLifecycleStage > is lobby before the game, playing through the auction and trading, then complete": [
+    "games/tradingExchange/tradingexchange.test.ts > tradingexchange > deals each player their cards and opens the auction, tracking who has sent orders",
+    "games/tradingExchange/tradingexchange.test.ts > tradingexchange > matches crossed auction orders at their midpoint, then opens the first trading round with the rest",
+    "games/tradingExchange/tradingexchange.test.ts > tradingexchange > settles open positions at the cards' total once the last round ends, ranking players by profit"
+  ],
+  "tradingexchange > holding the game up > waits on players who have not submitted auction orders": [
+    "games/tradingExchange/plugin.test.ts > Trading Exchange plugin > waits on no one in the lobby, then on each player until they send their auction orders"
+  ],
+  "tradingexchange > holding the game up > starts trading without an ejected player who had not submitted": [
+    "games/tradingExchange/tradingexchange.test.ts > tradingexchange > starts trading without an ejected player who had not sent their auction orders"
+  ]
+}
