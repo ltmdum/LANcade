@@ -18,7 +18,7 @@ import { buildPodiumFromScores } from '@lancade/shared';
 import { createGameBase } from '../shared/stores/game-base.js';
 import { randomLetter } from '../shared/utils/letters.js';
 import { PlayerStore } from '../shared/stores/player-store.js';
-import { realClock, type Clock, type Timer } from '../shared/utils/clock.js';
+import { clockOf, type Clock, type Timer } from '../shared/utils/clock.js';
 import { CategoryManager } from '../shared/stores/category-manager.js';
 import { MultiCategoryManager } from './stores/multi-category-manager.js';
 
@@ -255,7 +255,7 @@ export function createCategoryClashEngine(
   options: CategoryClashEngineOptions,
   strategy: WordSubmissionStrategy
 ): CategoryClashEngine {
-  const clock = options.clock ?? realClock;
+  const clock = clockOf(options);
   const onStateChange = options.onStateChange || (() => {});
   const clientGraceMs = Number.isFinite(options.clientGraceMs) ? options.clientGraceMs! : 5000;
   const generateRoundData = options.generateRoundData || ((): RoundData => ({ letter: randomLetter(), letters: null }));

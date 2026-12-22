@@ -22,7 +22,7 @@ const STAGE_BY_MATCH_STATE: Record<LastWordStandingMatchState['state'], Lifecycl
   finished: 'complete',
 };
 import type { SessionStore } from '../shared/stores/session-store.js';
-import { realClock, type Clock, type Timer } from '../shared/utils/clock.js';
+import { clockOf, type Clock, type Timer } from '../shared/utils/clock.js';
 import { randomLetter } from '../shared/utils/letters.js';
 import { PlayerStore } from '../shared/stores/player-store.js';
 
@@ -135,7 +135,7 @@ function createEmptyMatch(): Match {
  * @returns Last Word Standing game instance.
  */
 export function createGame(options: LastWordStandingGameOptions = {}): LastWordStandingGame {
-  const clock = options.clock ?? realClock;
+  const clock = clockOf(options);
   const onStateChange = options.onStateChange || (() => {});
   const sessionStore = options.sessionStore;
   let match = createEmptyMatch();

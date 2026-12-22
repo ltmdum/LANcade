@@ -13,7 +13,7 @@ import type {
 } from '@lancade/shared';
 import { PlayerStore } from '../shared/stores/player-store.js';
 import type { SessionStore } from '../shared/stores/session-store.js';
-import { realClock, type Clock, type Timer } from '../shared/utils/clock.js';
+import { clockOf, type Clock, type Timer } from '../shared/utils/clock.js';
 import { normalizeWord } from '../shared/utils/normalize-word.js';
 import { calculateSimilarity } from '../shared/utils/word-similarity.js';
 import promptsData from './prompts.json' with { type: 'json' };
@@ -137,7 +137,7 @@ function selectRandomPrompt(usedIds: Set<number>): MindMatchPrompt {
  * @returns Mind Match game instance.
  */
 export function createGame(options: MindMatchGameOptions = {}): MindMatchGame {
-  const clock = options.clock ?? realClock;
+  const clock = clockOf(options);
   const onStateChange = options.onStateChange || (() => {});
   const playerStore = options.playerStore;
   const sessionStore = options.sessionStore;

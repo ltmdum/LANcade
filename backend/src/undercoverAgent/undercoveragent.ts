@@ -9,7 +9,7 @@ import type {
 } from '@lancade/shared';
 import { PlayerStore } from '../shared/stores/player-store.js';
 import type { SessionStore } from '../shared/stores/session-store.js';
-import { realClock, type Clock } from '../shared/utils/clock.js';
+import { clockOf, type Clock } from '../shared/utils/clock.js';
 import { normalizeWord } from '../shared/utils/normalize-word.js';
 import {
   checkForWinner,
@@ -139,7 +139,7 @@ function createEmptyMatch(): Match {
  * @returns Undercover Agent game instance.
  */
 export function createGame(options: UndercoverAgentGameOptions = {}) {
-  const clock = options.clock ?? realClock;
+  const clock = clockOf(options);
   const onStateChange = options.onStateChange || (() => {});
   const playerStore = options.playerStore;
   const sessionStore = options.sessionStore;

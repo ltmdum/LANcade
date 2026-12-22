@@ -58,7 +58,7 @@ export interface ServerContext {
  * @returns The context.
  */
 export function createServerContext(settings: ServerSettings, clock: Clock, defaultGameId: string): ServerContext {
-  const playerStore = createPlayerStore(clock);
+  const playerStore = createPlayerStore({ clock });
   const sessionStore = createSessionStore();
   const presence = createPresence({ clock });
   const medalRecorder = createMedalRecorder(sessionStore);
@@ -85,7 +85,7 @@ export function createServerContext(settings: ServerSettings, clock: Clock, defa
       isNameReserved: medalRecorder.hasMedals,
     }),
     emptySessionReset: null,
-    authRateLimiter: createRateLimiter(10, 60_000, clock),
+    authRateLimiter: createRateLimiter(10, 60_000, { clock }),
     sseTracker: createConnectionTracker(),
     sseClients: new Set<Response>(),
     currentGameMasterClient: null,

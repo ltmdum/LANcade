@@ -18,7 +18,7 @@ const STAGE_BY_MATCH_STATE: Record<AlphabetRaceMatchState['state'], LifecycleSta
   finished: 'complete',
 };
 import type { SessionStore } from '../shared/stores/session-store.js';
-import { realClock, type Clock, type Timer } from '../shared/utils/clock.js';
+import { clockOf, type Clock, type Timer } from '../shared/utils/clock.js';
 import { PlayerStore } from '../shared/stores/player-store.js';
 
 const SHARED_KEY = 'shared:used-words';
@@ -121,7 +121,7 @@ function createEmptyMatch(): Match {
  * @returns AlphabetRaceGame instance.
  */
 export function createGame(options: AlphabetRaceGameOptions = {}): AlphabetRaceGame {
-  const clock = options.clock ?? realClock;
+  const clock = clockOf(options);
   const onStateChange = options.onStateChange || (() => {});
   const sessionStore = options.sessionStore;
   let match = createEmptyMatch();

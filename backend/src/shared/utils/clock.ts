@@ -47,3 +47,13 @@ export const realClock: Clock = {
     return { cancel: () => clearInterval(id) };
   },
 };
+
+/**
+ * The clock a module's options give, or the real clock when they give none: the one
+ * place a module falls back to it.
+ * @param options The module's options, with an optional `clock`.
+ * @returns The clock to read the time and set timers with.
+ */
+export function clockOf<C extends Pick<Clock, 'now'>>(options: { clock?: C }): C | Clock {
+  return options.clock ?? realClock;
+}
