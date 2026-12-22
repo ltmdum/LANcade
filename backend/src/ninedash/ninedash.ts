@@ -1,3 +1,4 @@
+import type { WordRefusal } from '@lancade/shared';
 import { canFormWordFromTiles } from '../shared/utils/word-letters.js';
 import { createCategoryManager } from '../shared/stores/category-manager.js';
 import type { SessionStore } from '../shared/stores/session-store.js';
@@ -7,7 +8,6 @@ import {
   type WordSubmissionStrategy,
   type Round,
   type WordEntry,
-  type SubmitWordResult,
 } from '../categoryclashshared/categoryclash-engine.js';
 import { PlayerStore } from '../shared/stores/player-store.js';
 import type { Clock } from '../shared/utils/clock.js';
@@ -39,7 +39,7 @@ const wordStrategy: WordSubmissionStrategy = {
     _category: string,
     existingWord: WordEntry | undefined,
     _getPlayerName: (id: string) => string
-  ): SubmitWordResult | null {
+  ): WordRefusal | null {
     if (existingWord && existingWord.playerId === playerId) {
       return { ok: false, reason: 'already_used_by_self', blockedWord: existingWord.word.toLowerCase() };
     }
@@ -55,7 +55,7 @@ const wordStrategy: WordSubmissionStrategy = {
   },
 };
 
-function validateGridWord(round: Round, key: string): SubmitWordResult | null {
+function validateGridWord(round: Round, key: string): WordRefusal | null {
   if (!canFormWordFromTiles(key, round.letters || [])) {
     return { ok: false, reason: 'invalid_letters' };
   }

@@ -1,4 +1,7 @@
 import type { Express, Request, Response } from 'express';
+import type {
+  AccessRefusal, ErrorResponse, OkResponse, TakeoverAskResponse, TakeoverClaimResponse,
+} from '@lancade/shared';
 import type { PlayerStore } from '../shared/stores/player-store.js';
 import type { GameMasterRole } from './game-master-role.js';
 
@@ -13,12 +16,12 @@ export interface TakeoverRouteOptions {
    * Reject the request unless it carries a valid key.
    * @returns True when a rejection response was already sent.
    */
-  rejectUnlessPlayer: (req: Request, res: Response) => boolean;
+  rejectUnlessPlayer: (req: Request, res: Response<AccessRefusal>) => boolean;
   /**
    * Reject the request unless it carries the Game Master key.
    * @returns True when a rejection response was already sent.
    */
-  rejectUnlessGameMaster: (req: Request, res: Response) => boolean;
+  rejectUnlessGameMaster: (req: Request, res: Response<AccessRefusal>) => boolean;
 }
 
 /**
@@ -33,12 +36,12 @@ export interface TakeoverRouteOptions {
 export function registerTakeoverRoutes(app: Express, options: TakeoverRouteOptions): void {
   const { gameMasterRole, playerStore, onChange, rejectUnlessPlayer, rejectUnlessGameMaster } = options;
 
-  app.get('/api/takeover/check', (req: Request, res: Response) => {
+  app.get('/api/takeover/check', (req: Request, res: Response<AccessRefusal>) => {
     if (rejectUnlessGameMaster(req, res)) return;
     res.status(204).end();
   });
 
-  app.post('/api/takeover/request', (req: Request, res: Response) => {
+  app.post('/api/takeover/request', (req: Request, res: Response<TakeoverAskResponse | ErrorResponse | AccessRefusal>) => {
     if (rejectUnlessPlayer(req, res)) return;
     const playerId: unknown = req.body?.playerId;
     if (typeof playerId !== 'string' || !playerStore.hasPlayer(playerId)) {
@@ -54,7 +57,7 @@ export function registerTakeoverRoutes(app: Express, options: TakeoverRouteOptio
     res.json({ token: outcome.token });
   });
 
-  app.post('/api/takeover/answer', (req: Request, res: Response) => {
+  app.post('/api/takeover/answer', (req: Request, res: Response<OkResponse | ErrorResponse | AccessRefusal>) => {
     if (rejectUnlessGameMaster(req, res)) return;
     if (!gameMasterRole.answer(req.body?.accept === true)) {
       res.status(409).json({ error: 'no_request' });
@@ -64,7 +67,7 @@ export function registerTakeoverRoutes(app: Express, options: TakeoverRouteOptio
     res.json({ ok: true });
   });
 
-  app.post('/api/takeover/claim', (req: Request, res: Response) => {
+  app.post('/api/takeover/claim', (req: Request, res: Response<TakeoverClaimResponse | ErrorResponse | AccessRefusal>) => {
     if (rejectUnlessPlayer(req, res)) return;
     const token: unknown = req.body?.token;
     const outcome = typeof token === 'string' ? gameMasterRole.claim(token) : { ok: false as const };

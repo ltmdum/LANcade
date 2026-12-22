@@ -1,3 +1,7 @@
+import type { Card } from './cards.js';
+import type { StartPending } from './countdown.js';
+import type { MedalTally } from './olympics.js';
+
 // Player types
 export interface PlayerInfo {
   id: string;
@@ -210,6 +214,13 @@ export interface RowBestResult {
   letters: LetterStatus[];
   greenCount: number;
   yellowCount: number;
+}
+
+/** How a 5 Letter Word guess scored against the secret word. */
+export interface GuessResult {
+  letters: LetterStatus[];
+  correctCount: number;
+  presentCount: number;
 }
 
 export interface PlayerFinishInfo {
@@ -457,7 +468,6 @@ export interface DoubleBluffState {
 }
 
 // Trading Exchange types
-import type { Card } from './cards.js';
 
 export interface TradingExchangeOrder {
   playerId: string;
@@ -551,14 +561,24 @@ export interface TelepathyState {
 // Union type for any game state
 export type GameState = CategoryClashState | LastWordStandingState | FiveLetterWordState | MindMatchState | AlphabetRaceState | UndercoverAgentState | DoubleBluffState | TradingExchangeState | TelepathyState;
 
+/** `Omit` applied to each member of a union in turn (`Omit` on a union keeps only the keys all members share). */
+type OmitEach<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
+
+/** A game's state as its `getState()` returns it: all but `game` and `games`, which the server adds. */
+export type OwnGameState = OmitEach<GameState, 'game' | 'games'>;
+
 /**
  * Where the current game is in its run, in terms every game shares. Each game
  * maps its own phases onto one of these; host code reads only the stage.
  */
 export type LifecycleStage = 'lobby' | 'playing' | 'between-rounds' | 'complete';
 
-/** A game's state as broadcast by the server, plus the fields the host adds. */
+/** The `state` event and `GET /api/state`: a game's state, plus the fields the host adds. */
 export type ServerState = GameState & {
+  /** The medals won this session, by player name; absent until a game first records medals. */
+  olympics?: MedalTally;
+  /** The pre-round countdown, while one is running. */
+  pendingStart: StartPending | null;
   /** The current game's lifecycle stage. */
   lifecycleStage: LifecycleStage;
   /** Players who joined mid-round and join the game when the round ends. */
@@ -605,33 +625,4 @@ export interface EjectionNotice {
   name: string;
   /** What ejecting them ended: the round, the whole game (too few players left), or neither. */
   ended: 'round' | 'game' | null;
-}
-
-// API response types
-export interface ApiResult {
-  ok: boolean;
-  error?: string;
-  reason?: string;
-}
-
-export interface JoinPlayerResult extends ApiResult {
-  playerId?: string;
-  name?: string;
-}
-
-export interface StartRoundResult extends ApiResult {
-  roundId?: number;
-  matchId?: number;
-  letter?: string;
-  currentPlayerId?: string;
-}
-
-export interface SubmitWordResult extends ApiResult {
-  accepted?: boolean;
-  blockedByName?: string;
-}
-
-export interface GameMasterClaimResult {
-  sessionId: string;
-  expiresAt: number;
 }

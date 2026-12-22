@@ -1,4 +1,5 @@
 import type { Express, Request, Response } from 'express';
+import type { AccessRefusal } from '@lancade/shared';
 import type { GameMasterRole } from './game-master-role.js';
 import type { Presence } from './presence.js';
 import type { EmptySessionReset } from './empty-session-reset.js';
@@ -25,7 +26,7 @@ export interface HeartbeatRouteOptions {
    * Reject the request unless it carries a valid key.
    * @returns True when a rejection response was already sent.
    */
-  rejectUnlessPlayer: (req: Request, res: Response) => boolean;
+  rejectUnlessPlayer: (req: Request, res: Response<AccessRefusal>) => boolean;
 }
 
 /**
@@ -39,7 +40,7 @@ export interface HeartbeatRouteOptions {
 export function registerHeartbeatRoute(app: Express, options: HeartbeatRouteOptions): void {
   const { presence, gameMasterRole, onGameMasterChange, emptySessionReset, rejectUnlessPlayer, isGameMaster } = options;
 
-  app.post('/api/heartbeat', (req: Request, res: Response) => {
+  app.post('/api/heartbeat', (req: Request, res: Response<AccessRefusal>) => {
     if (rejectUnlessPlayer(req, res)) return;
     emptySessionReset?.heartbeat();
     const playerId = typeof req.query.playerId === 'string' && req.query.playerId ? req.query.playerId : undefined;

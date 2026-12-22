@@ -1,44 +1,20 @@
-import type { GameMasterTakeoverState, EjectionNotice, MedalTally, PlayerInfo, LifecycleStage, StartPending } from '@lancade/shared';
+import type { MedalTally, ServerState } from '@lancade/shared';
 import { gameRegistry, MEDAL_TALLY_KEY } from '../plugins/index.js';
 import type { ServerContext } from './context.js';
-
-interface PublicState {
-  players: PlayerInfo[];
-  round?: unknown;
-  match?: unknown;
-  game: { id: string; name: string };
-  games: { id: string; name: string }[];
-  olympics?: MedalTally;
-  pendingStart: StartPending | null;
-  lifecycleStage: LifecycleStage;
-  waitingPlayers: PlayerInfo[];
-  inactivePlayerIds: string[];
-  offlinePlayerIds: string[];
-  ejection: EjectionNotice | null;
-  minPlayers: number;
-  takeover: GameMasterTakeoverState;
-  gameMasterId: string | null;
-  sessionId: string;
-  playerColours: Record<string, number>;
-  joinPath: string;
-  firstPlayerGameMaster: boolean;
-  offlineHost: boolean;
-}
 
 /**
  * Build the public state payload for clients.
  * @param ctx The server's context.
  * @returns Public state snapshot.
  */
-export function buildPublicState(ctx: ServerContext): PublicState {
+export function buildPublicState(ctx: ServerContext): ServerState {
   const { gameInstance, waitingPlayers, presence, gameMasterRole } = ctx;
+  // The server doesn't start without an enabled game, so there is always one.
+  if (!gameInstance) throw new Error('No game is active.');
   const games = gameRegistry.getEnabledGames();
   const currentGame = games[ctx.selectedGameId];
-  const gameState = gameInstance
-    ? (gameInstance.getState() as { players: PlayerInfo[]; round?: unknown; match?: unknown })
-    : { players: [], round: {} };
   return {
-    ...gameState,
+    ...gameInstance.getState(),
     game: {
       id: ctx.selectedGameId,
       name: currentGame?.name || 'Unknown',
@@ -46,11 +22,11 @@ export function buildPublicState(ctx: ServerContext): PublicState {
     games: gameRegistry.listEnabledGames(),
     olympics: ctx.sessionStore.get<MedalTally>(MEDAL_TALLY_KEY) || undefined,
     pendingStart: ctx.pendingStart,
-    lifecycleStage: gameInstance ? gameInstance.getLifecycleStage() : 'lobby',
+    lifecycleStage: gameInstance.getLifecycleStage(),
     waitingPlayers: waitingPlayers.list(),
     inactivePlayerIds: presence.inactive(),
     offlinePlayerIds: presence.offline(),
-    ejection: gameInstance ? waitingPlayers.ejection(gameInstance) : null,
+    ejection: waitingPlayers.ejection(gameInstance),
     minPlayers: currentGame?.minPlayers ?? 1,
     takeover: gameMasterRole.state(gameNeedsGameMaster(ctx)),
     gameMasterId: gameMasterRole.playerId(),

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Panel } from '../../shared/components/Panel';
-import { submitWord } from '../../shared/utils/api';
+import { submitWord, refusalReason } from '../../shared/utils/api';
 import '../../mindMatch/components/SubmitPanel.css';
 import '../../undercovershared/undercovershared.css';
 import '../../doubleBluff/doublebluff.css';
@@ -46,10 +46,10 @@ export function DoubleBluffSubmitPanel({
     }
 
     try {
-      const { response, data } = await submitWord(playerId, wordInput.trim(), accessKey);
-      if (!response.ok) {
+      const { ok, data } = await submitWord(playerId, wordInput.trim(), accessKey);
+      if (!ok) {
         setStatus(
-          data?.reason === 'duplicate_first_clue'
+          refusalReason(data) === 'duplicate_first_clue'
             ? 'You already submitted that word in the first round.'
             : 'Could not submit word.'
         );

@@ -1,5 +1,5 @@
 import { expect } from 'vitest';
-import type { ServerState, StartPending } from '@lancade/shared';
+import type { ClockRequest, ClockResponse, JoinPlayerRequest, JoinPlayerResponse, ServerState } from '@lancade/shared';
 import type { TestServer } from './server.js';
 import { mediaType, recordReply } from './payloads.js';
 
@@ -7,17 +7,6 @@ import { mediaType, recordReply } from './payloads.js';
 export interface Reply<T = unknown> {
   status: number;
   body: T;
-}
-
-/** The state every page receives, with the pre-round countdown the shared type doesn't name yet. */
-export type State = ServerState & { pendingStart: StartPending | null };
-
-/** What joining answers. */
-export interface Joined {
-  playerId: string;
-  name: string;
-  /** True when a round is being played, so the player waits for it to end. */
-  waiting: boolean;
 }
 
 /**
@@ -78,8 +67,8 @@ export function post<T = unknown>(server: TestServer, path: string, body?: objec
  * @param key The key to ask with; the player key by default.
  * @returns The state.
  */
-export async function getState(server: TestServer, key = server.playerKey): Promise<State> {
-  const reply = await get<State>(server, `/api/state?key=${key}`);
+export async function getState(server: TestServer, key = server.playerKey): Promise<ServerState> {
+  const reply = await get<ServerState>(server, `/api/state?key=${key}`);
   expect(reply.status).toBe(200);
   return reply.body;
 }
@@ -90,8 +79,9 @@ export async function getState(server: TestServer, key = server.playerKey): Prom
  * @param name The player's name.
  * @returns The new player's ID and name, and whether they wait for the round to end.
  */
-export async function join(server: TestServer, name: string): Promise<Joined> {
-  const reply = await post<Joined>(server, '/api/players/join', { key: server.playerKey, name });
+export async function join(server: TestServer, name: string): Promise<JoinPlayerResponse> {
+  const body: JoinPlayerRequest = { key: server.playerKey, name };
+  const reply = await post<JoinPlayerResponse>(server, '/api/players/join', body);
   expect(reply.status).toBe(200);
   return reply.body;
 }
@@ -104,7 +94,8 @@ export async function join(server: TestServer, name: string): Promise<Joined> {
  * @returns The server's time after the move.
  */
 export async function moveClock(server: TestServer, advanceMs: number): Promise<number> {
-  const reply = await post<{ now: number }>(server, '/__test/clock', { advanceMs });
+  const body: ClockRequest = { advanceMs };
+  const reply = await post<ClockResponse>(server, '/__test/clock', body);
   expect(reply.status).toBe(200);
   return reply.body.now;
 }
@@ -128,7 +119,7 @@ export function gameMaster<T = unknown>(server: TestServer, action: string, body
  * @param durationMs The round's length, for timed games.
  * @returns The state once the round has started.
  */
-export async function startGame(server: TestServer, gameId: string, durationMs = 60_000): Promise<State> {
+export async function startGame(server: TestServer, gameId: string, durationMs = 60_000): Promise<ServerState> {
   expect((await gameMaster(server, 'game', { gameId })).status).toBe(200);
   expect((await gameMaster(server, 'start', { durationMs })).status).toBe(200);
   const { pendingStart } = await getState(server);

@@ -3,6 +3,10 @@ import type {
   AlphabetRaceState,
   AlphabetRaceMatchState,
   LifecycleStage,
+  GameReply,
+  WordReply,
+  CategoryChosen,
+  Refusal,
 } from '@lancade/shared';
 import { createGameBase } from '../shared/stores/game-base.js';
 
@@ -32,26 +36,6 @@ export interface StartRoundResult {
   reason?: string;
 }
 
-export interface SubmitWordResult {
-  ok: boolean;
-  reason?: string;
-}
-
-export interface SubmitVotesResult {
-  ok: boolean;
-  reason?: string;
-}
-
-export interface EndGameResult {
-  ok: boolean;
-  reason?: string;
-}
-
-export interface HandleActionResult {
-  ok: boolean;
-  reason?: string;
-}
-
 export interface AlphabetRaceGame {
   id: string;
   name: string;
@@ -60,18 +44,18 @@ export interface AlphabetRaceGame {
   getLifecycleStage(): LifecycleStage;
   getState(): Omit<AlphabetRaceState, 'game' | 'games'>;
   startRound(durationMs: number): StartRoundResult;
-  submitWord(playerId: string, wordInput: string): SubmitWordResult;
-  submitVotes(playerId: string, payload: unknown): SubmitVotesResult;
-  handleAction(playerId: string, action: unknown): HandleActionResult;
+  submitWord(playerId: string, wordInput: string): WordReply;
+  submitVotes(playerId: string, payload: unknown): GameReply;
+  handleAction(playerId: string, action: unknown): GameReply;
   /** The players the game can't move on without right now. */
   getWaitingOn(): string[];
   /** Take an ejected player out of the game. */
   removePlayer(playerId: string): boolean;
   joinPlayer(payload: { name?: string; playerId?: string }): { ok: boolean; playerId?: string; name?: string; error?: string };
-  selectCategory(category: string): { ok: boolean; category?: string; reason?: string };
-  selectRandomCategory(): { ok: boolean; category?: string; reason?: string };
-  addCategory(name: string): { ok: boolean; category?: string; reason?: string };
-  endGame(): EndGameResult;
+  selectCategory(category: string): CategoryChosen | Refusal;
+  selectRandomCategory(): CategoryChosen | Refusal;
+  addCategory(name: string): CategoryChosen | Refusal;
+  endGame(): GameReply;
 }
 
 interface Match {
@@ -404,7 +388,7 @@ export function createGame(options: AlphabetRaceGameOptions = {}): AlphabetRaceG
    * @param wordInput Raw word input.
    * @returns Result payload for the submission.
    */
-  function submitWord(playerId: string, wordInput: string): SubmitWordResult {
+  function submitWord(playerId: string, wordInput: string): WordReply {
     if (match.state !== 'racing') {
       return { ok: false, reason: 'not_racing' };
     }
@@ -459,7 +443,7 @@ export function createGame(options: AlphabetRaceGameOptions = {}): AlphabetRaceG
    * @param payload Vote payload containing decision.
    * @returns Result payload for the vote.
    */
-  function submitVotes(playerId: string, payload: unknown): SubmitVotesResult {
+  function submitVotes(playerId: string, payload: unknown): GameReply {
     if (match.state !== 'voting') {
       return { ok: false, reason: 'not_voting' };
     }
@@ -612,7 +596,7 @@ export function createGame(options: AlphabetRaceGameOptions = {}): AlphabetRaceG
    * @param action Action payload.
    * @returns Result payload.
    */
-  function handleAction(_playerId: string, action: unknown): HandleActionResult {
+  function handleAction(_playerId: string, action: unknown): GameReply {
     if (!action || typeof action !== 'object') {
       return { ok: false, reason: 'invalid_action' };
     }
@@ -636,7 +620,7 @@ export function createGame(options: AlphabetRaceGameOptions = {}): AlphabetRaceG
    * End the current game early, returning to idle state.
    * @returns Result payload for the end game attempt.
    */
-  function endGame(): EndGameResult {
+  function endGame(): GameReply {
     if (match.state === 'idle' || match.state === 'finished') {
       return { ok: false, reason: 'not_active' };
     }

@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import type { Express, Request, Response } from 'express';
-import type { GameCatalogueEntry } from '@lancade/shared';
+import type { AccessRefusal, CatalogueResponse, GameCatalogueEntry } from '@lancade/shared';
 import type { GameDefinition } from './types.js';
 import { demoPoster, localDemoVideo } from './demo-video.js';
 
@@ -35,7 +35,7 @@ export interface CatalogueRouteOptions {
    * Reject the request unless it carries a valid key.
    * @returns True when a rejection response was already sent.
    */
-  rejectUnlessPlayer: (req: Request, res: Response) => boolean;
+  rejectUnlessPlayer: (req: Request, res: Response<AccessRefusal>) => boolean;
   /** Point the videos at the server's own copies (on an offline host). */
   localVideos?: boolean;
 }
@@ -58,7 +58,7 @@ function withLocalVideo(entry: GameCatalogueEntry): GameCatalogueEntry {
  * @param options Where the games come from, and the key check.
  */
 export function registerCatalogueRoute(app: Express, options: CatalogueRouteOptions): void {
-  app.get('/api/catalogue', (req: Request, res: Response) => {
+  app.get('/api/catalogue', (req: Request, res: Response<CatalogueResponse | AccessRefusal>) => {
     if (options.rejectUnlessPlayer(req, res)) return;
     const games = buildGameCatalogue(options.getGames());
     res.json({ games: options.localVideos ? games.map(withLocalVideo) : games });
@@ -72,6 +72,7 @@ export function registerCatalogueRoute(app: Express, options: CatalogueRouteOpti
  * @param definitions Every game definition.
  */
 export function writeGameCatalogue(file: string, definitions: GameDefinition[]): void {
+  const catalogue: CatalogueResponse = { games: buildGameCatalogue(definitions) };
   fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, `${JSON.stringify({ games: buildGameCatalogue(definitions) }, null, 2)}\n`);
+  fs.writeFileSync(file, `${JSON.stringify(catalogue, null, 2)}\n`);
 }

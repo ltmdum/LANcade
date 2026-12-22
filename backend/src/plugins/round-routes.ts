@@ -1,7 +1,11 @@
 import type { Express, Request, Response } from 'express';
+import type { AccessRefusal, ErrorResponse, OkResponse, Refusal, SubmitWordResponse, WordRefusal } from '@lancade/shared';
 import type { PlayerStore } from '../shared/stores/player-store.js';
 import { validateWord } from '../shared/utils/input-validation.js';
 import type { BaseGame } from './types.js';
+
+/** What finishing a round, voting or a game action answers with. */
+type RoundRouteBody = OkResponse | Refusal | ErrorResponse | AccessRefusal;
 
 export interface RoundRouteOptions {
   /**
@@ -15,7 +19,7 @@ export interface RoundRouteOptions {
    * Reject the request unless it carries a valid key.
    * @returns True when a rejection response was already sent.
    */
-  rejectUnlessPlayer: (req: Request, res: Response) => boolean;
+  rejectUnlessPlayer: (req: Request, res: Response<AccessRefusal>) => boolean;
   /**
    * Whether the request carries the Game Master key. The Game Master may act without
    * being a player, e.g. to skip a letter or show a round's results.
@@ -42,7 +46,7 @@ export function registerRoundRoutes(app: Express, options: RoundRouteOptions): v
    * @param res Express response.
    * @returns The game, or null when a rejection response was already sent.
    */
-  function gameForPlayer(req: Request, res: Response): BaseGame | null {
+  function gameForPlayer(req: Request, res: Response<ErrorResponse | AccessRefusal>): BaseGame | null {
     if (rejectUnlessPlayer(req, res)) return null;
     const game = getGame();
     if (!game) {
@@ -58,7 +62,7 @@ export function registerRoundRoutes(app: Express, options: RoundRouteOptions): v
     return game;
   }
 
-  app.post('/api/round/submit', (req: Request, res: Response) => {
+  app.post('/api/round/submit', (req: Request, res: Response<SubmitWordResponse | WordRefusal | ErrorResponse | AccessRefusal>) => {
     const game = gameForPlayer(req, res);
     if (!game) return;
     const payload = req.body;
@@ -78,7 +82,7 @@ export function registerRoundRoutes(app: Express, options: RoundRouteOptions): v
     res.json({ ...result, accepted: true });
   });
 
-  app.post('/api/round/finish', (req: Request, res: Response) => {
+  app.post('/api/round/finish', (req: Request, res: Response<RoundRouteBody>) => {
     const game = gameForPlayer(req, res);
     if (!game) return;
     const payload = req.body;
@@ -103,7 +107,7 @@ export function registerRoundRoutes(app: Express, options: RoundRouteOptions): v
     res.json({ ok: true });
   });
 
-  app.post('/api/round/votes', (req: Request, res: Response) => {
+  app.post('/api/round/votes', (req: Request, res: Response<RoundRouteBody>) => {
     const game = gameForPlayer(req, res);
     if (!game) return;
     const payload = req.body;
@@ -123,7 +127,7 @@ export function registerRoundRoutes(app: Express, options: RoundRouteOptions): v
     res.json({ ok: true });
   });
 
-  app.post('/api/round/action', (req: Request, res: Response) => {
+  app.post('/api/round/action', (req: Request, res: Response<RoundRouteBody>) => {
     const game = gameForPlayer(req, res);
     if (!game) return;
     const payload = req.body;

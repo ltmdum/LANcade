@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Panel } from '../../shared/components/Panel';
-import { submitWord, finishRound } from '../../shared/utils/api';
+import { submitWord, finishRound, refusalReason } from '../../shared/utils/api';
 import type { MindMatchSubmission } from '@lancade/shared';
 import './ClaimPanel.css';
 
@@ -51,9 +51,9 @@ export function ClaimPanel({
   async function handleClaim(targetWord: string) {
     setStatus('');
     try {
-      const { response, data } = await submitWord(playerId, targetWord, accessKey);
-      if (!response.ok) {
-        const reason = data.reason;
+      const { ok, data } = await submitWord(playerId, targetWord, accessKey);
+      if (!ok) {
+        const reason = refusalReason(data);
         if (reason === 'target_not_similar_enough') {
           setStatus('That word is not similar enough to claim.');
         } else if (reason === 'already_claimed') {
@@ -75,9 +75,9 @@ export function ClaimPanel({
   async function handleSkip() {
     setStatus('');
     try {
-      const { response, data } = await finishRound(playerId, roundId, accessKey);
-      if (!response.ok) {
-        const reason = data?.reason;
+      const { ok, data } = await finishRound(playerId, roundId, accessKey);
+      if (!ok) {
+        const reason = refusalReason(data);
         if (reason === 'no_action_required') {
           return;
         }

@@ -11,6 +11,7 @@ import confetti from 'canvas-confetti';
 import { playWinSound } from '../shared/utils/sounds';
 import { buildWinnerMessage } from '../shared/utils/winnerMessage';
 import { handlePlayAgain } from '../shared/utils/roundActions';
+import { finishRound, refusalReason } from '../shared/utils/api';
 import type { GameProps } from '../shared/types/GameProps';
 import type { MindMatchState } from '@lancade/shared';
 import './MindMatchGame.css';
@@ -90,14 +91,9 @@ export function MindMatchGame({
   const onShowResults = useCallback(async () => {
     setGameMasterStatus('');
     try {
-      const res = await fetch('/api/round/finish', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ playerId, roundId: round.id, key: accessKey }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setGameMasterStatus(data.reason || 'Could not advance.');
+      const { ok, data } = await finishRound(playerId, round.id, accessKey);
+      if (!ok) {
+        setGameMasterStatus(refusalReason(data) || 'Could not advance.');
       }
     } catch {
       setGameMasterStatus('Could not advance.');

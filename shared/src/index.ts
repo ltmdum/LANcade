@@ -1,4 +1,5 @@
 export * from './types.js';
+export type * from './api.js';
 export * from './cards.js';
 export { awardMedals, buildPodiumFromScores, medalEmojiForPodium } from './olympics.js';
 export type { MedalCounts, MedalTally } from './olympics.js';

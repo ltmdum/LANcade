@@ -1,4 +1,5 @@
 import type { Express, Request, Response } from 'express';
+import type { AccessRefusal, ErrorResponse, GameMasterConflictResponse, HandoverEvent } from '@lancade/shared';
 import type { Timer } from '../shared/utils/clock.js';
 import type { ServerContext } from './context.js';
 import { buildPublicState, gameNeedsGameMaster, trackPresence } from './public-state.js';
@@ -63,7 +64,8 @@ export function endGameMasterConnection(ctx: ServerContext): void {
   const client = ctx.currentGameMasterClient;
   if (!client) return;
   try {
-    client.write(`event: handover\ndata: ${JSON.stringify({ playerUrl: playerUrlAfterHandover(ctx) })}\n\n`);
+    const event = { playerUrl: playerUrlAfterHandover(ctx) } satisfies HandoverEvent;
+    client.write(`event: handover\ndata: ${JSON.stringify(event)}\n\n`);
     client.end();
   } catch {
     // The connection is already gone.
@@ -102,7 +104,11 @@ export function registerEventStreamRoute(app: Express, ctx: ServerContext): void
  * @param req Express request.
  * @param res Express response.
  */
-function openEventStream(ctx: ServerContext, req: Request, res: Response): void {
+function openEventStream(
+  ctx: ServerContext,
+  req: Request,
+  res: Response<GameMasterConflictResponse | ErrorResponse | AccessRefusal | string>,
+): void {
   if (isRateLimited(ctx, req, res)) return;
   if (rejectIfHandedOver(ctx, req, res)) return;
   const accessLevel = classifyRequest(ctx, req);

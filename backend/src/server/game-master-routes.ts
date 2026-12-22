@@ -1,4 +1,7 @@
 import type { Express, Request, Response } from 'express';
+import type {
+  CategoriesChosen, CategoryChosen, ErrorResponse, OkResponse, Refusal, SelectGameResponse,
+} from '@lancade/shared';
 import { START_COUNTDOWN_TAIL_MS } from '../plugins/countdown.js';
 import { gameRegistry, canSwitchGames, hasEnoughPlayers } from '../plugins/index.js';
 import { registerWordReuseRoutes } from '../shared/routes/word-reuse.js';
@@ -47,7 +50,7 @@ export function registerGameMasterRoutes(app: Express, ctx: ServerContext): void
  * @param req Express request.
  * @param res Express response.
  */
-function startRound(ctx: ServerContext, req: Request, res: Response): void {
+function startRound(ctx: ServerContext, req: Request, res: Response<OkResponse | ErrorResponse>): void {
   const game = getGameInstance(ctx, res);
   if (!game) return;
 
@@ -92,12 +95,16 @@ function startRound(ctx: ServerContext, req: Request, res: Response): void {
  * @param req Express request.
  * @param res Express response.
  */
-function chooseCategory(ctx: ServerContext, req: Request, res: Response): void {
+function chooseCategory(
+  ctx: ServerContext,
+  req: Request,
+  res: Response<CategoryChosen | CategoriesChosen | Refusal | ErrorResponse>,
+): void {
   const game = getGameInstance(ctx, res);
   if (!game) return;
 
   const payload = req.body;
-  let result: { ok: boolean; reason?: string };
+  let result: CategoryChosen | CategoriesChosen | Refusal;
 
   if (payload && Array.isArray(payload.categories)) {
     if (typeof game.selectCategories !== 'function') {
@@ -137,7 +144,7 @@ function chooseCategory(ctx: ServerContext, req: Request, res: Response): void {
  * @param req Express request.
  * @param res Express response.
  */
-function chooseGame(ctx: ServerContext, req: Request, res: Response): void {
+function chooseGame(ctx: ServerContext, req: Request, res: Response<SelectGameResponse | ErrorResponse>): void {
   const payload = req.body;
   const gameId = payload.gameId;
   if (!gameRegistry.isEnabled(gameId)) {
@@ -162,7 +169,7 @@ function chooseGame(ctx: ServerContext, req: Request, res: Response): void {
  * @param req Express request.
  * @param res Express response.
  */
-function ejectPlayer(ctx: ServerContext, req: Request, res: Response): void {
+function ejectPlayer(ctx: ServerContext, req: Request, res: Response<OkResponse | ErrorResponse>): void {
   const payload = req.body;
   const playerId = payload.playerId;
   if (!playerId || typeof playerId !== 'string') {
@@ -188,7 +195,7 @@ function ejectPlayer(ctx: ServerContext, req: Request, res: Response): void {
  * @param req Express request.
  * @param res Express response.
  */
-function endGame(ctx: ServerContext, req: Request, res: Response): void {
+function endGame(ctx: ServerContext, req: Request, res: Response<OkResponse | Refusal | ErrorResponse>): void {
   const game = getGameInstance(ctx, res);
   if (!game) return;
 
@@ -212,7 +219,7 @@ function endGame(ctx: ServerContext, req: Request, res: Response): void {
  * @param req Express request.
  * @param res Express response.
  */
-function updateSettings(ctx: ServerContext, req: Request, res: Response): void {
+function updateSettings(ctx: ServerContext, req: Request, res: Response<OkResponse | Refusal | ErrorResponse>): void {
   const game = getGameInstance(ctx, res);
   if (!game) return;
 

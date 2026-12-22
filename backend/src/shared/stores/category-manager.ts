@@ -1,4 +1,4 @@
-import type { CategorySettings } from '@lancade/shared';
+import type { CategoryChosen, CategorySettings, Refusal } from '@lancade/shared';
 
 export interface CategoryManagerOptions {
   categories?: string[];
@@ -6,11 +6,8 @@ export interface CategoryManagerOptions {
   canChange?: () => boolean;
 }
 
-export interface CategorySelectResult {
-  ok: boolean;
-  category?: string;
-  reason?: string;
-}
+/** The category chosen or added, or why not. */
+export type CategorySelectResult = CategoryChosen | Refusal;
 
 export interface CategoryManager {
   getSelectedCategory(): string;

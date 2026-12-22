@@ -1,4 +1,4 @@
-import type { CategorySettings } from '@lancade/shared';
+import type { CategoriesChosen, CategoryChosen, CategorySettings, Refusal } from '@lancade/shared';
 
 export interface MultiCategoryManagerOptions {
   categories?: string[];
@@ -7,17 +7,11 @@ export interface MultiCategoryManagerOptions {
   defaultCount?: number;
 }
 
-export interface MultiCategorySelectResult {
-  ok: boolean;
-  categories?: string[];
-  reason?: string;
-}
+/** The categories chosen, or why not. */
+export type MultiCategorySelectResult = CategoriesChosen | Refusal;
 
-export interface MultiCategoryAddResult {
-  ok: boolean;
-  category?: string;
-  reason?: string;
-}
+/** The category added, or why not. */
+export type MultiCategoryAddResult = CategoryChosen | Refusal;
 
 export interface MultiCategoryManager {
   getSelectedCategories(): string[];

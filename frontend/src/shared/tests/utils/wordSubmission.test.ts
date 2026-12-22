@@ -58,10 +58,8 @@ describe('handleWordSubmission', () => {
    * @param body Response body object.
    */
   function stubSubmitWord(status: number, body: Record<string, unknown>) {
-    (mockSubmitWord as ReturnType<typeof vi.fn>).mockResolvedValue({
-      response: { ok: status >= 200 && status < 300, status },
-      data: body,
-    });
+    const ok = status >= 200 && status < 300;
+    (mockSubmitWord as ReturnType<typeof vi.fn>).mockResolvedValue({ ok, response: { ok, status }, data: body });
   }
 
   it('formats the already_used_by_self message with the original word and category', async () => {

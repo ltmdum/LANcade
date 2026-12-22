@@ -44,8 +44,7 @@ describe('endGame', () => {
 
     const result = await endGame('session-id');
 
-    expect(result.response.ok).toBe(true);
-    expect(result.data.ok).toBe(true);
+    expect(result).toMatchObject({ ok: true, data: { ok: true } });
   });
 
   it('returns response and error data on failure', async () => {
@@ -58,8 +57,7 @@ describe('endGame', () => {
 
     const result = await endGame('session-id');
 
-    expect(result.response.ok).toBe(false);
-    expect(result.data.reason).toBe('not_active');
+    expect(result).toMatchObject({ ok: false, data: { ok: false, reason: 'not_active' } });
   });
 
   it('returns 401 when unauthorized', async () => {
@@ -73,6 +71,6 @@ describe('endGame', () => {
     const result = await endGame('invalid-session');
 
     expect(result.response.status).toBe(401);
-    expect(result.data.error).toBe('unauthorized');
+    expect(result.data).toEqual({ error: 'unauthorized' });
   });
 });

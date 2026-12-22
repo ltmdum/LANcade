@@ -1,6 +1,14 @@
 import crypto from 'crypto';
-import type { PlayerInfo, JoinPlayerResult } from '@lancade/shared';
+import type { PlayerInfo } from '@lancade/shared';
 import { realClock, type Clock } from '../utils/clock.js';
+
+/** The outcome of joining: the player, or why they couldn't join. */
+export interface JoinPlayerResult {
+  ok: boolean;
+  error?: string;
+  playerId?: string;
+  name?: string;
+}
 
 export interface Player {
   id: string;

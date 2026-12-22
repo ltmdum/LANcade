@@ -1,108 +1,152 @@
+import type {
+  CatalogueResponse,
+  CategoriesChosen,
+  CategoryChosen,
+  CategoryRequest,
+  EjectPlayerRequest,
+  ErrorResponse,
+  FinishRoundRequest,
+  GameActionRequest,
+  GameSettingsRequest,
+  JoinPlayerRequest,
+  JoinPlayerResponse,
+  KeyedRequest,
+  OkResponse,
+  Refusal,
+  SelectGameRequest,
+  SelectGameResponse,
+  StartRoundRequest,
+  SubmitVotesRequest,
+  SubmitWordRequest,
+  SubmitWordResponse,
+  TakeoverAnswerRequest,
+  TakeoverAskRequest,
+  TakeoverAskResponse,
+  TakeoverClaimRequest,
+  TakeoverClaimResponse,
+  WordRefusal,
+  WordReuseRequest,
+  WordReuseResponse,
+  WordReuseSetResponse,
+} from '@lancade/shared';
 import { PAGE_ID } from './pageId';
+
+/** What the server answered: whether it succeeded, the response, and its parsed body. */
+export type ApiReply<Success, Failure = ErrorResponse> =
+  | { ok: true; response: Response; data: Success }
+  | { ok: false; response: Response; data: Failure };
+
+/** What a game route answers with: the game's own refusal, or an error code. */
+type GameFailure = Refusal | ErrorResponse;
+
+/**
+ * Read a response's JSON body, typed by whether the request succeeded.
+ * @param response The server's response.
+ * @returns The reply.
+ */
+async function readReply<Success, Failure>(response: Response): Promise<ApiReply<Success, Failure>> {
+  const data = await response.json();
+  return response.ok ? { ok: true, response, data } : { ok: false, response, data };
+}
+
+/**
+ * Send a JSON body to an endpoint.
+ * @param url Endpoint path.
+ * @param body JSON body.
+ * @param method HTTP method.
+ * @returns The reply.
+ */
+async function sendJson<Body extends KeyedRequest, Success, Failure = ErrorResponse>(
+  url: string,
+  body: Body,
+  method = 'POST',
+): Promise<ApiReply<Success, Failure>> {
+  const response = await fetch(url, {
+    method,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  return readReply(response);
+}
+
 /**
  * Join as a player and get an assigned id.
  * @param name Player name.
  * @param playerId Existing player id or null.
  * @param key Access key from the invite URL.
- * @returns Response and parsed payload.
+ * @returns The reply.
  */
-export async function joinPlayer(name: string, playerId: string | null, key: string) {
-  const response = await fetch('/api/players/join', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ name: name.trim(), playerId, key }),
-  });
-  return { response, data: await response.json() };
+export function joinPlayer(name: string, playerId: string | null, key: string) {
+  return sendJson<JoinPlayerRequest, JoinPlayerResponse>('/api/players/join', { name: name.trim(), playerId, key });
 }
 
 /**
  * Select a game as Game Master.
  * @param gameId Game identifier.
  * @param key Game Master access key.
- * @returns Response and parsed payload.
+ * @returns The reply.
  */
-export async function selectGame(gameId: string, key: string) {
-  const response = await fetch('/api/game-master/game', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ gameId, key }),
-  });
-  return { response, data: await response.json() };
+export function selectGame(gameId: string, key: string) {
+  return sendJson<SelectGameRequest, SelectGameResponse>('/api/game-master/game', { gameId, key });
+}
+
+/**
+ * Choose, pick or add categories as Game Master.
+ * @param body What to do, with the Game Master access key.
+ * @returns The reply.
+ */
+function chooseCategory(body: CategoryRequest) {
+  return sendJson<CategoryRequest, CategoryChosen | CategoriesChosen, GameFailure>('/api/game-master/category', body);
 }
 
 /**
  * Select a category as Game Master.
  * @param category Category name.
  * @param key Game Master access key.
- * @returns Response and parsed payload.
+ * @returns The reply.
  */
-export async function selectCategory(category: string, key: string) {
-  const response = await fetch('/api/game-master/category', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ category, key }),
-  });
-  return { response, data: await response.json() };
+export function selectCategory(category: string, key: string) {
+  return chooseCategory({ category, key });
 }
 
 /**
  * Select random categories as Game Master.
  * @param key Game Master access key.
  * @param count Optional number of categories to select.
- * @returns Response and parsed payload.
+ * @returns The reply.
  */
-export async function selectRandomCategory(key: string, count?: number) {
-  const response = await fetch('/api/game-master/category', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ random: true, count, key }),
-  });
-  return { response, data: await response.json() };
+export function selectRandomCategory(key: string, count?: number) {
+  return chooseCategory({ random: true, count, key });
 }
 
 /**
  * Select multiple categories as Game Master.
  * @param categories Categories to select.
  * @param key Game Master access key.
- * @returns Response and parsed payload.
+ * @returns The reply.
  */
-export async function selectCategories(categories: string[], key: string) {
-  const response = await fetch('/api/game-master/category', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ categories, key }),
-  });
-  return { response, data: await response.json() };
+export function selectCategories(categories: string[], key: string) {
+  return chooseCategory({ categories, key });
 }
 
 /**
  * Add a custom category as Game Master.
  * @param category Category name to add.
  * @param key Game Master access key.
- * @returns Response and parsed payload.
+ * @returns The reply.
  */
-export async function addCustomCategory(category: string, key: string) {
-  const response = await fetch('/api/game-master/category', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ addCustom: category, key }),
-  });
-  return { response, data: await response.json() };
+export function addCustomCategory(category: string, key: string) {
+  return chooseCategory({ addCustom: category, key });
 }
 
 /**
  * Start a new round as Game Master.
  * @param durationMs Round duration in milliseconds.
  * @param key Game Master access key.
- * @returns Response and parsed payload.
+ * @returns The reply.
  */
-export async function startRound(durationMs: number, key: string) {
-  const response = await fetch('/api/game-master/start', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ durationMs, key }),
-  });
-  return { response, data: await response.json() };
+export function startRound(durationMs: number, key: string) {
+  return sendJson<StartRoundRequest, OkResponse>('/api/game-master/start', { durationMs, key });
 }
 
 /**
@@ -111,15 +155,13 @@ export async function startRound(durationMs: number, key: string) {
  * @param word Submitted word.
  * @param key Access key (player or Game Master).
  * @param category Optional category selection.
- * @returns Response and parsed payload.
+ * @returns The reply.
  */
-export async function submitWord(playerId: string, word: string, key: string, category?: string) {
-  const response = await fetch('/api/round/submit', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ playerId, word, category, key }),
-  });
-  return { response, data: await response.json() };
+export function submitWord(playerId: string, word: string, key: string, category?: string) {
+  return sendJson<SubmitWordRequest, SubmitWordResponse, WordRefusal | ErrorResponse>(
+    '/api/round/submit',
+    { playerId, word, category, key },
+  );
 }
 
 /**
@@ -127,61 +169,46 @@ export async function submitWord(playerId: string, word: string, key: string, ca
  * @param playerId Player identifier.
  * @param roundId Round identifier.
  * @param key Access key (player or Game Master).
- * @returns Response and parsed payload.
+ * @returns The reply.
  */
-export async function finishRound(playerId: string, roundId: number, key: string) {
-  const response = await fetch('/api/round/finish', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ playerId, roundId, key }),
-  });
-  return { response, data: await response.json() };
+export function finishRound(playerId: string, roundId: number, key: string) {
+  return sendJson<FinishRoundRequest, OkResponse, GameFailure>('/api/round/finish', { playerId, roundId, key });
 }
+
+/** A ballot: the word IDs voted out, a decision on one word, or who the agent is. */
+export type Ballot = string[] | { decision: 'accept' | 'reject' } | { targetPlayerId: string };
 
 /**
  * Submit votes for the current voting phase.
  * @param playerId Player identifier.
- * @param votes Vote payload or decision.
+ * @param votes The ballot.
  * @param key Access key (player or Game Master).
- * @returns Response and parsed payload.
+ * @returns The reply.
  */
-export async function submitVotes(playerId: string, votes: string[] | { decision: string }, key: string) {
-  const body = { playerId, key, ...(Array.isArray(votes) ? { downvotedWordIds: votes } : { decision: votes.decision }) };
-  const response = await fetch('/api/round/votes', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  });
-  return { response, data: await response.json() };
+export function submitVotes(playerId: string, votes: Ballot, key: string) {
+  const ballot = Array.isArray(votes)
+    ? { downvotedWordIds: votes }
+    : 'decision' in votes ? { decision: votes.decision } : { votes };
+  return sendJson<SubmitVotesRequest, OkResponse, GameFailure>('/api/round/votes', { playerId, key, ...ballot });
 }
 
 /**
  * Eject a player as Game Master.
  * @param playerId Player identifier.
  * @param key Game Master access key.
- * @returns Response and parsed payload.
+ * @returns The reply.
  */
-export async function ejectPlayer(playerId: string, key: string) {
-  const response = await fetch('/api/game-master/eject', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ playerId, key }),
-  });
-  return { response, data: await response.json() };
+export function ejectPlayer(playerId: string, key: string) {
+  return sendJson<EjectPlayerRequest, OkResponse>('/api/game-master/eject', { playerId, key });
 }
 
 /**
  * End the current game early as Game Master.
  * @param key Game Master access key.
- * @returns Response and parsed payload.
+ * @returns The reply.
  */
-export async function endGame(key: string) {
-  const response = await fetch('/api/game-master/end', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ key }),
-  });
-  return { response, data: await response.json() };
+export function endGame(key: string) {
+  return sendJson<KeyedRequest, OkResponse, GameFailure>('/api/game-master/end', { key });
 }
 
 /**
@@ -189,55 +216,44 @@ export async function endGame(key: string) {
  * @param playerId Player identifier.
  * @param action Game-specific action payload.
  * @param key Access key (player or Game Master).
- * @returns Response and parsed payload.
+ * @returns The reply.
  */
-export async function gameAction(playerId: string, action: unknown, key: string) {
-  const response = await fetch('/api/round/action', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ playerId, action, key }),
-  });
-  return { response, data: await response.json() };
+export function gameAction(playerId: string, action: GameActionRequest['action'], key: string) {
+  return sendJson<GameActionRequest, OkResponse, GameFailure>('/api/round/action', { playerId, action, key });
 }
 
 /**
  * Read whether words from previous games may be reused.
  * @param accessKey Game Master access key.
- * @returns Response and parsed payload (`{ enabled: boolean }`).
+ * @returns The reply.
  */
 export async function getWordReuse(accessKey: string) {
   const response = await fetch(`/api/game-master/word-reuse?key=${encodeURIComponent(accessKey)}`);
-  return { response, data: await response.json() };
+  return readReply<WordReuseResponse, ErrorResponse>(response);
 }
 
 /**
  * Set whether words from previous games may be reused.
  * @param enabled True to allow reuse.
  * @param accessKey Game Master access key.
- * @returns Response and parsed payload.
+ * @returns The reply.
  */
-export async function setWordReuse(enabled: boolean, accessKey: string) {
-  const response = await fetch('/api/game-master/word-reuse', {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ enabled, key: accessKey }),
-  });
-  return { response, data: await response.json() };
+export function setWordReuse(enabled: boolean, accessKey: string) {
+  return sendJson<WordReuseRequest, WordReuseSetResponse>(
+    '/api/game-master/word-reuse',
+    { enabled, key: accessKey },
+    'PUT',
+  );
 }
 
 /**
  * Update game-specific Game Master settings.
  * @param settings Key-value settings to update.
  * @param key Game Master access key.
- * @returns Response and parsed payload.
+ * @returns The reply.
  */
-export async function updateGameSettings(settings: Record<string, number>, key: string) {
-  const response = await fetch('/api/game-master/settings', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ settings, key }),
-  });
-  return { response, data: await response.json() };
+export function updateGameSettings(settings: Record<string, number>, key: string) {
+  return sendJson<GameSettingsRequest, OkResponse, GameFailure>('/api/game-master/settings', { settings, key });
 }
 
 /**
@@ -252,48 +268,33 @@ export function sendHeartbeat(key: string, playerId: string): void {
 }
 
 /**
- * Post JSON to an endpoint.
- * @param url Endpoint path.
- * @param body JSON body.
- * @returns Response and parsed payload.
- */
-async function postJson(url: string, body: unknown) {
-  const response = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  });
-  return { response, data: await response.json() };
-}
-
-/**
  * Ask to take over as Game Master.
  * @param playerId The current player asking.
  * @param key Player access key.
- * @returns Response and parsed payload (`{ token }` when accepted).
+ * @returns The reply (`{ token }` when accepted).
  */
 export function requestTakeover(playerId: string, key: string) {
-  return postJson('/api/takeover/request', { playerId, key });
+  return sendJson<TakeoverAskRequest, TakeoverAskResponse>('/api/takeover/request', { playerId, key });
 }
 
 /**
  * Answer a request to take over as Game Master.
  * @param accept Whether to hand over.
  * @param key Game Master access key.
- * @returns Response and parsed payload.
+ * @returns The reply.
  */
 export function answerTakeover(accept: boolean, key: string) {
-  return postJson('/api/takeover/answer', { accept, key });
+  return sendJson<TakeoverAnswerRequest, OkResponse>('/api/takeover/answer', { accept, key });
 }
 
 /**
  * Swap a granted request's token for the new Game Master key.
  * @param token The token the request returned.
  * @param key Player access key.
- * @returns Response and parsed payload (`{ key }` once granted).
+ * @returns The reply (`{ key }` once granted).
  */
 export function claimTakeover(token: string, key: string) {
-  return postJson('/api/takeover/claim', { token, key });
+  return sendJson<TakeoverClaimRequest, TakeoverClaimResponse>('/api/takeover/claim', { token, key });
 }
 
 /**
@@ -315,9 +316,18 @@ export async function checkGameMasterKey(key: string): Promise<'current' | 'stal
 /**
  * Read what every enabled game says about itself: names, taglines, how to play, icons.
  * @param key Player or Game Master access key.
- * @returns Response and parsed payload (`{ games: GameCatalogueEntry[] }`).
+ * @returns The reply.
  */
 export async function getCatalogue(key: string) {
   const response = await fetch(`/api/catalogue?key=${encodeURIComponent(key)}`);
-  return { response, data: await response.json() };
+  return readReply<CatalogueResponse, ErrorResponse>(response);
+}
+
+/**
+ * The game's reason for refusing a request, or undefined when something else refused it.
+ * @param data The body of a refused request.
+ * @returns The game's reason.
+ */
+export function refusalReason(data: Refusal | ErrorResponse): string | undefined {
+  return 'reason' in data ? data.reason : undefined;
 }

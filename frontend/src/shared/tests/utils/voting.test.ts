@@ -2,7 +2,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { handleVoteSubmit, type VoteSubmitConfig } from '../../utils/voting';
 
 // Replace the api module so handleVoteSubmit sees our stub via its own import
-vi.mock('../../utils/api', () => ({
+vi.mock('../../utils/api', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../utils/api')>()),
   submitVotes: vi.fn(),
 }));
 import { submitVotes } from '../../utils/api';
@@ -20,8 +21,9 @@ const config: VoteSubmitConfig = {
  * @param ok Whether it took the vote.
  * @param reason Why it didn't, if it didn't.
  */
-function answer(ok: boolean, reason?: string): void {
-  vi.mocked(submitVotes).mockResolvedValue({ response: { ok } as Response, data: reason ? { reason } : {} });
+function answer(ok: boolean, reason = ''): void {
+  const response = { ok } as Response;
+  vi.mocked(submitVotes).mockResolvedValue(ok ? { ok, response, data: { ok } } : { ok, response, data: { ok, reason } });
 }
 
 describe('handleVoteSubmit', () => {

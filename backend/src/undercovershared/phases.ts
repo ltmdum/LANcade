@@ -1,10 +1,4 @@
-/** Result of a word/command submission attempt. */
-export interface SubmitWordResult {
-  ok: boolean;
-  reason?: string;
-  role?: 'undercover' | 'civilian';
-}
-
+import type { WordReply } from '@lancade/shared';
 /** Structural slice of a match that the reveal phase operates on. */
 export interface RevealSlice {
   participants: string[];
@@ -22,7 +16,7 @@ export interface RevealSlice {
 export function handleRevealAction(
   slice: RevealSlice,
   playerId: string
-): SubmitWordResult {
+): WordReply {
   if (slice.revealedPlayerIds.has(playerId)) {
     return { ok: false, reason: 'already_revealed' };
   }
@@ -43,7 +37,7 @@ export function handleReadyAction(
   slice: RevealSlice,
   playerId: string,
   onAllReady: () => void
-): SubmitWordResult {
+): WordReply {
   if (!slice.revealedPlayerIds.has(playerId)) {
     return { ok: false, reason: 'must_reveal_first' };
   }

@@ -1,9 +1,9 @@
-import type { PlayerInfo, PlayerFinishInfo, LifecycleStage } from '@lancade/shared';
+import type { PlayerInfo, PlayerFinishInfo, LifecycleStage, GuessResult, LetterStatus, GameReply, WordReply } from '@lancade/shared';
 import { createPlayerStore, PlayerStore } from '../shared/stores/player-store.js';
 import type { SessionStore } from '../shared/stores/session-store.js';
 import { realClock, type Clock, type Timer } from '../shared/utils/clock.js';
 import { loadValidGuesses, loadAnswerWords, pickRandomWord } from './word-list.js';
-import { evaluateGuess, type GuessResult, type LetterStatus } from './scoring.js';
+import { evaluateGuess } from './scoring.js';
 
 /** Lifecycle stage for each match state. A 5 Letter Word game is one round. */
 const STAGE_BY_MATCH_STATE: Record<FiveLetterWordMatchState['state'], LifecycleStage> = {
@@ -86,12 +86,6 @@ export interface StartRoundResult {
   ok: boolean;
   matchId?: number;
   reason?: string;
-}
-
-export interface SubmitWordResult {
-  ok: boolean;
-  reason?: string;
-  result?: GuessResult;
 }
 
 const MAX_ROWS = 6;
@@ -290,7 +284,7 @@ export function createGame(options: FiveLetterWordGameOptions = {}) {
    * @param wordInput Raw word input.
    * @returns Result payload for the submission.
    */
-  function submitWord(playerId: string, wordInput: string): SubmitWordResult {
+  function submitWord(playerId: string, wordInput: string): WordReply {
     if (match.state !== 'active' && match.state !== 'grace') {
       return { ok: false, reason: 'round_not_active' };
     }
@@ -491,7 +485,7 @@ export function createGame(options: FiveLetterWordGameOptions = {}) {
    * @param settings Settings object.
    * @returns Result payload.
    */
-  function updateSettings(settings: Record<string, number>) {
+  function updateSettings(settings: Record<string, number>): GameReply {
     if (match.state === 'active' || match.state === 'grace') {
       return { ok: false, reason: 'game_active' };
     }
@@ -530,7 +524,7 @@ export function createGame(options: FiveLetterWordGameOptions = {}) {
    * End the current game early.
    * @returns Result payload for the end game attempt.
    */
-  function endGame() {
+  function endGame(): GameReply {
     if (match.state !== 'active' && match.state !== 'grace') {
       return { ok: false, reason: 'not_active' };
     }

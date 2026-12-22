@@ -86,25 +86,26 @@ export async function handleWordSubmission(
   }
 
   try {
-    const { response, data } = await apiSubmitWord(
+    const { ok, data } = await apiSubmitWord(
       config.playerId,
       validation.trimmedWord!,
       config.accessKey,
       config.category
     );
 
-    if (!response.ok) {
-      const msg = data.reason === 'already_used_by_self'
-        ? `Honk! You've already used ${data.blockedWord}${data.blockedCategory ? ` for ${data.blockedCategory}` : ""}, you silly goose!`
-        : data.reason === 'duplicate'
-            ? `Already used by ${data.blockedByName || 'another player'}.`
-          : data.reason === 'used_in_previous_game'
-            ? `${data.blockedWord ? `"${data.blockedWord}" was ` : 'That word was '}used in a previous game.`
-          : data.reason === 'invalid_letter'
+    if (!ok) {
+      const refusal = 'reason' in data ? data : undefined;
+      const msg = refusal?.reason === 'already_used_by_self'
+        ? `Honk! You've already used ${refusal.blockedWord}${refusal.blockedCategory ? ` for ${refusal.blockedCategory}` : ""}, you silly goose!`
+        : refusal?.reason === 'duplicate'
+            ? `Already used by ${refusal.blockedByName || 'another player'}.`
+          : refusal?.reason === 'used_in_previous_game'
+            ? `${refusal.blockedWord ? `"${refusal.blockedWord}" was ` : 'That word was '}used in a previous game.`
+          : refusal?.reason === 'invalid_letter'
             ? `Word must start with ${config.letter}.`
-            : data.reason === 'invalid_letters'
+            : refusal?.reason === 'invalid_letters'
               ? 'Word uses letters that are not on the grid.'
-              : data.reason === 'time_up'
+              : refusal?.reason === 'time_up'
                 ? 'Time is up.'
                 : 'Word rejected.';
       return {

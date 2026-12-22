@@ -78,6 +78,12 @@ describe('round routes', () => {
     expect(res.body).toMatchObject({ ok: true, accepted: true });
   });
 
+  it("passes on the game's refusal, saying why", async () => {
+    const res = await post('/api/round/votes', { playerId: alice, decision: 'accept' });
+    expect(res.status).toBe(400);
+    expect(res.body).toEqual({ ok: false, reason: 'not_voting' });
+  });
+
   it.each(ROUTES)('refuses an ejected player at %s', async (path, body) => {
     playerStore.removePlayer(charlie);
     const res = await post(path, { ...body, playerId: charlie });

@@ -1,4 +1,4 @@
-import type { GameCatalogueEntry, MedalTally, ServerState } from '@lancade/shared';
+import type { GameCatalogueEntry, ServerState } from '@lancade/shared';
 import type { GamePluginConfig } from '../../../plugins/types';
 import { pickedCategories, summariseForPlayers } from './gameOptions';
 import { UpNextCard } from './UpNextCard';
@@ -93,7 +93,7 @@ export function PlayerLobby(props: PlayerScreenProps) {
           <PlayerChips players={others} colours={colours} offlineIds={serverState.offlinePlayerIds ?? []} gameMasterId={serverState.gameMasterId} />
         )}
       </section>
-      <LobbyMedals tally={(serverState as { olympics?: MedalTally }).olympics ?? {}} players={players} colours={colours} />
+      <LobbyMedals tally={serverState.olympics ?? {}} players={players} colours={colours} />
     </div>
   );
 }

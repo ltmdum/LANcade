@@ -68,17 +68,17 @@ export function GameMasterTakeoverBanner({ takeover, playerId, accessKey, onBeca
    * @returns True once this player is Game Master.
    */
   async function claim(claimToken: string): Promise<boolean> {
-    const { response, data } = await claimTakeover(claimToken, accessKey);
-    if (response.ok) onBecameGameMaster(data.key);
-    return response.ok;
+    const reply = await claimTakeover(claimToken, accessKey);
+    if (reply.ok) onBecameGameMaster(reply.data.key);
+    return reply.ok;
   }
 
   /** Ask to take over, becoming Game Master at once if there was nobody to ask. */
   async function ask() {
-    const { response, data } = await requestTakeover(playerId, accessKey);
-    if (!response.ok) return;
-    setToken(data.token);
-    await claim(data.token);
+    const reply = await requestTakeover(playerId, accessKey);
+    if (!reply.ok) return;
+    setToken(reply.data.token);
+    await claim(reply.data.token);
   }
 
   useEffect(() => {

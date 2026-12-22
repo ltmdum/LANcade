@@ -4,7 +4,7 @@ import { GuessGrid } from './components/GuessGrid';
 import { GraceCountdown } from './components/GraceCountdown';
 import { GameResult } from './components/GameResult';
 import { PlayAgainPanel } from '../shared/components/PlayAgainPanel';
-import { submitWord, startRound } from '../shared/utils/api';
+import { submitWord, startRound, refusalReason } from '../shared/utils/api';
 import { Panel } from '../shared/components/Panel';
 import { VolumeNotice } from '../shared/components/VolumeNotice';
 import confetti from 'canvas-confetti';
@@ -158,12 +158,12 @@ export function FiveLetterWordGame({
       submittingRef.current = false;
     }, 10000);
     try {
-      const { response, data } = await submitWord(playerId, fullWord, accessKey);
+      const { ok, data } = await submitWord(playerId, fullWord, accessKey);
       clearTimeout(safetyTimer);
       submittingRef.current = false;
       
-      if (!response.ok) {
-        const reason = data?.reason || 'unknown';
+      if (!ok) {
+        const reason = refusalReason(data) || 'unknown';
         const messages: Record<string, string> = {
           round_not_active: 'Game is not active',
           invalid_length: 'Word must be 5 letters',

@@ -4,6 +4,7 @@ import path from 'path';
 import { registerLocalGuides } from '../shared/routes/local-guides.js';
 import { ROOT_STATIC_FILES } from '../shared/utils/root-static-files.js';
 import { classifyAccessKey } from '../shared/utils/access-key.js';
+import type { ErrorResponse } from '@lancade/shared';
 import type { ServerContext } from './context.js';
 import { isRateLimited, playerUrlAfterHandover, recordAuthFailure } from './access.js';
 
@@ -77,7 +78,7 @@ export function registerPageRoutes(app: Express, ctx: ServerContext): void {
  */
 export function registerFallbacks(app: Express, ctx: ServerContext): void {
   // Anything else is treated as a probe / bad URL: rate-limited and 404.
-  app.use((req: Request, res: Response) => {
+  app.use((req: Request, res: Response<ErrorResponse | string>) => {
     if (req.path.startsWith('/api/')) {
       res.status(404).json({ error: 'not_found' });
       return;
@@ -89,7 +90,7 @@ export function registerFallbacks(app: Express, ctx: ServerContext): void {
 
   // Global error handler — catches unhandled route errors and returns
   // a generic JSON response without leaking stack traces or file paths.
-  app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
+  app.use((err: Error, _req: Request, res: Response<ErrorResponse>, _next: NextFunction) => {
     console.error(err);
     res.status(500).json({ error: 'internal_error' });
   });
