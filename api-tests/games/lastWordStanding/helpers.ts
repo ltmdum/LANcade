@@ -1,34 +1,12 @@
-// Playing Last Word Standing through HTTP and the event stream, with each turn's player
-// and letter read from the stream. The API suite's cases and the 10-phone test's scripted
-// players use these.
+// Playing Last Word Standing through HTTP and the event stream, with each turn's player and letter
+// read from the stream. For the API suite's cases, and exported for the 10-phone test's scripted
+// players (LANcade#79).
 import { expect } from 'vitest';
-import type { LastWordStandingMatchState, LastWordStandingState, ServerState } from '@lancade/shared';
-import { submitWord, vote, type EventStream, type TestServer } from '../../harness/index.js';
+import type { LastWordStandingMatchState } from '@lancade/shared';
+import { submitWord, vote, waitForGame, type EventStream, type TestServer } from '../../harness/index.js';
 
 /** How many words `playTurn` has sent, so each of its words is one no one has played. */
 let wordsSent = 0;
-
-/**
- * The match in a state of Last Word Standing.
- * @param state A state while Last Word Standing is the game.
- * @returns Its match.
- */
-export function matchIn(state: ServerState): LastWordStandingMatchState {
-  return (state as LastWordStandingState).match;
-}
-
-/**
- * Wait for the match to reach a state, on a page's event stream.
- * @param events The stream.
- * @param match Whether the match is in the state to wait for.
- * @returns The match in that state.
- */
-export async function waitForMatch(
-  events: EventStream,
-  match: (match: LastWordStandingMatchState) => boolean,
-): Promise<LastWordStandingMatchState> {
-  return matchIn(await events.waitForState((state) => state.game.id === 'lastwordstanding' && match(matchIn(state))));
-}
 
 /**
  * Play the current turn: its player sends a word on the turn's letter that no one has
@@ -49,7 +27,7 @@ export async function playTurn(
   const word = `${match.currentLetter}ord${wordsSent++}`;
   expect((await submitWord(server, player, word)).status).toBe(200);
   for (const voter of match.order.filter((id) => id !== player)) expect((await vote(server, voter, decision)).status).toBe(200);
-  return waitForMatch(events, (next) => next.lastOutcome?.word === word);
+  return (await waitForGame(events, 'lastwordstanding', ({ match }) => match.lastOutcome?.word === word)).match;
 }
 
 /**

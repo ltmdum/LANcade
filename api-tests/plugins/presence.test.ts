@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
-  gameMaster, getState, join, joinAll, moveClock, openEvents, post, startGame, startServer, type TestServer,
+  OFFLINE_AFTER_MS, gameMaster, getState, join, joinAll, moveClock, openEvents, post, startGame, startServer,
+  type TestServer,
 } from '../harness/index.js';
 
 /**
@@ -54,7 +55,7 @@ describe('presence', () => {
     it('forgets players who leave the session', async () => {
       const server = await startServer();
       const [alice, bob] = await joinAll(server, ['Alice', 'Bob']);
-      await moveClock(server, 15_000);
+      await moveClock(server, OFFLINE_AFTER_MS);
       expect((await getState(server)).offlinePlayerIds).toEqual([alice, bob].sort());
 
       await gameMaster(server, 'eject', { playerId: alice });

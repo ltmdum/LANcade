@@ -2,9 +2,7 @@ import { once } from 'node:events';
 import net from 'node:net';
 import type { Reply } from './http.js';
 import type { TestServer } from './server.js';
-
-/** How long a raw read waits for the server, in real milliseconds. */
-const WAIT_MS = 2000;
+import { WAIT_MS } from './timings.js';
 
 /** The `Host` header `rawRequest` sends. */
 export const RAW_HOST = 'lancade';

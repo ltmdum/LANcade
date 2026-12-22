@@ -1,6 +1,6 @@
-// Nine Dash's own moves, with the tiles read from the stream. It plays as a Category Clash game, so
-// rounds are played with ../categoryclashshared/helpers.ts. The API suite's cases and the 10-phone
-// test's scripted players use these.
+// Nine Dash's own moves, with the tiles read from the stream, for the API suite's cases, and exported
+// for the 10-phone test's scripted players (LANcade#79). It plays as a Category Clash game, so rounds
+// are played with ../categoryclashshared/helpers.ts.
 import type { CategoryClashRoundState } from '@lancade/shared';
 
 /**

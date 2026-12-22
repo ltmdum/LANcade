@@ -1,13 +1,13 @@
 import { describe, it, expect } from 'vitest';
-import type { TakeoverAskResponse, TakeoverClaimResponse } from '@lancade/shared';
-import { get, getState, join, moveClock, openEvents, startGame, startServer, type TestServer } from '../harness/index.js';
+import { ANSWER_WITHIN_MS, type TakeoverAskResponse, type TakeoverClaimResponse } from '@lancade/shared';
 import {
-  OFFLINE_AFTER_MS, TAKEOVER_AFTER_MS, answerTakeOver, askToTakeOver, becomeGameMaster, claimGameMaster,
-  gameMasterAway, gameMasterHeartbeat, untilGameMasterSlotFree,
+  OFFLINE_AFTER_MS, TAKEOVER_AFTER_MS, get, getState, join, moveClock, openEvents, startGame, startServer,
+  type TestServer,
+} from '../harness/index.js';
+import {
+  answerTakeOver, askToTakeOver, becomeGameMaster, claimGameMaster, gameMasterAway, gameMasterHeartbeat,
+  untilGameMasterSlotFree,
 } from './game-master-helpers.js';
-
-/** How long the Game Master has to answer a request to take over. */
-const ANSWER_WITHIN_MS = 5_000;
 
 /** Sessions reset once no device has sent a heartbeat for 15 s, then 1 s more. */
 const RESETS_WHEN_EMPTY = { FIRST_PLAYER_GAME_MASTER: 'true', RESET_WHEN_EMPTY_MS: '1000' };

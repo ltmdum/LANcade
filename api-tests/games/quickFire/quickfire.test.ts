@@ -1,10 +1,12 @@
 import { describe, it, expect } from 'vitest';
-import { gameMaster, getState, moveClock, post, startServer, submitWord } from '../../harness/index.js';
-import { eject, INACTIVE_AFTER_MS } from '../../plugins/waiting-players-helpers.js';
-import { beginRound, CLIENT_GRACE_MS, refusal, ROUND_MS } from '../categoryclashshared/cases.js';
 import {
-  finishAll, finishRound, giveWords, openLobby, playToVote, roundOf, voteOut, waitForRound,
-  type CategoryClashServerState, type PlayerWord,
+  CLIENT_GRACE_MS, INACTIVE_AFTER_MS, asGame, gameMaster, getState, moveClock, post, refusal, startServer, submitWord,
+  waitForGame,
+} from '../../harness/index.js';
+import { eject } from '../../plugins/waiting-players-helpers.js';
+import { beginRound, ROUND_MS } from '../categoryclashshared/cases.js';
+import {
+  finishAll, finishRound, giveWords, openLobby, playToVote, voteOut, type PlayerWord,
 } from '../categoryclashshared/helpers.js';
 
 /**
@@ -21,15 +23,15 @@ describe('quickfire', () => {
     const server = await startServer();
     const { ids: [ada, bo], events } = await openLobby(server, 'quickfire', ['Ada', 'Bo']);
 
-    expect(await submitWord(server, ada, 'Alpha')).toEqual(refusal({ reason: 'round_not_active' }));
+    expect(await submitWord(server, ada, 'Alpha')).toEqual(refusal('round_not_active'));
     const { letter } = await beginRound(server, events);
     const word = `${letter}lpha`;
 
     expect(await submitWord(server, ada, word)).toEqual({ status: 200, body: { ok: true, accepted: true } });
     expect(await submitWord(server, ada, word.toUpperCase()))
-      .toEqual(refusal({ reason: 'already_used_by_self', blockedWord: word.toLowerCase() }));
-    expect(await submitWord(server, bo, word.toLowerCase())).toEqual(refusal({ reason: 'duplicate', blockedByName: 'Ada' }));
-    expect(await submitWord(server, bo, `${otherLetter(letter!)}og`)).toEqual(refusal({ reason: 'invalid_letter' }));
+      .toEqual(refusal('already_used_by_self', { blockedWord: word.toLowerCase() }));
+    expect(await submitWord(server, bo, word.toLowerCase())).toEqual(refusal('duplicate', { blockedByName: 'Ada' }));
+    expect(await submitWord(server, bo, `${otherLetter(letter!)}og`)).toEqual(refusal('invalid_letter'));
   });
 
   it('goes from the lobby through play and the vote to its results, once every player finishes and every word giver votes, sharing a tied win', async () => {
@@ -40,13 +42,13 @@ describe('quickfire', () => {
     const round = await beginRound(server, events);
     expect(round.participants).toEqual([ada, bo]);
     expect((await getState(server)).lifecycleStage).toBe('playing');
-    expect(await finishRound(server, ada, round.id + 1)).toEqual(refusal({ reason: 'wrong_round' }));
+    expect(await finishRound(server, ada, round.id + 1)).toEqual(refusal('wrong_round'));
     const words: PlayerWord[] = [[ada, `${round.letter}lpha`], [bo, `${round.letter}eta`]];
     expect((await playToVote(server, events, round, [ada, bo], words)).state).toBe('voting');
     expect((await getState(server)).lifecycleStage).toBe('playing');
 
     for (const voter of [ada, bo]) expect(await voteOut(server, voter)).toEqual({ status: 200, body: { ok: true } });
-    const results = await waitForRound(events, (next) => next.state === 'results');
+    const results = (await waitForGame(events, 'quickfire', ({ round }) => round.state === 'results')).round;
     expect([results.winnerIds, results.winnerNames]).toEqual([[ada, bo], ['Ada', 'Bo']]);
     expect((await getState(server)).lifecycleStage).toBe('complete');
   });
@@ -64,7 +66,7 @@ describe('quickfire', () => {
 
     expect((await voteOut(server, ada, [idOf(alpha), idOf(gamma)])).status).toBe(200);
     expect((await voteOut(server, bo, [idOf(beta)])).status).toBe(200);
-    const results = await waitForRound(events, (next) => next.state === 'results');
+    const results = (await waitForGame(events, 'quickfire', ({ round }) => round.state === 'results')).round;
 
     const { category } = round;
     const word = (text: string, status: string, downvotedByNames: string[] = [], blockedByName: string | null = null) => (
@@ -96,7 +98,7 @@ describe('quickfire', () => {
     await voteOut(server, ada, [voting.anonymousWords![0].id]);
     await voteOut(server, bo);
 
-    const results = await waitForRound(events, (next) => next.state === 'results');
+    const results = (await waitForGame(events, 'quickfire', ({ round }) => round.state === 'results')).round;
     expect(results).not.toHaveProperty('anonymousWords');
     expect(results.resultsByPlayer![bo].words).toMatchObject([{ word: boWord, status: 'voted_out' }]);
   });
@@ -112,11 +114,11 @@ describe('quickfire', () => {
       post(server, '/api/round/votes', { key: server.playerKey, playerId, downvotedWordIds })
     );
 
-    expect(await voteOut(server, cy)).toEqual(refusal({ reason: 'not_participant' }));
+    expect(await voteOut(server, cy)).toEqual(refusal('not_participant'));
     expect(await ballot(ada, { votes: ids })).toEqual({ status: 200, body: { ok: true } });
     expect(await ballot(bo, null)).toEqual({ status: 200, body: { ok: true } });
 
-    const results = await waitForRound(events, (next) => next.state === 'results');
+    const results = (await waitForGame(events, 'quickfire', ({ round }) => round.state === 'results')).round;
     expect(Object.keys(results.resultsByPlayer!)).toEqual([ada, bo]);
     expect([results.resultsByPlayer![ada].finalScore, results.resultsByPlayer![bo].finalScore]).toEqual([1, 1]);
   });
@@ -128,11 +130,11 @@ describe('quickfire', () => {
 
     await beginRound(server, events);
     await moveClock(server, ROUND_MS + CLIENT_GRACE_MS);
-    expect(await waitForRound(events, (round) => round.state === 'results')).toMatchObject(noResults);
+    expect((await waitForGame(events, 'quickfire', ({ round }) => round.state === 'results')).round).toMatchObject(noResults);
 
     const { id } = await beginRound(server, events);
     await finishAll(server, ids, id);
-    expect(await waitForRound(events, (round) => round.state === 'results')).toMatchObject(noResults);
+    expect((await waitForGame(events, 'quickfire', ({ round }) => round.state === 'results')).round).toMatchObject(noResults);
   });
 
   it('ends a round in play, for good, or in the vote, back to the lobby, and refuses to end one not started', async () => {
@@ -140,20 +142,20 @@ describe('quickfire', () => {
     const { ids: [ada, bo], events } = await openLobby(server, 'quickfire', ['Ada', 'Bo']);
     const ended = async () => {
       expect(await gameMaster(server, 'end')).toEqual({ status: 200, body: { ok: true } });
-      await waitForRound(events, (round) => round.id === 0 && round.state === 'idle');
+      await waitForGame(events, 'quickfire', ({ round }) => round.id === 0 && round.state === 'idle');
       expect((await getState(server)).lifecycleStage).toBe('lobby');
     };
 
-    expect(await gameMaster(server, 'end')).toEqual(refusal({ reason: 'not_active' }));
+    expect(await gameMaster(server, 'end')).toEqual(refusal('not_active'));
     await beginRound(server, events);
     await ended();
     await moveClock(server, ROUND_MS + CLIENT_GRACE_MS);
-    expect(roundOf(await getState(server))).toMatchObject({ id: 0, state: 'idle' });
+    expect(asGame(await getState(server), 'quickfire').round).toMatchObject({ id: 0, state: 'idle' });
 
     const round = await beginRound(server, events);
     await giveWords(server, [[ada, `${round.letter}lpha`], [bo, `${round.letter}eta`]]);
     await moveClock(server, ROUND_MS + CLIENT_GRACE_MS);
-    await waitForRound(events, (next) => next.state === 'voting');
+    await waitForGame(events, 'quickfire', ({ round }) => round.state === 'voting');
     await ended();
   });
 
@@ -164,7 +166,7 @@ describe('quickfire', () => {
     expect(await gameMaster(server, 'category', { addCustom: 'My Custom' })).toEqual({
       status: 200, body: { ok: true, category: 'My Custom' },
     });
-    const { settings } = await getState(server) as CategoryClashServerState;
+    const { settings } = asGame(await getState(server), 'quickfire');
     expect(settings.categories).toContain('My Custom');
     expect(settings.selectedCategory).toBe('My Custom');
   });
@@ -184,7 +186,7 @@ describe('quickfire', () => {
 
     await voteOut(server, bo);
     expect(await eject(server, cy)).toEqual({ status: 200, body: { ok: true } });
-    const results = await waitForRound(events, (next) => next.state === 'results');
+    const results = (await waitForGame(events, 'quickfire', ({ round }) => round.state === 'results')).round;
     expect(Object.keys(results.resultsByPlayer!)).toEqual([ada, bo]);
     expect(Object.keys((await getState(server)).olympics!).sort()).toEqual(['Ada', 'Bo']);
   });

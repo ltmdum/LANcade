@@ -1,12 +1,13 @@
 import { describe, it, expect } from 'vitest';
-import { getState, openEvents, startServer } from '../harness/index.js';
-import { playRound } from '../games/mindMatch/helpers.js';
-import { joinShortMindMatch, medals } from './medals.js';
+import { getState, joinGame, openEvents, startServer } from '../harness/index.js';
+import { playRound, shortenGame } from '../games/mindMatch/helpers.js';
+import { medals } from './medals.js';
 
 describe('olympics', () => {
   it("adds each game's medals to the session's tally", async () => {
     const server = await startServer();
-    const [ada, bo, cy] = await joinShortMindMatch(server, ['Ada', 'Bo', 'Cy']);
+    const [ada, bo, cy] = await joinGame(server, 'mindmatch', ['Ada', 'Bo', 'Cy']);
+    await shortenGame(server);
     const events = await openEvents(server);
 
     // Ada wins alone on 6, and Bo and Cy tie for second on 3.

@@ -88,16 +88,30 @@ export async function getState(server: TestServer, key = server.playerKey): Prom
 }
 
 /**
- * Join as a player with the player key.
+ * Join as a player with the player key, from a device that may already hold a player ID, as a
+ * page does when it rejoins or its player changes their name.
+ * @param server The server.
+ * @param name The name to join under.
+ * @param playerId The ID the device holds, if any.
+ * @returns The status and body.
+ */
+export function joinAs(
+  server: TestServer, name: string, playerId?: string,
+): Promise<Reply<JoinPlayerResponse | ErrorResponse>> {
+  const body: JoinPlayerRequest = { key: server.playerKey, name, playerId };
+  return post(server, '/api/players/join', body);
+}
+
+/**
+ * Join as a new player with the player key.
  * @param server The server.
  * @param name The player's name.
  * @returns The new player's ID and name, and whether they wait for the round to end.
  */
 export async function join(server: TestServer, name: string): Promise<JoinPlayerResponse> {
-  const body: JoinPlayerRequest = { key: server.playerKey, name };
-  const reply = await post<JoinPlayerResponse>(server, '/api/players/join', body);
+  const reply = await joinAs(server, name);
   expect(reply.status).toBe(200);
-  return reply.body;
+  return reply.body as JoinPlayerResponse;
 }
 
 /**

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { gameMaster, getState, join, startGame, startServer } from '../harness/index.js';
+import { gameMaster, getState, join, refusal, startGame, startServer } from '../harness/index.js';
 
 describe('category manager', () => {
   it('selects the first category by default, or General in a game without categories', async () => {
@@ -21,7 +21,7 @@ describe('category manager', () => {
     expect(await gameMaster(server, 'category', { category: second })).toEqual({ status: 200, body: { ok: true, category: second } });
     expect((await getState(server)).settings.selectedCategory).toBe(second);
     expect(await gameMaster(server, 'category', { category: 'Not a category' }))
-      .toEqual({ status: 400, body: { ok: false, reason: 'unknown_category' } });
+      .toEqual(refusal('unknown_category'));
   });
 
   it('refuses to change the category during a round', async () => {
@@ -31,7 +31,7 @@ describe('category manager', () => {
 
     for (const choice of [{ category: settings.categories[1] }, { random: true }]) {
       const reply = await gameMaster(server, 'category', choice);
-      expect(reply, JSON.stringify(choice)).toEqual({ status: 400, body: { ok: false, reason: 'round_active' } });
+      expect(reply, JSON.stringify(choice)).toEqual(refusal('round_active'));
     }
   });
 });

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { gameMaster, getState, joinAll, startRound, startServer } from '../harness/index.js';
-import { placeCard, winLevel } from './telepathy-moves.js';
+import { levelOf, losingPlacer, placeCard, placeEveryCard } from '../games/telepathy/helpers.js';
 
 describe('switching games', () => {
   it('lets the Game Master switch games in the lobby or once the game is complete, never while it is underway', async () => {
@@ -16,13 +16,13 @@ describe('switching games', () => {
     expect(await getState(server)).toMatchObject({ lifecycleStage: 'playing' });
     expect(await switchGame()).toEqual(refused);
 
-    await placeCard(server, 'loses');
+    await placeCard(server, losingPlacer(await levelOf(server)));
     expect(await getState(server)).toMatchObject({ lifecycleStage: 'between-rounds' });
     expect(await switchGame()).toEqual(refused);
 
     await gameMaster(server, 'end');
     await startRound(server);
-    await winLevel(server);
+    await placeEveryCard(server, await levelOf(server));
     expect(await getState(server)).toMatchObject({ lifecycleStage: 'complete', telepathy: { phase: 'won' } });
     expect((await switchGame()).status).toBe(200);
   });

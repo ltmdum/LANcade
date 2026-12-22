@@ -1,7 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import type { JoinPlayerResponse, TelepathyState } from '@lancade/shared';
-import { gameMaster, getState, join, joinAll, moveClock, post, startGame, startServer } from '../harness/index.js';
-import { placeCard } from '../plugins/telepathy-moves.js';
+import type { JoinPlayerResponse } from '@lancade/shared';
+import {
+  OFFLINE_AFTER_MS, asGame, gameMaster, getState, join, joinAll, moveClock, post, startGame, startServer,
+} from '../harness/index.js';
+import { levelOf, losingPlacer, placeCard } from '../games/telepathy/helpers.js';
 
 describe('player store', () => {
   it('lists the players by name, each with an ID the server gave them', async () => {
@@ -56,12 +58,13 @@ describe('player store', () => {
     const names = ['Ada', 'Bo', 'Cy'];
     const ids = await joinAll(server, names);
     await startGame(server, 'telepathy');
-    const placedBy = await placeCard(server, 'loses');
+    const placedBy = losingPlacer(await levelOf(server));
+    await placeCard(server, placedBy);
     // Between levels, only a player whose device has gone quiet may be ejected.
-    await moveClock(server, 15_000);
+    await moveClock(server, OFFLINE_AFTER_MS);
 
     expect((await gameMaster(server, 'eject', { playerId: placedBy })).status).toBe(200);
-    const state = (await getState(server)) as TelepathyState;
+    const state = asGame(await getState(server), 'telepathy');
     const name = names[ids.indexOf(placedBy)];
     expect(state.players.map((player) => player.name)).not.toContain(name);
     expect(state.telepathy.lossDetails).toMatchObject({ placedByName: name });

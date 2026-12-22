@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { gameMaster, getState, joinAll, moveClock, startRound, startServer, submitWord, vote } from '../../harness/index.js';
-import { INACTIVE_AFTER_MS } from '../../plugins/waiting-players-helpers.js';
+import {
+  INACTIVE_AFTER_MS, gameMaster, getState, joinAll, moveClock, refusal, startRound, startServer, submitWord, vote,
+} from '../../harness/index.js';
 import { submitOrders } from './helpers.js';
 
 describe('Trading Exchange plugin', () => {
@@ -23,9 +24,8 @@ describe('Trading Exchange plugin', () => {
     const server = await startServer();
     const [priya] = await joinAll(server, ['Priya', 'Kai']);
     await gameMaster(server, 'game', { gameId: 'tradingexchange' });
-    const refused = { status: 400, body: { ok: false, reason: 'not_supported' } };
 
-    expect(await submitWord(server, priya, 'word')).toEqual(refused);
-    expect(await vote(server, priya, 'accept')).toEqual(refused);
+    expect(await submitWord(server, priya, 'word')).toEqual(refusal('not_supported'));
+    expect(await vote(server, priya, 'accept')).toEqual(refusal('not_supported'));
   });
 });

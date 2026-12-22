@@ -1,20 +1,16 @@
 // Playing a Category Clash game (Multicat, Quick Fire, Nine Dash) through HTTP and the event stream,
-// with the round's letter, categories or tiles read from the stream. The API suite's cases and the
-// 10-phone test's scripted players use these.
+// with the round's letter, categories or tiles read from the stream. For the API suite's cases, and
+// exported for the 10-phone test's scripted players (LANcade#79).
 import { expect } from 'vitest';
 import type {
-  CategoryClashRoundState, CategoryClashState, ErrorResponse, FinishRoundRequest, OkResponse, Refusal, ServerState,
-  SubmitVotesRequest,
+  CategoryClashRoundState, ErrorResponse, FinishRoundRequest, OkResponse, Refusal, SubmitVotesRequest,
 } from '@lancade/shared';
 import {
-  gameMaster, joinAll, openEvents, post, submitWord, type EventStream, type Reply, type TestServer,
+  joinGame, openEvents, post, submitWord, waitForGame, type EventStream, type Reply, type TestServer,
 } from '../../harness/index.js';
 
 /** The Category Clash games, by ID. */
-const CATEGORY_CLASH_GAMES = ['multicat', 'quickfire', 'ninedash'];
-
-/** The state while a Category Clash game is the game. */
-export type CategoryClashServerState = ServerState & CategoryClashState;
+export const CATEGORY_CLASH_GAMES = ['multicat', 'quickfire', 'ninedash'] as const;
 
 /** A word a player gives: their ID, the word, and in Multicat its category (the round's first by default). */
 export type PlayerWord = [playerId: string, word: string, category?: string];
@@ -35,33 +31,7 @@ export interface Lobby {
  * @returns The players and the page.
  */
 export async function openLobby(server: TestServer, gameId: string, names: string[]): Promise<Lobby> {
-  expect((await gameMaster(server, 'game', { gameId })).status).toBe(200);
-  return { ids: await joinAll(server, names), events: await openEvents(server) };
-}
-
-/**
- * The round in a state of a Category Clash game.
- * @param state A state while a Category Clash game is the game.
- * @returns Its round.
- */
-export function roundOf(state: ServerState): CategoryClashRoundState {
-  return (state as CategoryClashServerState).round;
-}
-
-/**
- * Wait for a Category Clash round to reach a state, on a page's event stream.
- * @param events The stream.
- * @param match Whether the round is in the state to wait for.
- * @param timeoutMs How long to wait: past the pre-round countdown when waiting on real time for a round to begin.
- * @returns The round in that state.
- */
-export async function waitForRound(
-  events: EventStream,
-  match: (round: CategoryClashRoundState) => boolean,
-  timeoutMs?: number,
-): Promise<CategoryClashRoundState> {
-  const state = await events.waitForState((next) => CATEGORY_CLASH_GAMES.includes(next.game.id) && match(roundOf(next)), timeoutMs);
-  return roundOf(state);
+  return { ids: await joinGame(server, gameId, names), events: await openEvents(server) };
 }
 
 /**
@@ -131,7 +101,7 @@ export async function playToVote(
 ): Promise<CategoryClashRoundState> {
   await giveWords(server, words);
   await finishAll(server, playerIds, round.id);
-  return waitForRound(events, (next) => next.state === 'voting');
+  return (await waitForGame(events, CATEGORY_CLASH_GAMES, ({ round: next }) => next.state === 'voting')).round;
 }
 
 /**
@@ -153,5 +123,5 @@ export async function playRound(
 ): Promise<CategoryClashRoundState> {
   const { wordsByPlayer } = await playToVote(server, events, round, playerIds, words);
   for (const { playerId } of wordsByPlayer) expect((await voteOut(server, playerId)).status).toBe(200);
-  return waitForRound(events, (next) => next.state === 'results');
+  return (await waitForGame(events, CATEGORY_CLASH_GAMES, ({ round: next }) => next.state === 'results')).round;
 }

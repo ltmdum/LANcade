@@ -1,10 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import type { AlphabetRaceMatchState } from '@lancade/shared';
 import {
-  gameMaster, getState, join, moveClock, openEvents, post, startGame, startRound, startServer, submitWord, vote,
-  type EventStream, type TestServer,
+  asGame, gameMaster, getState, join, joinAll, moveClock, openEvents, post, startGame, startRound, startServer, submitWord,
+  vote, waitForGame, type EventStream, type TestServer,
 } from '../../harness/index.js';
-import { raceIn, takeLetter, waitForRace } from './helpers.js';
+import { takeLetter } from './helpers.js';
 
 /** How long each vote lasts: the duration the Game Master starts the race with. */
 const VOTE_MS = 5_000;
@@ -26,11 +26,10 @@ interface Race {
  * @returns The race.
  */
 async function startRace(server: TestServer, names: string[]): Promise<Race> {
-  const ids: string[] = [];
-  for (const name of names) ids.push((await join(server, name)).playerId);
+  const ids = await joinAll(server, names);
   await startGame(server, 'alphabetrace', VOTE_MS);
   const events = await openEvents(server);
-  return { ids, events, race: await waitForRace(events, (race) => race.state === 'racing') };
+  return { ids, events, race: (await waitForGame(events, 'alphabetrace', ({ match }) => match.state === 'racing')).match };
 }
 
 /**
@@ -38,8 +37,8 @@ async function startRace(server: TestServer, names: string[]): Promise<Race> {
  * @param events A page's event stream.
  * @returns The race, voting.
  */
-function voteBegins(events: EventStream): Promise<AlphabetRaceMatchState> {
-  return waitForRace(events, (race) => race.state === 'voting');
+async function voteBegins(events: EventStream): Promise<AlphabetRaceMatchState> {
+  return (await waitForGame(events, 'alphabetrace', ({ match }) => match.state === 'voting')).match;
 }
 
 describe('alphabetrace', () => {
@@ -67,12 +66,12 @@ describe('alphabetrace', () => {
     expect((await gameMaster(server, 'category', { category: 'Brands' })).body).toEqual({ ok: true, category: 'Brands' });
     const lobby = await getState(server);
     expect(lobby).toMatchObject({ lifecycleStage: 'lobby', players: [{ id: ada.playerId, name: 'Ada' }, { name: 'Bo' }] });
-    expect(raceIn(lobby).state).toBe('idle');
+    expect(asGame(lobby, 'alphabetrace').match.state).toBe('idle');
 
     expect((await startRound(server, VOTE_MS)).status).toBe(200);
 
     const state = await getState(server);
-    const race = raceIn(state);
+    const race = asGame(state, 'alphabetrace').match;
     expect(state.lifecycleStage).toBe('playing');
     expect(race).toMatchObject({
       id: 1, state: 'racing', category: 'Brands', participants: [ada.playerId, bo.playerId],
@@ -103,13 +102,13 @@ describe('alphabetrace', () => {
     await submitWord(server, ada, `${race.currentLetter}pple`);
 
     expect((await vote(server, bo, 'accept')).status).toBe(200);
-    expect(await waitForRace(events, (next) => next.votesAccept === 1)).toMatchObject({
+    expect((await waitForGame(events, 'alphabetrace', ({ match }) => match.votesAccept === 1)).match).toMatchObject({
       submittedByName: 'Ada', votesAccept: 1, votesReject: 0, votedPlayerIds: [bo], eligibleVoterCount: 2,
     });
     // The decision may also come as a plain string.
     expect((await post(server, '/api/round/votes', { key: server.playerKey, playerId: cy, votes: 'accept' })).status).toBe(200);
 
-    expect(await waitForRace(events, (next) => next.completedCount === 1))
+    expect((await waitForGame(events, 'alphabetrace', ({ match }) => match.completedCount === 1)).match)
       .toMatchObject({ state: 'racing', scores: { [ada]: 1 }, currentLetterIndex: 1 });
   });
 
@@ -133,7 +132,7 @@ describe('alphabetrace', () => {
     expect((await vote(server, bo, 'reject')).status).toBe(200);
     await vote(server, cy, 'reject');
 
-    expect(await waitForRace(events, (next) => next.ineligiblePlayerIds.length > 0)).toMatchObject({
+    expect((await waitForGame(events, 'alphabetrace', ({ match }) => match.ineligiblePlayerIds.length > 0)).match).toMatchObject({
       state: 'racing', ineligiblePlayerIds: [ada], scores: { [ada]: 0 }, completedCount: 0,
     });
     expect((await submitWord(server, ada, `${letter}gain`)).body).toMatchObject({ reason: 'ineligible' });
@@ -142,7 +141,7 @@ describe('alphabetrace', () => {
     expect((await vote(server, ada, 'accept')).status).toBe(200);
     await vote(server, cy, 'accept');
 
-    const next = await waitForRace(events, (after) => after.completedCount === 1);
+    const next = (await waitForGame(events, 'alphabetrace', ({ match }) => match.completedCount === 1)).match;
     expect(next).toMatchObject({ ineligiblePlayerIds: [], scores: { [bo]: 1 } });
     expect((await submitWord(server, ada, `${next.currentLetter}gain`)).status).toBe(200);
   });
@@ -153,14 +152,14 @@ describe('alphabetrace', () => {
     await submitWord(server, ada, `${race.currentLetter}pple`);
     await vote(server, bo, 'reject');
     await vote(server, cy, 'reject');
-    await waitForRace(events, (next) => next.ineligiblePlayerIds.length > 0);
+    await waitForGame(events, 'alphabetrace', ({ match }) => match.ineligiblePlayerIds.length > 0);
 
     await submitWord(server, bo, `${race.currentLetter}ob`);
     await voteBegins(events);
     await vote(server, ada, 'reject');
     await vote(server, cy, 'reject');
 
-    expect(await waitForRace(events, (next) => next.state === 'racing'))
+    expect((await waitForGame(events, 'alphabetrace', ({ match }) => match.state === 'racing')).match)
       .toMatchObject({ ineligiblePlayerIds: [], completedCount: 0 });
   });
 
@@ -170,14 +169,14 @@ describe('alphabetrace', () => {
     await submitWord(server, ada, `${race.currentLetter}pple`);
     await moveClock(server, VOTE_MS);
 
-    const next = await waitForRace(events, (after) => after.completedCount === 1);
+    const next = (await waitForGame(events, 'alphabetrace', ({ match }) => match.completedCount === 1)).match;
     expect(next).toMatchObject({ state: 'racing', scores: { [ada]: 1 } });
 
     await submitWord(server, bo, `${next.currentLetter}ob`);
     await vote(server, cy, 'reject');
     await moveClock(server, VOTE_MS);
 
-    expect(await waitForRace(events, (after) => after.ineligiblePlayerIds.length > 0))
+    expect((await waitForGame(events, 'alphabetrace', ({ match }) => match.ineligiblePlayerIds.length > 0)).match)
       .toMatchObject({ state: 'racing', ineligiblePlayerIds: [bo], completedCount: 1 });
   });
 
@@ -198,7 +197,7 @@ describe('alphabetrace', () => {
     expect((await post(server, '/api/round/votes', ballot)).body).toMatchObject({ reason: 'not_eligible' });
     const during = await getState(server);
     expect(during.waitingPlayers).toEqual([{ id: late.playerId, name: 'Lee' }]);
-    expect(raceIn(during).participants).toEqual([ada, bo]);
+    expect(asGame(during, 'alphabetrace').match.participants).toEqual([ada, bo]);
 
     await gameMaster(server, 'end');
     expect((await getState(server)).players.map((player) => player.name)).toContain('Lee');
@@ -214,12 +213,12 @@ describe('alphabetrace', () => {
     expect(await gameMaster(server, 'end')).toEqual({ status: 200, body: { ok: true } });
     const ended = await getState(server);
     expect(ended.lifecycleStage).toBe('lobby');
-    expect(raceIn(ended)).toMatchObject({ id: 0, state: 'idle' });
+    expect(asGame(ended, 'alphabetrace').match).toMatchObject({ id: 0, state: 'idle' });
     await moveClock(server, VOTE_MS);
-    expect(raceIn(await getState(server))).toMatchObject({ id: 0, state: 'idle', scores: {} });
+    expect(asGame(await getState(server), 'alphabetrace').match).toMatchObject({ id: 0, state: 'idle', scores: {} });
 
     await startRound(server, VOTE_MS);
-    expect(raceIn(await getState(server))).toMatchObject({ id: 1, state: 'racing' });
+    expect(asGame(await getState(server), 'alphabetrace').match).toMatchObject({ id: 1, state: 'racing' });
   });
 
   it('finishes after the 26th letter, with the highest scorer as the winner', async () => {
@@ -254,11 +253,11 @@ describe('alphabetrace', () => {
     expect((await startRound(server, VOTE_MS)).status).toBe(200);
     const racing = await getState(server);
     expect(racing.pendingStart).toBeNull();
-    expect(raceIn(racing)).toMatchObject({ id: 1, state: 'racing', letterSequence: race.letterSequence });
+    expect(asGame(racing, 'alphabetrace').match).toMatchObject({ id: 1, state: 'racing', letterSequence: race.letterSequence });
 
     await submitWord(server, ada, `${race.currentLetter}pple`);
     expect((await startRound(server, VOTE_MS)).status).toBe(200);
-    expect(raceIn(await getState(server))).toMatchObject({ id: 1, state: 'voting', submittedBy: ada });
+    expect(asGame(await getState(server), 'alphabetrace').match).toMatchObject({ id: 1, state: 'voting', submittedBy: ada });
   });
 
   it('chooses, picks at random or adds a category only outside a race', async () => {

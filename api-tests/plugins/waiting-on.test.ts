@@ -1,14 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import { gameMaster, getState, joinAll, moveClock, startGame, startServer, type TestServer } from '../harness/index.js';
-
-/** Every game in `games.config.json`. */
-const GAMES = [
-  'telepathy', 'quickfire', 'multicat', 'lastwordstanding', 'fiveletterword', 'mindmatch', 'alphabetrace',
-  'undercoveragent', 'doublebluff', 'tradingexchange', 'ninedash',
-];
-
-/** How long a game must wait on a player before they count as inactive. */
-const INACTIVE_AFTER_MS = 15_000;
+import {
+  INACTIVE_AFTER_MS, gameMaster, getState, joinAll, moveClock, startGame, startServer, type TestServer,
+} from '../harness/index.js';
+import { EVERY_GAME } from './games-config.js';
 
 /**
  * Start a server with four players in its lobby.
@@ -22,7 +16,7 @@ async function lobbyOfFour(): Promise<TestServer> {
 
 // The players a game waits on show as inactive once it has waited on them for 15 s.
 describe('who a game waits on', () => {
-  describe.each(GAMES)('%s', (gameId) => {
+  describe.each(EVERY_GAME.map(({ id }) => id))('%s', (gameId) => {
     it('waits on nobody in the lobby', async () => {
       const server = await lobbyOfFour();
       expect((await gameMaster(server, 'game', { gameId })).status).toBe(200);

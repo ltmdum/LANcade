@@ -1,9 +1,10 @@
-// Helpers for Double Bluff's API-suite file and the 10-phone test's scripted players. The helpers
-// both Undercover Agent games share are in `../undercovershared/helpers.ts`.
+// Double Bluff's own helpers, for its API-suite file, and exported for the 10-phone test's scripted
+// players (LANcade#79). The helpers both Undercover Agent games share are in
+// `../undercovershared/helpers.ts`.
 import { expect } from 'vitest';
 import type { DoubleBluffMatchState } from '@lancade/shared';
 import { submitWord, type EventStream, type TestServer } from '../../harness/index.js';
-import { catchAgent, guess, readyAll, startReveal, waitForMatch } from '../undercovershared/helpers.js';
+import { catchAndGuess, reachVote } from '../undercovershared/helpers.js';
 
 /** Double Bluff's game ID. */
 export const GAME_ID = 'doublebluff';
@@ -27,11 +28,10 @@ export async function giveClues(server: TestServer, clues: [playerId: string, cl
  * @param playerIds Every player.
  * @returns The match once the vote begins, with each player's shown clue.
  */
-export async function playToVote(server: TestServer, events: EventStream, playerIds: string[]): Promise<Match> {
-  await startReveal(server, events);
-  await readyAll(server, events, playerIds);
-  for (const wave of [1, 2]) await giveClues(server, playerIds.map((id, i): [string, string] => [id, `clue${wave}-${i}`]));
-  return waitForMatch<Match>(events, (match) => match.state === 'voting');
+export function playToVote(server: TestServer, events: EventStream, playerIds: string[]): Promise<Match> {
+  return reachVote<Match>(server, events, playerIds, async () => {
+    for (const wave of [1, 2]) await giveClues(server, playerIds.map((id, i): [string, string] => [id, `clue${wave}-${i}`]));
+  });
 }
 
 /**
@@ -43,6 +43,5 @@ export async function playToVote(server: TestServer, events: EventStream, player
  * @returns The match once the round has ended.
  */
 export async function playRound(server: TestServer, events: EventStream, playerIds: string[], word = 'wrong1'): Promise<Match> {
-  const guessing = await catchAgent(server, events, await playToVote(server, events, playerIds));
-  return guess<Match>(server, events, guessing, word);
+  return catchAndGuess<Match>(server, events, await playToVote(server, events, playerIds), word);
 }

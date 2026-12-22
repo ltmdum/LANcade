@@ -1,23 +1,15 @@
-// Playing Trading Exchange through HTTP and the event stream, with the dealt cards read from
-// the state. The API suite's cases and the 10-phone test's scripted players use these.
+// Playing Trading Exchange through HTTP and the event stream, with the dealt cards read from the
+// state. For the API suite's cases, and exported for the 10-phone test's scripted players (LANcade#79).
 import { expect } from 'vitest';
 import type {
-  ErrorResponse, GameActionRequest, GameSettingsRequest, OkResponse, Refusal, ServerState, StartRoundRequest,
-  TradingExchangeMatchState, TradingExchangeState,
+  ErrorResponse, GameActionRequest, GameSettingsRequest, OkResponse, Refusal, StartRoundRequest, TradingExchangeMatchState,
 } from '@lancade/shared';
-import { gameMaster, getState, post, type EventStream, type Reply, type TestServer } from '../../harness/index.js';
+import {
+  asGame, gameMaster, getState, post, waitForGame, type EventStream, type Reply, type TestServer,
+} from '../../harness/index.js';
 
 /** A player's orders: their ID, the most they pay for a contract and the least they sell one for. */
 export type PlayerOrders = [playerId: string, bid: number, offer: number];
-
-/**
- * The exchange in a state of Trading Exchange.
- * @param state A state while Trading Exchange is the game.
- * @returns Its exchange.
- */
-export function exchangeIn(state: ServerState): TradingExchangeMatchState {
-  return (state as TradingExchangeState).exchange;
-}
 
 /**
  * Read the exchange, as `GET /api/state` gives it.
@@ -25,20 +17,7 @@ export function exchangeIn(state: ServerState): TradingExchangeMatchState {
  * @returns The exchange.
  */
 export async function exchangeState(server: TestServer): Promise<TradingExchangeMatchState> {
-  return exchangeIn(await getState(server));
-}
-
-/**
- * Wait for the exchange to reach a state, on a page's event stream.
- * @param events The stream.
- * @param match Whether the exchange is in the state to wait for.
- * @returns The exchange in that state.
- */
-export async function waitForExchange(
-  events: EventStream,
-  match: (exchange: TradingExchangeMatchState) => boolean,
-): Promise<TradingExchangeMatchState> {
-  return exchangeIn(await events.waitForState((state) => state.game.id === 'tradingexchange' && match(exchangeIn(state))));
+  return asGame(await getState(server), 'tradingexchange').exchange;
 }
 
 /**
@@ -67,7 +46,7 @@ export async function startExchange(
 ): Promise<TradingExchangeMatchState> {
   const body: Omit<StartRoundRequest, 'key'> = { durationMs };
   expect((await gameMaster(server, 'start', body)).status).toBe(200);
-  return waitForExchange(events, (exchange) => exchange.state === 'auction');
+  return (await waitForGame(events, 'tradingexchange', ({ exchange }) => exchange.state === 'auction')).exchange;
 }
 
 /**
@@ -96,7 +75,7 @@ export async function sendAuctionOrders(
   server: TestServer, events: EventStream, orders: PlayerOrders[],
 ): Promise<TradingExchangeMatchState> {
   for (const [playerId, bid, offer] of orders) expect((await submitOrders(server, playerId, bid, offer)).status).toBe(200);
-  return waitForExchange(events, (exchange) => exchange.state === 'trading');
+  return (await waitForGame(events, 'tradingexchange', ({ exchange }) => exchange.state === 'trading')).exchange;
 }
 
 /**

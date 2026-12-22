@@ -1,5 +1,5 @@
-// Multicat's own helpers, for its API-suite file and the 10-phone test's scripted players. The moves
-// both Category Clash games share are in ../categoryclashshared/helpers.ts.
+// Multicat's own helpers, for its API-suite file, and exported for the 10-phone test's scripted
+// players (LANcade#79). The moves the Category Clash games share are in ../categoryclashshared/helpers.ts.
 import type { CategoryClashRoundState } from '@lancade/shared';
 import type { PlayerWord } from '../categoryclashshared/helpers.js';
 
