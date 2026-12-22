@@ -1,6 +1,6 @@
 # Contributing to LANcade
 
-Use `npm` (not yarn). `npm run dev` runs the backend and frontend with hot reload; `npm test` runs the tests, `npm run test:coverage` measures coverage too.
+Use `npm` (not yarn). `npm run dev` runs the backend and frontend with hot reload; `npm test` runs the tests, including the API suite (`api-tests/`), which drives the built server over HTTP; `npm run test:coverage` measures coverage too.
 
 ## Architecture
 
