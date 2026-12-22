@@ -1,12 +1,14 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import express, { Request, Response } from 'express';
 import request from 'supertest';
+import { fileURLToPath } from 'url';
 import { jsonBody } from '../utils/json-body';
 import { answerError } from '../../server/page-routes';
 
 /**
  * Create a minimal Express app with the server's JSON body parser, a route that
- * throws, a route that echoes the body, and the server's global error handler.
+ * throws, a route that echoes the body, a route that sends a file, and the server's
+ * global error handler.
  */
 function createAppWithErrorHandler() {
   const app = express();
@@ -16,6 +18,7 @@ function createAppWithErrorHandler() {
     throw new Error('something broke internally');
   });
   app.post('/echo', (req: Request, res: Response) => res.json(req.body));
+  app.get('/file', (_req: Request, res: Response) => res.sendFile(fileURLToPath(import.meta.url)));
 
   app.use(answerError);
 
@@ -59,5 +62,12 @@ describe('global error handler', () => {
 
     expect(res.status).toBe(400);
     expect(res.body).toEqual({ error: 'invalid_json' });
+  });
+
+  it("answers a range the file can't satisfy with 416", async () => {
+    const res = await request(createAppWithErrorHandler()).get('/file').set('Range', 'bytes=99999999-');
+
+    expect(res.status).toBe(416);
+    expect(res.body).toEqual({ error: 'range_not_satisfiable' });
   });
 });

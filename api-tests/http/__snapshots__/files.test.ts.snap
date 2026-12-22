@@ -1,0 +1,9 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`files > answers a missing file under /docs with its own 404, and under /assets with the 404 that counts as a bad URL 1`] = `
+"GET /assets/* 404: text/html
+GET /assets/* 429: {
+  error: string
+}
+GET /docs/* 404: text/html"
+`;

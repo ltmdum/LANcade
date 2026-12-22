@@ -10,5 +10,8 @@
   ],
   "global error handler > answers a body the JSON parser refuses with its 4xx": [
     "shared/json-body.test.ts > jsonBody > refuses a compressed body with 415"
+  ],
+  "global error handler > answers a range the file can't satisfy with 416": [
+    "http/files.test.ts > files > answers a range past the end of any file with 416 and the file's size"
   ]
 }

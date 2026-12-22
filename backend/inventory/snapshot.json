@@ -702,7 +702,8 @@
     "global error handler > returns 500 with generic JSON error",
     "global error handler > does not leak stack traces in the response",
     "global error handler > returns JSON content type",
-    "global error handler > answers a body the JSON parser refuses with its 4xx"
+    "global error handler > answers a body the JSON parser refuses with its 4xx",
+    "global error handler > answers a range the file can't satisfy with 416"
   ],
   "shared/tests/game-base.test.ts": [
     "game base > exposes shared state with players and settings"

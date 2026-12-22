@@ -1,8 +1,9 @@
-import express, { type Express, type Request, type Response, type NextFunction } from 'express';
+import type { Express, Request, Response, NextFunction } from 'express';
 import fs from 'fs';
 import path from 'path';
 import { registerLocalGuides } from '../shared/routes/local-guides.js';
 import { ROOT_STATIC_FILES } from '../shared/utils/root-static-files.js';
+import { staticFiles } from '../shared/utils/static-files.js';
 import { classifyAccessKey } from '../shared/utils/access-key.js';
 import type { ErrorResponse } from '@lancade/shared';
 import type { ServerContext } from './context.js';
@@ -14,6 +15,12 @@ const BODY_REFUSALS = new Map<string, { status: number; error: string }>([
   ['entity.too.large', { status: 413, error: 'body_too_large' }],
   ['encoding.unsupported', { status: 415, error: 'unsupported_encoding' }],
 ]);
+
+/** The answer to a range no file can satisfy, which `send` passes on with status 416. */
+const RANGE_REFUSAL = { status: 416, error: 'range_not_satisfiable' };
+
+/** The answer to any other error. */
+const INTERNAL_ERROR = { status: 500, error: 'internal_error' };
 
 /**
  * Register what browsers load: the guides on an offline host, the built
@@ -41,14 +48,10 @@ export function registerPageRoutes(app: Express, ctx: ServerContext): void {
 
   if (fs.existsSync(frontendDistPath)) {
     // Built JS/CSS/images live under /assets/
-    app.use('/assets', express.static(path.join(frontendDistPath, 'assets')));
+    app.use('/assets', staticFiles(path.join(frontendDistPath, 'assets')));
 
     // Common root-level static files
-    app.get(ROOT_STATIC_FILES, (req: Request, res: Response, next: NextFunction) => {
-      res.sendFile(path.join(frontendDistPath, req.path.slice(1)), (err) => {
-        if (err) next();
-      });
-    });
+    app.get(ROOT_STATIC_FILES, staticFiles(frontendDistPath));
 
     // Landing pages: the SPA renders an "Use your invite link" message
     app.get(['/', '/gm'], serveSpa);
@@ -99,24 +102,24 @@ export function registerFallbacks(app: Express, ctx: ServerContext): void {
 }
 
 /**
- * The global error handler: answer a body the JSON parser refused with its 4xx, and any
- * other error with a generic 500, never leaking stack traces or file paths.
- * @param err The error, with the parser's error type if it refused the body.
+ * The global error handler: answer a body the JSON parser refused, or a range a file can't
+ * satisfy, with its 4xx, and any other error with a generic 500, never leaking stack traces
+ * or file paths.
+ * @param err The error, with the parser's error type if it refused the body, or `send`'s status.
  * @param _req Express request.
  * @param res Express response.
  * @param _next Unused, but Express knows an error handler by its four parameters.
  */
 export function answerError(
-  err: Error & { type?: string },
+  err: Error & { type?: string; status?: number },
   _req: Request,
   res: Response<ErrorResponse>,
   _next: NextFunction,
 ): void {
-  const refusal = err.type === undefined ? undefined : BODY_REFUSALS.get(err.type);
-  if (refusal) {
-    res.status(refusal.status).json({ error: refusal.error });
-    return;
-  }
-  console.error(err);
-  res.status(500).json({ error: 'internal_error' });
+  const refusal = err.status === 416 ? RANGE_REFUSAL : BODY_REFUSALS.get(err.type ?? '');
+  if (!refusal) console.error(err);
+  const { status, error } = refusal ?? INTERNAL_ERROR;
+  // A file sets its own headers before it fails, its Content-Range for a 416 among them: keep
+  // those, but answer as JSON.
+  res.status(status).type('json').json({ error });
 }

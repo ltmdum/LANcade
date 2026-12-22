@@ -15,10 +15,10 @@ export default defineConfig({
       thresholds: {
         // Raised automatically by local coverage runs; CI only enforces them.
         autoUpdate: !process.env.CI,
-        statements: 85.93,
-        branches: 78.08,
-        functions: 88.88,
-        lines: 86.65,
+        statements: 86,
+        branches: 78.18,
+        functions: 89.1,
+        lines: 86.7,
       },
     },
   },
