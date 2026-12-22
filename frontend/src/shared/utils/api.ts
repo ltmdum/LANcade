@@ -12,6 +12,7 @@ import type {
   JoinPlayerResponse,
   KeyedRequest,
   OkResponse,
+  PlayerRequest,
   Refusal,
   SelectGameRequest,
   SelectGameResponse,
@@ -175,20 +176,20 @@ export function finishRound(playerId: string, roundId: number, key: string) {
   return sendJson<FinishRoundRequest, OkResponse, GameFailure>('/api/round/finish', { playerId, roundId, key });
 }
 
-/** A ballot: the word IDs voted out, a decision on one word, or who the agent is. */
-export type Ballot = string[] | { decision: 'accept' | 'reject' } | { targetPlayerId: string };
+/** A request without its player and key, taken from each member of a union in turn. */
+type WithoutPlayer<Request> = Request extends unknown ? Omit<Request, keyof PlayerRequest> : never;
+
+/** A ballot, as `POST /api/round/votes` takes it: the word IDs voted out, a decision on one word, or who the agent is. */
+export type Ballot = WithoutPlayer<SubmitVotesRequest>;
 
 /**
  * Submit votes for the current voting phase.
  * @param playerId Player identifier.
- * @param votes The ballot.
+ * @param ballot The ballot.
  * @param key Access key (player or Game Master).
  * @returns The reply.
  */
-export function submitVotes(playerId: string, votes: Ballot, key: string) {
-  const ballot = Array.isArray(votes)
-    ? { downvotedWordIds: votes }
-    : 'decision' in votes ? { decision: votes.decision } : { votes };
+export function submitVotes(playerId: string, ballot: Ballot, key: string) {
   return sendJson<SubmitVotesRequest, OkResponse, GameFailure>('/api/round/votes', { playerId, key, ...ballot });
 }
 

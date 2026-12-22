@@ -3,12 +3,9 @@ import type { PlayerInfo } from '@lancade/shared';
 import { clockOf, type Clock } from '../utils/clock.js';
 
 /** The outcome of joining: the player, or why they couldn't join. */
-export interface JoinPlayerResult {
-  ok: boolean;
-  error?: string;
-  playerId?: string;
-  name?: string;
-}
+export type JoinPlayerResult =
+  | { ok: true; playerId: string; name: string }
+  | { ok: false; error: string };
 
 export interface Player {
   id: string;

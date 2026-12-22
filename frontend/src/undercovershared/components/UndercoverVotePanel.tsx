@@ -56,7 +56,7 @@ export function UndercoverVotePanel({
 
     submittingRef.current = true;
     try {
-      const { ok, data } = await submitVotes(playerId, { targetPlayerId: selectedTarget }, accessKey);
+      const { ok, data } = await submitVotes(playerId, { votes: { targetPlayerId: selectedTarget } }, accessKey);
       if (!ok) {
         submittingRef.current = false;
         setStatus(refusalReason(data) === 'already_voted' ? 'You have already voted.' : 'Could not submit vote.');

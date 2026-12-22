@@ -31,7 +31,7 @@ export interface VoteSubmitConfig {
   playerId: string;
   /** Access key from the invite URL */
   accessKey: string;
-  /** Vote payload (array of word IDs or decision object) */
+  /** The ballot: the word IDs voted out, or a decision */
   payload: Ballot;
   /** Error messages for different failure reasons */
   errorMessages: VoteErrorMessages;

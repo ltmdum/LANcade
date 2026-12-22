@@ -254,7 +254,7 @@ export function MulticatGame({
     const result = await handleVoteSubmit({
       playerId,
       accessKey,
-      payload: Array.from(voteSet),
+      payload: { downvotedWordIds: Array.from(voteSet) },
       errorMessages: {
         notEligible: 'You must submit words to vote.',
         alreadyVoted: 'You have already voted.',

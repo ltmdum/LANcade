@@ -11,7 +11,7 @@ import { submitVotes } from '../../utils/api';
 const config: VoteSubmitConfig = {
   playerId: 'p1',
   accessKey: 'KEY',
-  payload: ['w1', 'w2'],
+  payload: { downvotedWordIds: ['w1', 'w2'] },
   errorMessages: { notEligible: "You can't vote", alreadyVoted: 'Already voted', failed: 'Try again' },
   successMessage: 'Votes in',
 };
@@ -34,7 +34,7 @@ describe('handleVoteSubmit', () => {
   it("sends the player's votes and says they're in", async () => {
     answer(true);
     expect(await handleVoteSubmit(config)).toEqual({ success: true, statusMessage: 'Votes in' });
-    expect(submitVotes).toHaveBeenCalledWith('p1', ['w1', 'w2'], 'KEY');
+    expect(submitVotes).toHaveBeenCalledWith('p1', { downvotedWordIds: ['w1', 'w2'] }, 'KEY');
   });
 
   it('says why the server turned the votes down', async () => {
