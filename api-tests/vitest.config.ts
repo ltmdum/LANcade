@@ -12,6 +12,7 @@ export default defineConfig({
     include: testFiles(process.env.LANCADE_SERVER, portedList, suiteDir),
     // The ported list may be empty.
     passWithNoTests: true,
+    globalSetup: ['harness/global-setup.ts'],
     setupFiles: ['harness/setup.ts'],
     // Each case's payload shapes are only ever written from Node; other servers compare with them.
     snapshotEnvironment: process.env.LANCADE_SERVER ? 'harness/compare-only.ts' : undefined,

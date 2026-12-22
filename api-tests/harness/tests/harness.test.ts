@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import type { CategoryClashState } from '@lancade/shared';
-import { fixtureDir, join, moveClock, openEvents, post, startGame, startServer } from '../index.js';
+import { fixtureDir, get, join, moveClock, openEvents, post, startGame, startServer } from '../index.js';
 
 describe('the API-suite harness', () => {
   it('starts a game past its countdown, with the word lists a test gives it', async () => {
@@ -23,5 +23,11 @@ describe('the API-suite harness', () => {
     await post(server, '/api/takeover/answer', { key: server.gameMasterKey, accept: true });
 
     expect(await page.waitForHandover()).toEqual({ playerUrl: `/p/${server.playerKey}?newGameMaster=Ada` });
+  });
+
+  it('fails a JSON reply whose payload key has no type in the payload table', async () => {
+    const server = await startServer();
+
+    await expect(get(server, '/api/nope')).rejects.toThrow('No payload type for GET /api/nope 404');
   });
 });
