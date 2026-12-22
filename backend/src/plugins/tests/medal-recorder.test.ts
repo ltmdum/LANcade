@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import type { MedalTally } from '@lancade/shared';
-import { createMedalRecorder, MEDAL_TALLY_KEY } from '../medal-recorder.js';
+import { createMedalRecorder, MEDAL_TALLY_KEY, mergeMedalTallies } from '../medal-recorder.js';
 import type { BaseGame } from '../types.js';
 import { createPlayerStore } from '../../shared/stores/player-store.js';
 import { createSessionStore } from '../../shared/stores/session-store.js';
@@ -151,5 +151,11 @@ describe('medal recorder', () => {
 
       expect(sessionStore.get<MedalTally>(MEDAL_TALLY_KEY)).toEqual({ Jo: medals(0, 1, 0) });
     });
+  });
+});
+
+describe('mergeMedalTallies', () => {
+  it('merges empty tallies into an empty one', () => {
+    expect(mergeMedalTallies({}, {})).toEqual({});
   });
 });
