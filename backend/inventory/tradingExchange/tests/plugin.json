@@ -1,0 +1,16 @@
+{
+  "Trading Exchange plugin > lets players join and starts in the lobby": [
+    "games/tradingExchange/plugin.test.ts > Trading Exchange plugin > waits on no one in the lobby, then on each player until they send their auction orders"
+  ],
+  "Trading Exchange plugin > waits on everyone for their auction orders once the game starts": [
+    "games/tradingExchange/plugin.test.ts > Trading Exchange plugin > waits on no one in the lobby, then on each player until they send their auction orders",
+    "games/tradingExchange/tradingexchange.test.ts > tradingexchange > starts trading without an ejected player who had not sent their auction orders",
+    "games/tradingExchange/tradingexchange.test.ts > tradingexchange > lets the Game Master end a game early, back to the lobby, but not before it starts"
+  ],
+  "Trading Exchange plugin > takes setting changes between games": [
+    "games/tradingExchange/tradingexchange.test.ts > tradingexchange > takes setting changes only outside a game, and deals the next game by them"
+  ],
+  "Trading Exchange plugin > has no words or votes to submit": [
+    "games/tradingExchange/plugin.test.ts > Trading Exchange plugin > has no words or votes to submit"
+  ]
+}

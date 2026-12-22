@@ -1,0 +1,1745 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`tradingexchange > answers a start mid-game, yet the game carries on unchanged 1`] = `
+"GET /api/events 200: text/event-stream
+GET /api/state 200: {
+  ejection: null
+  exchange: {
+    auctionSubmittedIds: []
+    autoSubmitEndsAt: {}
+    autoSubmitMs: number
+    cardsPerPlayer: number
+    currentRound: number
+    id: number
+    inactivityTimeoutMs: number
+    leaderboard: null
+    orders: {
+      bid: null
+      offer: null
+      playerId: string
+      playerName: string
+    }[]
+    participants: string[]
+    playerCards: {
+      <id>: {
+        rank: string
+        suit: string
+        value: number
+      }[]
+    }
+    revealedCardCount: number
+    roundEndsAt: null
+    state: string
+    totalRounds: number
+    trades: []
+    trueValue: null
+    winnerIds: []
+    winnerNames: []
+  }
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    autoSubmitMs: number
+    cardsPerPlayer: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/game-master/settings 200: {
+  ok: boolean
+}
+POST /api/game-master/start 200: {
+  ok: boolean
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}
+state: {
+  ejection: null
+  exchange: {
+    auctionSubmittedIds: []
+    autoSubmitEndsAt: {}
+    autoSubmitMs: number
+    cardsPerPlayer: number
+    currentRound: number
+    id: number
+    inactivityTimeoutMs: number
+    leaderboard: null
+    orders: {
+      bid: null
+      offer: null
+      playerId: string
+      playerName: string
+    }[]
+    participants: string[]
+    playerCards: {
+      <id>?: {
+        rank: string
+        suit: string
+        value: number
+      }[]
+    }
+    revealedCardCount: number
+    roundEndsAt: null
+    state: string
+    totalRounds: number
+    trades: []
+    trueValue: null
+    winnerIds: []
+    winnerNames: []
+  }
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    autoSubmitMs: number
+    cardsPerPlayer: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}"
+`;
+
+exports[`tradingexchange > deals each player their cards and opens the auction, tracking who has sent orders 1`] = `
+"GET /api/state 200: {
+  ejection: null
+  exchange: {
+    auctionSubmittedIds: string[]
+    autoSubmitEndsAt: {}
+    autoSubmitMs: number
+    cardsPerPlayer: number
+    currentRound: number
+    id: number
+    inactivityTimeoutMs: number
+    leaderboard: null
+    orders: {
+      bid: number | null
+      offer: number | null
+      playerId: string
+      playerName: string
+    }[]
+    participants: string[]
+    playerCards: {
+      <id>?: {
+        rank: string
+        suit: string
+        value: number
+      }[]
+    }
+    revealedCardCount: number
+    roundEndsAt: null
+    state: string
+    totalRounds: number
+    trades: []
+    trueValue: null
+    winnerIds: []
+    winnerNames: []
+  }
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    autoSubmitMs: number
+    cardsPerPlayer: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/game-master/start 200: {
+  ok: boolean
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}
+POST /api/round/action 200: {
+  ok: boolean
+}"
+`;
+
+exports[`tradingexchange > declares every player on the top profit a winner, and takes setting changes once the game is over 1`] = `
+"GET /api/events 200: text/event-stream
+GET /api/state 200: {
+  ejection: null
+  exchange: {
+    auctionSubmittedIds: string[]
+    autoSubmitEndsAt: {}
+    autoSubmitMs: number
+    cardsPerPlayer: number
+    currentRound: number
+    id: number
+    inactivityTimeoutMs: number
+    leaderboard: {
+      playerId: string
+      playerName: string
+      pnl: number
+    }[]
+    orders: {
+      bid: number
+      offer: number
+      playerId: string
+      playerName: string
+    }[]
+    participants: string[]
+    playerCards: {
+      <id>: {
+        rank: string
+        suit: string
+        value: number
+      }[]
+    }
+    revealedCardCount: number
+    roundEndsAt: null
+    state: string
+    totalRounds: number
+    trades: []
+    trueValue: number
+    winnerIds: string[]
+    winnerNames: string[]
+  }
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    autoSubmitMs: number
+    cardsPerPlayer: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  olympics: {
+    Ada: {
+      bronze: number
+      gold: number
+      silver: number
+      total: number
+    }
+    Bo: {
+      bronze: number
+      gold: number
+      silver: number
+      total: number
+    }
+  }
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/game-master/settings 200: {
+  ok: boolean
+}
+POST /api/game-master/start 200: {
+  ok: boolean
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}
+POST /api/round/action 200: {
+  ok: boolean
+}
+state: {
+  ejection: null
+  exchange: {
+    auctionSubmittedIds: string[]
+    autoSubmitEndsAt: {}
+    autoSubmitMs: number
+    cardsPerPlayer: number
+    currentRound: number
+    id: number
+    inactivityTimeoutMs: number
+    leaderboard: null
+    orders: {
+      bid: number | null
+      offer: number | null
+      playerId: string
+      playerName: string
+    }[]
+    participants: string[]
+    playerCards: {
+      <id>?: {
+        rank: string
+        suit: string
+        value: number
+      }[]
+    }
+    revealedCardCount: number
+    roundEndsAt: number | null
+    state: string
+    totalRounds: number
+    trades: []
+    trueValue: null
+    winnerIds: []
+    winnerNames: []
+  }
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    autoSubmitMs: number
+    cardsPerPlayer: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}"
+`;
+
+exports[`tradingexchange > lets the Game Master end a game early, back to the lobby, but not before it starts 1`] = `
+"GET /api/state 200: {
+  ejection: null
+  exchange: {
+    auctionSubmittedIds: []
+    autoSubmitEndsAt: {}
+    autoSubmitMs: number
+    cardsPerPlayer: number
+    currentRound: number
+    id: number
+    inactivityTimeoutMs: number
+    leaderboard: null
+    orders: {
+      bid: null
+      offer: null
+      playerId: string
+      playerName: string
+    }[]
+    participants: string[]
+    playerCards: {
+      <id>?: {
+        rank: string
+        suit: string
+        value: number
+      }[]
+    }
+    revealedCardCount: number
+    roundEndsAt: null
+    state: string
+    totalRounds: number
+    trades: []
+    trueValue: null
+    winnerIds: []
+    winnerNames: []
+  }
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    autoSubmitMs: number
+    cardsPerPlayer: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}
+POST /api/game-master/end 200: {
+  ok: boolean
+}
+POST /api/game-master/end 400: {
+  ok: boolean
+  reason: string
+}
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/game-master/start 200: {
+  ok: boolean
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}"
+`;
+
+exports[`tradingexchange > matches crossed auction orders at their midpoint, then opens the first trading round with the rest 1`] = `
+"GET /api/events 200: text/event-stream
+GET /api/state 200: {
+  ejection: null
+  exchange: {
+    auctionSubmittedIds: string[]
+    autoSubmitEndsAt: {}
+    autoSubmitMs: number
+    cardsPerPlayer: number
+    currentRound: number
+    id: number
+    inactivityTimeoutMs: number
+    leaderboard: null
+    orders: {
+      bid: number | null
+      offer: number | null
+      playerId: string
+      playerName: string
+    }[]
+    participants: string[]
+    playerCards: {
+      <id>: {
+        rank: string
+        suit: string
+        value: number
+      }[]
+    }
+    revealedCardCount: number
+    roundEndsAt: number
+    state: string
+    totalRounds: number
+    trades: {
+      buyerId: string
+      buyerName: string
+      price: number
+      sellerId: string
+      sellerName: string
+      timestamp: number
+    }[]
+    trueValue: null
+    winnerIds: []
+    winnerNames: []
+  }
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    autoSubmitMs: number
+    cardsPerPlayer: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/game-master/settings 200: {
+  ok: boolean
+}
+POST /api/game-master/start 200: {
+  ok: boolean
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}
+POST /api/round/action 200: {
+  ok: boolean
+}
+state: {
+  ejection: null
+  exchange: {
+    auctionSubmittedIds: string[]
+    autoSubmitEndsAt: {}
+    autoSubmitMs: number
+    cardsPerPlayer: number
+    currentRound: number
+    id: number
+    inactivityTimeoutMs: number
+    leaderboard: null
+    orders: {
+      bid: number | null
+      offer: number | null
+      playerId: string
+      playerName: string
+    }[]
+    participants: string[]
+    playerCards: {
+      <id>?: {
+        rank: string
+        suit: string
+        value: number
+      }[]
+    }
+    revealedCardCount: number
+    roundEndsAt: number | null
+    state: string
+    totalRounds: number
+    trades: {
+      buyerId: string
+      buyerName: string
+      price: number
+      sellerId: string
+      sellerName: string
+      timestamp: number
+    }[]
+    trueValue: null
+    winnerIds: []
+    winnerNames: []
+  }
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    autoSubmitMs: number
+    cardsPerPlayer: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}"
+`;
+
+exports[`tradingexchange > moves on a round, revealing another card, each time the market goes quiet, and a trade restarts the wait 1`] = `
+"GET /api/events 200: text/event-stream
+GET /api/state 200: {
+  ejection: null
+  exchange: {
+    auctionSubmittedIds: string[]
+    autoSubmitEndsAt: {}
+    autoSubmitMs: number
+    cardsPerPlayer: number
+    currentRound: number
+    id: number
+    inactivityTimeoutMs: number
+    leaderboard: null
+    orders: {
+      bid: number | null
+      offer: number | null
+      playerId: string
+      playerName: string
+    }[]
+    participants: string[]
+    playerCards: {
+      <id>: {
+        rank: string
+        suit: string
+        value: number
+      }[]
+    }
+    revealedCardCount: number
+    roundEndsAt: number
+    state: string
+    totalRounds: number
+    trades: {
+      buyerId: string
+      buyerName: string
+      price: number
+      sellerId: string
+      sellerName: string
+      timestamp: number
+    }[]
+    trueValue: null
+    winnerIds: []
+    winnerNames: []
+  }
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    autoSubmitMs: number
+    cardsPerPlayer: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/game-master/settings 200: {
+  ok: boolean
+}
+POST /api/game-master/start 200: {
+  ok: boolean
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}
+POST /api/round/action 200: {
+  ok: boolean
+}
+state: {
+  ejection: null
+  exchange: {
+    auctionSubmittedIds: string[]
+    autoSubmitEndsAt: {}
+    autoSubmitMs: number
+    cardsPerPlayer: number
+    currentRound: number
+    id: number
+    inactivityTimeoutMs: number
+    leaderboard: null
+    orders: {
+      bid: number | null
+      offer: number | null
+      playerId: string
+      playerName: string
+    }[]
+    participants: string[]
+    playerCards: {
+      <id>?: {
+        rank: string
+        suit: string
+        value: number
+      }[]
+    }
+    revealedCardCount: number
+    roundEndsAt: number | null
+    state: string
+    totalRounds: number
+    trades: []
+    trueValue: null
+    winnerIds: []
+    winnerNames: []
+  }
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    autoSubmitMs: number
+    cardsPerPlayer: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}"
+`;
+
+exports[`tradingexchange > refuses unknown actions, orders without a bid below the offer or with a negative price, and outsiders 1`] = `
+"GET /api/events 200: text/event-stream
+GET /api/state 200: {
+  ejection: null
+  exchange: {
+    auctionSubmittedIds: []
+    autoSubmitEndsAt: {}
+    autoSubmitMs: number
+    cardsPerPlayer: number
+    currentRound: number
+    id: number
+    inactivityTimeoutMs: number
+    leaderboard: null
+    orders: {
+      bid: null
+      offer: null
+      playerId: string
+      playerName: string
+    }[]
+    participants: string[]
+    playerCards: {
+      <id>: {
+        rank: string
+        suit: string
+        value: number
+      }[]
+    }
+    revealedCardCount: number
+    roundEndsAt: null
+    state: string
+    totalRounds: number
+    trades: []
+    trueValue: null
+    winnerIds: []
+    winnerNames: []
+  }
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    autoSubmitMs: number
+    cardsPerPlayer: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: {
+    id: string
+    name: string
+  }[]
+}
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/game-master/settings 200: {
+  ok: boolean
+}
+POST /api/game-master/start 200: {
+  ok: boolean
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}
+POST /api/round/action 400: {
+  ok: boolean
+  reason: string
+}
+POST /api/round/action 403: {
+  error: string
+}
+state: {
+  ejection: null
+  exchange: {
+    auctionSubmittedIds: []
+    autoSubmitEndsAt: {}
+    autoSubmitMs: number
+    cardsPerPlayer: number
+    currentRound: number
+    id: number
+    inactivityTimeoutMs: number
+    leaderboard: null
+    orders: {
+      bid: null
+      offer: null
+      playerId: string
+      playerName: string
+    }[]
+    participants: string[]
+    playerCards: {
+      <id>?: {
+        rank: string
+        suit: string
+        value: number
+      }[]
+    }
+    revealedCardCount: number
+    roundEndsAt: null
+    state: string
+    totalRounds: number
+    trades: []
+    trueValue: null
+    winnerIds: []
+    winnerNames: []
+  }
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    autoSubmitMs: number
+    cardsPerPlayer: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}"
+`;
+
+exports[`tradingexchange > replaces orders sent again, and trades a crossing order at the resting price, clearing each traded side 1`] = `
+"GET /api/events 200: text/event-stream
+GET /api/state 200: {
+  ejection: null
+  exchange: {
+    auctionSubmittedIds: string[]
+    autoSubmitEndsAt: {}
+    autoSubmitMs: number
+    cardsPerPlayer: number
+    currentRound: number
+    id: number
+    inactivityTimeoutMs: number
+    leaderboard: null
+    orders: {
+      bid: number | null
+      offer: number | null
+      playerId: string
+      playerName: string
+    }[]
+    participants: string[]
+    playerCards: {
+      <id>: {
+        rank: string
+        suit: string
+        value: number
+      }[]
+    }
+    revealedCardCount: number
+    roundEndsAt: number
+    state: string
+    totalRounds: number
+    trades: {
+      buyerId: string
+      buyerName: string
+      price: number
+      sellerId: string
+      sellerName: string
+      timestamp: number
+    }[]
+    trueValue: null
+    winnerIds: []
+    winnerNames: []
+  }
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    autoSubmitMs: number
+    cardsPerPlayer: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/game-master/settings 200: {
+  ok: boolean
+}
+POST /api/game-master/start 200: {
+  ok: boolean
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}
+POST /api/round/action 200: {
+  ok: boolean
+}
+state: {
+  ejection: null
+  exchange: {
+    auctionSubmittedIds: string[]
+    autoSubmitEndsAt: {}
+    autoSubmitMs: number
+    cardsPerPlayer: number
+    currentRound: number
+    id: number
+    inactivityTimeoutMs: number
+    leaderboard: null
+    orders: {
+      bid: number | null
+      offer: number | null
+      playerId: string
+      playerName: string
+    }[]
+    participants: string[]
+    playerCards: {
+      <id>?: {
+        rank: string
+        suit: string
+        value: number
+      }[]
+    }
+    revealedCardCount: number
+    roundEndsAt: number | null
+    state: string
+    totalRounds: number
+    trades: []
+    trueValue: null
+    winnerIds: []
+    winnerNames: []
+  }
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    autoSubmitMs: number
+    cardsPerPlayer: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}"
+`;
+
+exports[`tradingexchange > settles open positions at the cards' total once the last round ends, ranking players by profit 1`] = `
+"GET /api/events 200: text/event-stream
+GET /api/state 200: {
+  ejection: null
+  exchange: {
+    auctionSubmittedIds: string[]
+    autoSubmitEndsAt: {}
+    autoSubmitMs: number
+    cardsPerPlayer: number
+    currentRound: number
+    id: number
+    inactivityTimeoutMs: number
+    leaderboard: {
+      playerId: string
+      playerName: string
+      pnl: number
+    }[] | null
+    orders: {
+      bid: number | null
+      offer: number | null
+      playerId: string
+      playerName: string
+    }[]
+    participants: string[]
+    playerCards: {
+      <id>: {
+        rank: string
+        suit: string
+        value: number
+      }[]
+    }
+    revealedCardCount: number
+    roundEndsAt: number | null
+    state: string
+    totalRounds: number
+    trades: {
+      buyerId: string
+      buyerName: string
+      price: number
+      sellerId: string
+      sellerName: string
+      timestamp: number
+    }[]
+    trueValue: number | null
+    winnerIds: string[]
+    winnerNames: string[]
+  }
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    autoSubmitMs: number
+    cardsPerPlayer: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  olympics?: {
+    Ada: {
+      bronze: number
+      gold: number
+      silver: number
+      total: number
+    }
+    Bo: {
+      bronze: number
+      gold: number
+      silver: number
+      total: number
+    }
+  }
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/game-master/settings 200: {
+  ok: boolean
+}
+POST /api/game-master/start 200: {
+  ok: boolean
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}
+POST /api/round/action 200: {
+  ok: boolean
+}
+state: {
+  ejection: null
+  exchange: {
+    auctionSubmittedIds: string[]
+    autoSubmitEndsAt: {}
+    autoSubmitMs: number
+    cardsPerPlayer: number
+    currentRound: number
+    id: number
+    inactivityTimeoutMs: number
+    leaderboard: null
+    orders: {
+      bid: number | null
+      offer: number | null
+      playerId: string
+      playerName: string
+    }[]
+    participants: string[]
+    playerCards: {
+      <id>?: {
+        rank: string
+        suit: string
+        value: number
+      }[]
+    }
+    revealedCardCount: number
+    roundEndsAt: number | null
+    state: string
+    totalRounds: number
+    trades: []
+    trueValue: null
+    winnerIds: []
+    winnerNames: []
+  }
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    autoSubmitMs: number
+    cardsPerPlayer: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}"
+`;
+
+exports[`tradingexchange > starts trading without an ejected player who had not sent their auction orders 1`] = `
+"GET /api/events 200: text/event-stream
+GET /api/state 200: {
+  ejection: {
+    ended: null
+    name: string
+  }
+  exchange: {
+    auctionSubmittedIds: string[]
+    autoSubmitEndsAt: {}
+    autoSubmitMs: number
+    cardsPerPlayer: number
+    currentRound: number
+    id: number
+    inactivityTimeoutMs: number
+    leaderboard: null
+    orders: {
+      bid: number
+      offer: number
+      playerId: string
+      playerName: string
+    }[]
+    participants: string[]
+    playerCards: {
+      <id>: {
+        rank: string
+        suit: string
+        value: number
+      }[]
+    }
+    revealedCardCount: number
+    roundEndsAt: number
+    state: string
+    totalRounds: number
+    trades: []
+    trueValue: null
+    winnerIds: []
+    winnerNames: []
+  }
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    autoSubmitMs: number
+    cardsPerPlayer: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: string[]
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}
+POST /api/game-master/eject 200: {
+  ok: boolean
+}
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/game-master/settings 200: {
+  ok: boolean
+}
+POST /api/game-master/start 200: {
+  ok: boolean
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}
+POST /api/round/action 200: {
+  ok: boolean
+}
+state: {
+  ejection: null
+  exchange: {
+    auctionSubmittedIds: []
+    autoSubmitEndsAt: {}
+    autoSubmitMs: number
+    cardsPerPlayer: number
+    currentRound: number
+    id: number
+    inactivityTimeoutMs: number
+    leaderboard: null
+    orders: {
+      bid: null
+      offer: null
+      playerId: string
+      playerName: string
+    }[]
+    participants: string[]
+    playerCards: {
+      <id>?: {
+        rank: string
+        suit: string
+        value: number
+      }[]
+    }
+    revealedCardCount: number
+    roundEndsAt: null
+    state: string
+    totalRounds: number
+    trades: []
+    trueValue: null
+    winnerIds: []
+    winnerNames: []
+  }
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    autoSubmitMs: number
+    cardsPerPlayer: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}"
+`;
+
+exports[`tradingexchange > takes setting changes only outside a game, and deals the next game by them 1`] = `
+"GET /api/state 200: {
+  ejection: null
+  exchange: {
+    auctionSubmittedIds: []
+    autoSubmitEndsAt: {}
+    autoSubmitMs: number
+    cardsPerPlayer: number
+    currentRound: number
+    id: number
+    inactivityTimeoutMs: number
+    leaderboard: null
+    orders: {
+      bid: null
+      offer: null
+      playerId: string
+      playerName: string
+    }[]
+    participants: string[]
+    playerCards: {
+      <id>?: {
+        rank: string
+        suit: string
+        value: number
+      }[]
+    }
+    revealedCardCount: number
+    roundEndsAt: null
+    state: string
+    totalRounds: number
+    trades: []
+    trueValue: null
+    winnerIds: []
+    winnerNames: []
+  }
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    autoSubmitMs: number
+    cardsPerPlayer: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/game-master/settings 200: {
+  ok: boolean
+}
+POST /api/game-master/settings 400: {
+  ok: boolean
+  reason: string
+}
+POST /api/game-master/start 200: {
+  ok: boolean
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}"
+`;
