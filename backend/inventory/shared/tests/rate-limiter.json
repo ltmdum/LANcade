@@ -1,0 +1,26 @@
+{
+  "rate-limiter > allows requests below the threshold": [
+    "shared/rate-limiter.test.ts > rate limiter > refuses a device for 60 s from its 10th wrong key, then counts its wrong keys afresh"
+  ],
+  "rate-limiter > blocks after reaching the threshold": [
+    "shared/rate-limiter.test.ts > rate limiter > refuses a device for 60 s from its 10th wrong key, then counts its wrong keys afresh"
+  ],
+  "rate-limiter > returns remaining seconds when blocked": [
+    "shared/rate-limiter.test.ts > rate limiter > refuses a device for 60 s from its 10th wrong key, then counts its wrong keys afresh"
+  ],
+  "rate-limiter > unblocks after cooldown expires": [
+    "shared/rate-limiter.test.ts > rate limiter > refuses a device for 60 s from its 10th wrong key, then counts its wrong keys afresh"
+  ],
+  "rate-limiter > tracks IPs independently": "pending",
+  "rate-limiter > normalises IPv6-mapped IPv4 addresses": "pending",
+  "rate-limiter > reset clears attempt count": "dropped: nothing in the server calls reset, so no request clears a device's wrong keys",
+  "rate-limiter > recordFailure returns false when not yet blocked": [
+    "shared/rate-limiter.test.ts > rate limiter > refuses a device for 60 s from its 10th wrong key, then counts its wrong keys afresh"
+  ],
+  "rate-limiter > cleans up stale entries on check": [
+    "shared/rate-limiter.test.ts > rate limiter > refuses a device for 60 s from its 10th wrong key, then counts its wrong keys afresh"
+  ],
+  "rate-limiter > allows new attempts after cooldown expires": [
+    "shared/rate-limiter.test.ts > rate limiter > refuses a device for 60 s from its 10th wrong key, then counts its wrong keys afresh"
+  ]
+}

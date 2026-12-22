@@ -1,0 +1,5 @@
+{
+  "game base > exposes shared state with players and settings": [
+    "shared/game-base.test.ts > game base > sends the players, the category settings and the server time in every game state"
+  ]
+}

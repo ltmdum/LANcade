@@ -1,0 +1,17 @@
+{
+  "player colours > gives each newcomer the first colour nobody has": [
+    "plugins/player-colours.test.ts > player colours > gives each newcomer the first colour nobody has, then the one fewest have, and keeps it while they stay"
+  ],
+  "player colours > keeps a player's colour while they stay": [
+    "plugins/player-colours.test.ts > player colours > gives each newcomer the first colour nobody has, then the one fewest have, and keeps it while they stay"
+  ],
+  "player colours > frees the colour of someone who leaves for the next newcomer": [
+    "plugins/player-colours.test.ts > player colours > frees the colour of someone who leaves for the next newcomer"
+  ],
+  "player colours > shares out colours evenly once every colour is taken": [
+    "plugins/player-colours.test.ts > player colours > gives each newcomer the first colour nobody has, then the one fewest have, and keeps it while they stay"
+  ],
+  "player colours > forgets every colour when cleared": [
+    "plugins/empty-session-reset.test.ts > empty-session reset > forgets the players, medals, custom categories, colours, who was offline and the Game Master"
+  ]
+}

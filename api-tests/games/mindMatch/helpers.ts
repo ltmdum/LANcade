@@ -3,7 +3,7 @@
 import { expect } from 'vitest';
 import type { FinishRoundRequest, MindMatchState, ServerState, StartRoundRequest } from '@lancade/shared';
 import {
-  gameMaster, getState, join, post, submitWord, type EventStream, type Reply, type TestServer,
+  gameMaster, getState, joinAll, post, submitWord, type EventStream, type Reply, type TestServer,
 } from '../../harness/index.js';
 
 /** The state while Mind Match is the game. */
@@ -20,9 +20,7 @@ export type PlayerWord = [playerId: string, word: string];
  */
 export async function joinMindMatch(server: TestServer, names: string[]): Promise<string[]> {
   expect((await gameMaster(server, 'game', { gameId: 'mindmatch' })).status).toBe(200);
-  const ids: string[] = [];
-  for (const name of names) ids.push((await join(server, name)).playerId);
-  return ids;
+  return joinAll(server, names);
 }
 
 /**

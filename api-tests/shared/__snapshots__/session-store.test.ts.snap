@@ -1,0 +1,11 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`session store > keeps the word-reuse setting for the session as last set, allowing reuse until it is set 1`] = `
+"GET /api/game-master/word-reuse 200: {
+  enabled: boolean
+}
+PUT /api/game-master/word-reuse 200: {
+  enabled: boolean
+  ok: boolean
+}"
+`;

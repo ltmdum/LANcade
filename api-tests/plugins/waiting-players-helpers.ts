@@ -1,10 +1,11 @@
 import type {
-  CategoryClashState, EjectPlayerRequest, ErrorResponse, GameActionRequest, JoinPlayerRequest, JoinPlayerResponse,
-  OkResponse, SubmitWordRequest, SubmitWordResponse, TelepathyState, WordRefusal,
+  CategoryClashState, EjectPlayerRequest, ErrorResponse, JoinPlayerRequest, JoinPlayerResponse,
+  OkResponse, SubmitWordRequest, SubmitWordResponse, WordRefusal,
 } from '@lancade/shared';
 import {
-  gameMaster, getState, join, moveClock, post, startGame, type Reply, type TestServer,
+  gameMaster, getState, moveClock, post, startGame, type Reply, type TestServer,
 } from '../harness/index.js';
+import { placeCard } from './telepathy-moves.js';
 
 /** How long the game must wait on a player, or a device go without a heartbeat, before they may be ejected. */
 export const INACTIVE_AFTER_MS = 15_000;
@@ -14,18 +15,6 @@ const CLIENT_GRACE_MS = 5000;
 
 /** The round or turn length the per-game helpers start timed games with. */
 const ROUND_MS = 10_000;
-
-/**
- * Join several players, in order.
- * @param server The server.
- * @param names Their names.
- * @returns Their player IDs, in the same order.
- */
-export async function joinAll(server: TestServer, names: string[]): Promise<string[]> {
-  const ids: string[] = [];
-  for (const name of names) ids.push((await join(server, name)).playerId);
-  return ids;
-}
 
 /**
  * Join from a device that may already hold a player ID, as a page does when it
@@ -66,30 +55,6 @@ export function submitWord(
 ): Promise<Reply<SubmitWordResponse | WordRefusal | ErrorResponse>> {
   const body: SubmitWordRequest = { key: server.playerKey, playerId, word, category };
   return post(server, '/api/round/submit', body);
-}
-
-/**
- * The Telepathy hands being played, by player ID.
- * @param server The server, in a Telepathy level.
- * @returns Each player's cards, lowest first.
- */
-export async function telepathyHands(server: TestServer): Promise<Record<string, number[]>> {
-  return (await getState(server) as TelepathyState).telepathy.hands ?? {};
-}
-
-/**
- * Place a Telepathy card: every player places their lowest card.
- * @param server The server, in a Telepathy level.
- * @param pick Which player places: the one holding the lowest card, which the level
- *   carries on from, or the one whose lowest card is the highest, which loses the level.
- */
-export async function placeCard(server: TestServer, pick: 'lowest' | 'loses'): Promise<void> {
-  const lowest = Object.entries(await telepathyHands(server))
-    .filter(([, hand]) => hand.length > 0)
-    .sort(([, a], [, b]) => a[0] - b[0]);
-  const [playerId] = pick === 'lowest' ? lowest[0] : lowest[lowest.length - 1];
-  const body: GameActionRequest = { key: server.playerKey, playerId, action: { type: 'place' } };
-  await post(server, '/api/round/action', body);
 }
 
 /**

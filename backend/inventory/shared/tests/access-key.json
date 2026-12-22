@@ -1,0 +1,18 @@
+{
+  "classifyAccessKey > identifies a Game Master key": [
+    "shared/access-key.test.ts > access keys > lets the Game Master key use the Game Master routes, and the player key only the others"
+  ],
+  "classifyAccessKey > identifies a player key": [
+    "shared/access-key.test.ts > access keys > lets the Game Master key use the Game Master routes, and the player key only the others"
+  ],
+  "classifyAccessKey > returns null for an unknown key of the right length": [
+    "shared/access-key.test.ts > access keys > refuses a key that is unknown, missing, not text or of the wrong length"
+  ],
+  "classifyAccessKey > returns null for missing or non-string input": [
+    "shared/access-key.test.ts > access keys > refuses a key that is unknown, missing, not text or of the wrong length"
+  ],
+  "classifyAccessKey > returns null when length does not match": [
+    "shared/access-key.test.ts > access keys > refuses a key that is unknown, missing, not text or of the wrong length"
+  ],
+  "classifyAccessKey > keys of different lengths from each other yield null on a mismatch": "dropped: the server makes both keys KEY_LENGTH long, so keys of different lengths never meet"
+}

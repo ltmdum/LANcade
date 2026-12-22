@@ -101,6 +101,18 @@ export async function join(server: TestServer, name: string): Promise<JoinPlayer
 }
 
 /**
+ * Join players one after another, in the order given.
+ * @param server The server.
+ * @param names The players' names.
+ * @returns Their player IDs, in the same order.
+ */
+export async function joinAll(server: TestServer, names: string[]): Promise<string[]> {
+  const ids: string[] = [];
+  for (const name of names) ids.push((await join(server, name)).playerId);
+  return ids;
+}
+
+/**
  * Move the server's virtual clock forward. It answers once every timer that fell
  * due has run, with its broadcasts.
  * @param server The server.

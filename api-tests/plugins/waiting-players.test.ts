@@ -3,11 +3,11 @@ import type {
   JoinPlayerResponse, MindMatchState, ServerState, UndercoverAgentState,
 } from '@lancade/shared';
 import {
-  gameMaster, getState, join, moveClock, openEvents, post, startGame, startServer, type TestServer,
+  gameMaster, getState, join, joinAll, moveClock, openEvents, post, startGame, startServer, type TestServer,
 } from '../harness/index.js';
+import { placeCard, telepathyHands } from './telepathy-moves.js';
 import {
-  HOLD_UPS, INACTIVE_AFTER_MS, eject, joinAll, joinAs, placeCard, playLostLevel, playMindMatchToTheEnd, submitWord,
-  telepathyHands,
+  HOLD_UPS, INACTIVE_AFTER_MS, eject, joinAs, playLostLevel, playMindMatchToTheEnd, submitWord,
 } from './waiting-players-helpers.js';
 
 /** Every game, as the default games config enables them. */

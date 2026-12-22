@@ -1,0 +1,23 @@
+{
+  "session store > returns undefined for missing keys": [
+    "shared/session-store.test.ts > session store > keeps the word-reuse setting for the session as last set, allowing reuse until it is set"
+  ],
+  "session store > stores and retrieves a string value": "dropped: how the generic key-value container keeps one type of value, a Node internal; what the session keeps is checked through the routes and games that use it",
+  "session store > stores and retrieves a number value": "dropped: how the generic key-value container keeps one type of value, a Node internal; what the session keeps is checked through the routes and games that use it",
+  "session store > stores and retrieves an array value": "dropped: how the generic key-value container keeps one type of value, a Node internal; what the session keeps is checked through the routes and games that use it",
+  "session store > stores and retrieves a boolean value": [
+    "shared/session-store.test.ts > session store > keeps the word-reuse setting for the session as last set, allowing reuse until it is set"
+  ],
+  "session store > stores and retrieves an object value": "dropped: how the generic key-value container keeps one type of value, a Node internal; what the session keeps is checked through the routes and games that use it",
+  "session store > overwrites an existing key": [
+    "shared/session-store.test.ts > session store > keeps the word-reuse setting for the session as last set, allowing reuse until it is set"
+  ],
+  "session store > lists all keys": "dropped: no request can list the session's keys",
+  "session store > returns empty keys array for fresh store": "dropped: no request can list the session's keys",
+  "session store > handles undefined value": "dropped: how the generic key-value container keeps one type of value, a Node internal; what the session keeps is checked through the routes and games that use it",
+  "session store > handles null value": "dropped: how the generic key-value container keeps one type of value, a Node internal; what the session keeps is checked through the routes and games that use it",
+  "session store > supports multiple independent stores": "dropped: a server holds one session, so separate store objects are a Node internal",
+  "session store > forgets everything when cleared": [
+    "plugins/empty-session-reset.test.ts > empty-session reset > forgets the players, medals, custom categories, colours, who was offline and the Game Master"
+  ]
+}

@@ -1,0 +1,39 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`input validation > adds a custom category of up to 50 characters, and refuses any other 1`] = `
+"POST /api/game-master/category 200: {
+  category: string
+  ok: boolean
+}
+POST /api/game-master/category 400: {
+  error: string
+}
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}"
+`;
+
+exports[`input validation > passes a word of up to 100 characters on to the game, and refuses any other 1`] = `
+"POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}
+POST /api/round/submit 400: {
+  error?: string
+  ok?: boolean
+  reason?: string
+}"
+`;
+
+exports[`input validation > takes a name of up to 20 characters without its outer spaces, and refuses any other 1`] = `
+"POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}
+POST /api/players/join 400: {
+  error: string
+}"
+`;

@@ -1,0 +1,23 @@
+{
+  "empty-session reset > resets once no device has sent a heartbeat for long enough": [
+    "plugins/empty-session-reset.test.ts > empty-session reset > resets the session 10 minutes after every device went quiet for 15 s, and only once until one comes back"
+  ],
+  "empty-session reset > counts a device as connected until it has gone quiet": [
+    "plugins/empty-session-reset.test.ts > empty-session reset > waits RESET_WHEN_EMPTY_MS once every device has gone quiet, starting again with each heartbeat"
+  ],
+  "empty-session reset > starts the wait again when a device sends a heartbeat": [
+    "plugins/empty-session-reset.test.ts > empty-session reset > waits RESET_WHEN_EMPTY_MS once every device has gone quiet, starting again with each heartbeat"
+  ],
+  "empty-session reset > leaves a session no device has visited alone": [
+    "plugins/empty-session-reset.test.ts > empty-session reset > leaves alone a session no device has sent a heartbeat to"
+  ],
+  "empty-session reset > resets only once until a device comes back": [
+    "plugins/empty-session-reset.test.ts > empty-session reset > resets the session 10 minutes after every device went quiet for 15 s, and only once until one comes back"
+  ],
+  "empty-session reset > waits as long as it is told to": [
+    "plugins/empty-session-reset.test.ts > empty-session reset > waits RESET_WHEN_EMPTY_MS once every device has gone quiet, starting again with each heartbeat"
+  ],
+  "empty-session reset > forgets the players, medals, used words, custom categories, colours and Game Master": [
+    "plugins/empty-session-reset.test.ts > empty-session reset > forgets the players, medals, custom categories, colours, who was offline and the Game Master"
+  ]
+}

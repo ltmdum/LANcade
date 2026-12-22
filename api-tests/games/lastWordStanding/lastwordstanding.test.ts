@@ -1,9 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import type { LastWordStandingMatchState, LastWordStandingState } from '@lancade/shared';
 import {
-  gameMaster, getState, join, moveClock, openEvents, startRound, startServer, submitWord, vote, type EventStream, type TestServer,
+  gameMaster, getState, join, joinAll, moveClock, openEvents, startRound, startServer, submitWord, vote, type EventStream,
+  type TestServer,
 } from '../../harness/index.js';
-import { INACTIVE_AFTER_MS, eject, joinAll } from '../../plugins/waiting-players-helpers.js';
+import { INACTIVE_AFTER_MS, eject } from '../../plugins/waiting-players-helpers.js';
 import { matchIn, playTurn, voteOut, waitForMatch } from './helpers.js';
 
 /** How long each turn and each vote lasts: the duration the Game Master starts the match with. */
