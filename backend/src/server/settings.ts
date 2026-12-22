@@ -22,7 +22,7 @@ export interface ServerSettings {
   offlineHost: boolean;
   /** `STATIC_DIR`: the built frontend. */
   staticDir: string;
-  /** The guides and videos an offline host serves. */
+  /** `DOCS_DIR`: the full guides and demo videos an offline host serves. */
   docsDir: string;
 }
 
@@ -45,6 +45,6 @@ export function readServerSettings(env: NodeJS.ProcessEnv, rootDir: string): Ser
     resetWhenEmptyMs: parseInt(env.RESET_WHEN_EMPTY_MS || String(RESET_WHEN_EMPTY_AFTER_MS), 10),
     offlineHost: env.OFFLINE_HOST === 'true',
     staticDir: env.STATIC_DIR || path.join(rootDir, 'frontend', 'dist'),
-    docsDir: path.join(rootDir, 'docs'),
+    docsDir: env.DOCS_DIR || path.join(rootDir, 'docs'),
   };
 }

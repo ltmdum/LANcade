@@ -6,14 +6,15 @@
   "workspaces": [
     "shared",
     "backend",
-    "frontend"
+    "frontend",
+    "api-tests"
   ],
   "scripts": {
     "dev": "concurrently \"npm run dev -w backend\" \"npm run dev -w frontend\"",
-    "build": "node scripts/validate-games-config.js && npm run build -w shared && npm run build -w backend && npm run build -w frontend && node backend/dist/write-catalogue.js frontend/dist/catalogue.json",
+    "build": "node scripts/validate-games-config.js && npm run build -w shared && npm run build -w backend && npm run build -w api-tests && npm run build -w frontend && node backend/dist/write-catalogue.js frontend/dist/catalogue.json",
     "start": "npm run start -w backend",
-    "test": "npm run test -w backend && npm run test -w frontend && npm run test:scripts",
-    "test:coverage": "npm run test:coverage -w backend && npm run test:coverage -w frontend && npm run test:scripts",
+    "test": "npm run test -w backend && npm run test -w frontend && npm run test -w api-tests && npm run test:scripts",
+    "test:coverage": "npm run test:coverage -w backend && npm run test:coverage -w frontend && npm run test -w api-tests && npm run test:scripts",
     "test:scripts": "vitest run --dir scripts",
     "validate-config": "node scripts/validate-games-config.js"
   },
