@@ -1,6 +1,6 @@
-// Playing a Category Clash game (Multicat, Quick Fire) through HTTP and the event stream, with the
-// round's letter and categories read from the stream. The API suite's cases and the 10-phone test's
-// scripted players use these.
+// Playing a Category Clash game (Multicat, Quick Fire, Nine Dash) through HTTP and the event stream,
+// with the round's letter, categories or tiles read from the stream. The API suite's cases and the
+// 10-phone test's scripted players use these.
 import { expect } from 'vitest';
 import type {
   CategoryClashRoundState, CategoryClashState, ErrorResponse, FinishRoundRequest, OkResponse, Refusal, ServerState,
@@ -11,7 +11,7 @@ import {
 } from '../../harness/index.js';
 
 /** The Category Clash games, by ID. */
-const CATEGORY_CLASH_GAMES = ['multicat', 'quickfire'];
+const CATEGORY_CLASH_GAMES = ['multicat', 'quickfire', 'ninedash'];
 
 /** The state while a Category Clash game is the game. */
 export type CategoryClashServerState = ServerState & CategoryClashState;
@@ -30,7 +30,7 @@ export interface Lobby {
 /**
  * Choose a game as Game Master, join players to it and open a player page.
  * @param server The server.
- * @param gameId The game, `multicat` or `quickfire`.
+ * @param gameId The game: `multicat`, `quickfire` or `ninedash`.
  * @param names The players' names, in the order they join.
  * @returns The players and the page.
  */
