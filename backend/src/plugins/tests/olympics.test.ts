@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { createPlayerStore } from '../../shared/stores/player-store.js';
 import { withFakeTimers } from '../../shared/tests/helpers.js';
-import { awardMedals, mergeMedalTallies } from '@lancade/shared';
+import { awardMedals } from '@lancade/shared';
+import { mergeMedalTallies } from '../medal-recorder.js';
 import type { BaseGame } from '../types.js';
 import type { SessionStore } from '../../shared/stores/session-store.js';
 import { plugin as mindMatchPlugin } from '../../mindMatch/plugin.js';

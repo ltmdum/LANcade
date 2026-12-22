@@ -92,23 +92,6 @@ export function awardMedals(podium: string[][], playerCount: number): MedalTally
 }
 
 /**
- * Merge multiple medal tallies into a single cumulative tally.
- */
-export function mergeMedalTallies(...tallies: MedalTally[]): MedalTally {
-  const merged: MedalTally = {};
-  for (const tally of tallies) {
-    for (const [name, medals] of Object.entries(tally)) {
-      if (!merged[name]) merged[name] = { gold: 0, silver: 0, bronze: 0, total: 0 };
-      merged[name].gold += medals.gold;
-      merged[name].silver += medals.silver;
-      merged[name].bronze += medals.bronze;
-      merged[name].total += medals.total;
-    }
-  }
-  return merged;
-}
-
-/**
  * Build grouped podium from a list of [name, score] pairs.
  *
  * Ties (same score) are grouped together.

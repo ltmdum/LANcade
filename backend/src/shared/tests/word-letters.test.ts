@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { canFormWordFromTiles } from '@lancade/shared';
+import { canFormWordFromTiles } from '../utils/word-letters.js';
 
 describe('canFormWordFromTiles', () => {
   const tiles = ['N', 'O', 'T', 'E', 'B', 'O', 'O', 'K', 'S'];

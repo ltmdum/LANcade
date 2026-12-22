@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { categories } from '@lancade/shared';
+import { categories } from '../../shared/stores/categories.js';
 import { createEmptySessionReset, RESET_WHEN_EMPTY_AFTER_MS, type SessionParts } from '../empty-session-reset.js';
 import { createGameMasterRole } from '../game-master-role.js';
 import { createPresence, OFFLINE_AFTER_MS } from '../presence.js';

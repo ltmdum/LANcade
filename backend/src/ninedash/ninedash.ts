@@ -1,4 +1,4 @@
-import { canFormWordFromTiles } from '@lancade/shared';
+import { canFormWordFromTiles } from '../shared/utils/word-letters.js';
 import { createCategoryManager } from '../shared/stores/category-manager.js';
 import type { SessionStore } from '../shared/stores/session-store.js';
 import {

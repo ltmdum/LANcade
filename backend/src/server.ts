@@ -14,7 +14,8 @@ import {
 import { createPlayerStore, PlayerStore } from './shared/stores/player-store.js';
 import { createSessionStore } from './shared/stores/session-store.js';
 import type { GameMasterTakeoverState, EjectionNotice, MedalTally, PlayerInfo } from '@lancade/shared';
-import { START_COUNTDOWN_TAIL_MS, type LifecycleStage, type StartPending } from '@lancade/shared';
+import type { LifecycleStage, StartPending } from '@lancade/shared';
+import { START_COUNTDOWN_TAIL_MS } from './plugins/countdown.js';
 import { createRateLimiter } from './shared/utils/rate-limiter.js';
 import { resolveBindAddress } from './shared/utils/resolve-bind-addresses.js';
 import { chooseLanAddresses } from './shared/utils/lan-addresses.js';

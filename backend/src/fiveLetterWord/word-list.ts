@@ -1,7 +1,7 @@
 import { getWordsOfLength, getAnswerWordsOfLength, pickRandomWordOfLength } from '../shared/utils/word-list.js';
 
 /**
- * Load all valid 5-letter words from the word-list package.
+ * Load all valid 5-letter words.
  * @returns Set of valid 5-letter words in uppercase.
  */
 export function loadValidGuesses(): Set<string> {

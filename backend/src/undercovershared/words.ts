@@ -1,5 +1,5 @@
 import type { SessionStore } from '../shared/stores/session-store.js';
-import wordListData from '../shared/data/common-words.json' with { type: 'json' };
+import wordListData from '../../../data/words/common-words.json' with { type: 'json' };
 
 const wordList = wordListData as string[];
 

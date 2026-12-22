@@ -2,7 +2,8 @@ import type { GamePlugin, GameFactoryOptions, BaseGame } from '../plugins/types.
 import { lineIcon } from '../plugins/line-icon.js';
 import { demoVideo } from '../plugins/demo-video.js';
 import { createGame } from './alphabetrace.js';
-import { START_COUNTDOWN_MS, buildPodiumFromScores } from '@lancade/shared';
+import { buildPodiumFromScores } from '@lancade/shared';
+import { START_COUNTDOWN_MS } from '../plugins/countdown.js';
 
 function factory(options: GameFactoryOptions): BaseGame {
   const game = createGame({
