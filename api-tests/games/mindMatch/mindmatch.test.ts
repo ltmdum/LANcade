@@ -1,7 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import { gameMaster, join, moveClock, openEvents, startServer, type TestServer } from '../../harness/index.js';
 import {
-  finishRound, joinMindMatch, mindMatchState, playRound, startRound, submitWord, submitWords, vote, type MindMatchServerState, type PlayerWord,
+  gameMaster, join, moveClock, openEvents, startServer, submitWord, vote, type TestServer,
+} from '../../harness/index.js';
+import {
+  finishRound, joinMindMatch, mindMatchState, playRound, startRound, submitWords, type MindMatchServerState, type PlayerWord,
 } from './helpers.js';
 
 describe('mind match', () => {

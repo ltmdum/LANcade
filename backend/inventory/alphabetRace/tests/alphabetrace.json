@@ -1,0 +1,164 @@
+{
+  "alphabetrace > round start validation > rejects start with no players": [
+    "games/alphabetRace/alphabetrace.test.ts > alphabetrace > refuses to start without two players, or with a vote time that is not above zero"
+  ],
+  "alphabetrace > round start validation > rejects invalid duration": [
+    "games/alphabetRace/alphabetrace.test.ts > alphabetrace > refuses to start without two players, or with a vote time that is not above zero"
+  ],
+  "alphabetrace > round start validation > rejects start when already active (racing)": [
+    "games/alphabetRace/alphabetrace.test.ts > alphabetrace > answers a start mid-race, yet the race carries on unchanged once its countdown ends"
+  ],
+  "alphabetrace > round start validation > rejects start when already active (voting)": [
+    "games/alphabetRace/alphabetrace.test.ts > alphabetrace > answers a start mid-race, yet the race carries on unchanged once its countdown ends"
+  ],
+  "alphabetrace > round start validation > successfully starts with players": [
+    "games/alphabetRace/alphabetrace.test.ts > alphabetrace > lets players join in the lobby, then starts a race over all 26 letters in the chosen category"
+  ],
+  "alphabetrace > round start validation > creates a 26-letter sequence": [
+    "games/alphabetRace/alphabetrace.test.ts > alphabetrace > lets players join in the lobby, then starts a race over all 26 letters in the chosen category"
+  ],
+  "alphabetrace > round start validation > sets state to racing": [
+    "games/alphabetRace/alphabetrace.test.ts > alphabetrace > lets players join in the lobby, then starts a race over all 26 letters in the chosen category"
+  ],
+  "alphabetrace > round start validation > records participants": [
+    "games/alphabetRace/alphabetrace.test.ts > alphabetrace > lets players join in the lobby, then starts a race over all 26 letters in the chosen category"
+  ],
+  "alphabetrace > racing phase > allows eligible player to submit word starting with current letter": [
+    "games/alphabetRace/alphabetrace.test.ts > alphabetrace > puts the first word that starts with the letter to a vote, refusing words that do not fit"
+  ],
+  "alphabetrace > racing phase > rejects word not starting with current letter": [
+    "games/alphabetRace/alphabetrace.test.ts > alphabetrace > puts the first word that starts with the letter to a vote, refusing words that do not fit"
+  ],
+  "alphabetrace > racing phase > rejects submission from ineligible (penalized) player": [
+    "games/alphabetRace/alphabetrace.test.ts > alphabetrace > penalises a rejected submitter for the rest of the letter, while the others race on and vote"
+  ],
+  "alphabetrace > racing phase > rejects empty word": [
+    "games/alphabetRace/alphabetrace.test.ts > alphabetrace > puts the first word that starts with the letter to a vote, refusing words that do not fit"
+  ],
+  "alphabetrace > racing phase > moves to voting state after valid submission": [
+    "games/alphabetRace/alphabetrace.test.ts > alphabetrace > puts the first word that starts with the letter to a vote, refusing words that do not fit"
+  ],
+  "alphabetrace > racing phase > only participants can submit (not late joiners)": [
+    "games/alphabetRace/alphabetrace.test.ts > alphabetrace > keeps a late joiner waiting, out of the race, until it ends"
+  ],
+  "alphabetrace > racing phase > rejects submission when not in racing phase": [
+    "games/alphabetRace/alphabetrace.test.ts > alphabetrace > puts the first word that starts with the letter to a vote, refusing words that do not fit"
+  ],
+  "alphabetrace > voting phase > eligible voters can accept": [
+    "games/alphabetRace/alphabetrace.test.ts > alphabetrace > scores the word and moves on to the next letter once the voters accept it"
+  ],
+  "alphabetrace > voting phase > eligible voters can reject": [
+    "games/alphabetRace/alphabetrace.test.ts > alphabetrace > penalises a rejected submitter for the rest of the letter, while the others race on and vote"
+  ],
+  "alphabetrace > voting phase > submitter cannot vote on own word": [
+    "games/alphabetRace/alphabetrace.test.ts > alphabetrace > refuses a vote from the submitter, a second vote, and anything but accept or reject"
+  ],
+  "alphabetrace > voting phase > rejects invalid vote values": [
+    "games/alphabetRace/alphabetrace.test.ts > alphabetrace > refuses a vote from the submitter, a second vote, and anything but accept or reject"
+  ],
+  "alphabetrace > voting phase > rejects duplicate votes": [
+    "games/alphabetRace/alphabetrace.test.ts > alphabetrace > refuses a vote from the submitter, a second vote, and anything but accept or reject"
+  ],
+  "alphabetrace > voting phase > auto-accepts when vote timeout expires with no votes": [
+    "games/alphabetRace/alphabetrace.test.ts > alphabetrace > settles a vote when its time runs out: accepted with no votes, rejected once half the votes reject"
+  ],
+  "alphabetrace > voting phase > auto-resolves when vote timeout expires with partial votes": [
+    "games/alphabetRace/alphabetrace.test.ts > alphabetrace > settles a vote when its time runs out: accepted with no votes, rejected once half the votes reject"
+  ],
+  "alphabetrace > voting phase > accepts word when majority accepts: scores point and advances": [
+    "games/alphabetRace/alphabetrace.test.ts > alphabetrace > scores the word and moves on to the next letter once the voters accept it"
+  ],
+  "alphabetrace > voting phase > rejects word when >=50% reject: submitter becomes ineligible": [
+    "games/alphabetRace/alphabetrace.test.ts > alphabetrace > penalises a rejected submitter for the rest of the letter, while the others race on and vote"
+  ],
+  "alphabetrace > voting phase > other players can race again after rejection": [
+    "games/alphabetRace/alphabetrace.test.ts > alphabetrace > penalises a rejected submitter for the rest of the letter, while the others race on and vote"
+  ],
+  "alphabetrace > voting phase > rejects vote from late-joining non-participant": [
+    "games/alphabetRace/alphabetrace.test.ts > alphabetrace > keeps a late joiner waiting, out of the race, until it ends"
+  ],
+  "alphabetrace > voting phase > auto-accepts word with single player when no voters exist": "pending",
+  "alphabetrace > voting phase > accepts decision as a plain string": [
+    "games/alphabetRace/alphabetrace.test.ts > alphabetrace > scores the word and moves on to the next letter once the voters accept it"
+  ],
+  "alphabetrace > penalty system > rejected submitter is ineligible for the rest of the current letter": [
+    "games/alphabetRace/alphabetrace.test.ts > alphabetrace > penalises a rejected submitter for the rest of the letter, while the others race on and vote"
+  ],
+  "alphabetrace > penalty system > penalized player can submit again once the letter advances": [
+    "games/alphabetRace/alphabetrace.test.ts > alphabetrace > penalises a rejected submitter for the rest of the letter, while the others race on and vote"
+  ],
+  "alphabetrace > penalty system > wipes all penalties if all but one player become ineligible": [
+    "games/alphabetRace/alphabetrace.test.ts > alphabetrace > lifts every penalty once only one player could still submit"
+  ],
+  "alphabetrace > penalized player voting > allows votes from penalized players": [
+    "games/alphabetRace/alphabetrace.test.ts > alphabetrace > penalises a rejected submitter for the rest of the letter, while the others race on and vote"
+  ],
+  "alphabetrace > penalized player voting > includes penalized players in eligible voter count": [
+    "games/alphabetRace/alphabetrace.test.ts > alphabetrace > penalises a rejected submitter for the rest of the letter, while the others race on and vote"
+  ],
+  "alphabetrace > game completion > finishes after all 26 letters completed": [
+    "games/alphabetRace/alphabetrace.test.ts > alphabetrace > finishes after the 26th letter, with the highest scorer as the winner"
+  ],
+  "alphabetrace > game completion > winner is player with most points": [
+    "games/alphabetRace/alphabetrace.test.ts > alphabetrace > finishes after the 26th letter, with the highest scorer as the winner"
+  ],
+  "alphabetrace > game completion > state transitions to finished": [
+    "games/alphabetRace/alphabetrace.test.ts > alphabetrace > finishes after the 26th letter, with the highest scorer as the winner"
+  ],
+  "alphabetrace > game completion > declares a tie when players have the same highest score": [
+    "games/alphabetRace/alphabetrace.test.ts > alphabetrace > declares every player on the top score a winner"
+  ],
+  "alphabetrace > end game > Game Master can end active game early": [
+    "games/alphabetRace/alphabetrace.test.ts > alphabetrace > lets the Game Master end a race early, back to the lobby, where the cut-short vote changes nothing"
+  ],
+  "alphabetrace > end game > returns to idle state after ending": [
+    "games/alphabetRace/alphabetrace.test.ts > alphabetrace > lets the Game Master end a race early, back to the lobby, where the cut-short vote changes nothing"
+  ],
+  "alphabetrace > end game > cannot end already idle game": [
+    "games/alphabetRace/alphabetrace.test.ts > alphabetrace > lets the Game Master end a race early, back to the lobby, where the cut-short vote changes nothing"
+  ],
+  "alphabetrace > end game > cannot end already finished game": [
+    "games/alphabetRace/alphabetrace.test.ts > alphabetrace > finishes after the 26th letter, with the highest scorer as the winner"
+  ],
+  "alphabetrace > end game > clears pending vote timers when ending game": [
+    "games/alphabetRace/alphabetrace.test.ts > alphabetrace > lets the Game Master end a race early, back to the lobby, where the cut-short vote changes nothing"
+  ],
+  "alphabetrace > category selection > can select category before start": [
+    "games/alphabetRace/alphabetrace.test.ts > alphabetrace > lets players join in the lobby, then starts a race over all 26 letters in the chosen category"
+  ],
+  "alphabetrace > category selection > can select random category": [
+    "games/alphabetRace/alphabetrace.test.ts > alphabetrace > chooses, picks at random or adds a category only outside a race"
+  ],
+  "alphabetrace > category selection > cannot change category during active game": [
+    "games/alphabetRace/alphabetrace.test.ts > alphabetrace > chooses, picks at random or adds a category only outside a race"
+  ],
+  "alphabetrace > category selection > can add custom category": [
+    "games/alphabetRace/alphabetrace.test.ts > alphabetrace > chooses, picks at random or adds a category only outside a race"
+  ],
+  "alphabetrace > category selection > cannot add custom category during active game": [
+    "games/alphabetRace/alphabetrace.test.ts > alphabetrace > chooses, picks at random or adds a category only outside a race"
+  ],
+  "alphabetrace > category selection > uses selected category in match state": [
+    "games/alphabetRace/alphabetrace.test.ts > alphabetrace > lets players join in the lobby, then starts a race over all 26 letters in the chosen category"
+  ],
+  "alphabetrace > join player > players can join": [
+    "games/alphabetRace/alphabetrace.test.ts > alphabetrace > lets players join in the lobby, then starts a race over all 26 letters in the chosen category"
+  ],
+  "alphabetrace > join player > late joiners don't participate in current game": [
+    "games/alphabetRace/alphabetrace.test.ts > alphabetrace > keeps a late joiner waiting, out of the race, until it ends"
+  ],
+  "alphabetrace > getState snapshot > exposes vote counts and submitter name in state": [
+    "games/alphabetRace/alphabetrace.test.ts > alphabetrace > scores the word and moves on to the next letter once the voters accept it"
+  ],
+  "alphabetrace > getState snapshot > letter sequence is a random permutation controlled by stub": "pending",
+  "alphabetrace > getState snapshot > increments match id on each start": [
+    "games/alphabetRace/alphabetrace.test.ts > alphabetrace > lets the Game Master end a race early, back to the lobby, where the cut-short vote changes nothing"
+  ],
+  "alphabetrace > getLifecycleStage > is lobby before the race and playing while racing and voting": [
+    "games/alphabetRace/alphabetrace.test.ts > alphabetrace > lets players join in the lobby, then starts a race over all 26 letters in the chosen category",
+    "games/alphabetRace/alphabetrace.test.ts > alphabetrace > puts the first word that starts with the letter to a vote, refusing words that do not fit"
+  ],
+  "alphabetrace > getLifecycleStage > is complete once every letter is done": [
+    "games/alphabetRace/alphabetrace.test.ts > alphabetrace > finishes after the 26th letter, with the highest scorer as the winner"
+  ]
+}
