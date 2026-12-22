@@ -1,0 +1,26 @@
+{
+  "take-over routes > confirms the Game Master key, so a returning Game Master can open their link again": [
+    "plugins/takeover-routes.test.ts > take-over routes > confirms the Game Master key, so a returning Game Master can open their link again, but not the player key"
+  ],
+  "take-over routes > refuses to confirm the player key": [
+    "plugins/takeover-routes.test.ts > take-over routes > confirms the Game Master key, so a returning Game Master can open their link again, but not the player key"
+  ],
+  "take-over routes > refuses while the Game Master is around": [
+    "plugins/takeover-routes.test.ts > take-over routes > refuses while the Game Master is around"
+  ],
+  "take-over routes > lets a current player ask once the Game Master has been away, and tells everyone": [
+    "plugins/takeover-routes.test.ts > take-over routes > lets a current player ask once the Game Master has been away, and tells everyone"
+  ],
+  "take-over routes > refuses someone who is not a current player": [
+    "plugins/takeover-routes.test.ts > take-over routes > refuses someone who is not a current player"
+  ],
+  "take-over routes > lets the Game Master answer, and only the Game Master": [
+    "plugins/takeover-routes.test.ts > take-over routes > lets the Game Master answer, and only the Game Master"
+  ],
+  "take-over routes > reports an answer when nobody has asked": [
+    "plugins/takeover-routes.test.ts > take-over routes > reports an answer when nobody has asked"
+  ],
+  "take-over routes > refuses a claim that has not been granted": [
+    "plugins/takeover-routes.test.ts > take-over routes > refuses a claim that has not been granted"
+  ]
+}

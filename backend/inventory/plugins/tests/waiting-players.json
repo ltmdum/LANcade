@@ -1,0 +1,260 @@
+{
+  "waiting players > mid-round joins > does not re-deal Telepathy cards when someone joins mid-level": [
+    "plugins/waiting-players.test.ts > waiting players > mid-round joins > puts a mid-round joiner on the waiting list with their own id, dealing them no Telepathy cards"
+  ],
+  "waiting players > mid-round joins > does not keep a Mind Match round waiting on a mid-round joiner": [
+    "plugins/waiting-players.test.ts > waiting players > mid-round joins > does not keep a Mind Match round waiting on a mid-round joiner"
+  ],
+  "waiting players > mid-round joins > gives every player in an Undercover Agent round a role": [
+    "plugins/waiting-players.test.ts > waiting players > mid-round joins > gives every player in an Undercover Agent round a role"
+  ],
+  "waiting players > mid-round joins > puts a mid-round joiner on the waiting list with their own id": [
+    "plugins/waiting-players.test.ts > waiting players > mid-round joins > puts a mid-round joiner on the waiting list with their own id, dealing them no Telepathy cards"
+  ],
+  "waiting players > joining outside a round > joins a player straight into the game in the lobby": [
+    "plugins/waiting-players.test.ts > waiting players > joining outside a round > joins a player straight into the game in the lobby"
+  ],
+  "waiting players > joining outside a round > joins a player straight into the game between rounds": [
+    "plugins/waiting-players.test.ts > waiting players > joining outside a round > joins a player straight into the game between rounds"
+  ],
+  "waiting players > joining outside a round > gives a new player a fresh id, ignoring an id the server does not know": [
+    "plugins/waiting-players.test.ts > waiting players > joining outside a round > gives a new player a fresh id, ignoring an id the server does not know"
+  ],
+  "waiting players > admitting > admits waiting players with the id they were given once the round ends": [
+    "plugins/waiting-players.test.ts > waiting players > admitting > keeps players waiting while the round is still being played, then admits them with the id they were given"
+  ],
+  "waiting players > admitting > admits waiting players when the game is ended": [
+    "plugins/waiting-players.test.ts > waiting players > admitting > admits waiting players when the game is ended"
+  ],
+  "waiting players > admitting > keeps players waiting while the round is still being played": [
+    "plugins/waiting-players.test.ts > waiting players > admitting > keeps players waiting while the round is still being played, then admits them with the id they were given"
+  ],
+  "waiting players > names > refuses a name already taken by a waiting player": [
+    "plugins/waiting-players.test.ts > waiting players > names > refuses a mid-round joiner a waiting player's or a current player's name, whatever its case"
+  ],
+  "waiting players > names > refuses a waiting player the name of a current player": [
+    "plugins/waiting-players.test.ts > waiting players > names > refuses a mid-round joiner a waiting player's or a current player's name, whatever its case"
+  ],
+  "waiting players > names > lets a waiting player change their name, keeping their id": [
+    "plugins/waiting-players.test.ts > waiting players > names > lets a waiting player change their name, keeping their id"
+  ],
+  "waiting players > names > says when a current player changes their name": [
+    "plugins/waiting-players.test.ts > waiting players > names > keeps medals with a player who changes their name, but refuses the name of someone who left with medals"
+  ],
+  "waiting players > names > says when a waiting player changes their name": [
+    "plugins/waiting-players.test.ts > waiting players > names > lets someone who left with medals come back under their name, and keeps the medals with them while they wait"
+  ],
+  "waiting players > names > refuses a rename to the name of someone who left with medals": [
+    "plugins/waiting-players.test.ts > waiting players > names > keeps medals with a player who changes their name, but refuses the name of someone who left with medals"
+  ],
+  "waiting players > names > refuses a waiting player a rename to the name of someone who left with medals": [
+    "plugins/waiting-players.test.ts > waiting players > names > lets someone who left with medals come back under their name, and keeps the medals with them while they wait"
+  ],
+  "waiting players > names > lets someone who left with medals come back under their name": [
+    "plugins/waiting-players.test.ts > waiting players > names > lets someone who left with medals come back under their name, and keeps the medals with them while they wait"
+  ],
+  "waiting players > names > lets a player with medals change the case of their own name": [
+    "plugins/waiting-players.test.ts > waiting players > names > keeps medals with a player who changes their name, but refuses the name of someone who left with medals"
+  ],
+  "waiting players > names > says nothing when a player rejoins under the same name, or a new player joins": [
+    "plugins/waiting-players.test.ts > waiting players > names > keeps medals where they are when a player rejoins under the same name, or a new player joins"
+  ],
+  "waiting players > names > lets a current player rejoin mid-round without waiting": [
+    "plugins/waiting-players.test.ts > waiting players > names > lets a current player rejoin mid-round without waiting"
+  ],
+  "waiting players > player limit > counts waiting players towards the limit": [
+    "plugins/waiting-players.test.ts > waiting players > player limit > counts waiting players towards Telepathy's limit of 20, but lets current players rejoin"
+  ],
+  "waiting players > player limit > refuses new players once the game is full, but lets current players rejoin": [
+    "plugins/waiting-players.test.ts > waiting players > player limit > counts waiting players towards Telepathy's limit of 20, but lets current players rejoin"
+  ],
+  "waiting players > player limit > limits Telepathy to 20 players": [
+    "plugins/waiting-players.test.ts > waiting players > player limit > counts waiting players towards Telepathy's limit of 20, but lets current players rejoin"
+  ],
+  "waiting players > ejecting > ejects a waiting player": [
+    "plugins/waiting-players.test.ts > waiting players > ejecting > ejects a waiting player mid-round, telling everyone"
+  ],
+  "waiting players > ejecting > ejects a current player": [
+    "plugins/waiting-players.test.ts > waiting players > ejecting > ejects a current player"
+  ],
+  "waiting players > ejecting > tells the game once the player has left the player store": [
+    "plugins/waiting-players.test.ts > waiting players > ejection notice > does not say the round ended when the round simply finished without them"
+  ],
+  "waiting players > ejecting > does not tell the game about a waiting player": [
+    "plugins/waiting-players.test.ts > waiting players > ejecting > does not end an Undercover Agent round when a waiting player is ejected"
+  ],
+  "waiting players > ejecting > reports an unknown player": [
+    "plugins/waiting-players.test.ts > waiting players > ejecting > reports an unknown player"
+  ],
+  "waiting players > who the Game Master may eject > refuses to eject a player mid-round unless they are holding the game up": [
+    "plugins/waiting-players.test.ts > waiting players > who the Game Master may eject > refuses to eject a player mid-round until they are holding the game up"
+  ],
+  "waiting players > who the Game Master may eject > ejects an inactive player mid-round": [
+    "plugins/waiting-players.test.ts > waiting players > who the Game Master may eject > refuses to eject a player mid-round until they are holding the game up"
+  ],
+  "waiting players > who the Game Master may eject > ejects a waiting player mid-round": [
+    "plugins/waiting-players.test.ts > waiting players > ejecting > ejects a waiting player mid-round, telling everyone"
+  ],
+  "waiting players > who the Game Master may eject > refuses to eject a player between rounds unless they are offline": [
+    "plugins/waiting-players.test.ts > waiting players > who the Game Master may eject > refuses to eject a player between rounds until they are offline"
+  ],
+  "waiting players > who the Game Master may eject > ejects anyone once the game is complete": [
+    "plugins/waiting-players.test.ts > waiting players > who the Game Master may eject > ejects anyone once the game is complete"
+  ],
+  "waiting players > ejection notice > tells everyone who was ejected mid-round, until the stage changes": [
+    "plugins/waiting-players.test.ts > waiting players > ejection notice > tells everyone who was ejected mid-round while the game carries on, until the stage changes"
+  ],
+  "waiting players > ejection notice > does not say the round ended when the game carried on and the round simply finished": [
+    "plugins/waiting-players.test.ts > waiting players > ejection notice > does not say the round ended when the round simply finished without them"
+  ],
+  "waiting players > ejection notice > says when the ejection ended the round, and keeps saying so until the next round": [
+    "plugins/waiting-players.test.ts > waiting players > ejection notice > says when the ejection ended the round, and keeps saying so until the next round"
+  ],
+  "waiting players > ejection notice > gives no notice for ejections in the lobby or of waiting players": [
+    "plugins/waiting-players.test.ts > waiting players > ejection notice > gives no notice for ejections in the lobby or of waiting players"
+  ],
+  "waiting players > too few players left > ends the game when an ejection mid-round leaves too few players": [
+    "plugins/waiting-players.test.ts > waiting players > too few players left > ends the game when an ejection mid-round leaves too few players, though a player is waiting",
+    "plugins/waiting-players.test.ts > waiting players > ejecting from tradingexchange > goes back to the lobby, with no trace of them, when too few players are left"
+  ],
+  "waiting players > too few players left > ends the game when an ejection between rounds leaves too few players": [
+    "plugins/waiting-players.test.ts > waiting players > ejecting from telepathy > goes back to the lobby, with no trace of them, when too few players are left"
+  ],
+  "waiting players > too few players left > carries on with enough players": [
+    "plugins/waiting-players.test.ts > waiting players > ejection notice > tells everyone who was ejected mid-round while the game carries on, until the stage changes"
+  ],
+  "waiting players > too few players left > carries on if the ejection ends the round and a waiting player makes up the numbers": [
+    "plugins/waiting-players.test.ts > waiting players > too few players left > carries on if the ejection ends the round and a waiting player makes up the numbers"
+  ],
+  "waiting players > too few players left > does not let a waiting player rescue a round that is still being played": [
+    "plugins/waiting-players.test.ts > waiting players > too few players left > ends the game when an ejection mid-round leaves too few players, though a player is waiting"
+  ],
+  "waiting players > too few players left > leaves the lobby alone": [
+    "plugins/waiting-players.test.ts > waiting players > ejection notice > gives no notice for ejections in the lobby or of waiting players"
+  ],
+  "waiting players > too few players left > drops the notice once another game is opened": [
+    "plugins/waiting-players.test.ts > waiting players > too few players left > drops the notice once another game is opened"
+  ],
+  "waiting players > needs enough players for telepathy": [
+    "plugins/waiting-players.test.ts > waiting players > starts telepathy with 2 or more players, and no fewer"
+  ],
+  "waiting players > needs enough players for tradingexchange": [
+    "plugins/waiting-players.test.ts > waiting players > starts tradingexchange with 2 or more players, and no fewer"
+  ],
+  "waiting players > needs enough players for lastwordstanding": [
+    "plugins/waiting-players.test.ts > waiting players > starts lastwordstanding with 2 or more players, and no fewer"
+  ],
+  "waiting players > needs enough players for alphabetrace": [
+    "plugins/waiting-players.test.ts > waiting players > starts alphabetrace with 2 or more players, and no fewer"
+  ],
+  "waiting players > needs enough players for mindmatch": [
+    "plugins/waiting-players.test.ts > waiting players > starts mindmatch with 3 or more players, and no fewer"
+  ],
+  "waiting players > needs enough players for undercoveragent": [
+    "plugins/waiting-players.test.ts > waiting players > starts undercoveragent with 3 or more players, and no fewer"
+  ],
+  "waiting players > needs enough players for doublebluff": [
+    "plugins/waiting-players.test.ts > waiting players > starts doublebluff with 3 or more players, and no fewer"
+  ],
+  "waiting players > knows when there are enough players, needing at least one": [
+    "plugins/waiting-players.test.ts > waiting players > starts quickfire with 1 or more players, and no fewer",
+    "plugins/waiting-players.test.ts > waiting players > starts mindmatch with 3 or more players, and no fewer"
+  ],
+  "waiting players > ejecting from telepathy > leaves no trace of the player in the lobby": [
+    "plugins/waiting-players.test.ts > waiting players > ejecting from telepathy > leaves no trace of a player ejected in the lobby, there or in the next round"
+  ],
+  "waiting players > ejecting from telepathy > starts the next round without them": [
+    "plugins/waiting-players.test.ts > waiting players > ejecting from telepathy > leaves no trace of a player ejected in the lobby, there or in the next round"
+  ],
+  "waiting players > ejecting from telepathy > goes back to the lobby, with no trace of them, when too few players are left": [
+    "plugins/waiting-players.test.ts > waiting players > ejecting from telepathy > goes back to the lobby, with no trace of them, when too few players are left"
+  ],
+  "waiting players > ejecting from quickfire > leaves no trace of the player in the lobby": [
+    "plugins/waiting-players.test.ts > waiting players > ejecting from quickfire > leaves no trace of a player ejected in the lobby, there or in the next round"
+  ],
+  "waiting players > ejecting from quickfire > starts the next round without them": [
+    "plugins/waiting-players.test.ts > waiting players > ejecting from quickfire > leaves no trace of a player ejected in the lobby, there or in the next round"
+  ],
+  "waiting players > ejecting from quickfire > goes back to the lobby, with no trace of them, when too few players are left": [
+    "plugins/waiting-players.test.ts > waiting players > ejecting from quickfire > goes back to the lobby, with no trace of them, when too few players are left"
+  ],
+  "waiting players > ejecting from multicat > leaves no trace of the player in the lobby": [
+    "plugins/waiting-players.test.ts > waiting players > ejecting from multicat > leaves no trace of a player ejected in the lobby, there or in the next round"
+  ],
+  "waiting players > ejecting from multicat > starts the next round without them": [
+    "plugins/waiting-players.test.ts > waiting players > ejecting from multicat > leaves no trace of a player ejected in the lobby, there or in the next round"
+  ],
+  "waiting players > ejecting from multicat > goes back to the lobby, with no trace of them, when too few players are left": [
+    "plugins/waiting-players.test.ts > waiting players > ejecting from multicat > goes back to the lobby, with no trace of them, when too few players are left"
+  ],
+  "waiting players > ejecting from lastwordstanding > leaves no trace of the player in the lobby": [
+    "plugins/waiting-players.test.ts > waiting players > ejecting from lastwordstanding > leaves no trace of a player ejected in the lobby, there or in the next round"
+  ],
+  "waiting players > ejecting from lastwordstanding > starts the next round without them": [
+    "plugins/waiting-players.test.ts > waiting players > ejecting from lastwordstanding > leaves no trace of a player ejected in the lobby, there or in the next round"
+  ],
+  "waiting players > ejecting from lastwordstanding > goes back to the lobby, with no trace of them, when too few players are left": [
+    "plugins/waiting-players.test.ts > waiting players > ejecting from lastwordstanding > goes back to the lobby, with no trace of them, when too few players are left"
+  ],
+  "waiting players > ejecting from fiveletterword > leaves no trace of the player in the lobby": [
+    "plugins/waiting-players.test.ts > waiting players > ejecting from fiveletterword > leaves no trace of a player ejected in the lobby, there or in the next round"
+  ],
+  "waiting players > ejecting from fiveletterword > starts the next round without them": [
+    "plugins/waiting-players.test.ts > waiting players > ejecting from fiveletterword > leaves no trace of a player ejected in the lobby, there or in the next round"
+  ],
+  "waiting players > ejecting from mindmatch > leaves no trace of the player in the lobby": [
+    "plugins/waiting-players.test.ts > waiting players > ejecting from mindmatch > leaves no trace of a player ejected in the lobby, there or in the next round"
+  ],
+  "waiting players > ejecting from mindmatch > starts the next round without them": [
+    "plugins/waiting-players.test.ts > waiting players > ejecting from mindmatch > leaves no trace of a player ejected in the lobby, there or in the next round"
+  ],
+  "waiting players > ejecting from mindmatch > goes back to the lobby, with no trace of them, when too few players are left": [
+    "plugins/waiting-players.test.ts > waiting players > ejecting from mindmatch > goes back to the lobby, with no trace of them, when too few players are left"
+  ],
+  "waiting players > ejecting from alphabetrace > leaves no trace of the player in the lobby": [
+    "plugins/waiting-players.test.ts > waiting players > ejecting from alphabetrace > leaves no trace of a player ejected in the lobby, there or in the next round"
+  ],
+  "waiting players > ejecting from alphabetrace > starts the next round without them": [
+    "plugins/waiting-players.test.ts > waiting players > ejecting from alphabetrace > leaves no trace of a player ejected in the lobby, there or in the next round"
+  ],
+  "waiting players > ejecting from alphabetrace > goes back to the lobby, with no trace of them, when too few players are left": "pending",
+  "waiting players > ejecting from undercoveragent > leaves no trace of the player in the lobby": [
+    "plugins/waiting-players.test.ts > waiting players > ejecting from undercoveragent > leaves no trace of a player ejected in the lobby, there or in the next round"
+  ],
+  "waiting players > ejecting from undercoveragent > starts the next round without them": [
+    "plugins/waiting-players.test.ts > waiting players > ejecting from undercoveragent > leaves no trace of a player ejected in the lobby, there or in the next round"
+  ],
+  "waiting players > ejecting from undercoveragent > goes back to the lobby, with no trace of them, when too few players are left": [
+    "plugins/waiting-players.test.ts > waiting players > ejecting from undercoveragent > goes back to the lobby, with no trace of them, when too few players are left"
+  ],
+  "waiting players > ejecting from doublebluff > leaves no trace of the player in the lobby": [
+    "plugins/waiting-players.test.ts > waiting players > ejecting from doublebluff > leaves no trace of a player ejected in the lobby, there or in the next round"
+  ],
+  "waiting players > ejecting from doublebluff > starts the next round without them": [
+    "plugins/waiting-players.test.ts > waiting players > ejecting from doublebluff > leaves no trace of a player ejected in the lobby, there or in the next round"
+  ],
+  "waiting players > ejecting from doublebluff > goes back to the lobby, with no trace of them, when too few players are left": [
+    "plugins/waiting-players.test.ts > waiting players > ejecting from doublebluff > goes back to the lobby, with no trace of them, when too few players are left"
+  ],
+  "waiting players > ejecting from tradingexchange > leaves no trace of the player in the lobby": [
+    "plugins/waiting-players.test.ts > waiting players > ejecting from tradingexchange > leaves no trace of a player ejected in the lobby, there or in the next round"
+  ],
+  "waiting players > ejecting from tradingexchange > starts the next round without them": [
+    "plugins/waiting-players.test.ts > waiting players > ejecting from tradingexchange > leaves no trace of a player ejected in the lobby, there or in the next round"
+  ],
+  "waiting players > ejecting from tradingexchange > goes back to the lobby, with no trace of them, when too few players are left": [
+    "plugins/waiting-players.test.ts > waiting players > ejecting from tradingexchange > goes back to the lobby, with no trace of them, when too few players are left"
+  ],
+  "waiting players > ejecting from ninedash > leaves no trace of the player in the lobby": [
+    "plugins/waiting-players.test.ts > waiting players > ejecting from ninedash > leaves no trace of a player ejected in the lobby, there or in the next round"
+  ],
+  "waiting players > ejecting from ninedash > starts the next round without them": [
+    "plugins/waiting-players.test.ts > waiting players > ejecting from ninedash > leaves no trace of a player ejected in the lobby, there or in the next round"
+  ],
+  "waiting players > ejecting from ninedash > goes back to the lobby, with no trace of them, when too few players are left": [
+    "plugins/waiting-players.test.ts > waiting players > ejecting from ninedash > goes back to the lobby, with no trace of them, when too few players are left"
+  ],
+  "waiting players > clearing > forgets waiting players and the last ejection": [
+    "plugins/waiting-players.test.ts > waiting players > forgets waiting players and the last ejection when the session resets"
+  ]
+}

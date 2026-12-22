@@ -1,0 +1,95 @@
+{
+  "Game Master role > starts with a Game Master key": [
+    "plugins/game-master-role.test.ts > Game Master role > starts with the Game Master key from its startup lines"
+  ],
+  "Game Master role > offering a take-over > offers it only once the Game Master has been away for a while": [
+    "plugins/game-master-role.test.ts > Game Master role > offering a take-over > offers it once 20 seconds have passed since the Game Master page's last heartbeat"
+  ],
+  "Game Master role > offering a take-over > counts 20 seconds from the Game Master page's last heartbeat": [
+    "plugins/game-master-role.test.ts > Game Master role > offering a take-over > offers it once 20 seconds have passed since the Game Master page's last heartbeat"
+  ],
+  "Game Master role > offering a take-over > offers it only while the game needs a Game Master": [
+    "plugins/game-master-role.test.ts > Game Master role > offering a take-over > offers it only while the game needs a Game Master"
+  ],
+  "Game Master role > offering a take-over > never offers it before any Game Master has connected, by default": [
+    "plugins/game-master-role.test.ts > Game Master role > offering a take-over > never offers it before any Game Master has connected, by default"
+  ],
+  "Game Master role > offering a take-over > with first-player Game Master on, lets the first player become Game Master straight away": [
+    "plugins/game-master-role.test.ts > Game Master role > offering a take-over > with first-player Game Master on, lets the first player become Game Master straight away"
+  ],
+  "Game Master role > asking to take over > gives the Game Master 5 seconds to answer": [
+    "plugins/game-master-role.test.ts > Game Master role > asking to take over > gives the Game Master 5 seconds to answer, then hands over"
+  ],
+  "Game Master role > asking to take over > refuses a request while the Game Master is around": [
+    "plugins/takeover-routes.test.ts > take-over routes > refuses while the Game Master is around"
+  ],
+  "Game Master role > asking to take over > takes only the first request, and tells everyone who asked": [
+    "plugins/game-master-role.test.ts > Game Master role > asking to take over > takes only the first request, and tells everyone who asked"
+  ],
+  "Game Master role > asking to take over > hands over when the Game Master accepts, retiring the old key": [
+    "plugins/game-master-role.test.ts > Game Master role > asking to take over > hands over when the Game Master accepts, retiring the old key"
+  ],
+  "Game Master role > asking to take over > hands over when the Game Master does not answer in time": [
+    "plugins/game-master-role.test.ts > Game Master role > asking to take over > gives the Game Master 5 seconds to answer, then hands over"
+  ],
+  "Game Master role > asking to take over > keeps the Game Master when they decline, and stops offering a take-over": [
+    "plugins/game-master-role.test.ts > Game Master role > asking to take over > keeps the Game Master when they decline, and stops offering a take-over"
+  ],
+  "Game Master role > asking to take over > ignores an answer when nobody has asked": [
+    "plugins/takeover-routes.test.ts > take-over routes > reports an answer when nobody has asked"
+  ],
+  "Game Master role > asking to take over > lets only the requester claim the key, and only once": [
+    "plugins/game-master-role.test.ts > Game Master role > asking to take over > lets only the requester claim the key, and only once"
+  ],
+  "Game Master role > asking to take over > waits for the new Game Master before offering a take-over again": [
+    "plugins/game-master-role.test.ts > Game Master role > asking to take over > waits for the new Game Master before offering a take-over again"
+  ],
+  "Game Master role > the Game Master connection > lets the first Game Master page connect": [
+    "plugins/game-master-role.test.ts > Game Master role > the Game Master connection > keeps a second device out while the first Game Master page is still there"
+  ],
+  "Game Master role > the Game Master connection > keeps a second device out while the Game Master page is still there": [
+    "plugins/game-master-role.test.ts > Game Master role > the Game Master connection > keeps a second device out while the first Game Master page is still there"
+  ],
+  "Game Master role > the Game Master connection > lets the same page reconnect straight away, replacing its stale connection": [
+    "plugins/game-master-role.test.ts > Game Master role > the Game Master connection > lets the same page reconnect straight away, replacing its stale connection"
+  ],
+  "Game Master role > the Game Master connection > lets a second device in once the Game Master page has been silent for a while": [
+    "plugins/game-master-role.test.ts > Game Master role > the Game Master connection > lets a second device in once the Game Master page has been silent for a while"
+  ],
+  "Game Master role > the Game Master connection > frees the slot when the Game Master page disconnects": [
+    "plugins/game-master-role.test.ts > Game Master role > the Game Master connection > frees the slot when the Game Master page disconnects"
+  ],
+  "Game Master role > the Game Master connection > ignores a disconnect from a page that no longer holds the slot": [
+    "plugins/game-master-role.test.ts > Game Master role > the Game Master connection > ignores a disconnect from a page that no longer holds the slot"
+  ],
+  "Game Master role > the Game Master connection > counts a connection as the Game Master being there": [
+    "plugins/game-master-role.test.ts > Game Master role > the Game Master connection > counts a connection as the Game Master being there"
+  ],
+  "Game Master role > which player is the Game Master > knows nobody before the Game Master page says who it plays as": [
+    "plugins/game-master-role.test.ts > Game Master role > which player is the Game Master > knows nobody before the Game Master page says who it plays as"
+  ],
+  "Game Master role > which player is the Game Master > takes the player from the Game Master page's heartbeat, saying when that changes": [
+    "plugins/game-master-role.test.ts > Game Master role > which player is the Game Master > takes the player from the Game Master page's heartbeat, telling everyone only when that changes"
+  ],
+  "Game Master role > which player is the Game Master > forgets the player once the Game Master only watches": [
+    "plugins/game-master-role.test.ts > Game Master role > which player is the Game Master > forgets the player once the Game Master only watches"
+  ],
+  "Game Master role > which player is the Game Master > ignores a second Game Master page kept out of the connection": [
+    "plugins/game-master-role.test.ts > Game Master role > which player is the Game Master > ignores a second Game Master page kept out of the connection"
+  ],
+  "Game Master role > which player is the Game Master > forgets the old Game Master on a take-over": [
+    "plugins/game-master-role.test.ts > Game Master role > which player is the Game Master > forgets the old Game Master on a take-over"
+  ],
+  "Game Master role > which player is the Game Master > forgets the Game Master on a reset": [
+    "plugins/game-master-role.test.ts > Game Master role > which player is the Game Master > forgets the Game Master on a reset"
+  ],
+  "Game Master role > resetting > lets the next player become Game Master straight away, as on a fresh start": [
+    "plugins/game-master-role.test.ts > Game Master role > resetting > lets the next player become Game Master straight away, as on a fresh start"
+  ],
+  "Game Master role > resetting > retires the old Game Master key without naming a new Game Master": [
+    "plugins/game-master-role.test.ts > Game Master role > resetting > retires the old Game Master key without naming a new Game Master"
+  ],
+  "Game Master role > resetting > drops a request still waiting for the Game Master": [
+    "plugins/game-master-role.test.ts > Game Master role > resetting > drops a request still waiting for the Game Master"
+  ]
+}
