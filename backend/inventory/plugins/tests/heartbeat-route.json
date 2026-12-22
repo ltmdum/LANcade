@@ -1,0 +1,26 @@
+{
+  "heartbeat route > records a heartbeat for the player and answers with no body": [
+    "plugins/heartbeat-route.test.ts > heartbeat route > records a heartbeat for the player and answers with no body"
+  ],
+  "heartbeat route > accepts a heartbeat from a device that has not joined yet, recording nothing": [
+    "plugins/heartbeat-route.test.ts > heartbeat route > accepts a heartbeat from a device that has not joined yet"
+  ],
+  "heartbeat route > counts every device that sends a heartbeat, joined or not": [
+    "plugins/heartbeat-route.test.ts > heartbeat route > counts every device that sends a heartbeat, joined or not"
+  ],
+  "heartbeat route > refuses a heartbeat without a valid key": [
+    "plugins/heartbeat-route.test.ts > heartbeat route > refuses a heartbeat without a valid key, recording nothing"
+  ],
+  "heartbeat route > records a heartbeat from a Game Master page, and from the Game Master as a player": [
+    "plugins/heartbeat-route.test.ts > heartbeat route > records a heartbeat from a Game Master page, and from the Game Master as a player"
+  ],
+  "heartbeat route > records a heartbeat from a Game Master page that only watches, with no player": [
+    "plugins/heartbeat-route.test.ts > heartbeat route > records a heartbeat from a Game Master page that only watches, with no player"
+  ],
+  "heartbeat route > tells everyone when a heartbeat changes which player is the Game Master": [
+    "plugins/heartbeat-route.test.ts > heartbeat route > tells everyone when a heartbeat changes which player is the Game Master"
+  ],
+  "heartbeat route > records no Game Master heartbeat from a player page": [
+    "plugins/heartbeat-route.test.ts > heartbeat route > records no Game Master heartbeat from a player page"
+  ]
+}

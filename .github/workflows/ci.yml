@@ -37,6 +37,9 @@ jobs:
       - name: Build (validate config, compile all packages)
         run: npm run build
 
+      - name: Check every old backend test case has a destination (lists those not carried over yet)
+        run: node scripts/check-inventory.js
+
       - name: Run tests with coverage minimums
         run: npm run test:coverage
 
