@@ -1,0 +1,27 @@
+{
+  "security headers > sets X-Content-Type-Options on responses": [
+    "shared/security-headers.test.ts > security headers > sets the security headers on every reply, with no HSTS over HTTP"
+  ],
+  "security headers > sets X-Frame-Options on responses": [
+    "shared/security-headers.test.ts > security headers > sets the security headers on every reply, with no HSTS over HTTP"
+  ],
+  "security headers > sets X-XSS-Protection on responses": [
+    "shared/security-headers.test.ts > security headers > sets the security headers on every reply, with no HSTS over HTTP"
+  ],
+  "security headers > does not set HSTS when HTTPS is not required": [
+    "shared/security-headers.test.ts > security headers > sets the security headers on every reply, with no HSTS over HTTP"
+  ],
+  "security headers > sets HSTS when HTTPS is required": "dropped: the C++ server drops the HTTPS_* settings (LANcade#34), so it never serves HTTPS",
+  "security headers > lets pages show the games' videos and their stills from the LANcade website, and from nowhere else": [
+    "shared/security-headers.test.ts > security headers > lets pages load only from the server itself, and videos and their stills also from the LANcade website"
+  ],
+  "security headers > sets a Content-Security-Policy that only allows the server itself": [
+    "shared/security-headers.test.ts > security headers > lets pages load only from the server itself, and videos and their stills also from the LANcade website"
+  ],
+  "security headers > on an offline host, loads videos and stills only from the server itself": [
+    "shared/security-headers.test.ts > security headers > on an offline host, loads videos and stills only from the server itself"
+  ],
+  "security headers > sets Referrer-Policy to no-referrer": [
+    "shared/security-headers.test.ts > security headers > sets the security headers on every reply, with no HSTS over HTTP"
+  ]
+}

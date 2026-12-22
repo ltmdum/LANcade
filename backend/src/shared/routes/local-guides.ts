@@ -1,6 +1,7 @@
 import path from 'path';
 import express, { type Express, type Request, type Response } from 'express';
 import { LOCAL_DOCS_PATH } from '@lancade/shared';
+import { staticFiles } from '../utils/static-files.js';
 
 /**
  * The guides' own Content Security Policy. They are plain pages, each with its own inline
@@ -32,8 +33,8 @@ export function registerLocalGuides(app: Express, docsDir: string): void {
     res.setHeader('Content-Security-Policy', GUIDE_CONTENT_SECURITY_POLICY);
     next();
   });
-  docs.use('/games', express.static(path.join(docsDir, 'games')));
-  docs.use('/videos', express.static(path.join(docsDir, 'videos')));
+  docs.use('/games', staticFiles(path.join(docsDir, 'games')));
+  docs.use('/videos', staticFiles(path.join(docsDir, 'videos')));
   docs.get('/icon.png', (_req: Request, res: Response) => res.sendFile(path.join(docsDir, 'icon.png')));
   docs.use((_req: Request, res: Response) => {
     res.status(404).send('Not found');

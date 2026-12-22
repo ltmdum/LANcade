@@ -1,0 +1,8 @@
+{
+  "ROOT_STATIC_FILES > serves the favicon the page links to": [
+    "shared/root-static-files.test.ts > root static files > serves every file the frontend publishes at the site root, the favicon the page links to among them"
+  ],
+  "ROOT_STATIC_FILES > serves every file the frontend publishes at the site root": [
+    "shared/root-static-files.test.ts > root static files > serves every file the frontend publishes at the site root, the favicon the page links to among them"
+  ]
+}

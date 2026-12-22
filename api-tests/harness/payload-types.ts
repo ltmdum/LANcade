@@ -51,6 +51,8 @@ const ROUTES: Record<string, Statuses> = {
   'PUT /api/game-master/word-reuse': { ...ACCESS, 200: 'WordReuseSetResponse', 400: 'ErrorResponse' },
   // Its 200 is the page's HTML.
   'GET /p/:key': {},
+  // Its files and its 404 aren't JSON.
+  'GET /assets/*': { 429: 'ErrorResponse' },
 };
 
 /** The events the stream sends, by name. */

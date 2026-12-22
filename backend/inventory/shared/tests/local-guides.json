@@ -1,0 +1,14 @@
+{
+  "local guides > serves the games' guides, their screenshots and the icon they show": [
+    "shared/local-guides.test.ts > local guides > serves the games' guides, their screenshots and the icon they show from DOCS_DIR on an offline host"
+  ],
+  "local guides > lets the guides keep their own inline styles, but run no scripts": [
+    "shared/local-guides.test.ts > local guides > lets the guides keep their own inline styles, but run no scripts"
+  ],
+  "local guides > serves the demo videos in parts, as phones ask for them": [
+    "shared/local-guides.test.ts > local guides > serves the demo videos in parts, as phones ask for them"
+  ],
+  "local guides > serves nothing else from the docs folder, and answers a missing file itself": [
+    "shared/local-guides.test.ts > local guides > serves nothing else from the docs folder, and answers a missing file itself"
+  ]
+}
