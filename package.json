@@ -24,6 +24,7 @@
   "devDependencies": {
     "@types/canvas-confetti": "^1.9.0",
     "concurrently": "^8.2.2",
+    "image-size": "^2.1.0",
     "vitest": "^3.2.7"
   }
 }

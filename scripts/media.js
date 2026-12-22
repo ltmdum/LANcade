@@ -1,10 +1,12 @@
 /**
  * The size limits for the full guides' screenshots and the demo videos in docs/, read from each
- * file's own header so no ffmpeg is needed. Shared by check-media.js (CI) and shrink-media.js.
+ * file's own header (images with image-size) so no ffmpeg is needed. Shared by check-media.js (CI)
+ * and shrink-media.js.
  */
 
 import fs from 'fs';
 import path from 'path';
+import { imageSize } from 'image-size';
 
 /** The widest a full guide's screenshot may be, in pixels. */
 export const SCREENSHOT_WIDTH = 270;
@@ -15,7 +17,7 @@ export const VIDEO_WIDTH = 360;
 /** Each media folder in docs/, the formats its files may be in, and how wide they may be. */
 const RULES = [
   { folder: 'games/screenshots', screenshot: true, formats: ['webp'], maxWidth: SCREENSHOT_WIDTH },
-  { folder: 'videos', screenshot: false, formats: ['mp4', 'jpeg'], maxWidth: VIDEO_WIDTH },
+  { folder: 'videos', screenshot: false, formats: ['mp4', 'jpg'], maxWidth: VIDEO_WIDTH },
 ];
 
 /**
@@ -40,59 +42,20 @@ export function mediaOverSettings(docsDir) {
   });
 }
 
-/** How to read the width of each format. */
-const WIDTH_READERS = { webp: webpWidth, jpeg: jpegWidth, mp4: mp4Width };
-
 /**
  * Reads an image or video's format and width from its header.
  * @param {Buffer} bytes The file.
- * @returns {{ format: 'webp' | 'jpeg' | 'mp4', width: number } | undefined} Its format and
- *   width, or nothing for another format or a header without a width.
+ * @returns {{ format: string, width: number } | undefined} Its format (image-size's name for an image,
+ *   such as `webp` or `jpg`, or `mp4`) and width, or nothing for a file neither reads.
  */
 function readHeader(bytes) {
-  const format = formatOf(bytes);
-  const width = format && WIDTH_READERS[format](bytes);
-  return width === undefined ? undefined : { format, width };
-}
-
-/**
- * Recognises a WebP, JPEG or MP4 file by its first bytes.
- * @param {Buffer} bytes The file.
- * @returns {'webp' | 'jpeg' | 'mp4' | undefined} Its format.
- */
-function formatOf(bytes) {
-  if (bytes.toString('latin1', 0, 4) === 'RIFF' && bytes.toString('latin1', 8, 12) === 'WEBP') return 'webp';
-  if (bytes[0] === 0xff && bytes[1] === 0xd8) return 'jpeg';
-  if (bytes.toString('latin1', 4, 8) === 'ftyp') return 'mp4';
-  return undefined;
-}
-
-/**
- * Reads a WebP's width from its first chunk: lossy (`VP8 `), lossless (`VP8L`) or extended (`VP8X`).
- * @param {Buffer} bytes The file.
- * @returns {number | undefined} The width.
- */
-function webpWidth(bytes) {
-  switch (bytes.toString('latin1', 12, 16)) {
-    case 'VP8 ': return bytes.readUInt16LE(26) & 0x3fff;
-    case 'VP8L': return (bytes.readUInt32LE(21) & 0x3fff) + 1;
-    case 'VP8X': return bytes.readUIntLE(24, 3) + 1;
-    default: return undefined;
+  try {
+    const { type, width } = imageSize(bytes);
+    return { format: type, width };
+  } catch {
+    const width = bytes.toString('latin1', 4, 8) === 'ftyp' ? mp4Width(bytes) : undefined;
+    return width === undefined ? undefined : { format: 'mp4', width };
   }
-}
-
-/**
- * Reads a JPEG's width from its start-of-frame segment.
- * @param {Buffer} bytes The file.
- * @returns {number | undefined} The width.
- */
-function jpegWidth(bytes) {
-  for (let at = 2; at + 9 <= bytes.length && bytes[at] === 0xff; at += 2 + bytes.readUInt16BE(at + 2)) {
-    const marker = bytes[at + 1];
-    // SOF0 to SOF15, apart from DHT, JPG and DAC, which share the range.
-    if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) return bytes.readUInt16BE(at + 7);
-  }
-  return undefined;
 }
 
 /**
