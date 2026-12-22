@@ -1,0 +1,129 @@
+{
+  "Telepathy > initial state > starts in idle phase": [
+    "games/telepathy/telepathy.test.ts > telepathy > waits in the lobby with no hands, needs 2 players to start, and deals each player as many cards as the level"
+  ],
+  "Telepathy > initial state > has null hands in idle": [
+    "games/telepathy/telepathy.test.ts > telepathy > waits in the lobby with no hands, needs 2 players to start, and deals each player as many cards as the level"
+  ],
+  "Telepathy > initial state > requires at least 2 players to start": [
+    "games/telepathy/telepathy.test.ts > telepathy > waits in the lobby with no hands, needs 2 players to start, and deals each player as many cards as the level"
+  ],
+  "Telepathy > startRound > returns ok when enough players": [
+    "games/telepathy/telepathy.test.ts > telepathy > waits in the lobby with no hands, needs 2 players to start, and deals each player as many cards as the level"
+  ],
+  "Telepathy > startRound > transitions to playing phase": [
+    "games/telepathy/telepathy.test.ts > telepathy > waits in the lobby with no hands, needs 2 players to start, and deals each player as many cards as the level"
+  ],
+  "Telepathy > startRound > deals one card per player in round 1": [
+    "games/telepathy/telepathy.test.ts > telepathy > waits in the lobby with no hands, needs 2 players to start, and deals each player as many cards as the level"
+  ],
+  "Telepathy > startRound > sets targetRound based on player count": [
+    "games/telepathy/telepathy.test.ts > telepathy > waits in the lobby with no hands, needs 2 players to start, and deals each player as many cards as the level"
+  ],
+  "Telepathy > startRound > rejects start when fewer than 2 players": [
+    "games/telepathy/telepathy.test.ts > telepathy > waits in the lobby with no hands, needs 2 players to start, and deals each player as many cards as the level"
+  ],
+  "Telepathy > card placement > places the lowest card from the player hand": [
+    "games/telepathy/telepathy.test.ts > telepathy > places a player's lowest card, and loses the level on a card while lower ones are held, naming the lowest one's holder even once ejected"
+  ],
+  "Telepathy > card placement > transitions to round_complete when all cards placed": [
+    "games/telepathy/telepathy.test.ts > telepathy > completes a level once every card is placed in order, then deals the next level up to everyone, with a player who joined between levels"
+  ],
+  "Telepathy > round loss > still names both players after one of them is ejected between levels": [
+    "games/telepathy/telepathy.test.ts > telepathy > places a player's lowest card, and loses the level on a card while lower ones are held, naming the lowest one's holder even once ejected"
+  ],
+  "Telepathy > round loss > detects when a placed card is higher than another player unplayed card": [
+    "games/telepathy/telepathy.test.ts > telepathy > places a player's lowest card, and loses the level on a card while lower ones are held, naming the lowest one's holder even once ejected"
+  ],
+  "Telepathy > round loss > reports the holder of the lowest outstanding card as the blocker": [
+    "games/telepathy/telepathy.test.ts > telepathy > places a player's lowest card, and loses the level on a card while lower ones are held, naming the lowest one's holder even once ejected"
+  ],
+  "Telepathy > round loss > does not trigger loss when no one has a lower card": [
+    "games/telepathy/telepathy.test.ts > telepathy > places a player's lowest card, and loses the level on a card while lower ones are held, naming the lowest one's holder even once ejected"
+  ],
+  "Telepathy > progress after loss > goes back one round on progress": [
+    "games/telepathy/telepathy.test.ts > telepathy > deals the level below once a level is lost, but never below level 1"
+  ],
+  "Telepathy > progress after loss > does not go below round 1 on progress": [
+    "games/telepathy/telepathy.test.ts > telepathy > deals the level below once a level is lost, but never below level 1"
+  ],
+  "Telepathy > round_complete > advances to next round on progress": [
+    "games/telepathy/telepathy.test.ts > telepathy > completes a level once every card is placed in order, then deals the next level up to everyone, with a player who joined between levels"
+  ],
+  "Telepathy > round_complete > rejects place action in round_complete": [
+    "games/telepathy/telepathy.test.ts > telepathy > completes a level once every card is placed in order, then deals the next level up to everyone, with a player who joined between levels"
+  ],
+  "Telepathy > joining between levels > deals a player who joins between levels into the next level": [
+    "games/telepathy/telepathy.test.ts > telepathy > completes a level once every card is placed in order, then deals the next level up to everyone, with a player who joined between levels"
+  ],
+  "Telepathy > joining between levels > recalculates the final level for the new number of players": [
+    "games/telepathy/telepathy.test.ts > telepathy > completes a level once every card is placed in order, then deals the next level up to everyone, with a player who joined between levels"
+  ],
+  "Telepathy > joining between levels > does not let someone outside the level place a card": [
+    "games/telepathy/telepathy.test.ts > telepathy > completes a level once every card is placed in order, then deals the next level up to everyone, with a player who joined between levels"
+  ],
+  "Telepathy > joining between levels > never deals more cards than the deck holds after round_complete at level 40": [
+    "games/telepathy/telepathy.test.ts > telepathy > never deals more cards than the deck holds when 2 players join once a level is complete at level 40"
+  ],
+  "Telepathy > joining between levels > never deals more cards than the deck holds after lost at level 30": [
+    "games/telepathy/telepathy.test.ts > telepathy > never deals more cards than the deck holds when 2 players join once a level is lost at level 30"
+  ],
+  "Telepathy > win condition > wins when reaching target round": [
+    "games/telepathy/telepathy.test.ts > telepathy > starts no higher than the final level, wins the game once it is complete, and is back in the lobby once ended"
+  ],
+  "Telepathy > handleAction validation > rejects unknown action type": [
+    "games/telepathy/telepathy.test.ts > telepathy > refuses an unknown or missing action, a card outside a level, moving on before a level is over, and words and votes"
+  ],
+  "Telepathy > handleAction validation > rejects null action": [
+    "games/telepathy/telepathy.test.ts > telepathy > refuses an unknown or missing action, a card outside a level, moving on before a level is over, and words and votes"
+  ],
+  "Telepathy > handleAction validation > rejects place when not playing": [
+    "games/telepathy/telepathy.test.ts > telepathy > refuses an unknown or missing action, a card outside a level, moving on before a level is over, and words and votes"
+  ],
+  "Telepathy > handleAction validation > rejects progress in idle phase": [
+    "games/telepathy/telepathy.test.ts > telepathy > refuses an unknown or missing action, a card outside a level, moving on before a level is over, and words and votes"
+  ],
+  "Telepathy > handleAction validation > rejects progress in playing phase": [
+    "games/telepathy/telepathy.test.ts > telepathy > refuses an unknown or missing action, a card outside a level, moving on before a level is over, and words and votes"
+  ],
+  "Telepathy > handleAction validation > accepts progress in round_complete phase": [
+    "games/telepathy/telepathy.test.ts > telepathy > completes a level once every card is placed in order, then deals the next level up to everyone, with a player who joined between levels"
+  ],
+  "Telepathy > updateSettings > sets starting round from settings": [
+    "games/telepathy/telepathy.test.ts > telepathy > tells everyone each starting level the Game Master sets, and starts at the last one"
+  ],
+  "Telepathy > updateSettings > caps starting round to targetRound": [
+    "games/telepathy/telepathy.test.ts > telepathy > starts no higher than the final level, wins the game once it is complete, and is back in the lobby once ended"
+  ],
+  "Telepathy > updateSettings > defaults starting round from player count": [
+    "games/telepathy/telepathy.test.ts > telepathy > waits in the lobby with no hands, needs 2 players to start, and deals each player as many cards as the level"
+  ],
+  "Telepathy > updateSettings > notifies state change when setting changes": [
+    "games/telepathy/telepathy.test.ts > telepathy > tells everyone each starting level the Game Master sets, and starts at the last one"
+  ],
+  "Telepathy > updateSettings > notifies state change on repeated settings change": [
+    "games/telepathy/telepathy.test.ts > telepathy > tells everyone each starting level the Game Master sets, and starts at the last one"
+  ],
+  "Telepathy > endGame > resets to idle phase": [
+    "games/telepathy/telepathy.test.ts > telepathy > ends the game from a level in play or a level complete, back in the lobby at level 1 with no hands"
+  ],
+  "Telepathy > endGame > works from any phase": [
+    "games/telepathy/telepathy.test.ts > telepathy > ends the game from a level in play or a level complete, back in the lobby at level 1 with no hands",
+    "games/telepathy/telepathy.test.ts > telepathy > starts no higher than the final level, wins the game once it is complete, and is back in the lobby once ended"
+  ],
+  "Telepathy > submitWord and submitVotes > returns not supported": [
+    "games/telepathy/telepathy.test.ts > telepathy > refuses an unknown or missing action, a card outside a level, moving on before a level is over, and words and votes"
+  ],
+  "Telepathy > getLifecycleStage > is lobby before the game and playing during a level": [
+    "games/telepathy/telepathy.test.ts > telepathy > waits in the lobby with no hands, needs 2 players to start, and deals each player as many cards as the level"
+  ],
+  "Telepathy > getLifecycleStage > is between rounds once a level is complete": [
+    "games/telepathy/telepathy.test.ts > telepathy > completes a level once every card is placed in order, then deals the next level up to everyone, with a player who joined between levels"
+  ],
+  "Telepathy > getLifecycleStage > is between rounds once a level is lost": [
+    "games/telepathy/telepathy.test.ts > telepathy > places a player's lowest card, and loses the level on a card while lower ones are held, naming the lowest one's holder even once ejected"
+  ],
+  "Telepathy > getLifecycleStage > is complete once the final level is won, and lobby again after the game is ended": [
+    "games/telepathy/telepathy.test.ts > telepathy > starts no higher than the final level, wins the game once it is complete, and is back in the lobby once ended"
+  ]
+}
