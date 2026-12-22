@@ -65,16 +65,19 @@ export function createServer(options: ServerOptions): http.Server | https.Server
 
 /**
  * Create the Express app with the middleware every request passes through:
- * the JSON body, the security headers, and refusing anyone off the LAN.
+ * the security headers, the JSON body, and refusing anyone off the LAN.
  * @param settings The server's settings.
  * @returns The Express app.
  */
 function createApp(settings: ServerSettings): Express {
   const app = express();
-  app.use(jsonBody());
+  // No ETags on JSON and text; static files keep theirs.
+  app.set('etag', false);
 
-  // Security headers; on an offline host, videos and stills come only from here.
+  // Security headers, first so a refused body gets them too; on an offline host, videos
+  // and stills come only from here.
   app.use(securityHeaders(settings.httpsRequired, settings.offlineHost));
+  app.use(jsonBody());
 
   // Reject requests from non-private IPs
   app.use((req: Request, res: Response, next: NextFunction) => {

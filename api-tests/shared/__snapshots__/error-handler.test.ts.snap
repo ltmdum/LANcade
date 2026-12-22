@@ -1,0 +1,7 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`global error handler > answers a request that fails with a generic JSON 500, leaking nothing 1`] = `
+"GET /p/:key 500: {
+  error: string
+}"
+`;

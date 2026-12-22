@@ -1,0 +1,13 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`requests > answers a wrong method on an API route with the JSON 404 1`] = `
+"POST /api/state 404: {
+  error: string
+}"
+`;
+
+exports[`requests > treats a repeated or bracketed key as no key 1`] = `
+"GET /api/state 401: {
+  error: string
+}"
+`;

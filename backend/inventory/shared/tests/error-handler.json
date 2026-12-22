@@ -1,0 +1,14 @@
+{
+  "global error handler > returns 500 with generic JSON error": [
+    "shared/error-handler.test.ts > global error handler > answers a request that fails with a generic JSON 500, leaking nothing"
+  ],
+  "global error handler > does not leak stack traces in the response": [
+    "shared/error-handler.test.ts > global error handler > answers a request that fails with a generic JSON 500, leaking nothing"
+  ],
+  "global error handler > returns JSON content type": [
+    "shared/error-handler.test.ts > global error handler > answers a request that fails with a generic JSON 500, leaking nothing"
+  ],
+  "global error handler > answers a body the JSON parser refuses with its 4xx": [
+    "shared/json-body.test.ts > jsonBody > refuses a compressed body with 415"
+  ]
+}

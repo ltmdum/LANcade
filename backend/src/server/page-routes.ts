@@ -8,6 +8,13 @@ import type { ErrorResponse } from '@lancade/shared';
 import type { ServerContext } from './context.js';
 import { isRateLimited, playerUrlAfterHandover, recordAuthFailure } from './access.js';
 
+/** The status and error code a body the JSON parser refuses is answered with, by the parser's error type. */
+const BODY_REFUSALS = new Map<string, { status: number; error: string }>([
+  ['entity.parse.failed', { status: 400, error: 'invalid_json' }],
+  ['entity.too.large', { status: 413, error: 'body_too_large' }],
+  ['encoding.unsupported', { status: 415, error: 'unsupported_encoding' }],
+]);
+
 /**
  * Register what browsers load: the guides on an offline host, the built
  * frontend and the invite links. Register these after every API route.
@@ -71,8 +78,8 @@ export function registerPageRoutes(app: Express, ctx: ServerContext): void {
 }
 
 /**
- * Register the answers for anything no route took: a 404, and a generic 500
- * for errors. Register these last.
+ * Register the answers for anything no route took: a 404, and the global
+ * error handler. Register these last.
  * @param app Express app to register the handlers on.
  * @param ctx The server's context.
  */
@@ -88,10 +95,28 @@ export function registerFallbacks(app: Express, ctx: ServerContext): void {
     res.status(404).send('Not found');
   });
 
-  // Global error handler — catches unhandled route errors and returns
-  // a generic JSON response without leaking stack traces or file paths.
-  app.use((err: Error, _req: Request, res: Response<ErrorResponse>, _next: NextFunction) => {
-    console.error(err);
-    res.status(500).json({ error: 'internal_error' });
-  });
+  app.use(answerError);
+}
+
+/**
+ * The global error handler: answer a body the JSON parser refused with its 4xx, and any
+ * other error with a generic 500, never leaking stack traces or file paths.
+ * @param err The error, with the parser's error type if it refused the body.
+ * @param _req Express request.
+ * @param res Express response.
+ * @param _next Unused, but Express knows an error handler by its four parameters.
+ */
+export function answerError(
+  err: Error & { type?: string },
+  _req: Request,
+  res: Response<ErrorResponse>,
+  _next: NextFunction,
+): void {
+  const refusal = err.type === undefined ? undefined : BODY_REFUSALS.get(err.type);
+  if (refusal) {
+    res.status(refusal.status).json({ error: refusal.error });
+    return;
+  }
+  console.error(err);
+  res.status(500).json({ error: 'internal_error' });
 }
