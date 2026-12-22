@@ -8,6 +8,9 @@ import type { Server } from 'http';
 /** Where the test server's virtual clock starts: 2026-01-01T00:00:00Z. */
 const START = Date.UTC(2026, 0, 1);
 
+/** Time for a case to start a server: whichever case runs first imports the whole backend. */
+const SERVER_CASE_TIMEOUT = 30_000;
+
 interface StartedServer {
   server: Server;
   base: string;
@@ -75,7 +78,7 @@ describe('the test server', () => {
 
     expect(await moved.json()).toEqual({ now: pendingStart.startsAt });
     expect(await state()).toMatchObject({ lifecycleStage: 'playing', serverTime: pendingStart.startsAt });
-  });
+  }, SERVER_CASE_TIMEOUT);
 
   it('refuses to move the clock by anything but a whole number of milliseconds from zero up', async () => {
     const { base } = await start(() => import('../test-server.js'));
@@ -83,7 +86,7 @@ describe('the test server', () => {
     const moved = await post(`${base}/__test/clock`, { advanceMs: -1 });
 
     expect(moved.status).toBe(400);
-  });
+  }, SERVER_CASE_TIMEOUT);
 });
 
 describe('the production server', () => {
@@ -93,5 +96,5 @@ describe('the production server', () => {
     const moved = await post(`${base}/__test/clock`, { advanceMs: 1000 });
 
     expect(moved.status).toBe(404);
-  });
+  }, SERVER_CASE_TIMEOUT);
 });
