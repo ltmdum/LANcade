@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { FiveLetterWordGame } from '../FiveLetterWordGame';
 import type { FiveLetterWordState, PlayerGameState, LetterStatus } from '@lancade/shared';
@@ -222,6 +222,15 @@ describe('FiveLetterWordGame', () => {
   });
 
   describe('grace state', () => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+      vi.setSystemTime(new Date('2026-01-01T00:00:00Z'));
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
     it('renders the countdown banner for a solved player', () => {
       const state = createBaseState();
       state.match.state = 'grace';
