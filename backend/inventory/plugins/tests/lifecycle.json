@@ -1,5 +1,5 @@
 {
-  "canSwitchGames > allows switching when no game has been chosen": "dropped: a running server always has a game, since it refuses to start with none",
+  "canSwitchGames > allows switching when no game has been chosen": "dropped: unreachable over HTTP: a running server always has a game, since it refuses to start with none",
   "canSwitchGames > refuses switching during a Telepathy round": [
     "plugins/lifecycle.test.ts > switching games > lets the Game Master switch games in the lobby or once the game is complete, never while it is underway"
   ],

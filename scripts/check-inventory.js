@@ -5,8 +5,9 @@
  * carried over. The old test file backend/src/<path>.test.ts has the inventory file
  * backend/inventory/<path>.json, which maps each of its cases to one of:
  *   ["<file under api-tests/> > <test name>", "catch2: <test name>", ...]: the tests it became
- *   "dropped: <reason>"
- *   "pending": a Catch2 test that a later C++ port writes
+ *   "dropped: <reason>": a case that checks only Node internals, or
+ *     "dropped: unreachable over HTTP: <why>": one no request can reach
+ *   "pending": a Catch2 test that a later C++ port writes, for pure logic or one specific random pick
  * Fails on a case with no entry or a wrong one, a test that doesn't exist (Catch2 names only
  * when --catch2 lists the Catch2 tests), and an entry or a file for no old case. Inventory files
  * not written yet and pending cases are listed, and fail only with --strict.

@@ -12,7 +12,7 @@
   ],
   "connection-tracker > frees global slots when connections are removed": "pending",
   "connection-tracker > normalises IPv6-mapped IPv4 addresses": "pending",
-  "connection-tracker > remove handles unknown IPs gracefully": "dropped: the server only removes streams it counted, so no request removes an unknown device",
+  "connection-tracker > remove handles unknown IPs gracefully": "dropped: unreachable over HTTP: the server only removes streams it counted",
   "connection-tracker > getCount returns current per-IP count": [
     "shared/connection-tracker.test.ts > event-stream caps > lets a device keep 5 event streams open, and refuses it another until one closes"
   ],
