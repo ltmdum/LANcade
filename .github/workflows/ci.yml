@@ -15,8 +15,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  ci:
-    runs-on: ubuntu-latest
+  node:
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
 
     steps:
@@ -41,9 +41,9 @@ jobs:
   # https://github.com/ltmdum/LANcade/releases/latest/download/lancade-bundle.tar.gz
   # Built without any write access, so a bad dependency can't touch releases.
   bundle:
-    needs: ci
+    needs: node
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
 
     steps:
@@ -72,10 +72,11 @@ jobs:
           path: bundle/
           retention-days: 1
 
-  # Attests and publishes the bundle. Holds the write access, and runs no npm.
+  # Attests and publishes the bundle once every check job passes. Holds the write
+  # access, and runs no npm.
   publish:
-    needs: bundle
-    runs-on: ubuntu-latest
+    needs: [node, bundle]
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
       contents: write
