@@ -1,0 +1,3347 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`undercoverAgent > clues > refuses a clue out of turn, a blank one, and one already given in any case 1`] = `
+"GET /api/events 200: text/event-stream
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/game-master/start 200: {
+  ok: boolean
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}
+POST /api/round/submit 200: {
+  accepted: boolean
+  ok: boolean
+  role?: string
+}
+POST /api/round/submit 400: {
+  error?: string
+  ok?: boolean
+  reason?: string
+}
+state: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    winningScore: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  match: {
+    currentTurnIndex: number
+    currentTurnPlayerId: string | null
+    currentVoteRound: number
+    finalGuess: null
+    finishReason: null
+    id: number
+    participants: string[]
+    readyPlayerIds: string[]
+    revealedPlayerIds: string[]
+    roundPoints: {}
+    roundSubmittedPlayerIds: []
+    scores: {
+      <id>: number
+    }
+    state: string
+    submissions: []
+    turnOrder: string[]
+    undercoverPlayerId: string | null
+    usedWords: []
+    voteRounds: []
+    votedPlayerIds: []
+    winnerIds: []
+    winnerIsUndercover: boolean
+    winnerNames: []
+    winningScore: number
+    word: string | null
+  }
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}"
+`;
+
+exports[`undercoverAgent > clues > refuses a word outside a round, and a vote outside the vote 1`] = `
+"GET /api/events 200: text/event-stream
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/game-master/start 200: {
+  ok: boolean
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}
+POST /api/round/submit 400: {
+  ok: boolean
+  reason: string
+}
+POST /api/round/votes 400: {
+  ok: boolean
+  reason: string
+}
+state: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    winningScore: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  match: {
+    currentTurnIndex: number
+    currentTurnPlayerId: null
+    currentVoteRound: number
+    finalGuess: null
+    finishReason: null
+    id: number
+    participants: string[]
+    readyPlayerIds: []
+    revealedPlayerIds: []
+    roundPoints: {}
+    roundSubmittedPlayerIds: []
+    scores: {
+      <id>: number
+    }
+    state: string
+    submissions: []
+    turnOrder: []
+    undercoverPlayerId: string | null
+    usedWords: []
+    voteRounds: []
+    votedPlayerIds: []
+    winnerIds: []
+    winnerIsUndercover: boolean
+    winnerNames: []
+    winningScore: number
+    word: string | null
+  }
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}"
+`;
+
+exports[`undercoverAgent > clues > takes one clue from each player in turn, then moves to the vote 1`] = `
+"GET /api/events 200: text/event-stream
+GET /api/state 200: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    winningScore: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  match: {
+    currentTurnIndex: number
+    currentTurnPlayerId: string
+    currentVoteRound: number
+    finalGuess: null
+    finishReason: null
+    id: number
+    participants: string[]
+    readyPlayerIds: string[]
+    revealedPlayerIds: string[]
+    roundPoints: {}
+    roundSubmittedPlayerIds: string[]
+    scores: {
+      <id>: number
+    }
+    state: string
+    submissions: {
+      playerId: string
+      playerName: string
+      words: string[]
+    }[]
+    turnOrder: string[]
+    undercoverPlayerId: string
+    usedWords: []
+    voteRounds: []
+    votedPlayerIds: []
+    winnerIds: []
+    winnerIsUndercover: boolean
+    winnerNames: []
+    winningScore: number
+    word: string
+  }
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/game-master/start 200: {
+  ok: boolean
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}
+POST /api/round/submit 200: {
+  accepted: boolean
+  ok: boolean
+  role?: string
+}
+state: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    winningScore: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  match: {
+    currentTurnIndex: number
+    currentTurnPlayerId: string | null
+    currentVoteRound: number
+    finalGuess: null
+    finishReason: null
+    id: number
+    participants: string[]
+    readyPlayerIds: string[]
+    revealedPlayerIds: string[]
+    roundPoints: {}
+    roundSubmittedPlayerIds: string[]
+    scores: {
+      <id>: number
+    }
+    state: string
+    submissions: {
+      playerId: string
+      playerName: string
+      words: string[]
+    }[]
+    turnOrder: string[]
+    undercoverPlayerId: string | null
+    usedWords: []
+    voteRounds: []
+    votedPlayerIds: []
+    winnerIds: []
+    winnerIsUndercover: boolean
+    winnerNames: []
+    winningScore: number
+    word: string | null
+  }
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}"
+`;
+
+exports[`undercoverAgent > end game > ends the game from any stage of a round, back to the lobby with no scores 1`] = `
+"GET /api/events 200: text/event-stream
+GET /api/state 200: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    winningScore: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  match: {
+    currentTurnIndex: number
+    currentTurnPlayerId: null
+    currentVoteRound: number
+    finalGuess: null
+    finishReason: null
+    id: number
+    participants: []
+    readyPlayerIds: []
+    revealedPlayerIds: []
+    roundPoints: {}
+    roundSubmittedPlayerIds: []
+    scores: {}
+    state: string
+    submissions: []
+    turnOrder: []
+    undercoverPlayerId: null
+    usedWords: []
+    voteRounds: []
+    votedPlayerIds: []
+    winnerIds: []
+    winnerIsUndercover: boolean
+    winnerNames: []
+    winningScore: number
+    word: null
+  }
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}
+POST /api/game-master/end 200: {
+  ok: boolean
+}
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/game-master/start 200: {
+  ok: boolean
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}
+POST /api/round/submit 200: {
+  accepted: boolean
+  ok: boolean
+  role?: string
+}
+POST /api/round/votes 200: {
+  ok: boolean
+}
+state: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    winningScore: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  match: {
+    currentTurnIndex: number
+    currentTurnPlayerId: string | null
+    currentVoteRound: number
+    finalGuess: string | null
+    finishReason: string | null
+    id: number
+    participants: string[]
+    readyPlayerIds: string[]
+    revealedPlayerIds: string[]
+    roundPoints: {
+      <id>?: number
+    }
+    roundSubmittedPlayerIds: string[]
+    scores: {
+      <id>?: number
+    }
+    state: string
+    submissions: {
+      playerId: string
+      playerName: string
+      words: string[]
+    }[]
+    turnOrder: string[]
+    undercoverPlayerId: string | null
+    usedWords: []
+    voteRounds: {
+      isTie: boolean
+      tally: {
+        count: number
+        playerId: string
+        playerName: string
+      }[]
+      targetPlayerId: string
+      votedPlayerIds: string[]
+      votes: {
+        playerId: string
+        targetPlayerId: string
+      }[]
+    }[]
+    votedPlayerIds: string[]
+    winnerIds: []
+    winnerIsUndercover: boolean
+    winnerNames: []
+    winningScore: number
+    word: string | null
+  }
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}"
+`;
+
+exports[`undercoverAgent > end game > refuses to end a game that has not started 1`] = `
+"GET /api/events 200: text/event-stream
+POST /api/game-master/end 400: {
+  ok: boolean
+  reason: string
+}
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}"
+`;
+
+exports[`undercoverAgent > guess > refuses a guess from a civilian, and a blank guess 1`] = `
+"GET /api/events 200: text/event-stream
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/game-master/start 200: {
+  ok: boolean
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}
+POST /api/round/submit 200: {
+  accepted: boolean
+  ok: boolean
+  role?: string
+}
+POST /api/round/submit 400: {
+  error?: string
+  ok?: boolean
+  reason?: string
+}
+POST /api/round/votes 200: {
+  ok: boolean
+}
+state: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    winningScore: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  match: {
+    currentTurnIndex: number
+    currentTurnPlayerId: string | null
+    currentVoteRound: number
+    finalGuess: null
+    finishReason: null
+    id: number
+    participants: string[]
+    readyPlayerIds: string[]
+    revealedPlayerIds: string[]
+    roundPoints: {}
+    roundSubmittedPlayerIds: string[]
+    scores: {
+      <id>: number
+    }
+    state: string
+    submissions: {
+      playerId: string
+      playerName: string
+      words: string[]
+    }[]
+    turnOrder: string[]
+    undercoverPlayerId: string | null
+    usedWords: []
+    voteRounds: {
+      isTie: boolean
+      tally: {
+        count: number
+        playerId: string
+        playerName: string
+      }[]
+      targetPlayerId: string
+      votedPlayerIds: string[]
+      votes: {
+        playerId: string
+        targetPlayerId: string
+      }[]
+    }[]
+    votedPlayerIds: string[]
+    winnerIds: []
+    winnerIsUndercover: boolean
+    winnerNames: []
+    winningScore: number
+    word: string | null
+  }
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}"
+`;
+
+exports[`undercoverAgent > guess > scores each civilian 2 for a wrong guess, between rounds, with the word shown 1`] = `
+"GET /api/events 200: text/event-stream
+GET /api/state 200: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    winningScore: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  match: {
+    currentTurnIndex: number
+    currentTurnPlayerId: string
+    currentVoteRound: number
+    finalGuess: string
+    finishReason: string
+    id: number
+    participants: string[]
+    readyPlayerIds: string[]
+    revealedPlayerIds: string[]
+    roundPoints: {
+      <id>: number
+    }
+    roundSubmittedPlayerIds: string[]
+    scores: {
+      <id>: number
+    }
+    state: string
+    submissions: {
+      playerId: string
+      playerName: string
+      words: string[]
+    }[]
+    turnOrder: string[]
+    undercoverPlayerId: string
+    usedWords: []
+    voteRounds: {
+      isTie: boolean
+      tally: {
+        count: number
+        playerId: string
+        playerName: string
+      }[]
+      targetPlayerId: string
+      votedPlayerIds: string[]
+      votes: {
+        playerId: string
+        targetPlayerId: string
+      }[]
+    }[]
+    votedPlayerIds: string[]
+    winnerIds: []
+    winnerIsUndercover: boolean
+    winnerNames: []
+    winningScore: number
+    word: string
+  }
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/game-master/start 200: {
+  ok: boolean
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}
+POST /api/round/submit 200: {
+  accepted: boolean
+  ok: boolean
+  role?: string
+}
+POST /api/round/votes 200: {
+  ok: boolean
+}
+state: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    winningScore: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  match: {
+    currentTurnIndex: number
+    currentTurnPlayerId: string | null
+    currentVoteRound: number
+    finalGuess: string | null
+    finishReason: string | null
+    id: number
+    participants: string[]
+    readyPlayerIds: string[]
+    revealedPlayerIds: string[]
+    roundPoints: {
+      <id>?: number
+    }
+    roundSubmittedPlayerIds: string[]
+    scores: {
+      <id>: number
+    }
+    state: string
+    submissions: {
+      playerId: string
+      playerName: string
+      words: string[]
+    }[]
+    turnOrder: string[]
+    undercoverPlayerId: string | null
+    usedWords: []
+    voteRounds: {
+      isTie: boolean
+      tally: {
+        count: number
+        playerId: string
+        playerName: string
+      }[]
+      targetPlayerId: string
+      votedPlayerIds: string[]
+      votes: {
+        playerId: string
+        targetPlayerId: string
+      }[]
+    }[]
+    votedPlayerIds: string[]
+    winnerIds: []
+    winnerIsUndercover: boolean
+    winnerNames: []
+    winningScore: number
+    word: string | null
+  }
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}"
+`;
+
+exports[`undercoverAgent > guess > scores the agent 1 for a right guess in any case, and each player who voted for them 1 1`] = `
+"GET /api/events 200: text/event-stream
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/game-master/start 200: {
+  ok: boolean
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}
+POST /api/round/submit 200: {
+  accepted: boolean
+  ok: boolean
+  role?: string
+}
+POST /api/round/votes 200: {
+  ok: boolean
+}
+state: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    winningScore: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  match: {
+    currentTurnIndex: number
+    currentTurnPlayerId: string | null
+    currentVoteRound: number
+    finalGuess: string | null
+    finishReason: string | null
+    id: number
+    participants: string[]
+    readyPlayerIds: string[]
+    revealedPlayerIds: string[]
+    roundPoints: {
+      <id>?: number
+    }
+    roundSubmittedPlayerIds: string[]
+    scores: {
+      <id>: number
+    }
+    state: string
+    submissions: {
+      playerId: string
+      playerName: string
+      words: string[]
+    }[]
+    turnOrder: string[]
+    undercoverPlayerId: string | null
+    usedWords: []
+    voteRounds: {
+      isTie: boolean
+      tally: {
+        count: number
+        playerId: string
+        playerName: string
+      }[]
+      targetPlayerId: string
+      votedPlayerIds: string[]
+      votes: {
+        playerId: string
+        targetPlayerId: string
+      }[]
+    }[]
+    votedPlayerIds: string[]
+    winnerIds: []
+    winnerIsUndercover: boolean
+    winnerNames: []
+    winningScore: number
+    word: string | null
+  }
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}"
+`;
+
+exports[`undercoverAgent > holding the game up > ends the round when the Game Master ejects the agent holding up their guess, and plays the next one without them 1`] = `
+"GET /api/events 200: text/event-stream
+POST /api/game-master/eject 200: {
+  ok: boolean
+}
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/game-master/start 200: {
+  ok: boolean
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}
+POST /api/round/submit 200: {
+  accepted: boolean
+  ok: boolean
+  role?: string
+}
+POST /api/round/votes 200: {
+  ok: boolean
+}
+state: {
+  ejection: {
+    ended: string
+    name: string
+  } | null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    winningScore: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: string[]
+  joinPath: string
+  lifecycleStage: string
+  match: {
+    currentTurnIndex: number
+    currentTurnPlayerId: string | null
+    currentVoteRound: number
+    finalGuess: null
+    finishReason: string | null
+    id: number
+    participants: string[]
+    readyPlayerIds: string[]
+    revealedPlayerIds: string[]
+    roundPoints: {}
+    roundSubmittedPlayerIds: string[]
+    scores: {
+      <id>: number
+    }
+    state: string
+    submissions: {
+      playerId: string
+      playerName: string
+      words: string[]
+    }[]
+    turnOrder: string[]
+    undercoverPlayerId: string | null
+    usedWords: []
+    voteRounds: {
+      isTie: boolean
+      tally: {
+        count: number
+        playerId: string
+        playerName: string
+      }[]
+      targetPlayerId: string
+      votedPlayerIds: string[]
+      votes: {
+        playerId: string
+        targetPlayerId: string
+      }[]
+    }[]
+    votedPlayerIds: string[]
+    winnerIds: []
+    winnerIsUndercover: boolean
+    winnerNames: []
+    winningScore: number
+    word: string | null
+  }
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: string[]
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}"
+`;
+
+exports[`undercoverAgent > holding the game up > ends the round with no points when the Game Master ejects the clue giver holding it up 1`] = `
+"GET /api/events 200: text/event-stream
+GET /api/state 200: {
+  ejection: {
+    ended: string
+    name: string
+  }
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    winningScore: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  match: {
+    currentTurnIndex: number
+    currentTurnPlayerId: string
+    currentVoteRound: number
+    finalGuess: null
+    finishReason: string
+    id: number
+    participants: string[]
+    readyPlayerIds: string[]
+    revealedPlayerIds: string[]
+    roundPoints: {}
+    roundSubmittedPlayerIds: []
+    scores: {
+      <id>: number
+    }
+    state: string
+    submissions: []
+    turnOrder: string[]
+    undercoverPlayerId: string
+    usedWords: []
+    voteRounds: []
+    votedPlayerIds: []
+    winnerIds: []
+    winnerIsUndercover: boolean
+    winnerNames: []
+    winningScore: number
+    word: string
+  }
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: string[]
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}
+POST /api/game-master/eject 200: {
+  ok: boolean
+}
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/game-master/start 200: {
+  ok: boolean
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}
+POST /api/round/submit 200: {
+  accepted: boolean
+  ok: boolean
+  role?: string
+}
+state: {
+  ejection: {
+    ended: string
+    name: string
+  } | null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    winningScore: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: string[]
+  joinPath: string
+  lifecycleStage: string
+  match: {
+    currentTurnIndex: number
+    currentTurnPlayerId: string | null
+    currentVoteRound: number
+    finalGuess: null
+    finishReason: string | null
+    id: number
+    participants: string[]
+    readyPlayerIds: string[]
+    revealedPlayerIds: string[]
+    roundPoints: {}
+    roundSubmittedPlayerIds: []
+    scores: {
+      <id>: number
+    }
+    state: string
+    submissions: []
+    turnOrder: string[]
+    undercoverPlayerId: string | null
+    usedWords: []
+    voteRounds: []
+    votedPlayerIds: []
+    winnerIds: []
+    winnerIsUndercover: boolean
+    winnerNames: []
+    winningScore: number
+    word: string | null
+  }
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: string[]
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}"
+`;
+
+exports[`undercoverAgent > holding the game up > waits on whoever must act: players not yet ready, the clue giver, voters, then the agent 1`] = `
+"GET /api/events 200: text/event-stream
+GET /api/state 200: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    winningScore: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: string[]
+  joinPath: string
+  lifecycleStage: string
+  match: {
+    currentTurnIndex: number
+    currentTurnPlayerId: string | null
+    currentVoteRound: number
+    finalGuess: null
+    finishReason: null
+    id: number
+    participants: string[]
+    readyPlayerIds: string[]
+    revealedPlayerIds: string[]
+    roundPoints: {}
+    roundSubmittedPlayerIds: string[]
+    scores: {
+      <id>: number
+    }
+    state: string
+    submissions: {
+      playerId: string
+      playerName: string
+      words: string[]
+    }[]
+    turnOrder: string[]
+    undercoverPlayerId: string
+    usedWords: []
+    voteRounds: {
+      isTie: boolean
+      tally: {
+        count: number
+        playerId: string
+        playerName: string
+      }[]
+      targetPlayerId: string
+      votedPlayerIds: string[]
+      votes: {
+        playerId: string
+        targetPlayerId: string
+      }[]
+    }[]
+    votedPlayerIds: string[]
+    winnerIds: []
+    winnerIsUndercover: boolean
+    winnerNames: []
+    winningScore: number
+    word: string
+  }
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: string[]
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/game-master/start 200: {
+  ok: boolean
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}
+POST /api/round/submit 200: {
+  accepted: boolean
+  ok: boolean
+  role?: string
+}
+POST /api/round/votes 200: {
+  ok: boolean
+}
+state: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    winningScore: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: string[]
+  joinPath: string
+  lifecycleStage: string
+  match: {
+    currentTurnIndex: number
+    currentTurnPlayerId: string | null
+    currentVoteRound: number
+    finalGuess: null
+    finishReason: null
+    id: number
+    participants: string[]
+    readyPlayerIds: string[]
+    revealedPlayerIds: string[]
+    roundPoints: {}
+    roundSubmittedPlayerIds: string[]
+    scores: {
+      <id>: number
+    }
+    state: string
+    submissions: {
+      playerId: string
+      playerName: string
+      words: string[]
+    }[]
+    turnOrder: string[]
+    undercoverPlayerId: string | null
+    usedWords: []
+    voteRounds: []
+    votedPlayerIds: []
+    winnerIds: []
+    winnerIsUndercover: boolean
+    winnerNames: []
+    winningScore: number
+    word: string | null
+  }
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: string[]
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}"
+`;
+
+exports[`undercoverAgent > lobby > joins players with a score of 0 each and the default winning score of 5, waiting on nobody 1`] = `
+"GET /api/events 200: text/event-stream
+GET /api/state 200: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    winningScore: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  match: {
+    currentTurnIndex: number
+    currentTurnPlayerId: null
+    currentVoteRound: number
+    finalGuess: null
+    finishReason: null
+    id: number
+    participants: []
+    readyPlayerIds: []
+    revealedPlayerIds: []
+    roundPoints: {}
+    roundSubmittedPlayerIds: []
+    scores: {
+      <id>: number
+    }
+    state: string
+    submissions: []
+    turnOrder: []
+    undercoverPlayerId: null
+    usedWords: []
+    voteRounds: []
+    votedPlayerIds: []
+    winnerIds: []
+    winnerIsUndercover: boolean
+    winnerNames: []
+    winningScore: number
+    word: null
+  }
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: string[]
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}"
+`;
+
+exports[`undercoverAgent > lobby > refuses a winning score that is not a whole number from 1 to 50, and any change during a round 1`] = `
+"GET /api/events 200: text/event-stream
+GET /api/state 200: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    winningScore: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  match: {
+    currentTurnIndex: number
+    currentTurnPlayerId: null
+    currentVoteRound: number
+    finalGuess: null
+    finishReason: null
+    id: number
+    participants: string[]
+    readyPlayerIds: []
+    revealedPlayerIds: []
+    roundPoints: {}
+    roundSubmittedPlayerIds: []
+    scores: {
+      <id>: number
+    }
+    state: string
+    submissions: []
+    turnOrder: []
+    undercoverPlayerId: string
+    usedWords: []
+    voteRounds: []
+    votedPlayerIds: []
+    winnerIds: []
+    winnerIsUndercover: boolean
+    winnerNames: []
+    winningScore: number
+    word: string
+  }
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/game-master/settings 400: {
+  ok: boolean
+  reason: string
+}
+POST /api/game-master/start 200: {
+  ok: boolean
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}
+state: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    winningScore: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  match: {
+    currentTurnIndex: number
+    currentTurnPlayerId: null
+    currentVoteRound: number
+    finalGuess: null
+    finishReason: null
+    id: number
+    participants: string[]
+    readyPlayerIds: []
+    revealedPlayerIds: []
+    roundPoints: {}
+    roundSubmittedPlayerIds: []
+    scores: {
+      <id>: number
+    }
+    state: string
+    submissions: []
+    turnOrder: []
+    undercoverPlayerId: string | null
+    usedWords: []
+    voteRounds: []
+    votedPlayerIds: []
+    winnerIds: []
+    winnerIsUndercover: boolean
+    winnerNames: []
+    winningScore: number
+    word: string | null
+  }
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}"
+`;
+
+exports[`undercoverAgent > lobby > refuses to start with fewer than 3 players 1`] = `
+"GET /api/events 200: text/event-stream
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/game-master/start 409: {
+  error: string
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}"
+`;
+
+exports[`undercoverAgent > lobby > takes a winning score from 1 to 50 1`] = `
+"GET /api/events 200: text/event-stream
+GET /api/state 200: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    winningScore: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  match: {
+    currentTurnIndex: number
+    currentTurnPlayerId: null
+    currentVoteRound: number
+    finalGuess: null
+    finishReason: null
+    id: number
+    participants: []
+    readyPlayerIds: []
+    revealedPlayerIds: []
+    roundPoints: {}
+    roundSubmittedPlayerIds: []
+    scores: {
+      <id>: number
+    }
+    state: string
+    submissions: []
+    turnOrder: []
+    undercoverPlayerId: null
+    usedWords: []
+    voteRounds: []
+    votedPlayerIds: []
+    winnerIds: []
+    winnerIsUndercover: boolean
+    winnerNames: []
+    winningScore: number
+    word: null
+  }
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/game-master/settings 200: {
+  ok: boolean
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}"
+`;
+
+exports[`undercoverAgent > reveal > refuses READY before REVEAL, and a second REVEAL 1`] = `
+"GET /api/events 200: text/event-stream
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/game-master/start 200: {
+  ok: boolean
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}
+POST /api/round/submit 200: {
+  accepted: boolean
+  ok: boolean
+  role: string
+}
+POST /api/round/submit 400: {
+  ok: boolean
+  reason: string
+}
+state: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    winningScore: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  match: {
+    currentTurnIndex: number
+    currentTurnPlayerId: null
+    currentVoteRound: number
+    finalGuess: null
+    finishReason: null
+    id: number
+    participants: string[]
+    readyPlayerIds: []
+    revealedPlayerIds: []
+    roundPoints: {}
+    roundSubmittedPlayerIds: []
+    scores: {
+      <id>: number
+    }
+    state: string
+    submissions: []
+    turnOrder: []
+    undercoverPlayerId: string | null
+    usedWords: []
+    voteRounds: []
+    votedPlayerIds: []
+    winnerIds: []
+    winnerIsUndercover: boolean
+    winnerNames: []
+    winningScore: number
+    word: string | null
+  }
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}"
+`;
+
+exports[`undercoverAgent > reveal > starts a round in the reveal with a secret word, one agent and every score at 0, and tells every page 1`] = `
+"GET /api/events 200: text/event-stream
+GET /api/state 200: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    winningScore: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  match: {
+    currentTurnIndex: number
+    currentTurnPlayerId: null
+    currentVoteRound: number
+    finalGuess: null
+    finishReason: null
+    id: number
+    participants: string[]
+    readyPlayerIds: []
+    revealedPlayerIds: []
+    roundPoints: {}
+    roundSubmittedPlayerIds: []
+    scores: {
+      <id>: number
+    }
+    state: string
+    submissions: []
+    turnOrder: []
+    undercoverPlayerId: string
+    usedWords: []
+    voteRounds: []
+    votedPlayerIds: []
+    winnerIds: []
+    winnerIsUndercover: boolean
+    winnerNames: []
+    winningScore: number
+    word: string
+  }
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/game-master/start 200: {
+  ok: boolean
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}
+state: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    winningScore: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  match: {
+    currentTurnIndex: number
+    currentTurnPlayerId: null
+    currentVoteRound: number
+    finalGuess: null
+    finishReason: null
+    id: number
+    participants: string[]
+    readyPlayerIds: []
+    revealedPlayerIds: []
+    roundPoints: {}
+    roundSubmittedPlayerIds: []
+    scores: {
+      <id>: number
+    }
+    state: string
+    submissions: []
+    turnOrder: []
+    undercoverPlayerId: string | null
+    usedWords: []
+    voteRounds: []
+    votedPlayerIds: []
+    winnerIds: []
+    winnerIsUndercover: boolean
+    winnerNames: []
+    winningScore: number
+    word: string | null
+  }
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}"
+`;
+
+exports[`undercoverAgent > reveal > tells each player their role, and moves to the clues once all are ready, with the same agent 1`] = `
+"GET /api/events 200: text/event-stream
+GET /api/state 200: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    winningScore: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  match: {
+    currentTurnIndex: number
+    currentTurnPlayerId: null
+    currentVoteRound: number
+    finalGuess: null
+    finishReason: null
+    id: number
+    participants: string[]
+    readyPlayerIds: string[]
+    revealedPlayerIds: string[]
+    roundPoints: {}
+    roundSubmittedPlayerIds: []
+    scores: {
+      <id>: number
+    }
+    state: string
+    submissions: []
+    turnOrder: []
+    undercoverPlayerId: string
+    usedWords: []
+    voteRounds: []
+    votedPlayerIds: []
+    winnerIds: []
+    winnerIsUndercover: boolean
+    winnerNames: []
+    winningScore: number
+    word: string
+  }
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/game-master/start 200: {
+  ok: boolean
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}
+POST /api/round/submit 200: {
+  accepted: boolean
+  ok: boolean
+  role?: string
+}
+state: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    winningScore: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  match: {
+    currentTurnIndex: number
+    currentTurnPlayerId: string | null
+    currentVoteRound: number
+    finalGuess: null
+    finishReason: null
+    id: number
+    participants: string[]
+    readyPlayerIds: string[]
+    revealedPlayerIds: string[]
+    roundPoints: {}
+    roundSubmittedPlayerIds: []
+    scores: {
+      <id>: number
+    }
+    state: string
+    submissions: []
+    turnOrder: string[]
+    undercoverPlayerId: string | null
+    usedWords: []
+    voteRounds: []
+    votedPlayerIds: []
+    winnerIds: []
+    winnerIsUndercover: boolean
+    winnerNames: []
+    winningScore: number
+    word: string | null
+  }
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}"
+`;
+
+exports[`undercoverAgent > secret word > ends the round with 2 points to the agent when a civilian gives the secret word as a clue 1`] = `
+"GET /api/events 200: text/event-stream
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/game-master/start 200: {
+  ok: boolean
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}
+POST /api/round/submit 200: {
+  accepted: boolean
+  ok: boolean
+  role?: string
+}
+state: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    winningScore: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  match: {
+    currentTurnIndex: number
+    currentTurnPlayerId: string | null
+    currentVoteRound: number
+    finalGuess: null
+    finishReason: string | null
+    id: number
+    participants: string[]
+    readyPlayerIds: string[]
+    revealedPlayerIds: string[]
+    roundPoints: {
+      <id>?: number
+    }
+    roundSubmittedPlayerIds: string[]
+    scores: {
+      <id>: number
+    }
+    state: string
+    submissions: {
+      playerId: string
+      playerName: string
+      words: string[]
+    }[]
+    turnOrder: string[]
+    undercoverPlayerId: string | null
+    usedWords: []
+    voteRounds: []
+    votedPlayerIds: []
+    winnerIds: []
+    winnerIsUndercover: boolean
+    winnerNames: []
+    winningScore: number
+    word: string | null
+  }
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}"
+`;
+
+exports[`undercoverAgent > secret word > ends the round with 2 points to the agent when the agent gives the secret word as a clue, in any case 1`] = `
+"GET /api/events 200: text/event-stream
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/game-master/start 200: {
+  ok: boolean
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}
+POST /api/round/submit 200: {
+  accepted: boolean
+  ok: boolean
+  role?: string
+}
+state: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    winningScore: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  match: {
+    currentTurnIndex: number
+    currentTurnPlayerId: string | null
+    currentVoteRound: number
+    finalGuess: null
+    finishReason: string | null
+    id: number
+    participants: string[]
+    readyPlayerIds: string[]
+    revealedPlayerIds: string[]
+    roundPoints: {
+      <id>?: number
+    }
+    roundSubmittedPlayerIds: string[]
+    scores: {
+      <id>: number
+    }
+    state: string
+    submissions: {
+      playerId: string
+      playerName: string
+      words: string[]
+    }[]
+    turnOrder: string[]
+    undercoverPlayerId: string | null
+    usedWords: []
+    voteRounds: []
+    votedPlayerIds: []
+    winnerIds: []
+    winnerIsUndercover: boolean
+    winnerNames: []
+    winningScore: number
+    word: string | null
+  }
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}"
+`;
+
+exports[`undercoverAgent > vote > records a vote, and refuses one for yourself, for someone not in the round, a second one, or from someone not in it 1`] = `
+"GET /api/events 200: text/event-stream
+GET /api/state 200: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    winningScore: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  match: {
+    currentTurnIndex: number
+    currentTurnPlayerId: string
+    currentVoteRound: number
+    finalGuess: null
+    finishReason: null
+    id: number
+    participants: string[]
+    readyPlayerIds: string[]
+    revealedPlayerIds: string[]
+    roundPoints: {}
+    roundSubmittedPlayerIds: string[]
+    scores: {
+      <id>: number
+    }
+    state: string
+    submissions: {
+      playerId: string
+      playerName: string
+      words: string[]
+    }[]
+    turnOrder: string[]
+    undercoverPlayerId: string
+    usedWords: []
+    voteRounds: []
+    votedPlayerIds: string[]
+    winnerIds: []
+    winnerIsUndercover: boolean
+    winnerNames: []
+    winningScore: number
+    word: string
+  }
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/game-master/start 200: {
+  ok: boolean
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}
+POST /api/round/submit 200: {
+  accepted: boolean
+  ok: boolean
+  role?: string
+}
+POST /api/round/votes 200: {
+  ok: boolean
+}
+POST /api/round/votes 400: {
+  ok: boolean
+  reason: string
+}
+state: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    winningScore: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  match: {
+    currentTurnIndex: number
+    currentTurnPlayerId: string | null
+    currentVoteRound: number
+    finalGuess: null
+    finishReason: null
+    id: number
+    participants: string[]
+    readyPlayerIds: string[]
+    revealedPlayerIds: string[]
+    roundPoints: {}
+    roundSubmittedPlayerIds: string[]
+    scores: {
+      <id>: number
+    }
+    state: string
+    submissions: {
+      playerId: string
+      playerName: string
+      words: string[]
+    }[]
+    turnOrder: string[]
+    undercoverPlayerId: string | null
+    usedWords: []
+    voteRounds: []
+    votedPlayerIds: []
+    winnerIds: []
+    winnerIsUndercover: boolean
+    winnerNames: []
+    winningScore: number
+    word: string | null
+  }
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}"
+`;
+
+exports[`undercoverAgent > vote > starts a new vote after a tie, and tells every page 1`] = `
+"GET /api/events 200: text/event-stream
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/game-master/start 200: {
+  ok: boolean
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}
+POST /api/round/submit 200: {
+  accepted: boolean
+  ok: boolean
+  role?: string
+}
+POST /api/round/votes 200: {
+  ok: boolean
+}
+state: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    winningScore: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  match: {
+    currentTurnIndex: number
+    currentTurnPlayerId: string | null
+    currentVoteRound: number
+    finalGuess: null
+    finishReason: null
+    id: number
+    participants: string[]
+    readyPlayerIds: string[]
+    revealedPlayerIds: string[]
+    roundPoints: {}
+    roundSubmittedPlayerIds: string[]
+    scores: {
+      <id>: number
+    }
+    state: string
+    submissions: {
+      playerId: string
+      playerName: string
+      words: string[]
+    }[]
+    turnOrder: string[]
+    undercoverPlayerId: string | null
+    usedWords: []
+    voteRounds: {
+      isTie: boolean
+      tally: {
+        count: number
+        playerId: string
+        playerName: string
+      }[]
+      targetPlayerId: null
+      votedPlayerIds: string[]
+      votes: {
+        playerId: string
+        targetPlayerId: string
+      }[]
+    }[]
+    votedPlayerIds: string[]
+    winnerIds: []
+    winnerIsUndercover: boolean
+    winnerNames: []
+    winningScore: number
+    word: string | null
+  }
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}"
+`;
+
+exports[`undercoverAgent > vote > voting out a civilian scores the agent 3 and each player who voted for the agent 1, keeping who voted for whom 1`] = `
+"GET /api/events 200: text/event-stream
+GET /api/state 200: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    winningScore: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  match: {
+    currentTurnIndex: number
+    currentTurnPlayerId: string
+    currentVoteRound: number
+    finalGuess: null
+    finishReason: string
+    id: number
+    participants: string[]
+    readyPlayerIds: string[]
+    revealedPlayerIds: string[]
+    roundPoints: {
+      <id>: number
+    }
+    roundSubmittedPlayerIds: string[]
+    scores: {
+      <id>: number
+    }
+    state: string
+    submissions: {
+      playerId: string
+      playerName: string
+      words: string[]
+    }[]
+    turnOrder: string[]
+    undercoverPlayerId: string
+    usedWords: []
+    voteRounds: {
+      isTie: boolean
+      tally: {
+        count: number
+        playerId: string
+        playerName: string
+      }[]
+      targetPlayerId: string
+      votedPlayerIds: string[]
+      votes: {
+        playerId: string
+        targetPlayerId: string
+      }[]
+    }[]
+    votedPlayerIds: string[]
+    winnerIds: []
+    winnerIsUndercover: boolean
+    winnerNames: []
+    winningScore: number
+    word: string
+  }
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/game-master/start 200: {
+  ok: boolean
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}
+POST /api/round/submit 200: {
+  accepted: boolean
+  ok: boolean
+  role?: string
+}
+POST /api/round/votes 200: {
+  ok: boolean
+}
+state: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    winningScore: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  match: {
+    currentTurnIndex: number
+    currentTurnPlayerId: string | null
+    currentVoteRound: number
+    finalGuess: null
+    finishReason: string | null
+    id: number
+    participants: string[]
+    readyPlayerIds: string[]
+    revealedPlayerIds: string[]
+    roundPoints: {
+      <id>?: number
+    }
+    roundSubmittedPlayerIds: string[]
+    scores: {
+      <id>: number
+    }
+    state: string
+    submissions: {
+      playerId: string
+      playerName: string
+      words: string[]
+    }[]
+    turnOrder: string[]
+    undercoverPlayerId: string | null
+    usedWords: []
+    voteRounds: {
+      isTie: boolean
+      tally: {
+        count: number
+        playerId: string
+        playerName: string
+      }[]
+      targetPlayerId: string
+      votedPlayerIds: string[]
+      votes: {
+        playerId: string
+        targetPlayerId: string
+      }[]
+    }[]
+    votedPlayerIds: string[]
+    winnerIds: []
+    winnerIsUndercover: boolean
+    winnerNames: []
+    winningScore: number
+    word: string | null
+  }
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}"
+`;
+
+exports[`undercoverAgent > vote > voting out the agent moves to their guess, with the agent and the word public 1`] = `
+"GET /api/events 200: text/event-stream
+GET /api/state 200: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    winningScore: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  match: {
+    currentTurnIndex: number
+    currentTurnPlayerId: string
+    currentVoteRound: number
+    finalGuess: null
+    finishReason: null
+    id: number
+    participants: string[]
+    readyPlayerIds: string[]
+    revealedPlayerIds: string[]
+    roundPoints: {}
+    roundSubmittedPlayerIds: string[]
+    scores: {
+      <id>: number
+    }
+    state: string
+    submissions: {
+      playerId: string
+      playerName: string
+      words: string[]
+    }[]
+    turnOrder: string[]
+    undercoverPlayerId: string
+    usedWords: []
+    voteRounds: {
+      isTie: boolean
+      tally: {
+        count: number
+        playerId: string
+        playerName: string
+      }[]
+      targetPlayerId: string
+      votedPlayerIds: string[]
+      votes: {
+        playerId: string
+        targetPlayerId: string
+      }[]
+    }[]
+    votedPlayerIds: string[]
+    winnerIds: []
+    winnerIsUndercover: boolean
+    winnerNames: []
+    winningScore: number
+    word: string
+  }
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/game-master/start 200: {
+  ok: boolean
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}
+POST /api/round/submit 200: {
+  accepted: boolean
+  ok: boolean
+  role?: string
+}
+POST /api/round/votes 200: {
+  ok: boolean
+}
+state: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    winningScore: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  match: {
+    currentTurnIndex: number
+    currentTurnPlayerId: string | null
+    currentVoteRound: number
+    finalGuess: null
+    finishReason: null
+    id: number
+    participants: string[]
+    readyPlayerIds: string[]
+    revealedPlayerIds: string[]
+    roundPoints: {}
+    roundSubmittedPlayerIds: string[]
+    scores: {
+      <id>: number
+    }
+    state: string
+    submissions: {
+      playerId: string
+      playerName: string
+      words: string[]
+    }[]
+    turnOrder: string[]
+    undercoverPlayerId: string | null
+    usedWords: []
+    voteRounds: {
+      isTie: boolean
+      tally: {
+        count: number
+        playerId: string
+        playerName: string
+      }[]
+      targetPlayerId: string
+      votedPlayerIds: string[]
+      votes: {
+        playerId: string
+        targetPlayerId: string
+      }[]
+    }[]
+    votedPlayerIds: string[]
+    winnerIds: []
+    winnerIsUndercover: boolean
+    winnerNames: []
+    winningScore: number
+    word: string | null
+  }
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}"
+`;
+
+exports[`undercoverAgent > winning > adds each round's points to the totals until someone reaches the winning score 1`] = `
+"GET /api/events 200: text/event-stream
+GET /api/state 200: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    winningScore: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  match: {
+    currentTurnIndex: number
+    currentTurnPlayerId: string
+    currentVoteRound: number
+    finalGuess: string
+    finishReason: string
+    id: number
+    participants: string[]
+    readyPlayerIds: string[]
+    revealedPlayerIds: string[]
+    roundPoints: {
+      <id>: number
+    }
+    roundSubmittedPlayerIds: string[]
+    scores: {
+      <id>: number
+    }
+    state: string
+    submissions: {
+      playerId: string
+      playerName: string
+      words: string[]
+    }[]
+    turnOrder: string[]
+    undercoverPlayerId: string
+    usedWords: []
+    voteRounds: {
+      isTie: boolean
+      tally: {
+        count: number
+        playerId: string
+        playerName: string
+      }[]
+      targetPlayerId: string
+      votedPlayerIds: string[]
+      votes: {
+        playerId: string
+        targetPlayerId: string
+      }[]
+    }[]
+    votedPlayerIds: string[]
+    winnerIds: string[]
+    winnerIsUndercover: boolean
+    winnerNames: string[]
+    winningScore: number
+    word: string
+  }
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  olympics: {
+    Ada: {
+      bronze: number
+      gold: number
+      silver: number
+      total: number
+    }
+    Bo: {
+      bronze: number
+      gold: number
+      silver: number
+      total: number
+    }
+    Cy: {
+      bronze: number
+      gold: number
+      silver: number
+      total: number
+    }
+  }
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/game-master/settings 200: {
+  ok: boolean
+}
+POST /api/game-master/start 200: {
+  ok: boolean
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}
+POST /api/round/submit 200: {
+  accepted: boolean
+  ok: boolean
+  role?: string
+}
+POST /api/round/votes 200: {
+  ok: boolean
+}
+state: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    winningScore: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  match: {
+    currentTurnIndex: number
+    currentTurnPlayerId: string | null
+    currentVoteRound: number
+    finalGuess: string | null
+    finishReason: string | null
+    id: number
+    participants: string[]
+    readyPlayerIds: string[]
+    revealedPlayerIds: string[]
+    roundPoints: {
+      <id>?: number
+    }
+    roundSubmittedPlayerIds: string[]
+    scores: {
+      <id>: number
+    }
+    state: string
+    submissions: {
+      playerId: string
+      playerName: string
+      words: string[]
+    }[]
+    turnOrder: string[]
+    undercoverPlayerId: string | null
+    usedWords: []
+    voteRounds: {
+      isTie: boolean
+      tally: {
+        count: number
+        playerId: string
+        playerName: string
+      }[]
+      targetPlayerId: string
+      votedPlayerIds: string[]
+      votes: {
+        playerId: string
+        targetPlayerId: string
+      }[]
+    }[]
+    votedPlayerIds: string[]
+    winnerIds: string[]
+    winnerIsUndercover: boolean
+    winnerNames: string[]
+    winningScore: number
+    word: string | null
+  }
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  olympics?: {
+    Ada: {
+      bronze: number
+      gold: number
+      silver: number
+      total: number
+    }
+    Bo: {
+      bronze: number
+      gold: number
+      silver: number
+      total: number
+    }
+    Cy: {
+      bronze: number
+      gold: number
+      silver: number
+      total: number
+    }
+  }
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}"
+`;

@@ -1,0 +1,224 @@
+{
+  "undercoverAgent > round start validation > rejects start with fewer than 3 players": [
+    "games/undercoverAgent/undercoveragent.test.ts > undercoverAgent > lobby > refuses to start with fewer than 3 players"
+  ],
+  "undercoverAgent > round start validation > successfully starts with 3 players": [
+    "games/undercoverAgent/undercoveragent.test.ts > undercoverAgent > reveal > starts a round in the reveal with a secret word, one agent and every score at 0, and tells every page"
+  ],
+  "undercoverAgent > round start validation > sets state to reveal on start": [
+    "games/undercoverAgent/undercoveragent.test.ts > undercoverAgent > reveal > starts a round in the reveal with a secret word, one agent and every score at 0, and tells every page"
+  ],
+  "undercoverAgent > round start validation > assigns a word on start": [
+    "games/undercoverAgent/undercoveragent.test.ts > undercoverAgent > reveal > starts a round in the reveal with a secret word, one agent and every score at 0, and tells every page"
+  ],
+  "undercoverAgent > round start validation > initialises scores to 0 for all players": [
+    "games/undercoverAgent/undercoveragent.test.ts > undercoverAgent > reveal > starts a round in the reveal with a secret word, one agent and every score at 0, and tells every page"
+  ],
+  "undercoverAgent > round start validation > broadcasts winningScore default in state": [
+    "games/undercoverAgent/undercoveragent.test.ts > undercoverAgent > lobby > joins players with a score of 0 each and the default winning score of 5, waiting on nobody"
+  ],
+  "undercoverAgent > settings > accepts valid winningScore values": [
+    "games/undercoverAgent/undercoveragent.test.ts > undercoverAgent > lobby > takes a winning score from 1 to 50"
+  ],
+  "undercoverAgent > settings > rejects invalid winningScore values": [
+    "games/undercoverAgent/undercoveragent.test.ts > undercoverAgent > lobby > refuses a winning score that is not a whole number from 1 to 50, and any change during a round"
+  ],
+  "undercoverAgent > settings > rejects settings changes during active game": [
+    "games/undercoverAgent/undercoveragent.test.ts > undercoverAgent > lobby > refuses a winning score that is not a whole number from 1 to 50, and any change during a round"
+  ],
+  "undercoverAgent > settings > broadcasts updated gameSettings": [
+    "games/undercoverAgent/undercoveragent.test.ts > undercoverAgent > lobby > takes a winning score from 1 to 50"
+  ],
+  "undercoverAgent > reveal phase > player can reveal their role via REVEAL command": [
+    "games/undercoverAgent/undercoveragent.test.ts > undercoverAgent > reveal > tells each player their role, and moves to the clues once all are ready, with the same agent"
+  ],
+  "undercoverAgent > reveal phase > tracks revealed players": [
+    "games/undercoverAgent/undercoveragent.test.ts > undercoverAgent > reveal > tells each player their role, and moves to the clues once all are ready, with the same agent"
+  ],
+  "undercoverAgent > reveal phase > player can ready after revealing": [
+    "games/undercoverAgent/undercoveragent.test.ts > undercoverAgent > reveal > tells each player their role, and moves to the clues once all are ready, with the same agent"
+  ],
+  "undercoverAgent > reveal phase > cannot reveal twice": [
+    "games/undercoverAgent/undercoveragent.test.ts > undercoverAgent > reveal > refuses READY before REVEAL, and a second REVEAL"
+  ],
+  "undercoverAgent > reveal phase > cannot ready before revealing": [
+    "games/undercoverAgent/undercoveragent.test.ts > undercoverAgent > reveal > refuses READY before REVEAL, and a second REVEAL"
+  ],
+  "undercoverAgent > reveal phase > transitions to submitting when all players ready": [
+    "games/undercoverAgent/undercoveragent.test.ts > undercoverAgent > reveal > tells each player their role, and moves to the clues once all are ready, with the same agent"
+  ],
+  "undercoverAgent > reveal phase > exactly one player gets undercover role": [
+    "games/undercoverAgent/undercoveragent.test.ts > undercoverAgent > reveal > tells each player their role, and moves to the clues once all are ready, with the same agent"
+  ],
+  "undercoverAgent > submission phase > only current turn player can submit": [
+    "games/undercoverAgent/undercoveragent.test.ts > undercoverAgent > clues > refuses a clue out of turn, a blank one, and one already given in any case"
+  ],
+  "undercoverAgent > submission phase > rejects duplicate words": [
+    "games/undercoverAgent/undercoveragent.test.ts > undercoverAgent > clues > refuses a clue out of turn, a blank one, and one already given in any case"
+  ],
+  "undercoverAgent > submission phase > rejects empty words": [
+    "games/undercoverAgent/undercoveragent.test.ts > undercoverAgent > clues > refuses a clue out of turn, a blank one, and one already given in any case"
+  ],
+  "undercoverAgent > submission phase > advances to next turn after valid submission": [
+    "games/undercoverAgent/undercoveragent.test.ts > undercoverAgent > clues > takes one clue from each player in turn, then moves to the vote"
+  ],
+  "undercoverAgent > submission phase > tracks submissions per player": [
+    "games/undercoverAgent/undercoveragent.test.ts > undercoverAgent > clues > takes one clue from each player in turn, then moves to the vote"
+  ],
+  "undercoverAgent > submission phase > transitions to voting after all submit": [
+    "games/undercoverAgent/undercoveragent.test.ts > undercoverAgent > clues > takes one clue from each player in turn, then moves to the vote"
+  ],
+  "undercoverAgent > submission phase > cannot submit when not in submitting phase": [
+    "games/undercoverAgent/undercoveragent.test.ts > undercoverAgent > clues > refuses a word outside a round, and a vote outside the vote"
+  ],
+  "undercoverAgent > voting phase > records votes from players": [
+    "games/undercoverAgent/undercoveragent.test.ts > undercoverAgent > vote > records a vote, and refuses one for yourself, for someone not in the round, a second one, or from someone not in it"
+  ],
+  "undercoverAgent > voting phase > cannot vote for self": [
+    "games/undercoverAgent/undercoveragent.test.ts > undercoverAgent > vote > records a vote, and refuses one for yourself, for someone not in the round, a second one, or from someone not in it"
+  ],
+  "undercoverAgent > voting phase > cannot vote for a non-participant": [
+    "games/undercoverAgent/undercoveragent.test.ts > undercoverAgent > vote > records a vote, and refuses one for yourself, for someone not in the round, a second one, or from someone not in it"
+  ],
+  "undercoverAgent > voting phase > cannot vote twice": [
+    "games/undercoverAgent/undercoveragent.test.ts > undercoverAgent > vote > records a vote, and refuses one for yourself, for someone not in the round, a second one, or from someone not in it"
+  ],
+  "undercoverAgent > voting phase > tie triggers a re-vote": [
+    "games/undercoverAgent/undercoveragent.test.ts > undercoverAgent > vote > starts a new vote after a tie, and tells every page"
+  ],
+  "undercoverAgent > voting phase > broadcasts the new vote round when the last vote creates a tie": [
+    "games/undercoverAgent/undercoveragent.test.ts > undercoverAgent > vote > starts a new vote after a tie, and tells every page"
+  ],
+  "undercoverAgent > voting phase > records who each player voted for in the vote round": [
+    "games/undercoverAgent/undercoveragent.test.ts > undercoverAgent > vote > voting out a civilian scores the agent 3 and each player who voted for the agent 1, keeping who voted for whom"
+  ],
+  "undercoverAgent > voting phase > majority vote for undercover agent transitions to guessing": [
+    "games/undercoverAgent/undercoveragent.test.ts > undercoverAgent > vote > voting out the agent moves to their guess, with the agent and the word public"
+  ],
+  "undercoverAgent > voting phase > majority vote for civilian results in agent getting 3 points": [
+    "games/undercoverAgent/undercoveragent.test.ts > undercoverAgent > vote > voting out a civilian scores the agent 3 and each player who voted for the agent 1, keeping who voted for whom"
+  ],
+  "undercoverAgent > voting phase > cannot vote when not in voting phase": [
+    "games/undercoverAgent/undercoveragent.test.ts > undercoverAgent > clues > refuses a word outside a round, and a vote outside the vote"
+  ],
+  "undercoverAgent > voting phase > rejects votes from non-participants": [
+    "games/undercoverAgent/undercoveragent.test.ts > undercoverAgent > vote > records a vote, and refuses one for yourself, for someone not in the round, a second one, or from someone not in it"
+  ],
+  "undercoverAgent > guessing phase > transitions to guessing after correct vote": [
+    "games/undercoverAgent/undercoveragent.test.ts > undercoverAgent > vote > voting out the agent moves to their guess, with the agent and the word public"
+  ],
+  "undercoverAgent > guessing phase > reveals undercoverPlayerId during guessing phase": [
+    "games/undercoverAgent/undercoveragent.test.ts > undercoverAgent > vote > voting out the agent moves to their guess, with the agent and the word public"
+  ],
+  "undercoverAgent > guessing phase > publishes the secret word during guessing phase": [
+    "games/undercoverAgent/undercoveragent.test.ts > undercoverAgent > vote > voting out the agent moves to their guess, with the agent and the word public"
+  ],
+  "undercoverAgent > guessing phase > agent guessing the correct word gets 1 point": [
+    "games/undercoverAgent/undercoveragent.test.ts > undercoverAgent > guess > scores the agent 1 for a right guess in any case, and each player who voted for them 1"
+  ],
+  "undercoverAgent > guessing phase > agent guessing wrong gives 2 points to each civilian": [
+    "games/undercoverAgent/undercoveragent.test.ts > undercoverAgent > guess > scores each civilian 2 for a wrong guess, between rounds, with the word shown"
+  ],
+  "undercoverAgent > guessing phase > correct final guess is case insensitive": [
+    "games/undercoverAgent/undercoveragent.test.ts > undercoverAgent > guess > scores the agent 1 for a right guess in any case, and each player who voted for them 1"
+  ],
+  "undercoverAgent > guessing phase > non-undercover player cannot submit during guessing phase": [
+    "games/undercoverAgent/undercoveragent.test.ts > undercoverAgent > guess > refuses a guess from a civilian, and a blank guess"
+  ],
+  "undercoverAgent > guessing phase > rejects empty guess": [
+    "games/undercoverAgent/undercoveragent.test.ts > undercoverAgent > guess > refuses a guess from a civilian, and a blank guess"
+  ],
+  "undercoverAgent > guessing phase > word is revealed in idle state after guessing ends": [
+    "games/undercoverAgent/undercoveragent.test.ts > undercoverAgent > guess > scores each civilian 2 for a wrong guess, between rounds, with the word shown"
+  ],
+  "undercoverAgent > scoring and winner detection > agent gets 3 points when civilians vote wrong": [
+    "games/undercoverAgent/undercoveragent.test.ts > undercoverAgent > vote > voting out a civilian scores the agent 3 and each player who voted for the agent 1, keeping who voted for whom"
+  ],
+  "undercoverAgent > scoring and winner detection > game finishes when someone reaches winningScore (default 5)": [
+    "games/undercoverAgent/undercoveragent.test.ts > undercoverAgent > winning > adds each round's points to the totals until someone reaches the winning score"
+  ],
+  "undercoverAgent > scoring and winner detection > multiple rounds accumulate scores until a winner is found": [
+    "games/undercoverAgent/undercoveragent.test.ts > undercoverAgent > winning > adds each round's points to the totals until someone reaches the winning score"
+  ],
+  "undercoverAgent > secret word submission > agent submitting secret word gets 2 points": [
+    "games/undercoverAgent/undercoveragent.test.ts > undercoverAgent > secret word > ends the round with 2 points to the agent when the agent gives the secret word as a clue, in any case"
+  ],
+  "undercoverAgent > secret word submission > civilian submitting secret word gives agent 2 points": [
+    "games/undercoverAgent/undercoveragent.test.ts > undercoverAgent > secret word > ends the round with 2 points to the agent when a civilian gives the secret word as a clue"
+  ],
+  "undercoverAgent > secret word submission > secret word submission is case insensitive": [
+    "games/undercoverAgent/undercoveragent.test.ts > undercoverAgent > secret word > ends the round with 2 points to the agent when the agent gives the secret word as a clue, in any case"
+  ],
+  "undercoverAgent > end game > Game Master can end active game early": [
+    "games/undercoverAgent/undercoveragent.test.ts > undercoverAgent > end game > ends the game from any stage of a round, back to the lobby with no scores"
+  ],
+  "undercoverAgent > end game > cannot end already idle game": [
+    "games/undercoverAgent/undercoveragent.test.ts > undercoverAgent > end game > refuses to end a game that has not started"
+  ],
+  "undercoverAgent > end game > can end game between rounds": [
+    "games/undercoverAgent/undercoveragent.test.ts > undercoverAgent > end game > ends the game from any stage of a round, back to the lobby with no scores"
+  ],
+  "undercoverAgent > end game > can end game during submitting phase": [
+    "games/undercoverAgent/undercoveragent.test.ts > undercoverAgent > end game > ends the game from any stage of a round, back to the lobby with no scores"
+  ],
+  "undercoverAgent > end game > can end game during voting phase": [
+    "games/undercoverAgent/undercoveragent.test.ts > undercoverAgent > end game > ends the game from any stage of a round, back to the lobby with no scores"
+  ],
+  "undercoverAgent > join player > players can join via joinPlayer": [
+    "games/undercoverAgent/undercoveragent.test.ts > undercoverAgent > lobby > joins players with a score of 0 each and the default winning score of 5, waiting on nobody"
+  ],
+  "undercoverAgent > join player > player store integration works": [
+    "games/undercoverAgent/undercoveragent.test.ts > undercoverAgent > lobby > joins players with a score of 0 each and the default winning score of 5, waiting on nobody"
+  ],
+  "undercoverAgent > join player > returns error when no player store configured": "dropped: the server always gives the game its player store, so no request can reach a game without one",
+  "undercoverAgent > join player > initializes score to 0 for new players": [
+    "games/undercoverAgent/undercoveragent.test.ts > undercoverAgent > lobby > joins players with a score of 0 each and the default winning score of 5, waiting on nobody"
+  ],
+  "undercoverAgent > state change notifications > notifies on state changes": [
+    "games/undercoverAgent/undercoveragent.test.ts > undercoverAgent > reveal > starts a round in the reveal with a secret word, one agent and every score at 0, and tells every page"
+  ],
+  "undercoverAgent > getPhase > returns current phase string": [
+    "games/undercoverAgent/undercoveragent.test.ts > undercoverAgent > lobby > joins players with a score of 0 each and the default winning score of 5, waiting on nobody",
+    "games/undercoverAgent/undercoveragent.test.ts > undercoverAgent > reveal > starts a round in the reveal with a secret word, one agent and every score at 0, and tells every page"
+  ],
+  "undercoverAgent > getPhase > returns finished when there are winners": [
+    "games/undercoverAgent/undercoveragent.test.ts > undercoverAgent > winning > adds each round's points to the totals until someone reaches the winning score"
+  ],
+  "undercoverAgent > public state publishes role and word > undercoverPlayerId is set in reveal/submitting": [
+    "games/undercoverAgent/undercoveragent.test.ts > undercoverAgent > reveal > tells each player their role, and moves to the clues once all are ready, with the same agent"
+  ],
+  "undercoverAgent > duplicate detection is case insensitive > rejects words that differ only in case": [
+    "games/undercoverAgent/undercoveragent.test.ts > undercoverAgent > clues > refuses a clue out of turn, a blank one, and one already given in any case"
+  ],
+  "undercoverAgent > getLifecycleStage > is lobby before the first round and playing through every phase of a round": [
+    "games/undercoverAgent/undercoveragent.test.ts > undercoverAgent > lobby > joins players with a score of 0 each and the default winning score of 5, waiting on nobody",
+    "games/undercoverAgent/undercoveragent.test.ts > undercoverAgent > reveal > starts a round in the reveal with a secret word, one agent and every score at 0, and tells every page",
+    "games/undercoverAgent/undercoveragent.test.ts > undercoverAgent > clues > takes one clue from each player in turn, then moves to the vote",
+    "games/undercoverAgent/undercoveragent.test.ts > undercoverAgent > vote > voting out the agent moves to their guess, with the agent and the word public"
+  ],
+  "undercoverAgent > getLifecycleStage > is between rounds once a round ends without a winner, and lobby again after the game is ended": [
+    "games/undercoverAgent/undercoveragent.test.ts > undercoverAgent > guess > scores each civilian 2 for a wrong guess, between rounds, with the word shown",
+    "games/undercoverAgent/undercoveragent.test.ts > undercoverAgent > end game > ends the game from any stage of a round, back to the lobby with no scores"
+  ],
+  "undercoverAgent > getLifecycleStage > is complete once someone reaches the winning score": [
+    "games/undercoverAgent/undercoveragent.test.ts > undercoverAgent > winning > adds each round's points to the totals until someone reaches the winning score"
+  ],
+  "undercoverAgent > holding the game up > waits on nobody in the lobby": [
+    "games/undercoverAgent/undercoveragent.test.ts > undercoverAgent > lobby > joins players with a score of 0 each and the default winning score of 5, waiting on nobody"
+  ],
+  "undercoverAgent > holding the game up > waits on players who are not ready in the reveal": [
+    "games/undercoverAgent/undercoveragent.test.ts > undercoverAgent > holding the game up > waits on whoever must act: players not yet ready, the clue giver, voters, then the agent"
+  ],
+  "undercoverAgent > holding the game up > waits on the player whose clue turn it is": [
+    "games/undercoverAgent/undercoveragent.test.ts > undercoverAgent > holding the game up > waits on whoever must act: players not yet ready, the clue giver, voters, then the agent"
+  ],
+  "undercoverAgent > holding the game up > waits on players who have not voted, then on the agent to guess": [
+    "games/undercoverAgent/undercoveragent.test.ts > undercoverAgent > holding the game up > waits on whoever must act: players not yet ready, the clue giver, voters, then the agent"
+  ],
+  "undercoverAgent > holding the game up > ends the round with no points when the player whose turn it is is ejected": [
+    "games/undercoverAgent/undercoveragent.test.ts > undercoverAgent > holding the game up > ends the round with no points when the Game Master ejects the clue giver holding it up"
+  ],
+  "undercoverAgent > holding the game up > ends the round when the agent is ejected while guessing, and the next round goes ahead without them": [
+    "games/undercoverAgent/undercoveragent.test.ts > undercoverAgent > holding the game up > ends the round when the Game Master ejects the agent holding up their guess, and plays the next one without them"
+  ]
+}
