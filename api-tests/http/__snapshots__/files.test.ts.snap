@@ -7,3 +7,18 @@ GET /assets/* 429: {
 }
 GET /docs/* 404: text/html"
 `;
+
+exports[`files > answers a range past the end of any file with 416 and the file's size 1`] = `
+"GET / 416: {
+  error: string
+}
+GET /assets/* 416: {
+  error: string
+}
+GET /docs/* 416: {
+  error: string
+}
+GET /favicon.png 416: {
+  error: string
+}"
+`;

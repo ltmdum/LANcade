@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { once } from 'node:events';
 import net from 'node:net';
-import { connect, type TestServer } from '../index.js';
+import { connect, rawRequest, sendRaw, startServer, type TestServer } from '../index.js';
 
 describe('the raw-bytes helper', () => {
   it('reads responses framed by chunks, by length and by the server closing', async () => {
@@ -23,5 +23,11 @@ describe('the raw-bytes helper', () => {
     expect(read.map(({ status, body }) => [status, body.toString()])).toEqual([
       [200, 'abcde'], [404, 'no'], [200, 'to the end'],
     ]);
+  });
+
+  it('checks a JSON reply against the payload table, as get and post do', async () => {
+    const server = await startServer();
+
+    await expect(sendRaw(server, rawRequest('GET /api/unmapped HTTP/1.1'))).rejects.toThrow('No payload type for GET /api/unmapped 404');
   });
 });

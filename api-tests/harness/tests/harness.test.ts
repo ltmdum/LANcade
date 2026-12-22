@@ -28,6 +28,6 @@ describe('the API-suite harness', () => {
   it('fails a JSON reply whose payload key has no type in the payload table', async () => {
     const server = await startServer();
 
-    await expect(get(server, '/api/nope')).rejects.toThrow('No payload type for GET /api/nope 404');
+    await expect(get(server, '/api/unmapped')).rejects.toThrow('No payload type for GET /api/unmapped 404');
   });
 });

@@ -1,0 +1,7 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`jsonBody > refuses a compressed body with 415 1`] = `
+"POST /api/players/join 415: {
+  error: string
+}"
+`;
