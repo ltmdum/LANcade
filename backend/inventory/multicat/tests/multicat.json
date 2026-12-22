@@ -1,0 +1,61 @@
+{
+  "multicat > allows updating a word for a category": [
+    "games/multicat/multicat.test.ts > multicat > keeps one word per player for each category: a new word frees the one it replaces, and only the last one scores"
+  ],
+  "multicat > rejects invalid categories and includes categories in results": [
+    "games/multicat/multicat.test.ts > multicat > refuses a word for a category not in the round, one another player has, and one the player gave for another category whatever its case",
+    "games/multicat/multicat.test.ts > multicat > waits for every player to finish, then has them vote out words shown in the order given without names, and scores the words kept"
+  ],
+  "multicat > accepts empty vote payloads without throwing": [
+    "games/multicat/multicat.test.ts > multicat > waits for every player to finish, then has them vote out words shown in the order given without names, and scores the words kept"
+  ],
+  "multicat > does not auto-advance to voting when all categories are filled": [
+    "games/multicat/multicat.test.ts > multicat > waits for every player to finish, then has them vote out words shown in the order given without names, and scores the words kept"
+  ],
+  "multicat > ends an active round and transitions to idle": [
+    "games/multicat/multicat.test.ts > multicat > ends a round in play or in the vote, back to the lobby where its clock no longer runs, and refuses to end one not started"
+  ],
+  "multicat > ends a voting round and transitions to idle": [
+    "games/multicat/multicat.test.ts > multicat > ends a round in play or in the vote, back to the lobby where its clock no longer runs, and refuses to end one not started"
+  ],
+  "multicat > returns error when ending game that is already idle": [
+    "games/multicat/multicat.test.ts > multicat > ends a round in play or in the vote, back to the lobby where its clock no longer runs, and refuses to end one not started"
+  ],
+  "multicat > clears pending timers when ending game": [
+    "games/multicat/multicat.test.ts > multicat > ends a round in play or in the vote, back to the lobby where its clock no longer runs, and refuses to end one not started"
+  ],
+  "multicat > transitions to results with empty resultsByPlayer when no one submits": [
+    "games/multicat/multicat.test.ts > multicat > goes straight to results, with no one's, when nobody gave a word by the time the clock ran out or everyone finished"
+  ],
+  "multicat > blocks a player from reusing a word they already have in a different category": [
+    "games/multicat/multicat.test.ts > multicat > refuses a word for a category not in the round, one another player has, and one the player gave for another category whatever its case"
+  ],
+  "multicat > blocks reuse case-insensitively across categories": [
+    "games/multicat/multicat.test.ts > multicat > refuses a word for a category not in the round, one another player has, and one the player gave for another category whatever its case"
+  ],
+  "multicat > allows the same word in the same category as an update, not a self-reuse error": [
+    "games/multicat/multicat.test.ts > multicat > refuses a player's own word again for its category while words may not repeat, and takes it once they may"
+  ],
+  "multicat > releases a replaced word from the session word-reuse store": [
+    "games/multicat/multicat.test.ts > multicat > keeps one word per player for each category: a new word frees the one it replaces, and only the last one scores",
+    "games/multicat/multicat.test.ts > multicat > refuses a player's own word again for its category while words may not repeat, and takes it once they may"
+  ],
+  "multicat > does not block a different player from using the same word as another player in a different category": [
+    "games/multicat/multicat.test.ts > multicat > refuses a word for a category not in the round, one another player has, and one the player gave for another category whatever its case"
+  ],
+  "multicat > populates anonymousWords in submission order during voting and omits it outside voting": [
+    "games/multicat/multicat.test.ts > multicat > waits for every player to finish, then has them vote out words shown in the order given without names, and scores the words kept"
+  ],
+  "multicat > scores only the final word when a player updates a category": [
+    "games/multicat/multicat.test.ts > multicat > keeps one word per player for each category: a new word frees the one it replaces, and only the last one scores"
+  ],
+  "multicat > allows reverting to original word after replacing it in same category": [
+    "games/multicat/multicat.test.ts > multicat > keeps one word per player for each category: a new word frees the one it replaces, and only the last one scores"
+  ],
+  "multicat > allows adding a custom category before starting": [
+    "games/categoryclashshared/multi-category-manager.test.ts > multi-category manager > adds a custom category to the list and to the choice, and refuses one already in the list"
+  ],
+  "multicat > transitions to results with empty resultsByPlayer when all players finish without submitting": [
+    "games/multicat/multicat.test.ts > multicat > goes straight to results, with no one's, when nobody gave a word by the time the clock ran out or everyone finished"
+  ]
+}

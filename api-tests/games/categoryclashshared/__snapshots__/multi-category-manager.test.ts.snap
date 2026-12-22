@@ -1,0 +1,305 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`multi-category manager > adds a custom category to the list and to the choice, and refuses one already in the list 1`] = `
+"GET /api/events 200: text/event-stream
+GET /api/state 200: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  round: {
+    categories: []
+    category: null
+    durationMs: null
+    endsAt: null
+    id: number
+    letter: null
+    letters: null
+    participants: []
+    resultsByPlayer: null
+    scoresByPlayer: {}
+    startedAt: null
+    state: string
+    votesSubmittedIds: []
+    winnerIds: []
+    winnerNames: []
+    wordsByPlayer: []
+  }
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: string[]
+    categoryMode: string
+    selectedCategories: string[]
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}
+POST /api/game-master/category 200: {
+  category: string
+  ok: boolean
+}
+POST /api/game-master/category 400: {
+  ok: boolean
+  reason: string
+}
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}"
+`;
+
+exports[`multi-category manager > picks as many different categories as asked for at random 1`] = `
+"GET /api/events 200: text/event-stream
+GET /api/state 200: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  round: {
+    categories: []
+    category: null
+    durationMs: null
+    endsAt: null
+    id: number
+    letter: null
+    letters: null
+    participants: []
+    resultsByPlayer: null
+    scoresByPlayer: {}
+    startedAt: null
+    state: string
+    votesSubmittedIds: []
+    winnerIds: []
+    winnerNames: []
+    wordsByPlayer: []
+  }
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: string[]
+    categoryMode: string
+    selectedCategories: string[]
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}
+POST /api/game-master/category 200: {
+  categories: string[]
+  ok: boolean
+}
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}"
+`;
+
+exports[`multi-category manager > starts with the first three categories, takes a choice of known ones in the order given but not one with none, and holds it through the round 1`] = `
+"GET /api/events 200: text/event-stream
+GET /api/state 200: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: {
+    startedAt: number
+    startsAt: number
+  } | null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  round: {
+    categories: string[]
+    category: string | null
+    durationMs: number | null
+    endsAt: number | null
+    id: number
+    letter: string | null
+    letters: null
+    participants: string[]
+    resultsByPlayer: null
+    scoresByPlayer: {}
+    startedAt: number | null
+    state: string
+    votesSubmittedIds: []
+    winnerIds: []
+    winnerNames: []
+    wordsByPlayer: []
+  }
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: string[]
+    categoryMode: string
+    selectedCategories: string[]
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}
+POST /api/game-master/category 200: {
+  categories: string[]
+  ok: boolean
+}
+POST /api/game-master/category 400: {
+  ok: boolean
+  reason: string
+}
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/game-master/start 200: {
+  ok: boolean
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}
+state: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: {
+    startedAt: number
+    startsAt: number
+  } | null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  round: {
+    categories: string[]
+    category: string | null
+    durationMs: number | null
+    endsAt: number | null
+    id: number
+    letter: string | null
+    letters: null
+    participants: string[]
+    resultsByPlayer: null
+    scoresByPlayer: {}
+    startedAt: number | null
+    state: string
+    votesSubmittedIds: []
+    winnerIds: []
+    winnerNames: []
+    wordsByPlayer: []
+  }
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: string[]
+    categoryMode: string
+    selectedCategories: string[]
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}"
+`;
