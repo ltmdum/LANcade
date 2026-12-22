@@ -1,0 +1,64 @@
+{
+  "quickfire > rejects words when no active round": [
+    "games/quickFire/quickfire.test.ts > quickfire > refuses a word outside a round, one not starting with the letter, and one already given, naming who gave it or the word"
+  ],
+  "quickfire > rejects a word already submitted by the same player": [
+    "games/quickFire/quickfire.test.ts > quickfire > refuses a word outside a round, one not starting with the letter, and one already given, naming who gave it or the word"
+  ],
+  "quickfire > rejects a word already submitted by another player": [
+    "games/quickFire/quickfire.test.ts > quickfire > refuses a word outside a round, one not starting with the letter, and one already given, naming who gave it or the word"
+  ],
+  "quickfire > accepts, rejects, and tallies votes correctly": [
+    "games/quickFire/quickfire.test.ts > quickfire > refuses a word outside a round, one not starting with the letter, and one already given, naming who gave it or the word",
+    "games/quickFire/quickfire.test.ts > quickfire > goes from the lobby through play and the vote to its results, once every player finishes and every word giver votes, sharing a tied win",
+    "games/quickFire/quickfire.test.ts > quickfire > votes out a word half the voters vote out, never counting a vote on one's own word, and the highest final score wins"
+  ],
+  "quickfire > tolerates non-array vote payloads": [
+    "games/quickFire/quickfire.test.ts > quickfire > lets only players who gave a word vote, and takes a ballot that is not a list as voting nothing out"
+  ],
+  "quickfire > excludes non-playing participants from voting": [
+    "games/quickFire/quickfire.test.ts > quickfire > lets only players who gave a word vote, and takes a ballot that is not a list as voting nothing out"
+  ],
+  "quickfire > ends an active round and transitions to idle": [
+    "games/quickFire/quickfire.test.ts > quickfire > ends a round in play, for good, or in the vote, back to the lobby, and refuses to end one not started"
+  ],
+  "quickfire > ends a voting round and transitions to idle": [
+    "games/quickFire/quickfire.test.ts > quickfire > ends a round in play, for good, or in the vote, back to the lobby, and refuses to end one not started"
+  ],
+  "quickfire > returns error when ending game that is already idle": [
+    "games/quickFire/quickfire.test.ts > quickfire > ends a round in play, for good, or in the vote, back to the lobby, and refuses to end one not started"
+  ],
+  "quickfire > clears pending timers when ending game": [
+    "games/quickFire/quickfire.test.ts > quickfire > ends a round in play, for good, or in the vote, back to the lobby, and refuses to end one not started"
+  ],
+  "quickfire > transitions to results with empty resultsByPlayer when no one submits": [
+    "games/quickFire/quickfire.test.ts > quickfire > goes straight to empty results with no winner when nobody gives a word, once the round clock runs out or everyone finishes"
+  ],
+  "quickfire > populates anonymousWords in submission order during voting and omits it outside voting": [
+    "games/quickFire/quickfire.test.ts > quickfire > lists the words without who gave them, in the order given, only during the vote, with IDs the votes count against"
+  ],
+  "quickfire > allows adding a custom category before starting": [
+    "games/quickFire/quickfire.test.ts > quickfire > adds a custom category before a round, choosing it"
+  ],
+  "quickfire > transitions to results with empty resultsByPlayer when all players finish without submitting": [
+    "games/quickFire/quickfire.test.ts > quickfire > goes straight to empty results with no winner when nobody gives a word, once the round clock runs out or everyone finishes"
+  ],
+  "quickfire > declares the winner from the highest final score": [
+    "games/quickFire/quickfire.test.ts > quickfire > votes out a word half the voters vote out, never counting a vote on one's own word, and the highest final score wins"
+  ],
+  "quickfire > declares a tie for the win when top scores match": [
+    "games/quickFire/quickfire.test.ts > quickfire > goes from the lobby through play and the vote to its results, once every player finishes and every word giver votes, sharing a tied win"
+  ],
+  "quickfire > getLifecycleStage > is lobby before the round, playing through play and voting, then complete at the results": [
+    "games/quickFire/quickfire.test.ts > quickfire > goes from the lobby through play and the vote to its results, once every player finishes and every word giver votes, sharing a tied win"
+  ],
+  "quickfire > holding the game up > waits on nobody while the round clock runs": [
+    "games/quickFire/quickfire.test.ts > quickfire > waits on nobody while the round clock runs, then on each word giver yet to vote, and carries on without one ejected, leaving them out of the results and the medals"
+  ],
+  "quickfire > holding the game up > waits on players who submitted words and have not voted": [
+    "games/quickFire/quickfire.test.ts > quickfire > waits on nobody while the round clock runs, then on each word giver yet to vote, and carries on without one ejected, leaving them out of the results and the medals"
+  ],
+  "quickfire > holding the game up > carries on without an ejected voter, leaving them out of the results": [
+    "games/quickFire/quickfire.test.ts > quickfire > waits on nobody while the round clock runs, then on each word giver yet to vote, and carries on without one ejected, leaving them out of the results and the medals"
+  ]
+}
