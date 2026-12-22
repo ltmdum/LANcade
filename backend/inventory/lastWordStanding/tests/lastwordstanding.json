@@ -1,0 +1,81 @@
+{
+  "lastwordstanding > validates round start requirements": [
+    "games/lastWordStanding/lastwordstanding.test.ts > last word standing > starts with two or more players in a shuffled order, on a random letter in the chosen category, and refuses moves out of turn"
+  ],
+  "lastwordstanding > handles voting, last chance, and elimination": [
+    "games/lastWordStanding/lastwordstanding.test.ts > last word standing > starts with two or more players in a shuffled order, on a random letter in the chosen category, and refuses moves out of turn",
+    "games/lastWordStanding/lastwordstanding.test.ts > last word standing > scores a word most voters accept and moves on; half the votes against give a last chance in half the time, and a second rejection puts the player out, though they still vote",
+    "games/lastWordStanding/lastwordstanding.test.ts > last word standing > refuses a word already played in the match, in any case, once its letter comes round again"
+  ],
+  "lastwordstanding > accepts when majority votes accept": [
+    "games/lastWordStanding/lastwordstanding.test.ts > last word standing > scores a word most voters accept and moves on; half the votes against give a last chance in half the time, and a second rejection puts the player out, though they still vote"
+  ],
+  "lastwordstanding > allows eliminated players to vote": [
+    "games/lastWordStanding/lastwordstanding.test.ts > last word standing > scores a word most voters accept and moves on; half the votes against give a last chance in half the time, and a second rejection puts the player out, though they still vote"
+  ],
+  "lastwordstanding > auto-accepts word when vote timeout expires with no votes": [
+    "games/lastWordStanding/lastwordstanding.test.ts > last word standing > settles a vote when its time runs out on the votes cast: with none the word stands, and a tie rejects it"
+  ],
+  "lastwordstanding > auto-rejects when partial votes tie and timeout expires": [
+    "games/lastWordStanding/lastwordstanding.test.ts > last word standing > settles a vote when its time runs out on the votes cast: with none the word stands, and a tie rejects it"
+  ],
+  "lastwordstanding > ends an active match and transitions to idle": [
+    "games/lastWordStanding/lastwordstanding.test.ts > last word standing > ends a match on a turn or a vote, back to the lobby without its turn timer, and refuses to end one not started"
+  ],
+  "lastwordstanding > ends a voting match and transitions to idle": [
+    "games/lastWordStanding/lastwordstanding.test.ts > last word standing > ends a match on a turn or a vote, back to the lobby without its turn timer, and refuses to end one not started"
+  ],
+  "lastwordstanding > returns error when ending game that is already idle": [
+    "games/lastWordStanding/lastwordstanding.test.ts > last word standing > ends a match on a turn or a vote, back to the lobby without its turn timer, and refuses to end one not started"
+  ],
+  "lastwordstanding > does not include late joiner in match order or active players": [
+    "games/lastWordStanding/lastwordstanding.test.ts > last word standing > starts with two or more players in a shuffled order, on a random letter in the chosen category, and refuses moves out of turn"
+  ],
+  "lastwordstanding > rejects vote from late-joining player": [
+    "games/lastWordStanding/lastwordstanding.test.ts > last word standing > starts with two or more players in a shuffled order, on a random letter in the chosen category, and refuses moves out of turn"
+  ],
+  "lastwordstanding > allows adding a custom category before starting": [
+    "games/lastWordStanding/lastwordstanding.test.ts > last word standing > starts with two or more players in a shuffled order, on a random letter in the chosen category, and refuses moves out of turn"
+  ],
+  "lastwordstanding > clears pending timers when ending game": [
+    "games/lastWordStanding/lastwordstanding.test.ts > last word standing > ends a match on a turn or a vote, back to the lobby without its turn timer, and refuses to end one not started"
+  ],
+  "lastwordstanding > new elimination rules > tracks accepted word counts in match scores": [
+    "games/lastWordStanding/lastwordstanding.test.ts > last word standing > scores a word most voters accept and moves on; half the votes against give a last chance in half the time, and a second rejection puts the player out, though they still vote"
+  ],
+  "lastwordstanding > new elimination rules > declares the last player winner immediately when strictly ahead": [
+    "games/lastWordStanding/lastwordstanding.test.ts > last word standing > plays on with a last player tied with one out until a word of theirs is accepted, and ends at once when the last is ahead",
+    "games/lastWordStanding/lastwordstanding.test.ts > last word standing > brings back every player tied on the score when the last one left is voted out, and plays on once each says READY"
+  ],
+  "lastwordstanding > new elimination rules > requires the tied last player to accept a word to win": [
+    "games/lastWordStanding/lastwordstanding.test.ts > last word standing > plays on with a last player tied with one out until a word of theirs is accepted, and ends at once when the last is ahead"
+  ],
+  "lastwordstanding > new elimination rules > revives everyone tied on the score when the last remaining player is rejected": [
+    "games/lastWordStanding/lastwordstanding.test.ts > last word standing > brings back every player tied on the score when the last one left is voted out, and plays on once each says READY"
+  ],
+  "lastwordstanding > new elimination rules > revives everyone tied on the score when the last remaining player times out": [
+    "games/lastWordStanding/lastwordstanding.test.ts > last word standing > waits on no one during a turn, which runs out, but on each player brought back until they are ready, and plays on without one ejected"
+  ],
+  "lastwordstanding > new elimination rules > rejects ready when the round is not in the revival-ready phase": [
+    "games/lastWordStanding/lastwordstanding.test.ts > last word standing > starts with two or more players in a shuffled order, on a random letter in the chosen category, and refuses moves out of turn"
+  ],
+  "lastwordstanding > new elimination rules > finishes a solo round immediately": "pending",
+  "lastwordstanding > getLifecycleStage > is lobby before the game and playing through turns and votes": [
+    "games/lastWordStanding/lastwordstanding.test.ts > last word standing > starts with two or more players in a shuffled order, on a random letter in the chosen category, and refuses moves out of turn"
+  ],
+  "lastwordstanding > getLifecycleStage > is playing while tied players wait to be revived": [
+    "games/lastWordStanding/lastwordstanding.test.ts > last word standing > brings back every player tied on the score when the last one left is voted out, and plays on once each says READY"
+  ],
+  "lastwordstanding > getLifecycleStage > is complete once one player is left standing": [
+    "games/lastWordStanding/lastwordstanding.test.ts > last word standing > plays on with a last player tied with one out until a word of theirs is accepted, and ends at once when the last is ahead"
+  ],
+  "lastwordstanding > holding the game up > waits on nobody during a turn, which has its own timer": [
+    "games/lastWordStanding/lastwordstanding.test.ts > last word standing > waits on no one during a turn, which runs out, but on each player brought back until they are ready, and plays on without one ejected"
+  ],
+  "lastwordstanding > holding the game up > waits on revived players who are not ready": [
+    "games/lastWordStanding/lastwordstanding.test.ts > last word standing > waits on no one during a turn, which runs out, but on each player brought back until they are ready, and plays on without one ejected"
+  ],
+  "lastwordstanding > holding the game up > carries on without an ejected revived player who was not ready": [
+    "games/lastWordStanding/lastwordstanding.test.ts > last word standing > waits on no one during a turn, which runs out, but on each player brought back until they are ready, and plays on without one ejected"
+  ]
+}
