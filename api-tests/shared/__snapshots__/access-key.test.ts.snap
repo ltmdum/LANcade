@@ -1,0 +1,67 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`access keys > lets the Game Master key use the Game Master routes, and the player key only the others 1`] = `
+"GET /api/state 200: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    startingRound: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {}
+  players: []
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  telepathy: {
+    hands: null
+    lastPlaced: null
+    lossDetails: null
+    phase: string
+    round: number
+    targetRound: number
+    totalCardsInRound: number
+    totalPlaced: number
+  }
+  waitingPlayers: []
+}
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/game-master/game 401: {
+  error: string
+}"
+`;
+
+exports[`access keys > refuses a key that is unknown, missing, not text or of the wrong length 1`] = `
+"GET /api/state 401: {
+  error: string
+}
+POST /api/players/join 401: {
+  error: string
+}"
+`;

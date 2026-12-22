@@ -1,0 +1,29 @@
+{
+  "presence > inactive players > marks a player inactive once the game has waited on them long enough": [
+    "plugins/presence.test.ts > presence > inactive players > marks a player inactive once the game has waited on them for 15 s, and tells everyone, until they act"
+  ],
+  "presence > inactive players > stops marking a player inactive once they act": [
+    "plugins/presence.test.ts > presence > inactive players > marks a player inactive once the game has waited on them for 15 s, and tells everyone, until they act"
+  ],
+  "presence > inactive players > reports whether anyone became or stopped being inactive": [
+    "plugins/presence.test.ts > presence > inactive players > marks a player inactive once the game has waited on them for 15 s, and tells everyone, until they act"
+  ],
+  "presence > inactive players > marks nobody inactive in a game that waits on nobody": [
+    "plugins/waiting-on.test.ts > who a game waits on > mindmatch > waits on nobody in the lobby"
+  ],
+  "presence > offline players > marks a player offline once their device has been silent long enough": [
+    "plugins/presence.test.ts > presence > offline players > marks a device offline 15 s after its last heartbeat, or after its player joined, until it sends another"
+  ],
+  "presence > offline players > counts someone as online when first seen, so a new player is never offline straight away": [
+    "plugins/presence.test.ts > presence > offline players > marks a device offline 15 s after its last heartbeat, or after its player joined, until it sends another"
+  ],
+  "presence > offline players > brings a player back online with their next heartbeat": [
+    "plugins/presence.test.ts > presence > offline players > marks a device offline 15 s after its last heartbeat, or after its player joined, until it sends another"
+  ],
+  "presence > offline players > forgets players who are no longer in the session": [
+    "plugins/presence.test.ts > presence > offline players > forgets players who leave the session"
+  ],
+  "presence > clearing > forgets who was inactive or offline": [
+    "plugins/empty-session-reset.test.ts > empty-session reset > forgets the players, medals, custom categories, colours, who was offline and the Game Master"
+  ]
+}

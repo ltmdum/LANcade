@@ -1,0 +1,1026 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`who a game waits on > alphabetrace > waits on nobody in the lobby 1`] = `
+"GET /api/state 200: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  match: {
+    category: null
+    completedCount: number
+    currentLetter: null
+    currentLetterIndex: number
+    eligibleVoterCount: number
+    id: number
+    ineligiblePlayerIds: []
+    letterSequence: []
+    participants: []
+    scores: {}
+    state: string
+    submittedBy: null
+    submittedByName: null
+    submittedWord: null
+    voteEndsAt: null
+    voteTimeoutMs: number
+    votedPlayerIds: []
+    votesAccept: number
+    votesReject: number
+    winnerIds: []
+    winnerNames: []
+  }
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: string[]
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: string[]
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}"
+`;
+
+exports[`who a game waits on > alphabetrace > waits on nobody while a round is played, so nobody can hold it up 1`] = `
+"GET /api/state 200: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  match: {
+    category: string | null
+    completedCount: number
+    currentLetter: string | null
+    currentLetterIndex: number
+    eligibleVoterCount: number
+    id: number
+    ineligiblePlayerIds: []
+    letterSequence: string[]
+    participants: string[]
+    scores: {
+      <id>?: number
+    }
+    state: string
+    submittedBy: null
+    submittedByName: null
+    submittedWord: null
+    voteEndsAt: null
+    voteTimeoutMs: number
+    votedPlayerIds: []
+    votesAccept: number
+    votesReject: number
+    winnerIds: []
+    winnerNames: []
+  }
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: string[]
+  pendingStart: {
+    startedAt: number
+    startsAt: number
+  } | null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: string[]
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/game-master/start 200: {
+  ok: boolean
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}"
+`;
+
+exports[`who a game waits on > doublebluff > waits on nobody in the lobby 1`] = `
+"GET /api/state 200: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    winningScore: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  match: {
+    cluePhase: number
+    currentVoteRound: number
+    finalGuess: null
+    finishReason: null
+    firstClues: []
+    id: number
+    participants: []
+    readyPlayerIds: []
+    revealedPlayerIds: []
+    roundPoints: {}
+    scores: {}
+    state: string
+    submissions: []
+    submittedPlayerIds: []
+    undercoverPlayerId: null
+    voteRounds: []
+    votedPlayerIds: []
+    winnerIds: []
+    winnerIsUndercover: boolean
+    winnerNames: []
+    winningScore: number
+    word: null
+  }
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: string[]
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}"
+`;
+
+exports[`who a game waits on > fiveletterword > waits on nobody in the lobby 1`] = `
+"GET /api/state 200: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    gracePeriodSeconds: number
+    hardMode: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  match: {
+    finishOrder: []
+    graceEndsAt: null
+    id: number
+    playerStates: []
+    rowBests: []
+    state: string
+    targetWord: null
+    winnerId: null
+    winnerName: null
+  }
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: string[]
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}"
+`;
+
+exports[`who a game waits on > fiveletterword > waits on nobody while a round is played, so nobody can hold it up 1`] = `
+"GET /api/state 200: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    gracePeriodSeconds: number
+    hardMode: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  match: {
+    finishOrder: []
+    graceEndsAt: null
+    id: number
+    playerStates: {
+      grid: []
+      playerId: string
+      playerName: string
+      solved: boolean
+    }[]
+    rowBests: []
+    state: string
+    targetWord: null
+    winnerId: null
+    winnerName: null
+  }
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: string[]
+  pendingStart: {
+    startedAt: number
+    startsAt: number
+  } | null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/game-master/start 200: {
+  ok: boolean
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}"
+`;
+
+exports[`who a game waits on > lastwordstanding > waits on nobody in the lobby 1`] = `
+"GET /api/state 200: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  match: {
+    activePlayerIds: []
+    category: null
+    currentLetter: null
+    currentPlayerId: null
+    eliminatedPlayerIds: []
+    id: number
+    lastChance: boolean
+    lastOutcome: null
+    lastRevival: null
+    order: []
+    pendingWord: null
+    revivalReadyPlayerIds: []
+    scores: {}
+    state: string
+    timeLimitMs: null
+    turnEndsAt: null
+    turnStartedAt: null
+    usedWords: []
+    votes: null
+    winnerId: null
+    winnerIds: []
+    winnerNames: []
+  }
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: string[]
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: string[]
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}"
+`;
+
+exports[`who a game waits on > mindmatch > waits on nobody in the lobby 1`] = `
+"GET /api/state 200: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    winningScore: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: string[]
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  round: {
+    claimableTargets: {}
+    claims: []
+    currentClaimIndex: number
+    durationMs: null
+    endsAt: null
+    id: number
+    prompt: null
+    result: null
+    startedAt: null
+    state: string
+    submissions: []
+    submittedPlayerIds: []
+  }
+  scores: {}
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+  winnerIds: []
+  winnerNames: []
+}
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}"
+`;
+
+exports[`who a game waits on > multicat > waits on nobody in the lobby 1`] = `
+"GET /api/state 200: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: string[]
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  round: {
+    categories: []
+    category: null
+    durationMs: null
+    endsAt: null
+    id: number
+    letter: null
+    letters: null
+    participants: []
+    resultsByPlayer: null
+    scoresByPlayer: {}
+    startedAt: null
+    state: string
+    votesSubmittedIds: []
+    winnerIds: []
+    winnerNames: []
+    wordsByPlayer: []
+  }
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: string[]
+    categoryMode: string
+    selectedCategories: string[]
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}"
+`;
+
+exports[`who a game waits on > ninedash > waits on nobody in the lobby 1`] = `
+"GET /api/state 200: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: string[]
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  round: {
+    categories: []
+    category: null
+    durationMs: null
+    endsAt: null
+    id: number
+    letter: null
+    letters: null
+    participants: []
+    resultsByPlayer: null
+    scoresByPlayer: {}
+    sourceWord: null
+    startedAt: null
+    state: string
+    votesSubmittedIds: []
+    winnerIds: []
+    winnerNames: []
+    wordsByPlayer: []
+  }
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}"
+`;
+
+exports[`who a game waits on > quickfire > waits on nobody in the lobby 1`] = `
+"GET /api/state 200: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: string[]
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  round: {
+    categories: []
+    category: null
+    durationMs: null
+    endsAt: null
+    id: number
+    letter: null
+    letters: null
+    participants: []
+    resultsByPlayer: null
+    scoresByPlayer: {}
+    startedAt: null
+    state: string
+    votesSubmittedIds: []
+    winnerIds: []
+    winnerNames: []
+    wordsByPlayer: []
+  }
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: string[]
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}"
+`;
+
+exports[`who a game waits on > telepathy > waits on nobody in the lobby 1`] = `
+"GET /api/state 200: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    startingRound: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: string[]
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  telepathy: {
+    hands: null
+    lastPlaced: null
+    lossDetails: null
+    phase: string
+    round: number
+    targetRound: number
+    totalCardsInRound: number
+    totalPlaced: number
+  }
+  waitingPlayers: []
+}
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}"
+`;
+
+exports[`who a game waits on > telepathy > waits on nobody while a round is played, so nobody can hold it up 1`] = `
+"GET /api/state 200: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    startingRound: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: string[]
+  pendingStart: {
+    startedAt: number
+    startsAt: number
+  } | null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  telepathy: {
+    hands: {
+      <id>: number[]
+    } | null
+    lastPlaced: null
+    lossDetails: null
+    phase: string
+    round: number
+    targetRound: number
+    totalCardsInRound: number
+    totalPlaced: number
+  }
+  waitingPlayers: []
+}
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/game-master/start 200: {
+  ok: boolean
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}"
+`;
+
+exports[`who a game waits on > tradingexchange > waits on nobody in the lobby 1`] = `
+"GET /api/state 200: {
+  ejection: null
+  exchange: {
+    auctionSubmittedIds: []
+    autoSubmitEndsAt: {}
+    autoSubmitMs: number
+    cardsPerPlayer: number
+    currentRound: number
+    id: number
+    inactivityTimeoutMs: number
+    leaderboard: null
+    orders: []
+    participants: []
+    playerCards: {}
+    revealedCardCount: number
+    roundEndsAt: null
+    state: string
+    totalRounds: number
+    trades: []
+    trueValue: null
+    winnerIds: []
+    winnerNames: []
+  }
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    autoSubmitMs: number
+    cardsPerPlayer: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: string[]
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}"
+`;
+
+exports[`who a game waits on > undercoveragent > waits on nobody in the lobby 1`] = `
+"GET /api/state 200: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    winningScore: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  match: {
+    currentTurnIndex: number
+    currentTurnPlayerId: null
+    currentVoteRound: number
+    finalGuess: null
+    finishReason: null
+    id: number
+    participants: []
+    readyPlayerIds: []
+    revealedPlayerIds: []
+    roundPoints: {}
+    roundSubmittedPlayerIds: []
+    scores: {}
+    state: string
+    submissions: []
+    turnOrder: []
+    undercoverPlayerId: null
+    usedWords: []
+    voteRounds: []
+    votedPlayerIds: []
+    winnerIds: []
+    winnerIsUndercover: boolean
+    winnerNames: []
+    winningScore: number
+    word: null
+  }
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: string[]
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}"
+`;

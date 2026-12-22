@@ -1,0 +1,30 @@
+{
+  "player store > requires a name": [
+    "shared/input-validation.test.ts > input validation > takes a name of up to 20 characters without its outer spaces, and refuses any other"
+  ],
+  "player store > returns players sorted by name": [
+    "shared/player-store.test.ts > player store > lists the players by name, each with an ID the server gave them"
+  ],
+  "player store > keeps IDs and updates names": [
+    "shared/player-store.test.ts > player store > keeps a player's ID when they join again under a new name"
+  ],
+  "player store > gives a new player the ID the server assigned": [
+    "shared/player-store.test.ts > player store > lists the players by name, each with an ID the server gave them"
+  ],
+  "player store > names an unknown player \"Unknown\"": "dropped: a fallback no request reaches, since the server only names players it gave an ID",
+  "player store > prevents duplicate names (case-insensitive)": [
+    "shared/player-store.test.ts > player store > refuses a name another player has, in any case"
+  ],
+  "player store > removes a player": [
+    "shared/player-store.test.ts > player store > removes an ejected player, whose name someone new may then take"
+  ],
+  "player store > allows reusing a name after player is removed": [
+    "shared/player-store.test.ts > player store > removes an ejected player, whose name someone new may then take"
+  ],
+  "player store > still knows the name of a removed player, so results can show it": [
+    "shared/player-store.test.ts > player store > still names an ejected player in the level they lost"
+  ],
+  "player store > forgets every player, and removed names, when cleared": [
+    "plugins/empty-session-reset.test.ts > empty-session reset > forgets the players, medals, custom categories, colours, who was offline and the Game Master"
+  ]
+}

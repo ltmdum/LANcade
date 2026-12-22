@@ -1,0 +1,97 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`switching games > lets the Game Master switch games in the lobby or once the game is complete, never while it is underway 1`] = `
+"GET /api/state 200: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    startingRound: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: {
+    startedAt: number
+    startsAt: number
+  } | null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  telepathy: {
+    hands: {
+      <id>: number[]
+    } | null
+    lastPlaced: number | null
+    lossDetails: {
+      blockedByName: string
+      blockedByPlayerId: string
+      blockedCard: number
+      placedByName: string
+      placedByPlayerId: string
+      placedCard: number
+      round: number
+    } | null
+    phase: string
+    round: number
+    targetRound: number
+    totalCardsInRound: number
+    totalPlaced: number
+  }
+  waitingPlayers: []
+}
+POST /api/game-master/end 200: {
+  ok: boolean
+}
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/game-master/game 409: {
+  error: string
+}
+POST /api/game-master/settings 200: {
+  ok: boolean
+}
+POST /api/game-master/start 200: {
+  ok: boolean
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}
+POST /api/round/action 200: {
+  ok: boolean
+}
+POST /api/round/action 400: {
+  ok: boolean
+  reason: string
+}"
+`;

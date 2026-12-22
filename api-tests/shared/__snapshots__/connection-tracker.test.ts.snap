@@ -1,0 +1,8 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`event-stream caps > lets a device keep 5 event streams open, and refuses it another until one closes 1`] = `
+"GET /api/events 200: text/event-stream
+GET /api/events 429: {
+  error: string
+}"
+`;

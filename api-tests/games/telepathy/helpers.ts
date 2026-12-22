@@ -4,8 +4,7 @@ import { expect } from 'vitest';
 import type {
   ErrorResponse, GameActionRequest, GameSettingsRequest, OkResponse, Refusal, ServerState, TelepathyGameState, TelepathyState,
 } from '@lancade/shared';
-import { gameMaster, post, type EventStream, type Reply, type TestServer } from '../../harness/index.js';
-import { joinAll } from '../../plugins/waiting-players-helpers.js';
+import { gameMaster, joinAll, post, type EventStream, type Reply, type TestServer } from '../../harness/index.js';
 
 /** The state while Telepathy is the game. */
 export type TelepathyServerState = ServerState & TelepathyState;

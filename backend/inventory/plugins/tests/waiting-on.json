@@ -1,0 +1,44 @@
+{
+  "who a game waits on > telepathy > waits on nobody in the lobby": [
+    "plugins/waiting-on.test.ts > who a game waits on > telepathy > waits on nobody in the lobby"
+  ],
+  "who a game waits on > quickfire > waits on nobody in the lobby": [
+    "plugins/waiting-on.test.ts > who a game waits on > quickfire > waits on nobody in the lobby"
+  ],
+  "who a game waits on > multicat > waits on nobody in the lobby": [
+    "plugins/waiting-on.test.ts > who a game waits on > multicat > waits on nobody in the lobby"
+  ],
+  "who a game waits on > lastwordstanding > waits on nobody in the lobby": [
+    "plugins/waiting-on.test.ts > who a game waits on > lastwordstanding > waits on nobody in the lobby"
+  ],
+  "who a game waits on > fiveletterword > waits on nobody in the lobby": [
+    "plugins/waiting-on.test.ts > who a game waits on > fiveletterword > waits on nobody in the lobby"
+  ],
+  "who a game waits on > mindmatch > waits on nobody in the lobby": [
+    "plugins/waiting-on.test.ts > who a game waits on > mindmatch > waits on nobody in the lobby"
+  ],
+  "who a game waits on > alphabetrace > waits on nobody in the lobby": [
+    "plugins/waiting-on.test.ts > who a game waits on > alphabetrace > waits on nobody in the lobby"
+  ],
+  "who a game waits on > undercoveragent > waits on nobody in the lobby": [
+    "plugins/waiting-on.test.ts > who a game waits on > undercoveragent > waits on nobody in the lobby"
+  ],
+  "who a game waits on > doublebluff > waits on nobody in the lobby": [
+    "plugins/waiting-on.test.ts > who a game waits on > doublebluff > waits on nobody in the lobby"
+  ],
+  "who a game waits on > tradingexchange > waits on nobody in the lobby": [
+    "plugins/waiting-on.test.ts > who a game waits on > tradingexchange > waits on nobody in the lobby"
+  ],
+  "who a game waits on > ninedash > waits on nobody in the lobby": [
+    "plugins/waiting-on.test.ts > who a game waits on > ninedash > waits on nobody in the lobby"
+  ],
+  "who a game waits on > telepathy > waits on nobody while a round is played, so nobody can hold it up": [
+    "plugins/waiting-on.test.ts > who a game waits on > telepathy > waits on nobody while a round is played, so nobody can hold it up"
+  ],
+  "who a game waits on > alphabetrace > waits on nobody while a round is played, so nobody can hold it up": [
+    "plugins/waiting-on.test.ts > who a game waits on > alphabetrace > waits on nobody while a round is played, so nobody can hold it up"
+  ],
+  "who a game waits on > fiveletterword > waits on nobody while a round is played, so nobody can hold it up": [
+    "plugins/waiting-on.test.ts > who a game waits on > fiveletterword > waits on nobody while a round is played, so nobody can hold it up"
+  ]
+}
