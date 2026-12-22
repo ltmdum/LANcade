@@ -8,16 +8,16 @@ const __dirname = path.dirname(__filename);
 const cache = new Map<number, string[]>();
 
 /**
- * Resolve the directory containing word-list JSON files.
- * In dev/prod the files live one level up in a data/ dir.
- * In the RN bundle the path is set via WORDS_DATA_DIR env var.
+ * Resolve the directory containing word-list JSON files: WORDS_DATA_DIR if set
+ * (the app's bundle sets it), otherwise the repo's data/words/, which this
+ * file reaches from both src/ and dist/.
  * @returns Absolute path to the data directory.
  */
 function getDataDir(): string {
   if (process.env.WORDS_DATA_DIR) {
     return process.env.WORDS_DATA_DIR;
   }
-  return path.join(__dirname, '..', 'data');
+  return path.join(__dirname, '..', '..', '..', '..', 'data', 'words');
 }
 
 /**

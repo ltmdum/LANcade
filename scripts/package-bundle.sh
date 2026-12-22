@@ -5,7 +5,8 @@
 # lancade-bundle.tar.gz (everything under lancade/) and lancade-bundle.tar.gz.sha256:
 #   VERSION                     <short commit> <commit date, ISO 8601>
 #   games.config.json, package.json, node_modules/ (runtime dependencies only)
-#   backend/ and shared/        package.json and dist/
+#   data/                       the categories and word lists
+#   backend/ and shared/        package.json and dist/, plus shared/constants.json
 #   frontend/dist/
 #   docs/games/, docs/videos/, docs/icon.png   the guides and videos, served with OFFLINE_HOST=true
 set -euo pipefail
@@ -20,11 +21,12 @@ cd "$ROOT"
 
 STAGE="$WORK/lancade"
 mkdir -p "$STAGE/frontend" "$STAGE/docs"
-cp -a games.config.json package.json node_modules "$STAGE/"
+cp -a games.config.json package.json node_modules data "$STAGE/"
 for pkg in backend shared; do
   mkdir -p "$STAGE/$pkg"
   cp -a "$pkg/package.json" "$pkg/dist" "$STAGE/$pkg/"
 done
+cp -a shared/constants.json "$STAGE/shared/"
 cp -a frontend/dist "$STAGE/frontend/"
 cp -a docs/games docs/videos docs/icon.png "$STAGE/docs/"
 # Workspace links point at the source tree; keep only the ones the bundle has.

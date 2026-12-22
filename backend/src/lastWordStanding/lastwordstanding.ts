@@ -1,11 +1,11 @@
-import {
-  categories,
-  type LastWordStandingState,
-  type LastWordStandingMatchState,
-  type LastWordStandingRevival,
-  type UsedWord,
-  type LastOutcome,
-  type LifecycleStage,
+import { categories } from '../shared/stores/categories.js';
+import type {
+  LastWordStandingState,
+  LastWordStandingMatchState,
+  LastWordStandingRevival,
+  UsedWord,
+  LastOutcome,
+  LifecycleStage,
 } from '@lancade/shared';
 import { createGameBase } from '../shared/stores/game-base.js';
 

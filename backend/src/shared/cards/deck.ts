@@ -1,5 +1,17 @@
 import crypto from 'crypto';
-import { SUITS, RANKS, RANK_VALUES, type Card } from '@lancade/shared';
+import type { Card, Rank, Suit } from '@lancade/shared';
+
+/** All four suits. */
+const SUITS: Suit[] = ['hearts', 'diamonds', 'clubs', 'spades'];
+
+/** All thirteen ranks in order. */
+const RANKS: Rank[] = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+
+/** Map from rank to numeric value (A=1, J=11, Q=12, K=13). */
+const RANK_VALUES: Record<Rank, number> = {
+  A: 1, '2': 2, '3': 3, '4': 4, '5': 5, '6': 6, '7': 7,
+  '8': 8, '9': 9, '10': 10, J: 11, Q: 12, K: 13,
+};
 
 /**
  * Create a standard 52-card deck.

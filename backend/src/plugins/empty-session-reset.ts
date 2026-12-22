@@ -1,4 +1,4 @@
-import { clearCustomCategories } from '@lancade/shared';
+import { clearCustomCategories } from '../shared/stores/categories.js';
 import type { PlayerStore } from '../shared/stores/player-store.js';
 import type { SessionStore } from '../shared/stores/session-store.js';
 import type { GameMasterRole } from './game-master-role.js';

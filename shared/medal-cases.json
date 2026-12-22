@@ -1,0 +1,74 @@
+[
+  {
+    "name": "an empty podium wins nothing",
+    "podium": [],
+    "playerCount": 0,
+    "medals": { "gold": [], "silver": [], "bronze": [] }
+  },
+  {
+    "name": "one player wins gold",
+    "podium": [["Alice"]],
+    "playerCount": 1,
+    "medals": { "gold": ["Alice"], "silver": [], "bronze": [] }
+  },
+  {
+    "name": "two players win gold and silver",
+    "podium": [["Alice"], ["Bob"]],
+    "playerCount": 2,
+    "medals": { "gold": ["Alice"], "silver": ["Bob"], "bronze": [] }
+  },
+  {
+    "name": "three players win gold, silver and bronze",
+    "podium": [["Alice"], ["Bob"], ["Charlie"]],
+    "playerCount": 3,
+    "medals": { "gold": ["Alice"], "silver": ["Bob"], "bronze": ["Charlie"] }
+  },
+  {
+    "name": "one player wins no silver, even with a second group",
+    "podium": [["Alice"], ["Bob"]],
+    "playerCount": 1,
+    "medals": { "gold": ["Alice"], "silver": [], "bronze": [] }
+  },
+  {
+    "name": "two players win no bronze, even with a third group",
+    "podium": [["Alice"], ["Bob"], ["Charlie"]],
+    "playerCount": 2,
+    "medals": { "gold": ["Alice"], "silver": ["Bob"], "bronze": [] }
+  },
+  {
+    "name": "a podium of one group wins only gold",
+    "podium": [["Alice"]],
+    "playerCount": 3,
+    "medals": { "gold": ["Alice"], "silver": [], "bronze": [] }
+  },
+  {
+    "name": "a podium of two groups wins gold and silver",
+    "podium": [["Alice"], ["Bob"]],
+    "playerCount": 3,
+    "medals": { "gold": ["Alice"], "silver": ["Bob"], "bronze": [] }
+  },
+  {
+    "name": "two tied for gold skip silver, and the next group wins bronze",
+    "podium": [["Alice", "Bob"], ["Charlie"]],
+    "playerCount": 3,
+    "medals": { "gold": ["Alice", "Bob"], "silver": [], "bronze": ["Charlie"] }
+  },
+  {
+    "name": "three tied for gold leave no silver or bronze",
+    "podium": [["Alice", "Bob", "Charlie"], ["Dave"]],
+    "playerCount": 4,
+    "medals": { "gold": ["Alice", "Bob", "Charlie"], "silver": [], "bronze": [] }
+  },
+  {
+    "name": "two tied for silver leave no bronze",
+    "podium": [["Alice"], ["Bob", "Charlie"], ["Dave"]],
+    "playerCount": 4,
+    "medals": { "gold": ["Alice"], "silver": ["Bob", "Charlie"], "bronze": [] }
+  },
+  {
+    "name": "two tied for bronze both win it",
+    "podium": [["Alice"], ["Bob"], ["Charlie", "Dave"]],
+    "playerCount": 4,
+    "medals": { "gold": ["Alice"], "silver": ["Bob"], "bronze": ["Charlie", "Dave"] }
+  }
+]

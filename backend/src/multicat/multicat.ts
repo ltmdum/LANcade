@@ -1,4 +1,4 @@
-import { categories } from '@lancade/shared';
+import { categories } from '../shared/stores/categories.js';
 import { createMultiCategoryManager } from '../categoryclashshared/stores/multi-category-manager.js';
 import type { SessionStore } from '../shared/stores/session-store.js';
 import {

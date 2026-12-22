@@ -1,0 +1,5 @@
+{
+  "MAX_PLAYER_NAME_LENGTH": 20,
+  "ANSWER_WITHIN_MS": 5000,
+  "LOCAL_DOCS_PATH": "/docs"
+}

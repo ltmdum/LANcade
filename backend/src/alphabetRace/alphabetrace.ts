@@ -1,8 +1,8 @@
-import {
-  categories,
-  type AlphabetRaceState,
-  type AlphabetRaceMatchState,
-  type LifecycleStage,
+import { categories } from '../shared/stores/categories.js';
+import type {
+  AlphabetRaceState,
+  AlphabetRaceMatchState,
+  LifecycleStage,
 } from '@lancade/shared';
 import { createGameBase } from '../shared/stores/game-base.js';
 

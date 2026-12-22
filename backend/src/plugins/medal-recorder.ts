@@ -1,4 +1,4 @@
-import { awardMedals, mergeMedalTallies, type MedalTally } from '@lancade/shared';
+import { awardMedals, type MedalTally } from '@lancade/shared';
 import type { SessionStore } from '../shared/stores/session-store.js';
 import type { BaseGame } from './types.js';
 
@@ -33,6 +33,25 @@ export interface MedalRecorder {
    * @returns True if the name has medals.
    */
   hasMedals(name: string): boolean;
+}
+
+/**
+ * Merge multiple medal tallies into a single cumulative tally.
+ * @param tallies The tallies to add up.
+ * @returns Each name's medals summed across the tallies.
+ */
+export function mergeMedalTallies(...tallies: MedalTally[]): MedalTally {
+  const merged: MedalTally = {};
+  for (const tally of tallies) {
+    for (const [name, medals] of Object.entries(tally)) {
+      if (!merged[name]) merged[name] = { gold: 0, silver: 0, bronze: 0, total: 0 };
+      merged[name].gold += medals.gold;
+      merged[name].silver += medals.silver;
+      merged[name].bronze += medals.bronze;
+      merged[name].total += medals.total;
+    }
+  }
+  return merged;
 }
 
 /**

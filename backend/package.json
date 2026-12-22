@@ -5,8 +5,7 @@
   "type": "module",
   "main": "./dist/server.js",
   "scripts": {
-    "build": "tsc && npm run copy-assets",
-    "copy-assets": "mkdir -p dist/shared/data && cp src/shared/data/words-5.json dist/shared/data/ && cp src/shared/data/answer-words-*.json dist/shared/data/",
+    "build": "tsc",
     "dev": "tsx watch src/server.ts",
     "start": "node dist/server.js",
     "test": "vitest run",

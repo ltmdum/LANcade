@@ -6,7 +6,7 @@ import { withFakeTimers, withStubbedRandom } from '../../shared/tests/helpers.js
 
 // Giving the secret word as a clue ends the round, so the secret words here are
 // made up: a test's clues can never match one by chance.
-vi.mock('../../shared/data/common-words.json', () => ({
+vi.mock('../../../../data/words/common-words.json', () => ({
   default: Array.from({ length: 20 }, (_, i) => `secretword${i}`),
 }));
 

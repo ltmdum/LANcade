@@ -1,5 +1,10 @@
-import { describe, it, expect } from 'vitest';
+import fs from 'fs';
+import os from 'os';
+import path from 'path';
+import { afterEach, describe, it, expect, vi } from 'vitest';
 import { getWordsOfLength, getAnswerWordsOfLength, pickRandomWordOfLength } from '../utils/word-list.js';
+
+afterEach(() => vi.unstubAllEnvs());
 
 describe('word-list', () => {
   describe('getWordsOfLength', () => {
@@ -22,6 +27,14 @@ describe('word-list', () => {
 
     it('has the expected number of 5-letter words', () => {
       expect(getWordsOfLength(5).length).toBe(12578);
+    });
+
+    it('reads the word lists from WORDS_DATA_DIR when it is set', () => {
+      const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'words-'));
+      fs.writeFileSync(path.join(dir, 'words-4.json'), JSON.stringify(['WORD']));
+      vi.stubEnv('WORDS_DATA_DIR', dir);
+
+      expect(getWordsOfLength(4)).toEqual(['WORD']);
     });
   });
 

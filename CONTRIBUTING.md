@@ -4,7 +4,7 @@ Use `npm` (not yarn). `npm run dev` runs the backend and frontend with hot reloa
 
 ## Architecture
 
-Games are plugins. Each game has a backend folder (`backend/src/<game>/`, engine plus `plugin.ts`) and a frontend folder (`frontend/src/<game>/`, components plus `plugin.tsx`), each with its own `tests/`. Families of games share code in folders such as `categoryclashshared/` and `undercovershared/`; everything else shared lives in `backend/src/shared/`, `frontend/src/shared/` or the `shared/` workspace (types used by both sides).
+Games are plugins. Each game has a backend folder (`backend/src/<game>/`, engine plus `plugin.ts`) and a frontend folder (`frontend/src/<game>/`, components plus `plugin.tsx`), each with its own `tests/`. Families of games share code in folders such as `categoryclashshared/` and `undercovershared/`; everything else shared lives in `backend/src/shared/`, `frontend/src/shared/` or the `shared/` workspace (only what both sides use). The categories and word lists are in `data/`.
 
 - `server.ts` and `App.tsx` never reference a specific game; games are found through the plugin registries in `backend/src/plugins/` and `frontend/src/plugins/`.
 - Games never depend on each other. Code two games need goes in a shared folder, not copied.
@@ -93,9 +93,8 @@ Add `docs/games/<gameid>.html` (the How to play sheet's **Full guide ›**), fol
 
 `getOlympicsResult()` returns `{ podium: string[][], playerCount }` (up to three groups of names, ties sharing a group) or `null` before the game ends. The host adds the medals once each time the stage becomes `complete`; later ejections or renames never change them. Build the podium with `buildPodiumFromScores(scores)` from `shared/src/olympics.ts`, which also has:
 
-- `awardMedals(podium, playerCount)`: Olympic tie rules (two tied for gold means no silver; three means no silver or bronze; two tied for silver means no bronze).
+- `awardMedals(podium, playerCount)`: Olympic tie rules (two tied for gold means no silver; three means no silver or bronze; two tied for silver means no bronze). A rule change updates the cases in `shared/medal-cases.json`.
 - `medalEmojiForPodium(podium, playerCount, name)`: the emoji to show before a name (`🥇 Alice`), or `''`.
-- `mergeMedalTallies(tallies)`.
 
 The lobby shows the tally on its medals card; a complete game with `olympics: true` shows `OlympicsMedals` below it. Telepathy is the only game without medals.
 

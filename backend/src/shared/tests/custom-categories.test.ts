@@ -6,7 +6,7 @@ import { plugin as alphabetRace } from '../../alphabetRace/plugin.js';
 import { plugin as lastWordStanding } from '../../lastWordStanding/plugin.js';
 import { createPlayerStore } from '../stores/player-store.js';
 import { createSessionStore } from '../stores/session-store.js';
-import { clearCustomCategories } from '@lancade/shared';
+import { clearCustomCategories } from '../stores/categories.js';
 
 /**
  * Create a fresh copy of a game, as the server does when the Game Master goes back

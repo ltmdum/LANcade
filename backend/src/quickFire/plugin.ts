@@ -1,7 +1,7 @@
 import type { GamePlugin, GameFactoryOptions, BaseGame } from '../plugins/types.js';
 import { lineIcon } from '../plugins/line-icon.js';
 import { demoVideo } from '../plugins/demo-video.js';
-import { START_COUNTDOWN_MS } from '@lancade/shared';
+import { START_COUNTDOWN_MS } from '../plugins/countdown.js';
 import { createGame } from './quickfire.js';
 
 /**

@@ -21,7 +21,6 @@
   },
   "devDependencies": {
     "@types/canvas-confetti": "^1.9.0",
-    "concurrently": "^8.2.2",
-    "word-list": "^4.1.0"
+    "concurrently": "^8.2.2"
   }
 }
