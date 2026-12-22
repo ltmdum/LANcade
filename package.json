@@ -12,8 +12,9 @@
     "dev": "concurrently \"npm run dev -w backend\" \"npm run dev -w frontend\"",
     "build": "node scripts/validate-games-config.js && npm run build -w shared && npm run build -w backend && npm run build -w frontend && node backend/dist/write-catalogue.js frontend/dist/catalogue.json",
     "start": "npm run start -w backend",
-    "test": "npm run test -w backend && npm run test -w frontend",
-    "test:coverage": "npm run test:coverage -w backend && npm run test:coverage -w frontend",
+    "test": "npm run test -w backend && npm run test -w frontend && npm run test:scripts",
+    "test:coverage": "npm run test:coverage -w backend && npm run test:coverage -w frontend && npm run test:scripts",
+    "test:scripts": "vitest run --dir scripts",
     "validate-config": "node scripts/validate-games-config.js"
   },
   "dependencies": {
@@ -21,6 +22,7 @@
   },
   "devDependencies": {
     "@types/canvas-confetti": "^1.9.0",
-    "concurrently": "^8.2.2"
+    "concurrently": "^8.2.2",
+    "vitest": "^3.2.7"
   }
 }

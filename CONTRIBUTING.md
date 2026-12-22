@@ -58,7 +58,7 @@ export const plugin: GamePlugin = {
 - `shortName`: the name alone. A game in a family also sets `family`, with `name` reading `Family: Short name`.
 - `tagline` at most 45 characters; `howToPlay` exactly three lines of at most 55.
 - `icon`: shapes for a 24×24 line drawing, wrapped by `lineIcon`.
-- `videoUrl` (optional): `demoVideo(name)`, for a short portrait video at `docs/videos/<name>.mp4` with a still at `<name>.jpg` to show until it's tapped, published to `https://ltmdum.github.io` (the only host the Content-Security-Policy allows). Without one, the icon shows instead.
+- `videoUrl` (optional): `demoVideo(name)`, for a short portrait video at `docs/videos/<name>.mp4` with a still at `<name>.jpg` to show until it's tapped, both shrunk with `scripts/shrink-media.js` (see Full guide), published to `https://ltmdum.github.io` (the only host the Content-Security-Policy allows). Without one, the icon shows instead.
 
 Optional `definition` fields: `minPlayers` (default 1; Start needs this many), `maxPlayers` (counting waiting players; extra joins get `game_full`), `startCountdownMs` (3-2-1-GO before the round clock).
 
@@ -87,7 +87,7 @@ Register it in `frontend/src/plugins/games.ts`. Wherever your game lists players
 
 ### 4. Full guide
 
-Add `docs/games/<gameid>.html` (the How to play sheet's **Full guide ›**), following an existing page: title and slogan, player count, captioned screenshots (in `docs/games/screenshots/<gameid>/`) and a rules list.
+Add `docs/games/<gameid>.html` (the How to play sheet's **Full guide ›**), following an existing page: title and slogan, player count, captioned screenshots (in `docs/games/screenshots/<gameid>/`) and a rules list. Before committing screenshots or a demo video, run `node scripts/shrink-media.js` (needs ffmpeg): it shrinks new ones to the sizes CI enforces (WebP screenshots 270 px wide, videos and stills 360 px) and relinks the guides.
 
 ## Medals
 
