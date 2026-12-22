@@ -1,0 +1,222 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`olympics > adds each game's medals to the session's tally 1`] = `
+"GET /api/events 200: text/event-stream
+GET /api/state 200: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    winningScore: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  olympics?: {
+    Ada: {
+      bronze: number
+      gold: number
+      silver: number
+      total: number
+    }
+    Bo: {
+      bronze: number
+      gold: number
+      silver: number
+      total: number
+    }
+    Cy: {
+      bronze: number
+      gold: number
+      silver: number
+      total: number
+    }
+  }
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  round: {
+    claimableTargets: {}
+    claims: []
+    currentClaimIndex: number
+    durationMs: null
+    endsAt: null
+    id: number
+    prompt: {
+      blankPosition: string
+      id: number
+      text: string
+    } | null
+    result: {
+      groups: {
+        playerIds: string[]
+        playerNames: string[]
+        points: number
+        word: string
+      }[]
+      scoreChanges: {
+        <id>: number
+      }
+    } | null
+    startedAt: number | null
+    state: string
+    submissions: {
+      playerId: string
+      playerName: string
+      word: string
+    }[]
+    submittedPlayerIds: string[]
+  }
+  scores: {
+    <id>: number
+  }
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+  winnerIds: string[]
+  winnerNames: string[]
+}
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/game-master/settings 200: {
+  ok: boolean
+}
+POST /api/game-master/start 200: {
+  ok: boolean
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}
+POST /api/round/submit 200: {
+  accepted: boolean
+  ok: boolean
+}
+state: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    winningScore: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  olympics?: {
+    Ada: {
+      bronze: number
+      gold: number
+      silver: number
+      total: number
+    }
+    Bo: {
+      bronze: number
+      gold: number
+      silver: number
+      total: number
+    }
+    Cy: {
+      bronze: number
+      gold: number
+      silver: number
+      total: number
+    }
+  }
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  round: {
+    claimableTargets: {}
+    claims: []
+    currentClaimIndex: number
+    durationMs: null
+    endsAt: null
+    id: number
+    prompt: {
+      blankPosition: string
+      id: number
+      text: string
+    } | null
+    result: {
+      groups: {
+        playerIds: string[]
+        playerNames: string[]
+        points: number
+        word: string
+      }[]
+      scoreChanges: {
+        <id>: number
+      }
+    } | null
+    startedAt: number | null
+    state: string
+    submissions: {
+      playerId: string
+      playerName: string
+      word: string
+    }[]
+    submittedPlayerIds: string[]
+  }
+  scores: {
+    <id>: number
+  }
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+  winnerIds: string[]
+  winnerNames: string[]
+}"
+`;

@@ -1,0 +1,12 @@
+{
+  "demo videos > are published from docs/videos on the LANcade website": [
+    "plugins/demo-video.test.ts > demo videos > are published from docs/videos on the LANcade website, each with the still the tiles show"
+  ],
+  "demo videos > come from the server's own copy on an offline host": [
+    "plugins/demo-video.test.ts > demo videos > come from the server's own copies on an offline host"
+  ],
+  "demo videos > leaves any other video where it is": "pending",
+  "demo videos > each have a still beside them, for a tile to show until someone taps to watch": [
+    "plugins/demo-video.test.ts > demo videos > are published from docs/videos on the LANcade website, each with the still the tiles show"
+  ]
+}

@@ -1,0 +1,176 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`custom categories > are dropped when the session resets, keeping the built-in ones 1`] = `
+"GET /api/state 200: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>?: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  round: {
+    categories: []
+    category: null
+    durationMs: null
+    endsAt: null
+    id: number
+    letter: null
+    letters: null
+    participants: []
+    resultsByPlayer: null
+    scoresByPlayer: {}
+    startedAt: null
+    state: string
+    votesSubmittedIds: []
+    winnerIds: []
+    winnerNames: []
+    wordsByPlayer: []
+  }
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: string[]
+    categoryMode: string
+    selectedCategories: string[]
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}
+POST /api/game-master/category 200: {
+  category: string
+  ok: boolean
+}
+POST /api/heartbeat 204: (no media type)
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}"
+`;
+
+exports[`custom categories > are offered in every category game, and kept when a game is chosen afresh, for the rest of the session 1`] = `
+"GET /api/state 200: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  match?: {
+    activePlayerIds?: []
+    category: null
+    completedCount?: number
+    currentLetter: null
+    currentLetterIndex?: number
+    currentPlayerId?: null
+    eligibleVoterCount?: number
+    eliminatedPlayerIds?: []
+    id: number
+    ineligiblePlayerIds?: []
+    lastChance?: boolean
+    lastOutcome?: null
+    lastRevival?: null
+    letterSequence?: []
+    order?: []
+    participants?: []
+    pendingWord?: null
+    revivalReadyPlayerIds?: []
+    scores: {}
+    state: string
+    submittedBy?: null
+    submittedByName?: null
+    submittedWord?: null
+    timeLimitMs?: null
+    turnEndsAt?: null
+    turnStartedAt?: null
+    usedWords?: []
+    voteEndsAt?: null
+    voteTimeoutMs?: number
+    votedPlayerIds?: []
+    votes?: null
+    votesAccept?: number
+    votesReject?: number
+    winnerId?: null
+    winnerIds: []
+    winnerNames: []
+  }
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {}
+  players: []
+  round?: {
+    categories: []
+    category: null
+    durationMs: null
+    endsAt: null
+    id: number
+    letter: null
+    letters: null
+    participants: []
+    resultsByPlayer: null
+    scoresByPlayer: {}
+    startedAt: null
+    state: string
+    votesSubmittedIds: []
+    winnerIds: []
+    winnerNames: []
+    wordsByPlayer: []
+  }
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: string[]
+    categoryMode?: string
+    selectedCategories?: string[]
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}
+POST /api/game-master/category 200: {
+  category: string
+  ok: boolean
+}
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}"
+`;

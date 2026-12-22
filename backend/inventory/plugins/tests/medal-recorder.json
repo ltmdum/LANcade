@@ -1,0 +1,29 @@
+{
+  "medal recorder > awards nothing before the game is complete": [
+    "plugins/medal-recorder.test.ts > medal recorder > awards the medals once the game is complete, and only once"
+  ],
+  "medal recorder > awards the medals once the game is complete": [
+    "plugins/medal-recorder.test.ts > medal recorder > awards the medals once the game is complete, and only once"
+  ],
+  "medal recorder > does not award the medals again when a player is ejected on the results screen": [
+    "plugins/medal-recorder.test.ts > medal recorder > keeps the medals awarded when players are ejected, renamed or join on the results screen"
+  ],
+  "medal recorder > does not award the medals again when a player is renamed on the results screen": [
+    "plugins/medal-recorder.test.ts > medal recorder > keeps the medals awarded when players are ejected, renamed or join on the results screen"
+  ],
+  "medal recorder > awards the medals for the next game, even when it ends the same way": [
+    "plugins/medal-recorder.test.ts > medal recorder > awards the medals for the next game, even when it ends the same way"
+  ],
+  "medal recorder > awards nothing for a game without medals": [
+    "plugins/medal-recorder.test.ts > medal recorder > awards nothing for a game without medals"
+  ],
+  "medal recorder > renaming > moves a player's medals to their new name": [
+    "plugins/medal-recorder.test.ts > medal recorder > keeps the medals awarded when players are ejected, renamed or join on the results screen"
+  ],
+  "medal recorder > renaming > knows which names have medals, whatever their case": [
+    "plugins/medal-recorder.test.ts > medal recorder > keeps the medals awarded when players are ejected, renamed or join on the results screen"
+  ],
+  "medal recorder > renaming > leaves the tally alone for a player with no medals": [
+    "plugins/medal-recorder.test.ts > medal recorder > keeps the medals awarded when players are ejected, renamed or join on the results screen"
+  ]
+}

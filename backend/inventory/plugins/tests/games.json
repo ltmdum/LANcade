@@ -1,0 +1,44 @@
+{
+  "Game Plugins > should have all games registered": [
+    "plugins/games.test.ts > games > offers every game, by name, with the project's own config"
+  ],
+  "Game Plugins > should have correct metadata for quickfire": [
+    "plugins/games.test.ts > games > offers every game, by name, with the project's own config"
+  ],
+  "Game Plugins > should have correct metadata for multicat": [
+    "plugins/games.test.ts > games > offers every game, by name, with the project's own config"
+  ],
+  "Game Plugins > should have correct metadata for lastwordstanding": [
+    "plugins/games.test.ts > games > offers every game, by name, with the project's own config"
+  ],
+  "Game Plugins > should create working game instances": [
+    "plugins/games.test.ts > games > starts each game in the lobby when the Game Master chooses it"
+  ],
+  "Game Plugins > starts every game in the lobby": [
+    "plugins/games.test.ts > games > starts each game in the lobby when the Game Master chooses it"
+  ],
+  "Game Plugins > normalizeEntry > accepts valid object with id only": [
+    "plugins/config.test.ts > games config > offers the games in the file GAMES_CONFIG_PATH names, by their own names"
+  ],
+  "Game Plugins > normalizeEntry > accepts valid object with id and displayName": [
+    "plugins/config.test.ts > games config > offers the games in the file GAMES_CONFIG_PATH names, by their own names"
+  ],
+  "Game Plugins > normalizeEntry > rejects plain string": [
+    "plugins/config.test.ts > games config > refuses to start with a game that is a string in the config, saying why"
+  ],
+  "Game Plugins > normalizeEntry > rejects null": [
+    "plugins/config.test.ts > games config > refuses to start with a game that is null in the config, saying why"
+  ],
+  "Game Plugins > normalizeEntry > rejects missing id field": [
+    "plugins/config.test.ts > games config > refuses to start with a game with no id in the config, saying why"
+  ],
+  "Game Plugins > normalizeEntry > rejects non-string id field": [
+    "plugins/config.test.ts > games config > refuses to start with a game whose id is not a string in the config, saying why"
+  ],
+  "Game Plugins > getEnabledGameIds > returns IDs from config": [
+    "plugins/config.test.ts > games config > offers the games in the file GAMES_CONFIG_PATH names, by their own names"
+  ],
+  "Game Plugins > getEnabledGameIds > returns empty array for empty config": [
+    "plugins/config.test.ts > games config > refuses to start with no games in the config, saying why"
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "GameRegistry > should register a game plugin": [
+    "plugins/games.test.ts > games > offers every game, by name, with the project's own config"
+  ],
+  "GameRegistry > looks up only the enabled games by id": [
+    "plugins/registry.test.ts > game registry > lets the Game Master choose only a configured game"
+  ],
+  "GameRegistry > lists every registered game, enabled or not, in the order they registered": [
+    "plugins/config.test.ts > games config > refuses to start with a game it does not know in the config, saying why"
+  ],
+  "GameRegistry > should throw when registering duplicate game": "dropped: registering at run time is Node's registry API; the C++ server lists its games once, in games.cpp",
+  "GameRegistry > should enable games from config": [
+    "plugins/registry.test.ts > game registry > offers only the configured games, in the config's order, starting on the first"
+  ],
+  "GameRegistry > should return invalid game IDs": [
+    "plugins/config.test.ts > games config > refuses to start with a game it does not know in the config, saying why"
+  ],
+  "GameRegistry > should get game only if enabled": [
+    "plugins/registry.test.ts > game registry > lets the Game Master choose only a configured game"
+  ],
+  "GameRegistry > should list enabled games": [
+    "plugins/registry.test.ts > game registry > offers only the configured games, in the config's order, starting on the first"
+  ],
+  "GameRegistry > should return default game ID": [
+    "plugins/registry.test.ts > game registry > offers only the configured games, in the config's order, starting on the first"
+  ],
+  "GameRegistry > should return undefined when no games enabled": [
+    "plugins/config.test.ts > games config > refuses to start with no games in the config, saying why"
+  ]
+}

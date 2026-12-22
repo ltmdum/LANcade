@@ -1,0 +1,20 @@
+{
+  "awardMedals edge cases > awardMedals and mergeMedalTallies work end-to-end": [
+    "plugins/olympics.test.ts > olympics > adds each game's medals to the session's tally"
+  ],
+  "awardMedals edge cases > accumulates across multiple games for the same player": [
+    "plugins/olympics.test.ts > olympics > adds each game's medals to the session's tally"
+  ],
+  "MindMatch olympics > getOlympicsResult returns null before finish": "pending",
+  "MindMatch olympics > getOlympicsResult returns podium with gold for top scorers": [
+    "plugins/medal-recorder.test.ts > medal recorder > awards the medals once the game is complete, and only once"
+  ],
+  "MindMatch olympics > includes zero-score players in olympics": [
+    "plugins/medal-recorder.test.ts > medal recorder > awards the medals once the game is complete, and only once"
+  ],
+  "FiveLetterWord olympics > getOlympicsResult returns null before finished": "pending",
+  "QuickFire olympics > getOlympicsResult returns null before results": "pending",
+  "LastWordStanding olympics > getOlympicsResult returns null before finished": "pending",
+  "UndercoverAgent olympics > getOlympicsResult returns null before finish": "pending",
+  "TradingExchange olympics > getOlympicsResult returns null before finish": "pending"
+}

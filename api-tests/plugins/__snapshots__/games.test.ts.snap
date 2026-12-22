@@ -1,0 +1,185 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`games > offers every game, by name, with the project's own config 1`] = `
+"GET /api/games 200: {
+  games: {
+    id: string
+    name: string
+  }[]
+  selectedGameId: string
+}"
+`;
+
+exports[`games > starts each game in the lobby when the Game Master chooses it 1`] = `
+"GET /api/state 200: {
+  ejection: null
+  exchange?: {
+    auctionSubmittedIds: []
+    autoSubmitEndsAt: {}
+    autoSubmitMs: number
+    cardsPerPlayer: number
+    currentRound: number
+    id: number
+    inactivityTimeoutMs: number
+    leaderboard: null
+    orders: []
+    participants: []
+    playerCards: {}
+    revealedCardCount: number
+    roundEndsAt: null
+    state: string
+    totalRounds: number
+    trades: []
+    trueValue: null
+    winnerIds: []
+    winnerNames: []
+  }
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings?: {
+    autoSubmitMs?: number
+    cardsPerPlayer?: number
+    gracePeriodSeconds?: number
+    hardMode?: number
+    startingRound?: number
+    winningScore?: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  match?: {
+    activePlayerIds?: []
+    category?: null
+    cluePhase?: number
+    completedCount?: number
+    currentLetter?: null
+    currentLetterIndex?: number
+    currentPlayerId?: null
+    currentTurnIndex?: number
+    currentTurnPlayerId?: null
+    currentVoteRound?: number
+    eligibleVoterCount?: number
+    eliminatedPlayerIds?: []
+    finalGuess?: null
+    finishOrder?: []
+    finishReason?: null
+    firstClues?: []
+    graceEndsAt?: null
+    id: number
+    ineligiblePlayerIds?: []
+    lastChance?: boolean
+    lastOutcome?: null
+    lastRevival?: null
+    letterSequence?: []
+    order?: []
+    participants?: []
+    pendingWord?: null
+    playerStates?: []
+    readyPlayerIds?: []
+    revealedPlayerIds?: []
+    revivalReadyPlayerIds?: []
+    roundPoints?: {}
+    roundSubmittedPlayerIds?: []
+    rowBests?: []
+    scores?: {}
+    state: string
+    submissions?: []
+    submittedBy?: null
+    submittedByName?: null
+    submittedPlayerIds?: []
+    submittedWord?: null
+    targetWord?: null
+    timeLimitMs?: null
+    turnEndsAt?: null
+    turnOrder?: []
+    turnStartedAt?: null
+    undercoverPlayerId?: null
+    usedWords?: []
+    voteEndsAt?: null
+    voteRounds?: []
+    voteTimeoutMs?: number
+    votedPlayerIds?: []
+    votes?: null
+    votesAccept?: number
+    votesReject?: number
+    winnerId?: null
+    winnerIds?: []
+    winnerIsUndercover?: boolean
+    winnerName?: null
+    winnerNames?: []
+    winningScore?: number
+    word?: null
+  }
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {}
+  players: []
+  round?: {
+    categories?: []
+    category?: null
+    claimableTargets?: {}
+    claims?: []
+    currentClaimIndex?: number
+    durationMs: null
+    endsAt: null
+    id: number
+    letter?: null
+    letters?: null
+    participants?: []
+    prompt?: null
+    result?: null
+    resultsByPlayer?: null
+    scoresByPlayer?: {}
+    sourceWord?: null
+    startedAt: null
+    state: string
+    submissions?: []
+    submittedPlayerIds?: []
+    votesSubmittedIds?: []
+    winnerIds?: []
+    winnerNames?: []
+    wordsByPlayer?: []
+  }
+  scores?: {}
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: string[]
+    categoryMode?: string
+    selectedCategories?: string[]
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  telepathy?: {
+    hands: null
+    lastPlaced: null
+    lossDetails: null
+    phase: string
+    round: number
+    targetRound: number
+    totalCardsInRound: number
+    totalPlaced: number
+  }
+  waitingPlayers: []
+  winnerIds?: []
+  winnerNames?: []
+}
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}"
+`;

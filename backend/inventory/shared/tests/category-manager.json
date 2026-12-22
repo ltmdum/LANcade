@@ -1,0 +1,17 @@
+{
+  "category manager > selects the first category by default": [
+    "shared/category-manager.test.ts > category manager > selects the first category by default, or General in a game without categories"
+  ],
+  "category manager > falls back to General when empty": [
+    "shared/category-manager.test.ts > category manager > selects the first category by default, or General in a game without categories"
+  ],
+  "category manager > accepts valid categories": [
+    "shared/category-manager.test.ts > category manager > chooses a category the game offers, and refuses one it does not"
+  ],
+  "category manager > rejects unknown categories": [
+    "shared/category-manager.test.ts > category manager > chooses a category the game offers, and refuses one it does not"
+  ],
+  "category manager > blocks changes when disallowed": [
+    "shared/category-manager.test.ts > category manager > refuses to change the category during a round"
+  ]
+}

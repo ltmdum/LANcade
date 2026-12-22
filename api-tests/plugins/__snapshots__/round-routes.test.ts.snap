@@ -1,0 +1,433 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`round routes > lets a current player act 1`] = `
+"GET /api/state 200: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    winningScore: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  round: {
+    claimableTargets: {}
+    claims: []
+    currentClaimIndex: number
+    durationMs: null
+    endsAt: null
+    id: number
+    prompt: {
+      blankPosition: string
+      id: number
+      text: string
+    }
+    result: null
+    startedAt: number
+    state: string
+    submissions: []
+    submittedPlayerIds: []
+  }
+  scores: {
+    <id>: number
+  }
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+  winnerIds: []
+  winnerNames: []
+}
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/game-master/start 200: {
+  ok: boolean
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}
+POST /api/round/submit 200: {
+  accepted: boolean
+  ok: boolean
+}"
+`;
+
+exports[`round routes > lets the Game Master act without being a player 1`] = `
+"GET /api/state 200: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    winningScore: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  round: {
+    claimableTargets: {}
+    claims: []
+    currentClaimIndex: number
+    durationMs: null
+    endsAt: null
+    id: number
+    prompt: {
+      blankPosition: string
+      id: number
+      text: string
+    }
+    result: null
+    startedAt: number
+    state: string
+    submissions: []
+    submittedPlayerIds: []
+  }
+  scores: {
+    <id>: number
+  }
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+  winnerIds: []
+  winnerNames: []
+}
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/game-master/start 200: {
+  ok: boolean
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}
+POST /api/round/finish 200: {
+  ok: boolean
+}"
+`;
+
+exports[`round routes > passes on the game's refusal, saying why 1`] = `
+"GET /api/state 200: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    winningScore: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  round: {
+    claimableTargets: {}
+    claims: []
+    currentClaimIndex: number
+    durationMs: null
+    endsAt: null
+    id: number
+    prompt: {
+      blankPosition: string
+      id: number
+      text: string
+    }
+    result: null
+    startedAt: number
+    state: string
+    submissions: []
+    submittedPlayerIds: []
+  }
+  scores: {
+    <id>: number
+  }
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+  winnerIds: []
+  winnerNames: []
+}
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/game-master/start 200: {
+  ok: boolean
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}
+POST /api/round/votes 400: {
+  ok: boolean
+  reason: string
+}"
+`;
+
+exports[`round routes > refuses a request that names no player, or has no valid key 1`] = `
+"GET /api/state 200: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    winningScore: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  round: {
+    claimableTargets: {}
+    claims: []
+    currentClaimIndex: number
+    durationMs: null
+    endsAt: null
+    id: number
+    prompt: {
+      blankPosition: string
+      id: number
+      text: string
+    }
+    result: null
+    startedAt: number
+    state: string
+    submissions: []
+    submittedPlayerIds: []
+  }
+  scores: {
+    <id>: number
+  }
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+  winnerIds: []
+  winnerNames: []
+}
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/game-master/start 200: {
+  ok: boolean
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}
+POST /api/round/submit 401: {
+  error: string
+}
+POST /api/round/submit 403: {
+  error: string
+}"
+`;
+
+exports[`round routes > refuses ejected and waiting players at every round route 1`] = `
+"GET /api/state 200: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    winningScore: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  round: {
+    claimableTargets: {}
+    claims: []
+    currentClaimIndex: number
+    durationMs: null
+    endsAt: null
+    id: number
+    prompt: {
+      blankPosition: string
+      id: number
+      text: string
+    }
+    result: null
+    startedAt: number
+    state: string
+    submissions: []
+    submittedPlayerIds: []
+  }
+  scores: {
+    <id>: number
+  }
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+  winnerIds: []
+  winnerNames: []
+}
+POST /api/game-master/eject 200: {
+  ok: boolean
+}
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/game-master/start 200: {
+  ok: boolean
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}
+POST /api/round/action 403: {
+  error: string
+}
+POST /api/round/finish 403: {
+  error: string
+}
+POST /api/round/submit 403: {
+  error: string
+}
+POST /api/round/votes 403: {
+  error: string
+}"
+`;

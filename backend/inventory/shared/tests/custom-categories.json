@@ -1,0 +1,11 @@
+{
+  "custom categories > are kept when a game is replaced by a fresh copy": [
+    "shared/custom-categories.test.ts > custom categories > are offered in every category game, and kept when a game is chosen afresh, for the rest of the session"
+  ],
+  "custom categories > are offered in every category game for the rest of the session": [
+    "shared/custom-categories.test.ts > custom categories > are offered in every category game, and kept when a game is chosen afresh, for the rest of the session"
+  ],
+  "custom categories > are dropped when the session resets, keeping the built-in ones": [
+    "shared/custom-categories.test.ts > custom categories > are dropped when the session resets, keeping the built-in ones"
+  ]
+}
