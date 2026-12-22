@@ -468,7 +468,8 @@
     "medal recorder > awards nothing for a game without medals",
     "medal recorder > renaming > moves a player's medals to their new name",
     "medal recorder > renaming > knows which names have medals, whatever their case",
-    "medal recorder > renaming > leaves the tally alone for a player with no medals"
+    "medal recorder > renaming > leaves the tally alone for a player with no medals",
+    "mergeMedalTallies > merges empty tallies into an empty one"
   ],
   "plugins/tests/olympics.test.ts": [
     "awardMedals edge cases > awardMedals and mergeMedalTallies work end-to-end",

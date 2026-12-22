@@ -25,5 +25,6 @@
   ],
   "medal recorder > renaming > leaves the tally alone for a player with no medals": [
     "plugins/medal-recorder.test.ts > medal recorder > keeps the medals awarded when players are ejected, renamed or join on the results screen"
-  ]
+  ],
+  "mergeMedalTallies > merges empty tallies into an empty one": "pending"
 }
