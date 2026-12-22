@@ -7,6 +7,12 @@ import type {
   PlayerInfo,
   CategorySettings,
   LifecycleStage,
+  GameReply,
+  WordReply,
+  WordRefusal,
+  CategoriesChosen,
+  CategoryChosen,
+  Refusal,
 } from '@lancade/shared';
 import { buildPodiumFromScores } from '@lancade/shared';
 import { createGameBase } from '../shared/stores/game-base.js';
@@ -47,7 +53,7 @@ export interface CategoryClashEngineOptions {
    * error result to reject the word, or null to accept. Defaults to the
    * Category Clash rule that the word must start with the round's letter.
    */
-  validateActiveWord?: (round: Round, key: string, rawWord: string) => SubmitWordResult | null;
+  validateActiveWord?: (round: Round, key: string, rawWord: string) => WordRefusal | null;
   /**
    * Score a single accepted word. Defaults to one point per word; Nine Dash
    * overrides this to award points equal to the word length.
@@ -116,32 +122,6 @@ export interface StartRoundResult {
   letter?: string;
 }
 
-export interface SubmitWordResult {
-  ok: boolean;
-  accepted?: boolean;
-  reason?: string;
-  blockedByName?: string;
-  /** The word the player previously used (set when reason is already_used_by_self). */
-  blockedWord?: string;
-  /** The category that word was used in (only useful for mutli category games). */
-  blockedCategory?: string;
-}
-
-export interface SubmitVotesResult {
-  ok: boolean;
-  reason?: string;
-}
-
-export interface FinishRoundResult {
-  ok: boolean;
-  reason?: string;
-}
-
-export interface EndGameResult {
-  ok: boolean;
-  reason?: string;
-}
-
 /**
  * Strategy interface for game-specific word submission behavior.
  */
@@ -157,7 +137,7 @@ export interface WordSubmissionStrategy {
     category: string,
     existingWord: WordEntry | undefined,
     getPlayerName: (id: string) => string
-  ): SubmitWordResult | null;
+  ): WordRefusal | null;
 
   /**
    * Called before adding a new accepted word. Allows the strategy to
@@ -175,20 +155,20 @@ export interface CategoryClashEngine {
   getLifecycleStage(): LifecycleStage;
   getState(): Omit<CategoryClashState, 'game' | 'games'>;
   startRound(durationMs: number): StartRoundResult;
-  submitWord(playerId: string, wordInput: string, categoryInput?: string): SubmitWordResult;
-  submitVotes(playerId: string, downvotedWordIds: unknown): SubmitVotesResult;
-  finishRound(playerId: string, roundId: number): FinishRoundResult;
+  submitWord(playerId: string, wordInput: string, categoryInput?: string): WordReply;
+  submitVotes(playerId: string, downvotedWordIds: unknown): GameReply;
+  finishRound(playerId: string, roundId: number): GameReply;
   /** The players the game can't move on without right now. */
   getWaitingOn(): string[];
   /** Take an ejected player out of the game. */
   removePlayer(playerId: string): boolean;
   joinPlayer(payload: { name?: string; playerId?: string }): { ok: boolean; playerId?: string; name?: string; error?: string };
-  selectCategory?: (category: string) => { ok: boolean; category?: string; reason?: string };
-  selectRandomCategory?: () => { ok: boolean; category?: string; reason?: string };
-  selectCategories?: (categories: string[]) => { ok: boolean; categories?: string[]; reason?: string };
-  selectRandomCategories?: (count?: number) => { ok: boolean; categories?: string[]; reason?: string };
-  addCategory?: (name: string) => { ok: boolean; category?: string; reason?: string };
-  endGame(): EndGameResult;
+  selectCategory?: (category: string) => CategoryChosen | Refusal;
+  selectRandomCategory?: () => CategoryChosen | Refusal;
+  selectCategories?: (categories: string[]) => CategoriesChosen | Refusal;
+  selectRandomCategories?: (count?: number) => CategoriesChosen | Refusal;
+  addCategory?: (name: string) => CategoryChosen | Refusal;
+  endGame(): GameReply;
   getOlympicsResult: () => {
     podium: string[][];
     playerCount: number;
@@ -241,7 +221,7 @@ function normalizeWord(word: string): string {
  * @param key Uppercased word.
  * @returns Rejection result when the letter does not match, otherwise null.
  */
-function defaultValidateActiveWord(round: Round, key: string): SubmitWordResult | null {
+function defaultValidateActiveWord(round: Round, key: string): WordRefusal | null {
   const letter = round.letter || '';
   if (key[0] !== letter.toUpperCase()) {
     return { ok: false, reason: 'invalid_letter' };
@@ -553,7 +533,7 @@ export function createCategoryClashEngine(
    * @param categoryInput Optional category input.
    * @returns Result payload for the submission.
    */
-  function submitWord(playerId: string, wordInput: string, categoryInput?: string): SubmitWordResult {
+  function submitWord(playerId: string, wordInput: string, categoryInput?: string): WordReply {
     if (round.state !== 'active') {
       return { ok: false, reason: 'round_not_active' };
     }
@@ -676,7 +656,7 @@ export function createCategoryClashEngine(
    * @param downvotedWordIds Word IDs to downvote.
    * @returns Result payload for the vote submission.
    */
-  function submitVotes(playerId: string, downvotedWordIds: unknown): SubmitVotesResult {
+  function submitVotes(playerId: string, downvotedWordIds: unknown): GameReply {
     if (round.state !== 'voting') {
       return { ok: false, reason: 'not_voting' };
     }
@@ -822,7 +802,7 @@ export function createCategoryClashEngine(
    * @param roundId Round identifier.
    * @returns Result payload for the finish request.
    */
-  function finishRound(playerId: string, roundId: number): FinishRoundResult {
+  function finishRound(playerId: string, roundId: number): GameReply {
     if (round.state !== 'active') {
       return { ok: false, reason: 'not_active' };
     }
@@ -901,7 +881,7 @@ export function createCategoryClashEngine(
    * End the current game/round early, returning to idle state.
    * @returns Result payload for the end game attempt.
    */
-  function endGame(): EndGameResult {
+  function endGame(): GameReply {
     if (round.state === 'idle' || round.state === 'results') {
       return { ok: false, reason: 'not_active' };
     }
@@ -941,7 +921,7 @@ export function createCategoryClashEngine(
     engine.selectRandomCategories = (categoryManager as MultiCategoryManager).selectRandomCategories;
   }
   if ('addCategory' in categoryManager && typeof categoryManager.addCategory === 'function') {
-    engine.addCategory = (categoryManager as { addCategory: (name: string) => { ok: boolean; category?: string; reason?: string } }).addCategory;
+    engine.addCategory = (categoryManager as { addCategory: (name: string) => CategoryChosen | Refusal }).addCategory;
   }
 
   return engine;

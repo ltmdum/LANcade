@@ -1,10 +1,4 @@
-import type { UndercoverVoteRound, UndercoverVoteTally } from '@lancade/shared';
-
-/** Result of a vote submission attempt. */
-export interface SubmitVotesResult {
-  ok: boolean;
-  reason?: string;
-}
+import type { UndercoverVoteRound, UndercoverVoteTally, GameReply } from '@lancade/shared';
 
 /** Structural slice of a match that vote handling operates on. */
 export interface VoteSlice {
@@ -74,7 +68,7 @@ export function validateAndRecordVote(
   slice: VoteSlice,
   playerId: string,
   payload: unknown
-): SubmitVotesResult {
+): GameReply {
   if (!slice.participants.includes(playerId)) {
     return { ok: false, reason: 'not_participant' };
   }

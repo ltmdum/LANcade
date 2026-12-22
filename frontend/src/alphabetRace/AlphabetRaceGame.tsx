@@ -5,7 +5,7 @@ import { RacingPanel } from './components/RacingPanel';
 import { AlphabetVotingPanel } from './components/AlphabetVotingPanel';
 import { LetterProgress } from './components/LetterProgress';
 import { ScoreBoard } from '../shared/components/ScoreBoard';
-import { submitWord, gameAction } from '../shared/utils/api';
+import { submitWord, gameAction, refusalReason } from '../shared/utils/api';
 import { handleVoteSubmit } from '../shared/utils/voting';
 import { handlePlayAgain } from '../shared/utils/roundActions';
 import { VolumeNotice } from '../shared/components/VolumeNotice';
@@ -189,8 +189,8 @@ function buildWordSubmitHandler(config: WordSubmitHandlerConfig) {
     if (!trimmedWord) return;
 
     try {
-      const { response, data } = await submitWord(config.playerId, trimmedWord, config.accessKey);
-      if (response.ok) {
+      const { ok, data } = await submitWord(config.playerId, trimmedWord, config.accessKey);
+      if (ok) {
         config.triggerFlash('success');
         config.setStatus('Submitted. Waiting for votes...');
         config.setSubmitStatus('success');
@@ -198,9 +198,9 @@ function buildWordSubmitHandler(config: WordSubmitHandlerConfig) {
         config.triggerFlash('error');
         playWarningSound();
         config.setStatus(
-          data.reason === 'used_in_previous_game'
+          refusalReason(data) === 'used_in_previous_game'
             ? 'That word was used in a previous game.'
-            : data.error || 'Could not submit word.'
+            : ('error' in data && data.error) || 'Could not submit word.'
         );
         config.setSubmitStatus('error');
       }
@@ -280,9 +280,9 @@ function buildSkipHandler(config: { accessKey: string; setGameMasterStatus: (s: 
   return async () => {
     config.setGameMasterStatus('');
     try {
-      const { response, data } = await gameAction('', { type: 'skipLetter' }, config.accessKey);
-      if (!response.ok) {
-        config.setGameMasterStatus(data.error || 'Could not skip letter.');
+      const { ok, data } = await gameAction('', { type: 'skipLetter' }, config.accessKey);
+      if (!ok) {
+        config.setGameMasterStatus(('error' in data && data.error) || 'Could not skip letter.');
       }
     } catch {
       config.setGameMasterStatus('Could not skip letter.');

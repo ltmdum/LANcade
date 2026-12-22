@@ -1,4 +1,4 @@
-import { endGame } from './api';
+import { endGame, refusalReason } from './api';
 
 /**
  * State for the end game button component.
@@ -65,7 +65,7 @@ export async function handleEndGame(options: HandleEndGameOptions): Promise<Hand
   setStatus('');
 
   try {
-    const { response, data } = await endGame(accessKey);
+    const { ok, response, data } = await endGame(accessKey);
 
     if (response.status === 401) {
       onUnauthorized();
@@ -73,9 +73,9 @@ export async function handleEndGame(options: HandleEndGameOptions): Promise<Hand
       return { success: false, statusMessage: '' };
     }
 
-    if (!response.ok) {
+    if (!ok) {
       setIsEnding(false);
-      if (data.reason === 'not_active') {
+      if (refusalReason(data) === 'not_active') {
         return { success: false, statusMessage: 'No active game to end.' };
       }
       return { success: false, statusMessage: 'Could not end the game.' };

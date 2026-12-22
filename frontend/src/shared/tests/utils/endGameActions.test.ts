@@ -2,7 +2,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { createEndGameState, handleEndGame, type HandleEndGameOptions } from '../../utils/endGameActions';
 
 // Replace the api module so handleEndGame sees our stub via its own import
-vi.mock('../../utils/api', () => ({
+vi.mock('../../utils/api', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../utils/api')>()),
   endGame: vi.fn(),
 }));
 import { endGame } from '../../utils/api';
@@ -22,7 +23,10 @@ function options(accessKey = 'GKEY'): HandleEndGameOptions & { [K in 'setShowCon
  * @param reason Why it refused, if it did.
  */
 function answer(status: number, reason?: string): void {
-  vi.mocked(endGame).mockResolvedValue({ response: { ok: status < 400, status } as Response, data: reason ? { reason } : {} });
+  const response = { ok: status < 400, status } as Response;
+  vi.mocked(endGame).mockResolvedValue(status < 400
+    ? { ok: true, response, data: { ok: true } }
+    : { ok: false, response, data: reason ? { ok: false, reason } : { error: 'refused' } });
 }
 
 describe('end game actions', () => {

@@ -514,6 +514,7 @@
   ],
   "plugins/tests/round-routes.test.ts": [
     "round routes > lets a current player act",
+    "round routes > passes on the game's refusal, saying why",
     "round routes > refuses an ejected player at /api/round/submit",
     "round routes > refuses an ejected player at /api/round/finish",
     "round routes > refuses an ejected player at /api/round/votes",

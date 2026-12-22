@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { MedalTally, ServerState } from '@lancade/shared';
+import type { ServerState } from '@lancade/shared';
 import type { GamePluginConfig } from '../../../plugins/types';
 import { useCatalogue } from '../../hooks/useCatalogue';
 import { useRoundTimer, type RoundTimer } from '../../hooks/useRoundTimer';
@@ -105,7 +105,7 @@ export function GameMasterLobby(props: GameMasterLobbyProps) {
             durationMs={config?.hideTimer ? 1000 : (timer.minutes * 60 + timer.seconds) * 1000} />
         )} />
       {requests.problem && <p className="lobby-error" role="alert">{requests.problem}</p>}
-      <LobbyMedals tally={(serverState as { olympics?: MedalTally }).olympics ?? {}} players={players} colours={colours} />
+      <LobbyMedals tally={serverState.olympics ?? {}} players={players} colours={colours} />
     </div>
   );
 }

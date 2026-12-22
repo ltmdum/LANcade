@@ -2,6 +2,7 @@ import '../undercovershared.css';
 import React, { useState, useEffect, useRef } from 'react';
 import { Panel } from '../../shared/components/Panel';
 import { UndercoverWordList } from './UndercoverWordList';
+import { refusalReason, submitVotes } from '../../shared/utils/api';
 import type { UndercoverSubmission, UndercoverVoteRound } from '@lancade/shared';
 
 interface UndercoverVotePanelProps {
@@ -55,19 +56,10 @@ export function UndercoverVotePanel({
 
     submittingRef.current = true;
     try {
-      const response = await fetch('/api/round/votes', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          playerId,
-          votes: { targetPlayerId: selectedTarget },
-          key: accessKey,
-        }),
-      });
-      const data = await response.json();
-      if (!response.ok) {
+      const { ok, data } = await submitVotes(playerId, { targetPlayerId: selectedTarget }, accessKey);
+      if (!ok) {
         submittingRef.current = false;
-        setStatus(data.reason === 'already_voted' ? 'You have already voted.' : 'Could not submit vote.');
+        setStatus(refusalReason(data) === 'already_voted' ? 'You have already voted.' : 'Could not submit vote.');
         return;
       }
       if (voteRoundAtFetch.current === currentVoteRound) {

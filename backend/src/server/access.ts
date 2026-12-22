@@ -1,4 +1,5 @@
 import type { Request, Response } from 'express';
+import type { AccessRefusal, ErrorResponse, HandedOverResponse } from '@lancade/shared';
 import { classifyAccessKey, type AccessLevel } from '../shared/utils/access-key.js';
 import type { ServerContext } from './context.js';
 
@@ -52,7 +53,7 @@ export function playerUrlAfterHandover(ctx: ServerContext): string {
  * @param res Express response.
  * @returns True if the key was retired and the response was sent.
  */
-export function rejectIfHandedOver(ctx: ServerContext, req: Request, res: Response): boolean {
+export function rejectIfHandedOver(ctx: ServerContext, req: Request, res: Response<HandedOverResponse>): boolean {
   const key = requestKey(req);
   if (!key || !ctx.gameMasterRole.isRetired(key)) return false;
   res.status(410).json({ error: 'game_master_handed_over', playerUrl: playerUrlAfterHandover(ctx) });
@@ -66,7 +67,7 @@ export function rejectIfHandedOver(ctx: ServerContext, req: Request, res: Respon
  * @param res Express response.
  * @returns True if the request is blocked and a response was sent.
  */
-export function isRateLimited(ctx: ServerContext, req: Request, res: Response): boolean {
+export function isRateLimited(ctx: ServerContext, req: Request, res: Response<ErrorResponse>): boolean {
   const ip = req.socket.remoteAddress || 'unknown';
   const remaining = ctx.authRateLimiter.isBlocked(ip);
   if (remaining > 0) {
@@ -103,7 +104,7 @@ export function recordAuthFailure(ctx: ServerContext, req: Request): void {
 export function rejectIfUnauthorized(
   ctx: ServerContext,
   req: Request,
-  res: Response,
+  res: Response<AccessRefusal>,
   required: AccessLevel,
 ): boolean {
   if (isRateLimited(ctx, req, res)) return true;

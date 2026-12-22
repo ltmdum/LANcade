@@ -11,7 +11,7 @@ export {
   finalizeVoteRound,
   startNewVoteRound,
 } from './voting.js';
-export type { SubmitVotesResult, VoteSlice } from './voting.js';
+export type { VoteSlice } from './voting.js';
 export {
   computeRoundOutcome,
   computeSecretWordOutcome,
@@ -26,7 +26,6 @@ export {
   PLAYER_EJECTED,
 } from './phases.js';
 export type {
-  SubmitWordResult,
   RevealSlice,
   WaitingOnSlice,
   EndRoundSlice,

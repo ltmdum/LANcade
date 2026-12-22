@@ -1,4 +1,5 @@
 import type { Response } from 'express';
+import type { ErrorResponse } from '@lancade/shared';
 import { gameRegistry, type BaseGame } from '../plugins/index.js';
 import type { ServerContext } from './context.js';
 import { broadcastState } from './event-stream.js';
@@ -71,7 +72,7 @@ export function resetToDefaultGame(ctx: ServerContext): void {
  * @param res Express response (used to send 503 if no game is active).
  * @returns The game instance, or null if a 503 was sent.
  */
-export function getGameInstance(ctx: ServerContext, res: Response): BaseGame | null {
+export function getGameInstance(ctx: ServerContext, res: Response<ErrorResponse>): BaseGame | null {
   if (!ctx.gameInstance) {
     res.status(503).json({ error: 'no_game_active' });
     return null;

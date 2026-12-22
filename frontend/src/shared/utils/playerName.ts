@@ -16,10 +16,11 @@ export async function submitPlayerName(name: string, playerId: string, key: stri
   if (!name.trim()) return { ok: false, error: 'Enter a name to join.' };
   if (!key) return { ok: false, error: 'Open this app from a valid invite link.' };
   try {
-    const { response, data } = await joinPlayer(name, playerId || null, key);
-    if (response.status === 401) return { ok: false, error: 'Invalid invite link.' };
-    if (response.status === 409) return { ok: false, error: 'That name is taken. Pick another.' };
-    if (!response.ok) return { ok: false, error: 'Could not join as player.' };
+    const reply = await joinPlayer(name, playerId || null, key);
+    if (reply.response.status === 401) return { ok: false, error: 'Invalid invite link.' };
+    if (reply.response.status === 409) return { ok: false, error: 'That name is taken. Pick another.' };
+    if (!reply.ok) return { ok: false, error: 'Could not join as player.' };
+    const { data } = reply;
     localStorage.setItem('playerId', data.playerId);
     localStorage.setItem('playerName', data.name);
     return { ok: true, playerId: data.playerId, name: data.name };

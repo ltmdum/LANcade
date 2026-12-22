@@ -1,16 +1,4 @@
-/**
- * Letter match status for Guess-style feedback.
- */
-export type LetterStatus = 'correct' | 'present' | 'absent';
-
-/**
- * Result of evaluating a guessed word against the target.
- */
-export interface GuessResult {
-  letters: LetterStatus[];
-  correctCount: number;
-  presentCount: number;
-}
+import type { GuessResult, LetterStatus } from '@lancade/shared';
 
 /**
  * Evaluate a guess against the target word.

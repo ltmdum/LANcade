@@ -1,4 +1,5 @@
 import type { Express, Request, Response } from 'express';
+import type { ClockResponse, ErrorResponse } from '@lancade/shared';
 import { createServer } from './create-server.js';
 import { createVirtualClock, type VirtualClock } from './shared/utils/virtual-clock.js';
 
@@ -13,7 +14,7 @@ const CLOCK_START = Date.UTC(2026, 0, 1);
  * @param clock The server's virtual clock.
  */
 function registerClockRoute(app: Express, clock: VirtualClock): void {
-  app.post('/__test/clock', async (req: Request, res: Response) => {
+  app.post('/__test/clock', async (req: Request, res: Response<ClockResponse | ErrorResponse>) => {
     const advanceMs: unknown = req.body?.advanceMs;
     if (typeof advanceMs !== 'number' || !Number.isSafeInteger(advanceMs) || advanceMs < 0) {
       res.status(400).json({ error: 'invalid_request' });

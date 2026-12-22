@@ -6,6 +6,10 @@ import type {
   UsedWord,
   LastOutcome,
   LifecycleStage,
+  GameReply,
+  WordReply,
+  CategoryChosen,
+  Refusal,
 } from '@lancade/shared';
 import { createGameBase } from '../shared/stores/game-base.js';
 
@@ -71,21 +75,6 @@ export interface StartRoundResult {
   reason?: string;
 }
 
-export interface SubmitWordResult {
-  ok: boolean;
-  reason?: string;
-}
-
-export interface SubmitVotesResult {
-  ok: boolean;
-  reason?: string;
-}
-
-export interface EndGameResult {
-  ok: boolean;
-  reason?: string;
-}
-
 export interface LastWordStandingGame {
   id: string;
   name: string;
@@ -94,17 +83,17 @@ export interface LastWordStandingGame {
   getLifecycleStage(): LifecycleStage;
   getState(): Omit<LastWordStandingState, 'game' | 'games'>;
   startRound(durationMs: number): StartRoundResult;
-  submitWord(playerId: string, wordInput: string): SubmitWordResult;
-  submitVotes(playerId: string, payload: unknown): SubmitVotesResult;
+  submitWord(playerId: string, wordInput: string): WordReply;
+  submitVotes(playerId: string, payload: unknown): GameReply;
   /** The players the game can't move on without right now. */
   getWaitingOn(): string[];
   /** Take an ejected player out of the game. */
   removePlayer(playerId: string): boolean;
   joinPlayer(payload: { name?: string; playerId?: string }): { ok: boolean; playerId?: string; name?: string; error?: string };
-  selectCategory(category: string): { ok: boolean; category?: string; reason?: string };
-  selectRandomCategory(): { ok: boolean; category?: string; reason?: string };
-  addCategory(name: string): { ok: boolean; category?: string; reason?: string };
-  endGame(): EndGameResult;
+  selectCategory(category: string): CategoryChosen | Refusal;
+  selectRandomCategory(): CategoryChosen | Refusal;
+  addCategory(name: string): CategoryChosen | Refusal;
+  endGame(): GameReply;
 }
 
 /**
@@ -278,7 +267,7 @@ export function createGame(options: LastWordStandingGameOptions = {}): LastWordS
    * @param playerId Player identifier.
    * @returns Result payload for the ready attempt.
    */
-  function handleRevivalReady(playerId: string): SubmitWordResult {
+  function handleRevivalReady(playerId: string): WordReply {
     if (match.state !== 'revival-ready') {
       return { ok: false, reason: 'not_revival_ready' };
     }
@@ -555,7 +544,7 @@ export function createGame(options: LastWordStandingGameOptions = {}): LastWordS
    * @param wordInput Raw word input.
    * @returns Result payload for the submission.
    */
-  function submitWord(playerId: string, wordInput: string): SubmitWordResult {
+  function submitWord(playerId: string, wordInput: string): WordReply {
     if (match.state === 'revival-ready') {
       const command = (wordInput || '').trim().toUpperCase();
       if (command !== 'READY') {
@@ -635,7 +624,7 @@ export function createGame(options: LastWordStandingGameOptions = {}): LastWordS
    * @param payload Vote payload or decision string.
    * @returns Result payload for the vote.
    */
-  function submitVotes(playerId: string, payload: unknown): SubmitVotesResult {
+  function submitVotes(playerId: string, payload: unknown): GameReply {
     if (match.state !== 'voting') {
       return { ok: false, reason: 'not_voting' };
     }
@@ -798,7 +787,7 @@ export function createGame(options: LastWordStandingGameOptions = {}): LastWordS
    * End the current game early, returning to idle state.
    * @returns Result payload for the end game attempt.
    */
-  function endGame(): EndGameResult {
+  function endGame(): GameReply {
     if (match.state === 'idle' || match.state === 'finished') {
       return { ok: false, reason: 'not_active' };
     }

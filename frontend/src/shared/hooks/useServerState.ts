@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import type { ServerState } from '@lancade/shared';
+import type { HandedOverResponse, HandoverEvent, ServerState } from '@lancade/shared';
 import { PAGE_ID } from '../utils/pageId';
 
 interface UseServerStateOptions {
@@ -47,8 +47,14 @@ interface LiveConnectionHandlers {
  */
 function openLiveConnection(query: string, handlers: LiveConnectionHandlers): EventSource {
   const eventSource = new EventSource(`/api/events?${query}`);
-  eventSource.addEventListener('state', (event) => handlers.onState(JSON.parse(event.data)));
-  eventSource.addEventListener('handover', (event) => handlers.onHandedOver(JSON.parse(event.data).playerUrl));
+  eventSource.addEventListener('state', (event) => {
+    const state: ServerState = JSON.parse(event.data);
+    handlers.onState(state);
+  });
+  eventSource.addEventListener('handover', (event) => {
+    const handover: HandoverEvent = JSON.parse(event.data);
+    handlers.onHandedOver(handover.playerUrl);
+  });
   eventSource.onopen = () => handlers.onOpen();
   eventSource.onerror = () => handlers.onError(eventSource.readyState === EventSource.CLOSED);
   return eventSource;
@@ -90,10 +96,14 @@ type InitialState =
  * @returns What it said.
  */
 async function readInitialState(response: Response): Promise<InitialState> {
-  if (response.status === 410) return { kind: 'handed-over', playerUrl: (await response.json()).playerUrl };
+  if (response.status === 410) {
+    const body: HandedOverResponse = await response.json();
+    return { kind: 'handed-over', playerUrl: body.playerUrl };
+  }
   if (response.status === 401) return { kind: 'unauthorized' };
   if (!response.ok) return { kind: 'failed' };
-  return { kind: 'state', state: await response.json() };
+  const state: ServerState = await response.json();
+  return { kind: 'state', state };
 }
 
 /**

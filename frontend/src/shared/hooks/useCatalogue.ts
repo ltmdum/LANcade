@@ -13,8 +13,8 @@ export function useCatalogue(accessKey: string): GameCatalogueEntry[] {
     if (!accessKey) return;
     let cancelled = false;
     getCatalogue(accessKey)
-      .then(({ response, data }) => {
-        if (!cancelled && response.ok && Array.isArray(data?.games)) setGames(data.games);
+      .then((reply) => {
+        if (!cancelled && reply.ok && Array.isArray(reply.data.games)) setGames(reply.data.games);
       })
       .catch(() => { /* the cards fall back to the game's name */ });
     return () => { cancelled = true; };

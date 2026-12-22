@@ -1,12 +1,7 @@
-import { readReply, type State } from './http.js';
+import type { HandoverEvent, ServerState } from '@lancade/shared';
+import { readReply } from './http.js';
 import { recordEvent, recordReply } from './payloads.js';
 import type { TestServer } from './server.js';
-
-/** What the Game Master's page is told when another player takes over, just before its stream closes. */
-export interface Handover {
-  /** Where the old Game Master link now leads: the player link. */
-  playerUrl: string;
-}
 
 /** How long a wait for an event lasts by default, in real milliseconds. */
 const WAIT_MS = 2000;
@@ -28,13 +23,13 @@ export interface EventStream {
    * @param timeoutMs How long to wait.
    * @returns The matching state.
    */
-  waitForState(match: (state: State) => boolean, timeoutMs?: number): Promise<State>;
+  waitForState(match: (state: ServerState) => boolean, timeoutMs?: number): Promise<ServerState>;
   /**
    * Wait for the `handover` event the Game Master's page gets when a player takes over.
    * @param timeoutMs How long to wait.
    * @returns The handover.
    */
-  waitForHandover(timeoutMs?: number): Promise<Handover>;
+  waitForHandover(timeoutMs?: number): Promise<HandoverEvent>;
   /** Close the stream, as a page does when it leaves. */
   close(): void;
 }

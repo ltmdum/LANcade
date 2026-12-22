@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Panel } from '../../shared/components/Panel';
 import { PromptDisplay } from './PromptDisplay';
-import { submitWord } from '../../shared/utils/api';
+import { submitWord, refusalReason } from '../../shared/utils/api';
 import type { MindMatchSubmission, MindMatchPrompt, PlayerInfo } from '@lancade/shared';
 import './SubmitPanel.css';
 
@@ -53,9 +53,9 @@ export function SubmitPanel({
     }
 
     try {
-      const { response, data } = await submitWord(playerId, wordInput, accessKey);
-      if (!response.ok) {
-        setStatus(data.reason === 'empty' ? 'Please enter a word.' : 'Could not submit word.');
+      const { ok, data } = await submitWord(playerId, wordInput, accessKey);
+      if (!ok) {
+        setStatus(refusalReason(data) === 'empty' ? 'Please enter a word.' : 'Could not submit word.');
         setSubmitStatus('error');
         return;
       }

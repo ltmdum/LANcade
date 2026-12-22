@@ -12,7 +12,7 @@ export function useWordReuse(accessKey: string): [boolean, (blocked: boolean) =>
   useEffect(() => {
     if (!accessKey) return;
     getWordReuse(accessKey)
-      .then(({ data }) => { if (typeof data?.enabled === 'boolean') setBlocked(data.enabled); })
+      .then((reply) => { if (reply.ok && typeof reply.data.enabled === 'boolean') setBlocked(reply.data.enabled); })
       .catch(() => { /* keep the default */ });
   }, [accessKey]);
 

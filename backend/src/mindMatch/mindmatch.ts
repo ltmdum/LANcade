@@ -8,6 +8,8 @@ import type {
   MindMatchRoundResult,
   PlayerInfo,
   LifecycleStage,
+  GameReply,
+  WordReply,
 } from '@lancade/shared';
 import { PlayerStore } from '../shared/stores/player-store.js';
 import type { SessionStore } from '../shared/stores/session-store.js';
@@ -67,31 +69,6 @@ export interface StartRoundResult {
   reason?: string;
 }
 
-export interface SubmitWordResult {
-  ok: boolean;
-  reason?: string;
-}
-
-export interface SubmitClaimResult {
-  ok: boolean;
-  reason?: string;
-}
-
-export interface SubmitVotesResult {
-  ok: boolean;
-  reason?: string;
-}
-
-export interface FinishRoundResult {
-  ok: boolean;
-  reason?: string;
-}
-
-export interface EndGameResult {
-  ok: boolean;
-  reason?: string;
-}
-
 export interface MindMatchGame {
   id: string;
   name: string;
@@ -99,10 +76,10 @@ export interface MindMatchGame {
   getLifecycleStage(): LifecycleStage;
   getState(): Omit<MindMatchState, 'game' | 'games'>;
   startRound(durationMs: number): StartRoundResult;
-  submitWord(playerId: string, word: string): SubmitWordResult;
-  submitClaim(playerId: string, targetWord: string): SubmitClaimResult;
-  submitVotes(playerId: string, payload: unknown): SubmitVotesResult;
-  finishRound(playerId: string, roundId: number): FinishRoundResult;
+  submitWord(playerId: string, word: string): WordReply;
+  submitClaim(playerId: string, targetWord: string): GameReply;
+  submitVotes(playerId: string, payload: unknown): GameReply;
+  finishRound(playerId: string, roundId: number): GameReply;
   /** The players the game can't move on without right now. */
   getWaitingOn(): string[];
   /** Take an ejected player out of the game. */
@@ -113,8 +90,8 @@ export interface MindMatchGame {
     name?: string;
     error?: string;
   };
-  endGame(): EndGameResult;
-  updateSettings(settings: Record<string, number>): { ok: boolean; reason?: string };
+  endGame(): GameReply;
+  updateSettings(settings: Record<string, number>): GameReply;
 }
 
 /**
@@ -744,7 +721,7 @@ export function createGame(options: MindMatchGameOptions = {}): MindMatchGame {
    * @param word Word to submit (or target word for claim).
    * @returns Submit result.
    */
-  function submitWord(playerId: string, word: string): SubmitWordResult {
+  function submitWord(playerId: string, word: string): WordReply {
     // Handle claim submission during claiming phase
     if (round.state === 'claiming') {
       const result = submitClaim(playerId, word);
@@ -776,7 +753,7 @@ export function createGame(options: MindMatchGameOptions = {}): MindMatchGame {
    * @param targetWord Word the claimant wants to join.
    * @returns Claim result.
    */
-  function submitClaim(playerId: string, targetWord: string): SubmitClaimResult {
+  function submitClaim(playerId: string, targetWord: string): GameReply {
     if (round.state !== 'claiming') {
       return { ok: false, reason: 'not_claiming_phase' };
     }
@@ -826,7 +803,7 @@ export function createGame(options: MindMatchGameOptions = {}): MindMatchGame {
    * @param payload Vote payload with decision.
    * @returns Vote result.
    */
-  function submitVotes(playerId: string, payload: unknown): SubmitVotesResult {
+  function submitVotes(playerId: string, payload: unknown): GameReply {
     if (round.state !== 'voting') {
       return { ok: false, reason: 'not_voting' };
     }
@@ -859,7 +836,7 @@ export function createGame(options: MindMatchGameOptions = {}): MindMatchGame {
    * @param playerId Player identifier.
    * @returns Result.
    */
-  function skipClaim(playerId: string): { ok: boolean; reason?: string } {
+  function skipClaim(playerId: string): GameReply {
     if (round.state !== 'claiming') {
       return { ok: false, reason: 'not_claiming_phase' };
     }
@@ -889,7 +866,7 @@ export function createGame(options: MindMatchGameOptions = {}): MindMatchGame {
    * @param roundId Round identifier.
    * @returns Finish result.
    */
-  function finishRound(playerId: string, roundId: number): FinishRoundResult {
+  function finishRound(playerId: string, roundId: number): GameReply {
     if (round.state === 'voting_results') {
       round.state = 'results';
       if (round.result) {
@@ -990,7 +967,7 @@ export function createGame(options: MindMatchGameOptions = {}): MindMatchGame {
    * End the current game/round early.
    * @returns End result.
    */
-  function endGame(): EndGameResult {
+  function endGame(): GameReply {
     if (round.state === 'idle' && winnerIds.length === 0) {
       return { ok: false, reason: 'not_active' };
     }
@@ -1008,7 +985,7 @@ export function createGame(options: MindMatchGameOptions = {}): MindMatchGame {
    * @param settings Settings object with winningScore.
    * @returns Result indicating success or failure.
    */
-  function updateSettings(settings: Record<string, number>) {
+  function updateSettings(settings: Record<string, number>): GameReply {
     if (round.state !== 'idle') {
       return { ok: false, reason: 'game_active' };
     }

@@ -1,4 +1,4 @@
-import type { TelepathyState, TelepathyGameState, LifecycleStage } from '@lancade/shared';
+import type { TelepathyState, TelepathyGameState, LifecycleStage, GameReply, WordReply } from '@lancade/shared';
 import { createGameBase } from '../shared/stores/game-base.js';
 import { realClock, type Clock } from '../shared/utils/clock.js';
 
@@ -182,7 +182,7 @@ export function createGame(options: TelepathyOptions) {
     return { ok: true as const };
   }
 
-  function handleAction(playerId: string, action: unknown) {
+  function handleAction(playerId: string, action: unknown): GameReply {
     if (!action || typeof action !== 'object' || !('type' in action)) {
       return { ok: false as const, reason: 'unknown_action' };
     }
@@ -264,7 +264,7 @@ export function createGame(options: TelepathyOptions) {
     return { ok: false as const, reason: 'unknown_action' };
   }
 
-  function updateSettings(settings: Record<string, number>) {
+  function updateSettings(settings: Record<string, number>): GameReply {
     if (typeof settings.startingRound === 'number') {
       startingRound = Math.max(1, settings.startingRound);
       notify();
@@ -272,15 +272,15 @@ export function createGame(options: TelepathyOptions) {
     return { ok: true as const };
   }
 
-  function submitWord() {
+  function submitWord(): WordReply {
     return { ok: false as const, reason: 'not_supported' };
   }
 
-  function submitVotes() {
+  function submitVotes(): GameReply {
     return { ok: false as const, reason: 'not_supported' };
   }
 
-  function endGame() {
+  function endGame(): GameReply {
     phase = 'idle';
     round = 1;
     targetRound = 1;

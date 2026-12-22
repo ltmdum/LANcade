@@ -4,6 +4,8 @@ import type {
   UndercoverVoteRound,
   DoubleBluffMatchState,
   LifecycleStage,
+  GameReply,
+  WordReply,
 } from '@lancade/shared';
 import { PlayerStore } from '../shared/stores/player-store.js';
 import type { SessionStore } from '../shared/stores/session-store.js';
@@ -25,10 +27,6 @@ import {
   validateAndRecordVote,
   getUndercoverWaitingOn,
   endRoundForEjection,
-} from '../undercovershared/index.js';
-import type {
-  SubmitVotesResult,
-  SubmitWordResult,
 } from '../undercovershared/index.js';
 
 const USED_WORDS_KEY = 'doublebluff:used-words';
@@ -60,13 +58,6 @@ export interface StartRoundResult {
   reason?: string;
 }
 
-export type { SubmitWordResult, SubmitVotesResult };
-
-export interface EndGameResult {
-  ok: boolean;
-  reason?: string;
-}
-
 export interface DoubleBluffGame {
   id: string;
   name: string;
@@ -74,8 +65,8 @@ export interface DoubleBluffGame {
   getLifecycleStage(): LifecycleStage;
   getState(): Omit<DoubleBluffState, 'game' | 'games'>;
   startRound(durationMs: number): StartRoundResult;
-  submitWord(playerId: string, wordInput: string): SubmitWordResult;
-  submitVotes(playerId: string, payload: unknown): SubmitVotesResult;
+  submitWord(playerId: string, wordInput: string): WordReply;
+  submitVotes(playerId: string, payload: unknown): GameReply;
   /** The players the game can't move on without right now. */
   getWaitingOn(): string[];
   /** Take an ejected player out of the game. */
@@ -86,8 +77,8 @@ export interface DoubleBluffGame {
     name?: string;
     error?: string;
   };
-  endGame(): EndGameResult;
-  updateSettings(settings: Record<string, number>): { ok: boolean; reason?: string };
+  endGame(): GameReply;
+  updateSettings(settings: Record<string, number>): GameReply;
 }
 
 interface Match {
@@ -306,7 +297,7 @@ export function createGame(options: DoubleBluffGameOptions = {}) {
    * @param playerId Player identifier.
    * @returns Result with the player's role.
    */
-  function handleReveal(playerId: string): SubmitWordResult {
+  function handleReveal(playerId: string): WordReply {
     const result = handleRevealAction(match, playerId);
     if (result.ok) {
       notifyChange();
@@ -319,7 +310,7 @@ export function createGame(options: DoubleBluffGameOptions = {}) {
    * @param playerId Player identifier.
    * @returns Result of the ready action.
    */
-  function handleReady(playerId: string): SubmitWordResult {
+  function handleReady(playerId: string): WordReply {
     const result = handleReadyAction(match, playerId, () => transitionToSubmitting());
     if (result.ok && match.state === 'reveal') {
       notifyChange();
@@ -333,7 +324,7 @@ export function createGame(options: DoubleBluffGameOptions = {}) {
    * @param wordInput The special command (REVEAL, READY).
    * @returns Submission result.
    */
-  function handleRevealPhase(playerId: string, wordInput: string): SubmitWordResult {
+  function handleRevealPhase(playerId: string, wordInput: string): WordReply {
     if (!match.participants.includes(playerId)) {
       return { ok: false, reason: 'not_participant' };
     }
@@ -473,7 +464,7 @@ export function createGame(options: DoubleBluffGameOptions = {}) {
    * @param wordInput The clue being submitted.
    * @returns Submission result.
    */
-  function handleSubmittingPhase(playerId: string, wordInput: string): SubmitWordResult {
+  function handleSubmittingPhase(playerId: string, wordInput: string): WordReply {
     if (!match.participants.includes(playerId)) {
       return { ok: false, reason: 'not_participant' };
     }
@@ -604,7 +595,7 @@ export function createGame(options: DoubleBluffGameOptions = {}) {
    * @param wordInput The guessed word.
    * @returns Submission result.
    */
-  function handleGuessingPhase(playerId: string, wordInput: string): SubmitWordResult {
+  function handleGuessingPhase(playerId: string, wordInput: string): WordReply {
     if (playerId !== match.undercoverPlayerId) {
       return { ok: false, reason: 'not_undercover' };
     }
@@ -708,7 +699,7 @@ export function createGame(options: DoubleBluffGameOptions = {}) {
    * @param wordInput Word or command to submit.
    * @returns Submission result.
    */
-  function submitWord(playerId: string, wordInput: string): SubmitWordResult {
+  function submitWord(playerId: string, wordInput: string): WordReply {
     if (match.state === 'reveal') {
       return handleRevealPhase(playerId, wordInput);
     }
@@ -728,7 +719,7 @@ export function createGame(options: DoubleBluffGameOptions = {}) {
    * @param payload Vote payload containing targetPlayerId.
    * @returns Vote result.
    */
-  function submitVotes(playerId: string, payload: unknown): SubmitVotesResult {
+  function submitVotes(playerId: string, payload: unknown): GameReply {
     if (match.state !== 'voting') {
       return { ok: false, reason: 'not_voting' };
     }
@@ -799,7 +790,7 @@ export function createGame(options: DoubleBluffGameOptions = {}) {
    * @param settings Settings object with winningScore.
    * @returns Result indicating success or failure.
    */
-  function updateSettings(settings: Record<string, number>): { ok: boolean; reason?: string } {
+  function updateSettings(settings: Record<string, number>): GameReply {
     if (match.state !== 'idle') return { ok: false, reason: 'game_active' };
     let changed = false;
     for (const key of Object.keys(settings)) {
@@ -822,7 +813,7 @@ export function createGame(options: DoubleBluffGameOptions = {}) {
    * End the current game, returning to idle state.
    * @returns End result.
    */
-  function endGame(): EndGameResult {
+  function endGame(): GameReply {
     if (match.state === 'idle' && match.finishReason === null && winnerIds.length === 0) {
       return { ok: false, reason: 'not_active' };
     }

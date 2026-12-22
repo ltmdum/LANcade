@@ -25,14 +25,13 @@ import { OlympicsMedals } from './shared/components/OlympicsMedals';
 import { AppLinks } from './shared/components/AppLinks';
 import { StartCountdown } from './shared/components/StartCountdown';
 import { useBetweenRoundsCountdown } from './shared/hooks/useBetweenRoundsCountdown';
-import type { StartPending } from '@lancade/shared';
 import { isInApp, parseAccess } from './shared/utils/accessMode';
 import { ejectPlayer, selectGame } from './shared/utils/api';
 import { GameMasterLobby } from './shared/components/lobby/GameMasterLobby';
 import { PlayerColoursContext } from './shared/hooks/usePlayerColours';
 import { OfflineHostContext } from './shared/hooks/useOfflineHost';
 import { gamePluginRegistry } from './plugins';
-import type { GameState, LifecycleStage, MedalCounts, ServerState } from '@lancade/shared';
+import type { LifecycleStage } from '@lancade/shared';
 import iconImg from './assets/icon.png';
 import './App.css';
 
@@ -127,10 +126,9 @@ function App() {
   const catalogue = useCatalogue(accessKey);
   const howToPlay = catalogue.find((game) => game.id === gameId);
 
-  const olympics = (serverState as GameState & { olympics?: Record<string, MedalCounts> })?.olympics;
+  const olympics = serverState?.olympics;
 
-  const pendingStart =
-    (serverState as GameState & { pendingStart?: StartPending | null })?.pendingStart ?? null;
+  const pendingStart = serverState?.pendingStart ?? null;
 
   const pluginConfig = useMemo(() => {
     return gamePluginRegistry.getConfig(gameId);
@@ -323,7 +321,7 @@ function App() {
   }
 
   const playerScreen: PlayerScreenProps | null = serverState && {
-    serverState: serverState as ServerState,
+    serverState,
     config: pluginConfig,
     entry: howToPlay,
     accessKey,
@@ -357,7 +355,7 @@ function App() {
           {/* The Game Master's lobby: who's here, the next game, Start */}
           {showLobby && (
             <GameMasterLobby
-              serverState={serverState as ServerState}
+              serverState={serverState}
               config={pluginConfig}
               accessKey={accessKey}
               playerId={playerId}

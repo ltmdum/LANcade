@@ -2,7 +2,7 @@ import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import { useClockSkew } from '../shared/hooks/useClockSkew';
 import type { TradingExchangeState } from '@lancade/shared';
 import type { GameComponentProps } from '../plugins/types';
-import { startRound, gameAction } from '../shared/utils/api';
+import { startRound, gameAction, refusalReason } from '../shared/utils/api';
 import { PlayAgainPanel } from '../shared/components/PlayAgainPanel';
 import { excludeSettlementTrades } from './utils/calculations';
 import { PlayerCards } from './components/PlayerCards';
@@ -123,12 +123,12 @@ export function TradingExchangeGame(props: GameComponentProps) {
   const handleOrderSubmit = useCallback(async (bid: number, offer: number) => {
     setOrderStatus('');
     try {
-      const { response, data } = await gameAction(
+      const { ok, data } = await gameAction(
         playerId,
         { type: 'submit_orders', bid, offer },
         accessKey,
       );
-      if (!response.ok) setOrderStatus(data.reason || 'Order rejected');
+      if (!ok) setOrderStatus(refusalReason(data) || 'Order rejected');
     } catch {
       setOrderStatus('Failed to submit order');
     }

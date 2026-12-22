@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { CategorySettings } from '@lancade/shared';
-import { addCustomCategory, selectCategories, selectCategory, selectRandomCategory } from '../../utils/api';
+import { addCustomCategory, refusalReason, selectCategories, selectCategory, selectRandomCategory } from '../../utils/api';
 import { compareCategories } from './gameOptions';
 import { NO_AUTOFILL } from '../../utils/noAutofill';
 
@@ -28,19 +28,23 @@ export function orderCategories(categories: string[], picked: string[]): string[
   return [...chosen, ...rest];
 }
 
+/** A category change sent to the server. */
+type CategoryChange = ReturnType<typeof selectCategory>;
+
 /**
  * Send a category change, and say what went wrong if it didn't work.
  * @param request The change.
  * @param onUnauthorized Called when the key was refused.
  * @returns A message for the Game Master, or "" when it worked.
  */
-async function send(request: Promise<{ response: Response; data: { reason?: string } }>, onUnauthorized: () => void): Promise<string> {
+async function send(request: CategoryChange, onUnauthorized: () => void): Promise<string> {
   try {
-    const { response, data } = await request;
-    if (response.status === 401) onUnauthorized();
-    if (response.ok || response.status === 401) return '';
-    if (data?.reason === 'empty') return 'Keep at least one category';
-    if (data?.reason === 'duplicate') return 'That category is already there';
+    const reply = await request;
+    if (reply.response.status === 401) onUnauthorized();
+    if (reply.ok || reply.response.status === 401) return '';
+    const reason = refusalReason(reply.data);
+    if (reason === 'empty') return 'Keep at least one category';
+    if (reason === 'duplicate') return 'That category is already there';
     return 'Could not change that. Try again.';
   } catch {
     return 'Could not change that. Try again.';
@@ -63,7 +67,7 @@ export function CategoriesScreen({ settings, accessKey, onUnauthorized, onBack }
   const exists = settings.categories.some((category) => category.toLowerCase() === typed.toLowerCase());
   useEffect(() => { document.documentElement.scrollTop = 0; }, []);
 
-  const run = async (request: Promise<{ response: Response; data: { reason?: string } }>) => {
+  const run = async (request: CategoryChange) => {
     const message = await send(request, onUnauthorized);
     setProblem(message);
     return message === '';

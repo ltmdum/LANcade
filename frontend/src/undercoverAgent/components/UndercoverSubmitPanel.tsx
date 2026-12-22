@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Panel } from '../../shared/components/Panel';
-import { submitWord } from '../../shared/utils/api';
+import { submitWord, refusalReason } from '../../shared/utils/api';
 import '../../mindMatch/components/SubmitPanel.css';
 import { NO_AUTOFILL } from '../../shared/utils/noAutofill';
 import { TurnAlert } from '../../shared/components/TurnAlert';
@@ -33,9 +33,9 @@ export function UndercoverSubmitPanel({
     }
 
     try {
-      const { response, data } = await submitWord(playerId, wordInput.trim(), accessKey);
-      if (!response.ok) {
-        setStatus(data.reason === 'empty' ? 'Please enter a word.' : 'Could not submit word.');
+      const { ok, data } = await submitWord(playerId, wordInput.trim(), accessKey);
+      if (!ok) {
+        setStatus(refusalReason(data) === 'empty' ? 'Please enter a word.' : 'Could not submit word.');
         return;
       }
       setWordInput('');

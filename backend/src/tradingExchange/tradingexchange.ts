@@ -6,6 +6,8 @@ import type {
   Card,
   TradingExchangeMatchState,
   LifecycleStage,
+  GameReply,
+  WordReply,
 } from '@lancade/shared';
 import { createGameBase } from '../shared/stores/game-base.js';
 import { PlayerStore } from '../shared/stores/player-store.js';
@@ -255,7 +257,7 @@ export function createGame(options: TradingExchangeGameOptions = {}) {
     playerId: string,
     bid: number,
     offer: number,
-  ): { ok: boolean; reason?: string } {
+  ): GameReply {
     if (match.state !== 'auction') return { ok: false, reason: 'not_auction' };
     if (!match.participants.includes(playerId)) {
       return { ok: false, reason: 'not_participant' };
@@ -325,7 +327,7 @@ export function createGame(options: TradingExchangeGameOptions = {}) {
     playerId: string,
     bid: number,
     offer: number,
-  ): { ok: boolean; reason?: string } {
+  ): GameReply {
     if (match.state !== 'trading') return { ok: false, reason: 'not_trading' };
     if (!match.participants.includes(playerId)) {
       return { ok: false, reason: 'not_participant' };
@@ -594,12 +596,12 @@ export function createGame(options: TradingExchangeGameOptions = {}) {
   }
 
   /** Not used for this game. */
-  function submitVotes(): { ok: boolean; reason?: string } {
+  function submitVotes(): GameReply {
     return { ok: false, reason: 'not_supported' };
   }
 
   /** Not used for this game. */
-  function submitWord(): { ok: boolean; reason?: string } {
+  function submitWord(): WordReply {
     return { ok: false, reason: 'not_supported' };
   }
 
@@ -607,7 +609,7 @@ export function createGame(options: TradingExchangeGameOptions = {}) {
    * Handle a game-specific action from a player.
    * Supports: { type: 'submit_orders', bid: number, offer: number }
    */
-  function handleAction(playerId: string, action: unknown) {
+  function handleAction(playerId: string, action: unknown): GameReply {
     const data = action as { type?: string; bid?: number; offer?: number } | null;
     if (!data || data.type !== 'submit_orders') {
       return { ok: false, reason: 'unknown_action' };
@@ -627,7 +629,7 @@ export function createGame(options: TradingExchangeGameOptions = {}) {
   }
 
   /** Update the settings the Game Master can change (only when idle). */
-  function updateSettings(settings: Record<string, number>) {
+  function updateSettings(settings: Record<string, number>): GameReply {
     if (match.state === 'auction' || match.state === 'trading') {
       return { ok: false, reason: 'game_active' };
     }
@@ -668,7 +670,7 @@ export function createGame(options: TradingExchangeGameOptions = {}) {
   }
 
   /** End the game early. */
-  function endGame() {
+  function endGame(): GameReply {
     if (match.state === 'idle' || match.state === 'finished') {
       return { ok: false, reason: 'not_active' };
     }

@@ -1,3 +1,4 @@
+import type { WordRefusal } from '@lancade/shared';
 import { categories } from '../shared/stores/categories.js';
 import { createMultiCategoryManager } from '../categoryclashshared/stores/multi-category-manager.js';
 import type { SessionStore } from '../shared/stores/session-store.js';
@@ -7,7 +8,6 @@ import {
   type WordSubmissionStrategy,
   type Round,
   type WordEntry,
-  type SubmitWordResult,
 } from '../categoryclashshared/categoryclash-engine.js';
 import { PlayerStore } from '../shared/stores/player-store.js';
 import type { Clock } from '../shared/utils/clock.js';
@@ -44,7 +44,7 @@ export function createGame(options: MulticatGameOptions = {}): MulticatGame {
       category: string,
       existingWord: WordEntry | undefined,
       _getPlayerName: (id: string) => string
-    ): SubmitWordResult | null {
+    ): WordRefusal | null {
       if (existingWord && existingWord.playerId === playerId
           && existingWord.category.toLowerCase() !== category.toLowerCase()) {
         return {

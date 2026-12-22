@@ -1,6 +1,8 @@
 import { PlayerStore } from '../shared/stores/player-store.js';
 import type { SessionStore } from '../shared/stores/session-store.js';
-import type { GameAbout, LifecycleStage } from '@lancade/shared';
+import type {
+  CategoriesChosen, CategoryChosen, GameAbout, GameReply, LifecycleStage, OwnGameState, Refusal, WordReply,
+} from '@lancade/shared';
 import type { Clock } from '../shared/utils/clock.js';
 
 /**
@@ -24,7 +26,7 @@ export interface GameFactoryOptions {
  */
 export interface BaseGame {
   /** Get the current game state for broadcasting to clients */
-  getState(): unknown;
+  getState(): OwnGameState;
   
   /**
    * Get the game's lifecycle stage: where it is in its run, in terms every
@@ -66,22 +68,13 @@ export interface BaseGame {
   removePlayer(playerId: string): boolean;
 
   /** Submit a word during gameplay */
-  submitWord(playerId: string, word: string, category?: string): {
-    ok: boolean;
-    reason?: string;
-  };
+  submitWord(playerId: string, word: string, category?: string): WordReply;
   
   /** Signal that a player has finished their round (for timed games) */
-  finishRound?: (playerId: string, roundId: number) => {
-    ok: boolean;
-    reason?: string;
-  };
+  finishRound?: (playerId: string, roundId: number) => GameReply;
   
   /** Submit votes during the voting phase */
-  submitVotes(playerId: string, votes: unknown): {
-    ok: boolean;
-    reason?: string;
-  };
+  submitVotes(playerId: string, votes: unknown): GameReply;
   
   /** Start a new round with the given duration */
   startRound(durationMs: number): {
@@ -91,57 +84,28 @@ export interface BaseGame {
   };
   
   /** Select a single category (for games that support it) */
-  selectCategory?: (category: string) => {
-    ok: boolean;
-    category?: string;
-    reason?: string;
-  };
+  selectCategory?: (category: string) => CategoryChosen | Refusal;
   
   /** Select a random category (for games that support it) */
-  selectRandomCategory?: () => {
-    ok: boolean;
-    category?: string;
-    reason?: string;
-  };
+  selectRandomCategory?: () => CategoryChosen | Refusal;
   
   /** Select multiple categories (for games that support it) */
-  selectCategories?: (categories: string[]) => {
-    ok: boolean;
-    categories?: string[];
-    reason?: string;
-  };
+  selectCategories?: (categories: string[]) => CategoriesChosen | Refusal;
   
   /** Select random categories (for games that support it) */
-  selectRandomCategories?: (count?: number) => {
-    ok: boolean;
-    categories?: string[];
-    reason?: string;
-  };
+  selectRandomCategories?: (count?: number) => CategoriesChosen | Refusal;
 
   /** Add a custom category to the game's category list */
-  addCategory?: (category: string) => {
-    ok: boolean;
-    category?: string;
-    reason?: string;
-  };
+  addCategory?: (category: string) => CategoryChosen | Refusal;
 
   /** End the current game/round early (Game Master action) */
-  endGame?: () => {
-    ok: boolean;
-    reason?: string;
-  };
+  endGame?: () => GameReply;
 
   /** Handle a generic game-specific action from a player */
-  handleAction?: (playerId: string, action: unknown) => {
-    ok: boolean;
-    reason?: string;
-  };
+  handleAction?: (playerId: string, action: unknown) => GameReply;
 
   /** Update game-specific settings from the Game Master panel */
-  updateSettings?: (settings: Record<string, number>) => {
-    ok: boolean;
-    reason?: string;
-  };
+  updateSettings?: (settings: Record<string, number>) => GameReply;
 
   /**
    * Returns the olympics podium if the game is in a finished state, or null.

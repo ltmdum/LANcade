@@ -1,4 +1,4 @@
-import { submitVotes as apiSubmitVotes } from './api';
+import { submitVotes as apiSubmitVotes, refusalReason, type Ballot } from './api';
 
 /**
  * Result of a vote submission attempt.
@@ -22,8 +22,6 @@ export interface VoteErrorMessages {
   failed: string;
 }
 
-/** Vote payload types supported by the API */
-export type VotePayload = string[] | { decision: string };
 
 /**
  * Configuration for vote submission.
@@ -34,7 +32,7 @@ export interface VoteSubmitConfig {
   /** Access key from the invite URL */
   accessKey: string;
   /** Vote payload (array of word IDs or decision object) */
-  payload: VotePayload;
+  payload: Ballot;
   /** Error messages for different failure reasons */
   errorMessages: VoteErrorMessages;
   /** Success message to display */
@@ -50,16 +48,17 @@ export async function handleVoteSubmit(
   config: VoteSubmitConfig
 ): Promise<VoteSubmissionResult> {
   try {
-    const { response, data } = await apiSubmitVotes(
+    const { ok, data } = await apiSubmitVotes(
       config.playerId,
       config.payload,
       config.accessKey
     );
 
-    if (!response.ok) {
-      const msg = data.reason === 'not_participant' || data.reason === 'not_eligible'
+    if (!ok) {
+      const reason = refusalReason(data);
+      const msg = reason === 'not_participant' || reason === 'not_eligible'
         ? config.errorMessages.notEligible
-        : data.reason === 'already_voted'
+        : reason === 'already_voted'
           ? config.errorMessages.alreadyVoted
           : config.errorMessages.failed;
       return {
