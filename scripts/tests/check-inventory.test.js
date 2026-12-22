@@ -104,5 +104,5 @@ describe('the inventory check', () => {
 
     expect(stdout).not.toContain('heartbeat-route');
     expect(status).toBe(0);
-  });
+  }, 60_000); // runs `vitest list` over the whole API suite, which keeps growing
 });
