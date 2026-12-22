@@ -1,0 +1,188 @@
+{
+  "mindmatch > startRound > requires at least 3 players to start": [
+    "games/mindMatch/mindmatch.test.ts > mind match > starts a round once 3 players have joined, with a prompt and a score of 0 for each"
+  ],
+  "mindmatch > startRound > starts with a prompt and submitting state": [
+    "games/mindMatch/mindmatch.test.ts > mind match > starts a round once 3 players have joined, with a prompt and a score of 0 for each"
+  ],
+  "mindmatch > submitWord > allows players to submit words during submitting phase": [
+    "games/mindMatch/mindmatch.test.ts > mind match > refuses a word outside a round and an empty word, and keeps only the last word a player sends"
+  ],
+  "mindmatch > submitWord > rejects empty words": [
+    "games/mindMatch/mindmatch.test.ts > mind match > refuses a word outside a round and an empty word, and keeps only the last word a player sends"
+  ],
+  "mindmatch > submitWord > rejects submissions when not in submitting phase": [
+    "games/mindMatch/mindmatch.test.ts > mind match > refuses a word outside a round and an empty word, and keeps only the last word a player sends"
+  ],
+  "mindmatch > submitWord > allows players to update their submission": [
+    "games/mindMatch/mindmatch.test.ts > mind match > refuses a word outside a round and an empty word, and keeps only the last word a player sends"
+  ],
+  "mindmatch > scoring > awards 3 points for matching pairs": [
+    "games/mindMatch/mindmatch.test.ts > mind match > scores 3 each for a pair, 1 each for three or more whatever the case, and nothing for a word unlike any other"
+  ],
+  "mindmatch > scoring > awards 1 point each for groups of 3+": [
+    "games/mindMatch/mindmatch.test.ts > mind match > scores 3 each for a pair, 1 each for three or more whatever the case, and nothing for a word unlike any other"
+  ],
+  "mindmatch > scoring > awards 0 points for unique words with no similar targets": [
+    "games/mindMatch/mindmatch.test.ts > mind match > scores 3 each for a pair, 1 each for three or more whatever the case, and nothing for a word unlike any other"
+  ],
+  "mindmatch > case insensitivity > matches words regardless of case": [
+    "games/mindMatch/mindmatch.test.ts > mind match > scores 3 each for a pair, 1 each for three or more whatever the case, and nothing for a word unlike any other"
+  ],
+  "mindmatch > winner detection > declares a winner when someone reaches 25 points": [
+    "games/mindMatch/mindmatch.test.ts > mind match > ends in a tie between the highest scorers once they pass the winning score of 25"
+  ],
+  "mindmatch > endGame > ends an active game and returns to idle": [
+    "games/mindMatch/mindmatch.test.ts > mind match > ends a game in play or at its results, back to the lobby with no scores, and refuses to end one not started"
+  ],
+  "mindmatch > endGame > returns error when game is already idle": [
+    "games/mindMatch/mindmatch.test.ts > mind match > ends a game in play or at its results, back to the lobby with no scores, and refuses to end one not started"
+  ],
+  "mindmatch > endGame > resets scores when game is ended early": [
+    "games/mindMatch/mindmatch.test.ts > mind match > ends a game in play or at its results, back to the lobby with no scores, and refuses to end one not started"
+  ],
+  "mindmatch > claiming > populates claimableTargets for unique word players with similar words": [
+    "games/mindMatch/mindmatch.test.ts > mind match > offers a claim to each player whose word is like another word, and refuses a claim or skip from anyone else"
+  ],
+  "mindmatch > claiming > skips claiming when no unique words have similar targets": [
+    "games/mindMatch/mindmatch.test.ts > mind match > scores 3 each for a pair, 1 each for three or more whatever the case, and nothing for a word unlike any other"
+  ],
+  "mindmatch > claiming > rejects claims on words not in claimableTargets": [
+    "games/mindMatch/mindmatch.test.ts > mind match > offers a claim to each player whose word is like another word, and refuses a claim or skip from anyone else"
+  ],
+  "mindmatch > claiming > allows unique word players to claim similar words": [
+    "games/mindMatch/mindmatch.test.ts > mind match > offers a claim to each player whose word is like another word, and refuses a claim or skip from anyone else",
+    "games/mindMatch/mindmatch.test.ts > mind match > accepts a claim on a pair that one of the pair backs and the other skips, merging the claimant in, and scores it once results are shown"
+  ],
+  "mindmatch > claiming > collects all claims before voting starts": [
+    "games/mindMatch/mindmatch.test.ts > mind match > waits for every claim, then puts each to a vote of every player in turn, the claims counting as accepts"
+  ],
+  "mindmatch > claiming > group claim target not aligned in claim acceptance": [
+    "games/mindMatch/mindmatch.test.ts > mind match > rejects a claim with only half the votes, whether voted on or settled by the claims and skips alone"
+  ],
+  "mindmatch > claiming > allows skipping claims via finishRound": [
+    "games/mindMatch/mindmatch.test.ts > mind match > accepts a claim on a pair that one of the pair backs and the other skips, merging the claimant in, and scores it once results are shown",
+    "games/mindMatch/mindmatch.test.ts > mind match > has no vote when everyone offered a claim skips, and accepts a claim a pair makes over the skipping player"
+  ],
+  "mindmatch > claiming > rejects skip from players without claimable targets": [
+    "games/mindMatch/mindmatch.test.ts > mind match > offers a claim to each player whose word is like another word, and refuses a claim or skip from anyone else"
+  ],
+  "mindmatch > claiming > rejects claim between two unique words unless mutual": [
+    "games/mindMatch/mindmatch.test.ts > mind match > puts a claim between two words nobody shared to the vote, passing when both claim each other and failing one-sided"
+  ],
+  "mindmatch > claiming > accepts mutual claims between unique words for voting": [
+    "games/mindMatch/mindmatch.test.ts > mind match > puts a claim between two words nobody shared to the vote, passing when both claim each other and failing one-sided"
+  ],
+  "mindmatch > claiming > does not pre-populate votes for mutual claims": [
+    "games/mindMatch/mindmatch.test.ts > mind match > puts a claim between two words nobody shared to the vote, passing when both claim each other and failing one-sided"
+  ],
+  "mindmatch > claiming > includes claimantWord in claims": [
+    "games/mindMatch/mindmatch.test.ts > mind match > accepts a claim on a pair that one of the pair backs and the other skips, merging the claimant in, and scores it once results are shown"
+  ],
+  "mindmatch > claiming > sets isMutual to false for claims on groups": [
+    "games/mindMatch/mindmatch.test.ts > mind match > accepts a claim on a pair that one of the pair backs and the other skips, merging the claimant in, and scores it once results are shown"
+  ],
+  "mindmatch > claiming > excludes beneficiaries from voting on mutual claims": [
+    "games/mindMatch/mindmatch.test.ts > mind match > puts a claim between two words nobody shared to the vote, passing when both claim each other and failing one-sided"
+  ],
+  "mindmatch > claiming > auto-accepts group claim without voting": [
+    "games/mindMatch/mindmatch.test.ts > mind match > accepts a claim on a pair that one of the pair backs and the other skips, merging the claimant in, and scores it once results are shown"
+  ],
+  "mindmatch > claiming > allows claim on group without mutual requirement": [
+    "games/mindMatch/mindmatch.test.ts > mind match > accepts a claim on a pair that one of the pair backs and the other skips, merging the claimant in, and scores it once results are shown"
+  ],
+  "mindmatch > voting > auto-accepts claim against group of 2+": [
+    "games/mindMatch/mindmatch.test.ts > mind match > accepts a claim on a pair that one of the pair backs and the other skips, merging the claimant in, and scores it once results are shown"
+  ],
+  "mindmatch > voting > auto-accepts group claim and merges claimant into group": [
+    "games/mindMatch/mindmatch.test.ts > mind match > accepts a claim on a pair that one of the pair backs and the other skips, merging the claimant in, and scores it once results are shown"
+  ],
+  "mindmatch > voting > auto-accepts claim when no eligible voters exist": [
+    "games/mindMatch/mindmatch.test.ts > mind match > puts a claim between two words nobody shared to the vote, passing when both claim each other and failing one-sided"
+  ],
+  "mindmatch > voting > auto-accepts claim against group of any size": [
+    "games/mindMatch/mindmatch.test.ts > mind match > rejects a claim with only half the votes, whether voted on or settled by the claims and skips alone"
+  ],
+  "mindmatch > voting > accepts claim with exactly 50% accept votes": [
+    "games/mindMatch/mindmatch.test.ts > mind match > waits for every claim, then puts each to a vote of every player in turn, the claims counting as accepts",
+    "games/mindMatch/mindmatch.test.ts > mind match > rejects a claim with only half the votes, whether voted on or settled by the claims and skips alone"
+  ],
+  "mindmatch > voting > merges claimant into target group when claim accepted": [
+    "games/mindMatch/mindmatch.test.ts > mind match > accepts a claim on a pair that one of the pair backs and the other skips, merging the claimant in, and scores it once results are shown"
+  ],
+  "mindmatch > simultaneous claiming > populates claimableTargets for group members alongside unique players": [
+    "games/mindMatch/mindmatch.test.ts > mind match > offers a claim to each player whose word is like another word, and refuses a claim or skip from anyone else"
+  ],
+  "mindmatch > simultaneous claiming > group member can submit claim against unique player directly": [
+    "games/mindMatch/mindmatch.test.ts > mind match > accepts a claim on a pair that one of the pair backs and the other skips, merging the claimant in, and scores it once results are shown",
+    "games/mindMatch/mindmatch.test.ts > mind match > has no vote when everyone offered a claim skips, and accepts a claim a pair makes over the skipping player"
+  ],
+  "mindmatch > simultaneous claiming > multiple unique players can claim the same group": [
+    "games/mindMatch/mindmatch.test.ts > mind match > waits for every claim, then puts each to a vote of every player in turn, the claims counting as accepts"
+  ],
+  "mindmatch > simultaneous claiming > unique player can skip even when they have claimable targets": [
+    "games/mindMatch/mindmatch.test.ts > mind match > has no vote when everyone offered a claim skips, and accepts a claim a pair makes over the skipping player"
+  ],
+  "mindmatch > simultaneous claiming > unique player skip but group makes claim": [
+    "games/mindMatch/mindmatch.test.ts > mind match > has no vote when everyone offered a claim skips, and accepts a claim a pair makes over the skipping player"
+  ],
+  "mindmatch > score timing > applies score changes when advancing to results phase": [
+    "games/mindMatch/mindmatch.test.ts > mind match > accepts a claim on a pair that one of the pair backs and the other skips, merging the claimant in, and scores it once results are shown"
+  ],
+  "mindmatch > joinPlayer > initializes score for new players": [
+    "games/mindMatch/mindmatch.test.ts > mind match > starts a round once 3 players have joined, with a prompt and a score of 0 for each"
+  ],
+  "mindmatch > tie detection > declares a tie when two players reach the same highest score above winningScore": [
+    "games/mindMatch/mindmatch.test.ts > mind match > ends in a tie between the highest scorers once they pass the winning score of 25"
+  ],
+  "mindmatch > tie detection > declares a single winner when one player has the highest score": [
+    "games/mindMatch/mindmatch.test.ts > mind match > takes a winning score set in the lobby, where the one highest scorer past it wins and the game is complete until ended",
+    "games/mindMatch/mindmatch.test.ts > mind match > ends in a tie between the highest scorers once they pass the winning score of 25"
+  ],
+  "mindmatch > tie detection > returns empty winnerIds when no one reaches winningScore": [
+    "games/mindMatch/mindmatch.test.ts > mind match > scores 3 each for a pair, 1 each for three or more whatever the case, and nothing for a word unlike any other"
+  ],
+  "mindmatch > updateSettings > allows updating winningScore when idle": [
+    "games/mindMatch/mindmatch.test.ts > mind match > takes a winning score set in the lobby, where the one highest scorer past it wins and the game is complete until ended"
+  ],
+  "mindmatch > updateSettings > rejects invalid winningScore values": [
+    "games/mindMatch/mindmatch.test.ts > mind match > refuses a winning score that is not a whole number from 5 to 100, an unknown setting, and any change once a round starts"
+  ],
+  "mindmatch > updateSettings > rejects settings updates when game is active": [
+    "games/mindMatch/mindmatch.test.ts > mind match > refuses a winning score that is not a whole number from 5 to 100, an unknown setting, and any change once a round starts"
+  ],
+  "mindmatch > updateSettings > rejects unknown setting keys": [
+    "games/mindMatch/mindmatch.test.ts > mind match > refuses a winning score that is not a whole number from 5 to 100, an unknown setting, and any change once a round starts"
+  ],
+  "mindmatch > updateSettings > uses custom winningScore for winner detection": [
+    "games/mindMatch/mindmatch.test.ts > mind match > takes a winning score set in the lobby, where the one highest scorer past it wins and the game is complete until ended"
+  ],
+  "mindmatch > updateSettings > broadcasts gameSettings in state": [
+    "games/mindMatch/mindmatch.test.ts > mind match > takes a winning score set in the lobby, where the one highest scorer past it wins and the game is complete until ended"
+  ],
+  "mindmatch > getLifecycleStage > is lobby before a round, playing while words are submitted, and between rounds at the results": [
+    "games/mindMatch/mindmatch.test.ts > mind match > starts a round once 3 players have joined, with a prompt and a score of 0 for each",
+    "games/mindMatch/mindmatch.test.ts > mind match > scores 3 each for a pair, 1 each for three or more whatever the case, and nothing for a word unlike any other"
+  ],
+  "mindmatch > getLifecycleStage > is playing while claims are made": [
+    "games/mindMatch/mindmatch.test.ts > mind match > offers a claim to each player whose word is like another word, and refuses a claim or skip from anyone else"
+  ],
+  "mindmatch > getLifecycleStage > is complete once someone wins, and lobby again after the game is ended": [
+    "games/mindMatch/mindmatch.test.ts > mind match > takes a winning score set in the lobby, where the one highest scorer past it wins and the game is complete until ended"
+  ],
+  "mindmatch > holding the game up > waits on players who have not submitted": [
+    "games/mindMatch/mindmatch.test.ts > mind match > holding the game up > marks the players who have not sent a word, and carries on without an ejected one, who scores nothing"
+  ],
+  "mindmatch > holding the game up > carries on without an ejected player who had not submitted, who scores nothing": [
+    "games/mindMatch/mindmatch.test.ts > mind match > holding the game up > marks the players who have not sent a word, and carries on without an ejected one, who scores nothing"
+  ],
+  "mindmatch > holding the game up > waits on players who still have to act on a claim": [
+    "games/mindMatch/mindmatch.test.ts > mind match > holding the game up > marks the players who have not acted on a claim, and still counts an ejected one's word for the others"
+  ],
+  "mindmatch > holding the game up > still counts an ejected player's word for the others": [
+    "games/mindMatch/mindmatch.test.ts > mind match > holding the game up > marks the players who have not acted on a claim, and still counts an ejected one's word for the others"
+  ],
+  "mindmatch > holding the game up > waits on players who have not voted on a claim, and settles it without an ejected one": [
+    "games/mindMatch/mindmatch.test.ts > mind match > holding the game up > marks the players who have not voted on a claim, and settles it without an ejected one"
+  ]
+}
