@@ -136,4 +136,12 @@ describe('matchOfferAgainstBids', () => {
     const bids = [{ playerId: 'A', price: 20, timestamp: 1 }];
     expect(matchOfferAgainstBids(15, 'A', bids)).toBeNull();
   });
+
+  it('breaks ties by timestamp', () => {
+    const bids = [
+      { playerId: 'X', price: 20, timestamp: 200 },
+      { playerId: 'Y', price: 20, timestamp: 100 },
+    ];
+    expect(matchOfferAgainstBids(15, 'A', bids)!.buyerId).toBe('Y');
+  });
 });

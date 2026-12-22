@@ -29,6 +29,8 @@ describe('YouRow', () => {
     expect(screen.getByRole('button', { name: 'Playing' })).toHaveAttribute('aria-pressed', 'true');
     fireEvent.click(screen.getByRole('button', { name: 'Watching' }));
     expect(onPlayingChange).toHaveBeenCalledWith(false);
+    fireEvent.click(screen.getByRole('button', { name: 'Playing' }));
+    expect(onPlayingChange).toHaveBeenLastCalledWith(true);
   });
 
   it('gives a player no Playing or Watching, which only the Game Master has', () => {
