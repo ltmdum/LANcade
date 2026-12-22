@@ -1,0 +1,35 @@
+{
+  "Nine Dash > rejects words when no active round": [
+    "games/ninedash/ninedash.test.ts > Nine Dash > refuses words before a round, then deals the source word as nine jumbled tiles, with no letter or categories"
+  ],
+  "Nine Dash > exposes nine jumbled tiles and the source word during an active round": [
+    "games/ninedash/ninedash.test.ts > Nine Dash > refuses words before a round, then deals the source word as nine jumbled tiles, with no letter or categories"
+  ],
+  "Nine Dash > accepts words formable from the tiles and scores by length": [
+    "games/ninedash/ninedash.test.ts > Nine Dash > takes words made from the tiles, each tile used once, and scores each by its length"
+  ],
+  "Nine Dash > rejects words using letters that are not on the grid": [
+    "games/ninedash/ninedash.test.ts > Nine Dash > takes words made from the tiles, each tile used once, and scores each by its length"
+  ],
+  "Nine Dash > rejects reusing a letter more times than it appears on the grid": [
+    "games/ninedash/ninedash.test.ts > Nine Dash > takes words made from the tiles, each tile used once, and scores each by its length"
+  ],
+  "Nine Dash > rejects a word already submitted by the same player": [
+    "games/ninedash/ninedash.test.ts > Nine Dash > refuses a word the player already gave, whatever its case, and one another player gave, naming them"
+  ],
+  "Nine Dash > rejects a word already submitted by another player": [
+    "games/ninedash/ninedash.test.ts > Nine Dash > refuses a word the player already gave, whatever its case, and one another player gave, naming them"
+  ],
+  "Nine Dash > awards double points for finding the source word": [
+    "games/ninedash/ninedash.test.ts > Nine Dash > scores the words kept after the vote, doubling the source word whatever its case but not an anagram of it"
+  ],
+  "Nine Dash > awards double points for the source word regardless of letter case": [
+    "games/ninedash/ninedash.test.ts > Nine Dash > scores the words kept after the vote, doubling the source word whatever its case but not an anagram of it"
+  ],
+  "Nine Dash > does not award double points for an anagram of the source word": [
+    "games/ninedash/ninedash.test.ts > Nine Dash > scores the words kept after the vote, doubling the source word whatever its case but not an anagram of it"
+  ],
+  "Nine Dash > runs a full round with voting, length-based scoring, and double points for the source word": [
+    "games/ninedash/ninedash.test.ts > Nine Dash > scores the words kept after the vote, doubling the source word whatever its case but not an anagram of it"
+  ]
+}
