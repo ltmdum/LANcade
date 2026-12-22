@@ -1,5 +1,8 @@
 import { expect } from 'vitest';
-import type { ClockRequest, ClockResponse, JoinPlayerRequest, JoinPlayerResponse, ServerState } from '@lancade/shared';
+import type {
+  ClockRequest, ClockResponse, ErrorResponse, JoinPlayerRequest, JoinPlayerResponse, OkResponse, Refusal, ServerState,
+  SubmitVotesRequest, SubmitWordRequest, SubmitWordResponse, WordRefusal,
+} from '@lancade/shared';
 import type { TestServer } from './server.js';
 import { mediaType, recordReply } from './payloads.js';
 
@@ -112,6 +115,52 @@ export function gameMaster<T = unknown>(server: TestServer, action: string, body
 }
 
 /**
+ * Submit a word, or a game's command word, as a player with the player key.
+ * @param server The server.
+ * @param playerId The player.
+ * @param word The word.
+ * @returns The status and body.
+ */
+export function submitWord(
+  server: TestServer,
+  playerId: string,
+  word: string,
+): Promise<Reply<SubmitWordResponse | WordRefusal | ErrorResponse>> {
+  const body: SubmitWordRequest = { key: server.playerKey, playerId, word };
+  return post(server, '/api/round/submit', body);
+}
+
+/**
+ * Vote to accept or reject the word or claim up for a vote, as a player with the player key.
+ * @param server The server.
+ * @param playerId The voter.
+ * @param decision Whether they accept it.
+ * @returns The status and body.
+ */
+export function vote(
+  server: TestServer,
+  playerId: string,
+  decision: 'accept' | 'reject',
+): Promise<Reply<OkResponse | Refusal | ErrorResponse>> {
+  const body: SubmitVotesRequest = { key: server.playerKey, playerId, decision };
+  return post(server, '/api/round/votes', body);
+}
+
+/**
+ * Start a round of the chosen game as Game Master, moving the clock through the
+ * pre-round countdown of a game that has one.
+ * @param server The server.
+ * @param durationMs The round's length, for timed games.
+ * @returns The start's reply.
+ */
+export async function startRound(server: TestServer, durationMs = 60_000): Promise<Reply> {
+  const reply = await gameMaster(server, 'start', { durationMs });
+  const { pendingStart } = await getState(server);
+  if (pendingStart) await moveClock(server, pendingStart.startsAt - pendingStart.startedAt);
+  return reply;
+}
+
+/**
  * Choose a game as Game Master and start its round, moving the clock through
  * the pre-round countdown of a game that has one.
  * @param server The server, whose players have joined.
@@ -121,8 +170,6 @@ export function gameMaster<T = unknown>(server: TestServer, action: string, body
  */
 export async function startGame(server: TestServer, gameId: string, durationMs = 60_000): Promise<ServerState> {
   expect((await gameMaster(server, 'game', { gameId })).status).toBe(200);
-  expect((await gameMaster(server, 'start', { durationMs })).status).toBe(200);
-  const { pendingStart } = await getState(server);
-  if (pendingStart) await moveClock(server, pendingStart.startsAt - pendingStart.startedAt);
+  expect((await startRound(server, durationMs)).status).toBe(200);
   return getState(server);
 }

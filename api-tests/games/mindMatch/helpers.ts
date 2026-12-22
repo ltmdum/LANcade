@@ -1,10 +1,10 @@
 // Mind Match's moves through HTTP and the event stream, shared by its API-suite file and
 // the 10-phone test's scripted players.
 import { expect } from 'vitest';
-import type {
-  FinishRoundRequest, MindMatchState, ServerState, StartRoundRequest, SubmitVotesRequest, SubmitWordRequest,
-} from '@lancade/shared';
-import { gameMaster, getState, join, post, type EventStream, type Reply, type TestServer } from '../../harness/index.js';
+import type { FinishRoundRequest, MindMatchState, ServerState, StartRoundRequest } from '@lancade/shared';
+import {
+  gameMaster, getState, join, post, submitWord, type EventStream, type Reply, type TestServer,
+} from '../../harness/index.js';
 
 /** The state while Mind Match is the game. */
 export type MindMatchServerState = ServerState & MindMatchState;
@@ -50,19 +50,6 @@ export async function startRound(server: TestServer, events: EventStream): Promi
 }
 
 /**
- * Send a player's word: their answer while words are submitted, or the word they
- * claim while claims are made.
- * @param server The server.
- * @param playerId The player.
- * @param word The word.
- * @returns The reply.
- */
-export function submitWord(server: TestServer, playerId: string, word: string): Promise<Reply> {
-  const body: SubmitWordRequest = { key: server.playerKey, playerId, word };
-  return post(server, '/api/round/submit', body);
-}
-
-/**
  * Finish a round's step for a player: skip their claim, or show the round's
  * scores once its claims are settled.
  * @param server The server.
@@ -73,18 +60,6 @@ export function submitWord(server: TestServer, playerId: string, word: string): 
 export function finishRound(server: TestServer, playerId: string, roundId: number): Promise<Reply> {
   const body: FinishRoundRequest = { key: server.playerKey, playerId, roundId };
   return post(server, '/api/round/finish', body);
-}
-
-/**
- * Vote on the claim being voted on.
- * @param server The server.
- * @param playerId The voter.
- * @param decision Whether the two words should count as one.
- * @returns The reply.
- */
-export function vote(server: TestServer, playerId: string, decision: 'accept' | 'reject'): Promise<Reply> {
-  const body: SubmitVotesRequest = { key: server.playerKey, playerId, decision };
-  return post(server, '/api/round/votes', body);
 }
 
 /**
