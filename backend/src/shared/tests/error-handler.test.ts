@@ -1,26 +1,37 @@
-import { describe, it, expect } from 'vitest';
-import express, { Request, Response, NextFunction } from 'express';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import express, { Request, Response } from 'express';
 import request from 'supertest';
+import { jsonBody } from '../utils/json-body';
+import { answerError } from '../../server/page-routes';
 
 /**
- * Create a minimal Express app with a route that throws and the same
- * global error handler pattern used in the main server.
+ * Create a minimal Express app with the server's JSON body parser, a route that
+ * throws, a route that echoes the body, and the server's global error handler.
  */
 function createAppWithErrorHandler() {
   const app = express();
+  app.use(jsonBody());
 
   app.get('/explode', (_req: Request, _res: Response) => {
     throw new Error('something broke internally');
   });
+  app.post('/echo', (req: Request, res: Response) => res.json(req.body));
 
-  app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
-    res.status(500).json({ error: 'internal_error' });
-  });
+  app.use(answerError);
 
   return app;
 }
 
 describe('global error handler', () => {
+  // The handler logs each unexpected error.
+  beforeEach(() => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it('returns 500 with generic JSON error', async () => {
     const res = await request(createAppWithErrorHandler()).get('/explode');
     expect(res.status).toBe(500);
@@ -39,5 +50,14 @@ describe('global error handler', () => {
   it('returns JSON content type', async () => {
     const res = await request(createAppWithErrorHandler()).get('/explode');
     expect(res.headers['content-type']).toMatch(/application\/json/);
+  });
+
+  it('answers a body the JSON parser refuses with its 4xx', async () => {
+    const app = createAppWithErrorHandler();
+
+    const res = await request(app).post('/echo').set('Content-Type', 'application/json').send('{"name":');
+
+    expect(res.status).toBe(400);
+    expect(res.body).toEqual({ error: 'invalid_json' });
   });
 });

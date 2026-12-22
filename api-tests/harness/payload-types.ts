@@ -15,6 +15,8 @@ const ROUND: Statuses = { ...ACCESS, 403: 'ErrorResponse', 503: 'ErrorResponse' 
 const ROUTES: Record<string, Statuses> = {
   'GET /health': { 200: 'OkResponse' },
   'GET /api/state': { ...ACCESS, 200: 'ServerState', 409: 'GameMasterConflictResponse' },
+  // A route matched with the wrong method is a missing one.
+  'POST /api/state': { 404: 'ErrorResponse' },
   'GET /api/games': { ...ACCESS, 200: 'GamesResponse' },
   // Its 401 is text, and its 200 a stream.
   'GET /api/events': {
@@ -47,6 +49,8 @@ const ROUTES: Record<string, Statuses> = {
   'POST /api/game-master/settings': { ...ACCESS, 200: 'OkResponse', 400: 'Refusal | ErrorResponse', 503: 'ErrorResponse' },
   'GET /api/game-master/word-reuse': { ...ACCESS, 200: 'WordReuseResponse' },
   'PUT /api/game-master/word-reuse': { ...ACCESS, 200: 'WordReuseSetResponse', 400: 'ErrorResponse' },
+  // Its 200 is the page's HTML.
+  'GET /p/:key': {},
 };
 
 /** The events the stream sends, by name. */
