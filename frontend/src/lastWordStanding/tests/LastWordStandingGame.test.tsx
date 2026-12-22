@@ -1,5 +1,5 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
 import confetti from 'canvas-confetti';
 import { LastWordStandingGame } from '../LastWordStandingGame';
 import type { LastWordStandingState } from '@lancade/shared';
@@ -369,6 +369,33 @@ describe('LastWordStandingGame', () => {
 
       expect(screen.getByText(/You've been eliminated\. Watching the rest of the game/)).toBeInTheDocument();
       expect(screen.queryByText(/You're out for now/)).not.toBeInTheDocument();
+    });
+  });
+
+  describe('turn countdown', () => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+      vi.setSystemTime(new Date('2026-01-01T00:00:00Z'));
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it('counts the turn down and says when time is up', () => {
+      const state = createBaseState();
+      state.match.state = 'active';
+      state.match.currentLetter = 'A';
+      state.match.currentPlayerId = 'player-1';
+      state.match.turnEndsAt = Date.now() + 2000;
+      render(<LastWordStandingGame {...createDefaultProps(state)} />);
+      expect(screen.getByText('00:02')).toBeInTheDocument();
+
+      act(() => vi.advanceTimersByTime(1250));
+      expect(screen.getByText('00:01')).toBeInTheDocument();
+
+      act(() => vi.advanceTimersByTime(1000));
+      expect(screen.getByText('Time is up. Waiting for update...')).toBeInTheDocument();
     });
   });
 
