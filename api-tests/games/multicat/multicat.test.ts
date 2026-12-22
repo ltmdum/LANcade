@@ -1,9 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import { gameMaster, getState, moveClock, post, put, startServer, submitWord } from '../../harness/index.js';
-import { beginRound, CLIENT_GRACE_MS, refusal, ROUND_MS } from '../categoryclashshared/cases.js';
 import {
-  finishRound, giveWords, openLobby, playRound, playToVote, roundOf, voteOut, waitForRound,
-} from '../categoryclashshared/helpers.js';
+  CLIENT_GRACE_MS, asGame, gameMaster, getState, moveClock, post, put, refusal, startServer, submitWord, waitForGame,
+} from '../../harness/index.js';
+import { beginRound, ROUND_MS } from '../categoryclashshared/cases.js';
+import { finishRound, giveWords, openLobby, playRound, playToVote, voteOut } from '../categoryclashshared/helpers.js';
 import { everyCategory } from './helpers.js';
 
 describe('multicat', () => {
@@ -15,9 +15,9 @@ describe('multicat', () => {
     const [first] = round.categories;
 
     await giveWords(server, [[ada, alpha, first], [ada, apple, first], [ada, alpha, first]]);
-    expect(await submitWord(server, bo, alpha, first)).toEqual(refusal({ reason: 'duplicate', blockedByName: 'Ada' }));
+    expect(await submitWord(server, bo, alpha, first)).toEqual(refusal('duplicate', { blockedByName: 'Ada' }));
     await giveWords(server, [[bo, apple, first]]);
-    expect(roundOf(await getState(server)).wordsByPlayer).toEqual([
+    expect(asGame(await getState(server), 'multicat').round.wordsByPlayer).toEqual([
       { playerId: ada, playerName: 'Ada', words: [{ id: expect.any(String), word: alpha, category: first }] },
       { playerId: bo, playerName: 'Bo', words: [{ id: expect.any(String), word: apple, category: first }] },
     ]);
@@ -32,12 +32,12 @@ describe('multicat', () => {
     const { letter, categories: [first, second] } = await beginRound(server, events);
     const alpha = `${letter}lpha`;
 
-    expect(await submitWord(server, ada, `${letter}tomic`, 'Unknown')).toEqual(refusal({ reason: 'invalid_category' }));
+    expect(await submitWord(server, ada, `${letter}tomic`, 'Unknown')).toEqual(refusal('invalid_category'));
     await giveWords(server, [[ada, alpha, first]]);
-    const usedBySelf = refusal({ reason: 'already_used_by_self', blockedWord: alpha.toLowerCase(), blockedCategory: first });
+    const usedBySelf = refusal('already_used_by_self', { blockedWord: alpha.toLowerCase(), blockedCategory: first });
     expect(await submitWord(server, ada, alpha, second)).toEqual(usedBySelf);
     expect(await submitWord(server, ada, alpha.toLowerCase(), second)).toEqual(usedBySelf);
-    expect(await submitWord(server, bo, alpha, second)).toEqual(refusal({ reason: 'duplicate', blockedByName: 'Ada' }));
+    expect(await submitWord(server, bo, alpha, second)).toEqual(refusal('duplicate', { blockedByName: 'Ada' }));
     expect(await submitWord(server, bo, `${letter}nother`, second)).toEqual({ status: 200, body: { ok: true, accepted: true } });
   });
 
@@ -49,7 +49,7 @@ describe('multicat', () => {
 
     await giveWords(server, words);
     expect((await finishRound(server, ada, round.id)).status).toBe(200);
-    const playing = roundOf(await getState(server));
+    const playing = asGame(await getState(server), 'multicat').round;
     expect(playing.state).toBe('active');
     expect(playing).not.toHaveProperty('anonymousWords');
     const { anonymousWords } = await playToVote(server, events, round, [bo]);
@@ -60,7 +60,7 @@ describe('multicat', () => {
     expect(await voteOut(server, ada, [boFirstId, 'not-a-word'])).toEqual({ status: 200, body: { ok: true } });
     // A ballot with no word IDs at all.
     expect(await post(server, '/api/round/votes', { key: server.playerKey, playerId: bo })).toEqual({ status: 200, body: { ok: true } });
-    const results = await waitForRound(events, (next) => next.state === 'results');
+    const results = (await waitForGame(events, 'multicat', ({ round }) => round.state === 'results')).round;
 
     expect(results).not.toHaveProperty('anonymousWords');
     expect(results).toMatchObject({ winnerIds: [ada], winnerNames: ['Ada'] });
@@ -80,7 +80,7 @@ describe('multicat', () => {
 
     await beginRound(server, events);
     await moveClock(server, ROUND_MS + CLIENT_GRACE_MS);
-    expect((await waitForRound(events, (round) => round.state === 'results')).resultsByPlayer).toEqual({});
+    expect((await waitForGame(events, 'multicat', ({ round }) => round.state === 'results')).round.resultsByPlayer).toEqual({});
     const round = await beginRound(server, events);
     const results = await playRound(server, events, round, ids);
     expect(results).toMatchObject({ id: 2, winnerIds: [] });
@@ -92,17 +92,17 @@ describe('multicat', () => {
     const { ids: [ada, bo], events } = await openLobby(server, 'multicat', ['Ada', 'Bo']);
     const ended = { lifecycleStage: 'lobby', round: { id: 0, state: 'idle', letter: null, wordsByPlayer: [] } };
 
-    expect(await gameMaster(server, 'end')).toEqual(refusal({ reason: 'not_active' }));
+    expect(await gameMaster(server, 'end')).toEqual(refusal('not_active'));
     await beginRound(server, events);
     expect(await gameMaster(server, 'end')).toEqual({ status: 200, body: { ok: true } });
-    await waitForRound(events, (round) => round.state === 'idle');
+    await waitForGame(events, 'multicat', ({ round }) => round.state === 'idle');
     await moveClock(server, ROUND_MS + CLIENT_GRACE_MS);
     expect(await getState(server)).toMatchObject(ended);
 
     const { letter, categories: [first] } = await beginRound(server, events);
     await giveWords(server, [[ada, `${letter}word`, first], [bo, `${letter}other`, first]]);
     await moveClock(server, ROUND_MS + CLIENT_GRACE_MS);
-    await waitForRound(events, (round) => round.state === 'voting');
+    await waitForGame(events, 'multicat', ({ round }) => round.state === 'voting');
     expect(await gameMaster(server, 'end')).toEqual({ status: 200, body: { ok: true } });
     expect(await getState(server)).toMatchObject(ended);
   });
@@ -116,7 +116,7 @@ describe('multicat', () => {
     await giveWords(server, [[ada, alpha, first]]);
     // Node bug: the session's used words already hold the player's own word for the category, so
     // giving it again is refused as used in a previous game, though it was used in this one.
-    expect(await submitWord(server, ada, alpha, first)).toEqual(refusal({ reason: 'used_in_previous_game', blockedWord: alpha.toLowerCase() }));
+    expect(await submitWord(server, ada, alpha, first)).toEqual(refusal('used_in_previous_game', { blockedWord: alpha.toLowerCase() }));
     expect((await put(server, '/api/game-master/word-reuse', { key: server.gameMasterKey, enabled: false })).status).toBe(200);
     expect(await submitWord(server, ada, alpha, first)).toEqual({ status: 200, body: { ok: true, accepted: true } });
   });

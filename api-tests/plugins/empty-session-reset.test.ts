@@ -2,7 +2,8 @@ import path from 'node:path';
 import { describe, it, expect } from 'vitest';
 import type { CategoryClashState } from '@lancade/shared';
 import {
-  fixtureDir, gameMaster, getState, join, joinAll, moveClock, post, startGame, startServer, type TestServer,
+  CLIENT_GRACE_MS, OFFLINE_AFTER_MS, fixtureDir, gameMaster, getState, join, joinAll, moveClock, post, startGame,
+  startServer, type TestServer,
 } from '../harness/index.js';
 
 /** Sessions reset once nobody is connected, with the first player as Game Master. */
@@ -35,7 +36,7 @@ async function winQuickFire(server: TestServer, winner: string): Promise<void> {
   const as = { key: server.playerKey, playerId: winner };
   expect((await post(server, '/api/round/submit', { ...as, word: `${round.letter}ab` })).status).toBe(200);
   // The round ends after its 1 s and the 5 s grace for late finishes.
-  await moveClock(server, 1_000 + 5_000);
+  await moveClock(server, 1_000 + CLIENT_GRACE_MS);
   expect((await post(server, '/api/round/votes', { ...as, downvotedWordIds: [] })).status).toBe(200);
 }
 
@@ -45,7 +46,7 @@ describe('empty-session reset', () => {
     const first = await sessionId(server);
     await heartbeat(server);
 
-    await moveClock(server, 15_000 + 10 * 60_000 - 1_000);
+    await moveClock(server, OFFLINE_AFTER_MS + 10 * 60_000 - 1_000);
     expect(await sessionId(server)).toBe(first);
     await moveClock(server, 1_000);
     const second = await sessionId(server);
@@ -88,7 +89,7 @@ describe('empty-session reset', () => {
     await gameMaster(server, 'category', { addCustom: 'Snacks' });
     await post(server, `/api/heartbeat?key=${server.gameMasterKey}&page=page-1`);
 
-    await moveClock(server, 15_000);
+    await moveClock(server, OFFLINE_AFTER_MS);
     const before = await getState(server);
     expect(before).toMatchObject({
       olympics: { Alice: { gold: 1 } },

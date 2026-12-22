@@ -1,10 +1,10 @@
 import { describe, it, expect } from 'vitest';
-import type { TelepathyState } from '@lancade/shared';
 import {
-  gameMaster, getState, join, openEvents, post, startRound, startServer, type EventStream, type TestServer,
+  gameMaster, getState, join, joinGame, openEvents, post, startRound, startServer, type EventStream, type TestServer,
 } from '../harness/index.js';
-import { playRound, type PlayerWord } from '../games/mindMatch/helpers.js';
-import { joinShortMindMatch, medals } from './medals.js';
+import { playRound, shortenGame, type PlayerWord } from '../games/mindMatch/helpers.js';
+import { levelOf, placeEveryCard } from '../games/telepathy/helpers.js';
+import { medals } from './medals.js';
 
 /**
  * A round's words in which Ada and Bo match, and Cy matches nobody.
@@ -27,23 +27,20 @@ async function playToWin(server: TestServer, events: EventStream, players: strin
 }
 
 /**
- * Play a round of Telepathy that ends the game: everyone's cards, lowest first.
- * @param server The server, on Telepathy with its last level set to start.
+ * Join Ada, Bo and Cy to a short game of Mind Match, which two rounds decide.
+ * @param server The server.
+ * @returns Their player IDs.
  */
-async function placeEveryCard(server: TestServer): Promise<void> {
-  expect((await startRound(server)).status).toBe(200);
-  const { telepathy } = await getState(server) as TelepathyState;
-  const cards = Object.entries(telepathy.hands!).flatMap(([playerId, hand]) => hand.map((card) => ({ card, playerId })));
-  for (const { playerId } of cards.sort((a, b) => a.card - b.card)) {
-    const reply = await post(server, `/api/round/action?key=${server.playerKey}`, { playerId, action: { type: 'place' } });
-    expect(reply.status).toBe(200);
-  }
+async function joinShortGame(server: TestServer): Promise<string[]> {
+  const players = await joinGame(server, 'mindmatch', ['Ada', 'Bo', 'Cy']);
+  await shortenGame(server);
+  return players;
 }
 
 describe('medal recorder', () => {
   it('awards the medals once the game is complete, and only once', async () => {
     const server = await startServer();
-    const players = await joinShortMindMatch(server, ['Ada', 'Bo', 'Cy']);
+    const players = await joinShortGame(server);
     const events = await openEvents(server);
 
     expect(await playRound(server, events, pairMatches(players))).not.toHaveProperty('olympics');
@@ -55,7 +52,7 @@ describe('medal recorder', () => {
 
   it('keeps the medals awarded when players are ejected, renamed or join on the results screen', async () => {
     const server = await startServer();
-    const [ada, bo, cy] = await joinShortMindMatch(server, ['Ada', 'Bo', 'Cy']);
+    const [ada, bo, cy] = await joinShortGame(server);
     await playToWin(server, await openEvents(server), [ada, bo, cy]);
 
     expect((await gameMaster(server, 'eject', { playerId: cy })).status).toBe(200);
@@ -70,7 +67,7 @@ describe('medal recorder', () => {
 
   it('awards the medals for the next game, even when it ends the same way', async () => {
     const server = await startServer();
-    const players = await joinShortMindMatch(server, ['Ada', 'Bo', 'Cy']);
+    const players = await joinShortGame(server);
     const events = await openEvents(server);
     await playToWin(server, events, players);
 
@@ -88,7 +85,8 @@ describe('medal recorder', () => {
     // Start on the last level, so placing every card in order wins the game.
     expect((await gameMaster(server, 'settings', { settings: { startingRound: 100 } })).status).toBe(200);
 
-    await placeEveryCard(server);
+    expect((await startRound(server)).status).toBe(200);
+    await placeEveryCard(server, await levelOf(server));
 
     const state = await getState(server);
     expect(state.lifecycleStage).toBe('complete');

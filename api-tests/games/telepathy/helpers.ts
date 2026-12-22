@@ -1,13 +1,13 @@
-// Telepathy's moves through HTTP and the event stream, with each level's hands read from the
-// stream, shared by its API-suite file and the 10-phone test's scripted players.
+// Telepathy's moves through HTTP and the event stream, with each level's hands read from the stream
+// or the state. For its API-suite file and the other files that play Telepathy, and exported for the
+// 10-phone test's scripted players (LANcade#79).
 import { expect } from 'vitest';
 import type {
-  ErrorResponse, GameActionRequest, GameSettingsRequest, OkResponse, Refusal, ServerState, TelepathyGameState, TelepathyState,
+  ErrorResponse, GameActionRequest, GameSettingsRequest, OkResponse, Refusal, TelepathyGameState,
 } from '@lancade/shared';
-import { gameMaster, joinAll, post, type EventStream, type Reply, type TestServer } from '../../harness/index.js';
-
-/** The state while Telepathy is the game. */
-export type TelepathyServerState = ServerState & TelepathyState;
+import {
+  asGame, gameMaster, getState, post, waitForGame, type EventStream, type Reply, type StateOf, type TestServer,
+} from '../../harness/index.js';
 
 /** What the game answers a move or a setting with: OK, or its refusal. */
 export type MoveReply = Reply<OkResponse | Refusal | ErrorResponse>;
@@ -19,37 +19,21 @@ export interface HeldCard {
 }
 
 /**
- * Choose Telepathy as Game Master, then join players to it.
- * @param server The server.
- * @param names The players' names, in the order they join.
- * @returns Their IDs, in the same order.
- */
-export async function joinTelepathy(server: TestServer, names: string[]): Promise<string[]> {
-  expect((await gameMaster(server, 'game', { gameId: 'telepathy' })).status).toBe(200);
-  return joinAll(server, names);
-}
-
-/**
- * Wait on the stream for a Telepathy state that matches.
- * @param events An open event stream.
- * @param match Whether a state is the one to wait for.
- * @returns The matching state.
- */
-export async function waitForTelepathy(
-  events: EventStream,
-  match: (state: TelepathyServerState) => boolean,
-): Promise<TelepathyServerState> {
-  const state = await events.waitForState((next) => next.game.id === 'telepathy' && match(next as TelepathyServerState));
-  return state as TelepathyServerState;
-}
-
-/**
  * Wait on the stream for a level to be dealt: its random pick is each player's hand.
  * @param events An open event stream, waited past the previous level.
  * @returns The level's first state.
  */
-export function waitForLevel(events: EventStream): Promise<TelepathyServerState> {
-  return waitForTelepathy(events, ({ telepathy }) => telepathy.phase === 'playing' && telepathy.totalPlaced === 0);
+export function waitForLevel(events: EventStream): Promise<StateOf<'telepathy'>> {
+  return waitForGame(events, 'telepathy', ({ telepathy }) => telepathy.phase === 'playing' && telepathy.totalPlaced === 0);
+}
+
+/**
+ * Read the level, as `GET /api/state` gives it.
+ * @param server The server, with Telepathy chosen.
+ * @returns The level.
+ */
+export async function levelOf(server: TestServer): Promise<TelepathyGameState> {
+  return asGame(await getState(server), 'telepathy').telepathy;
 }
 
 /**
@@ -108,6 +92,16 @@ export function dealNextLevel(server: TestServer, playerId: string): Promise<Mov
 }
 
 /**
+ * Who loses the level by placing their lowest card: a player who doesn't hold the lowest card in play.
+ * @param telepathy A level being played.
+ * @returns The player.
+ */
+export function losingPlacer(telepathy: TelepathyGameState): string {
+  const [lowest, ...rest] = cardsInPlay(telepathy);
+  return rest.find((held) => held.playerId !== lowest.playerId)!.playerId;
+}
+
+/**
  * Lose the level being played: a player who doesn't hold the lowest card in play
  * places theirs.
  * @param server The server.
@@ -119,11 +113,18 @@ export async function loseLevel(
   server: TestServer,
   events: EventStream,
   telepathy: TelepathyGameState,
-): Promise<TelepathyServerState> {
-  const [lowest, ...rest] = cardsInPlay(telepathy);
-  const placer = rest.find((held) => held.playerId !== lowest.playerId)!;
-  expect((await placeCard(server, placer.playerId)).body).toMatchObject({ reason: 'round_lost' });
-  return waitForTelepathy(events, (state) => state.telepathy.phase === 'lost');
+): Promise<StateOf<'telepathy'>> {
+  expect((await placeCard(server, losingPlacer(telepathy))).body).toMatchObject({ reason: 'round_lost' });
+  return waitForGame(events, 'telepathy', (state) => state.telepathy.phase === 'lost');
+}
+
+/**
+ * Place every card in play, lowest first, each taken.
+ * @param server The server.
+ * @param telepathy The level being played.
+ */
+export async function placeEveryCard(server: TestServer, telepathy: TelepathyGameState): Promise<void> {
+  for (const { playerId } of cardsInPlay(telepathy)) expect((await placeCard(server, playerId)).status).toBe(200);
 }
 
 /**
@@ -137,7 +138,7 @@ export async function winLevel(
   server: TestServer,
   events: EventStream,
   telepathy: TelepathyGameState,
-): Promise<TelepathyServerState> {
-  for (const { playerId } of cardsInPlay(telepathy)) expect((await placeCard(server, playerId)).status).toBe(200);
-  return waitForTelepathy(events, (state) => state.telepathy.phase === 'round_complete' || state.telepathy.phase === 'won');
+): Promise<StateOf<'telepathy'>> {
+  await placeEveryCard(server, telepathy);
+  return waitForGame(events, 'telepathy', (state) => state.telepathy.phase === 'round_complete' || state.telepathy.phase === 'won');
 }

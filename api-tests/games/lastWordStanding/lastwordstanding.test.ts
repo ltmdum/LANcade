@@ -1,11 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import type { LastWordStandingMatchState, LastWordStandingState } from '@lancade/shared';
 import {
-  gameMaster, getState, join, joinAll, moveClock, openEvents, startRound, startServer, submitWord, vote, type EventStream,
-  type TestServer,
+  INACTIVE_AFTER_MS, asGame, gameMaster, getState, join, joinAll, joinGame, moveClock, openEvents, refusal, startRound,
+  startServer, submitWord, vote, waitForGame, type EventStream, type TestServer,
 } from '../../harness/index.js';
-import { INACTIVE_AFTER_MS, eject } from '../../plugins/waiting-players-helpers.js';
-import { matchIn, playTurn, voteOut, waitForMatch } from './helpers.js';
+import { eject } from '../../plugins/waiting-players-helpers.js';
+import { playTurn, voteOut } from './helpers.js';
 
 /** How long each turn and each vote lasts: the duration the Game Master starts the match with. */
 const TURN_MS = 5_000;
@@ -22,17 +22,6 @@ interface Match {
 }
 
 /**
- * Choose Last Word Standing as Game Master, then join players to it.
- * @param server The server.
- * @param names The players' names, in the order they join.
- * @returns Their IDs, in the same order.
- */
-async function joinGame(server: TestServer, names: string[]): Promise<string[]> {
-  expect((await gameMaster(server, 'game', { gameId: 'lastwordstanding' })).status).toBe(200);
-  return joinAll(server, names);
-}
-
-/**
  * Start a match as Game Master, move the clock through its countdown, and wait for
  * its first turn, whose player and letter are random picks, on the event stream.
  * @param server The server, whose players have joined.
@@ -43,7 +32,7 @@ async function joinGame(server: TestServer, names: string[]): Promise<string[]> 
 async function startMatch(server: TestServer, events: EventStream, turnMs = TURN_MS): Promise<LastWordStandingMatchState> {
   expect((await startRound(server, turnMs)).status).toBe(200);
   await events.waitForState((state) => state.pendingStart !== null);
-  return waitForMatch(events, (match) => match.state === 'active');
+  return (await waitForGame(events, 'lastwordstanding', ({ match }) => match.state === 'active')).match;
 }
 
 /**
@@ -54,7 +43,7 @@ async function startMatch(server: TestServer, events: EventStream, turnMs = TURN
  */
 async function startWith(names: string[], turnMs = TURN_MS): Promise<Match> {
   const server = await startServer();
-  const ids = await joinGame(server, names);
+  const ids = await joinGame(server, 'lastwordstanding', names);
   const events = await openEvents(server);
   return { server, ids, events, match: await startMatch(server, events, turnMs) };
 }
@@ -62,7 +51,7 @@ async function startWith(names: string[], turnMs = TURN_MS): Promise<Match> {
 describe('last word standing', () => {
   it('starts with two or more players in a shuffled order, on a random letter in the chosen category, and refuses moves out of turn', async () => {
     const server = await startServer();
-    const [ada] = await joinGame(server, ['Ada']);
+    const [ada] = await joinGame(server, 'lastwordstanding', ['Ada']);
     expect(await gameMaster(server, 'start', { durationMs: TURN_MS })).toEqual({ status: 409, body: { error: 'not_enough_players' } });
     const [bo, cy] = await joinAll(server, ['Bo', 'Cy']);
     for (const durationMs of [-10, 0]) {
@@ -85,21 +74,21 @@ describe('last word standing', () => {
     const late = await join(server, 'Late');
     expect(late.waiting).toBe(true);
 
-    expect(await submitWord(server, second, 'READY')).toEqual({ status: 400, body: { ok: false, reason: 'not_turn' } });
-    expect(await vote(server, second, 'accept')).toEqual({ status: 400, body: { ok: false, reason: 'not_voting' } });
+    expect(await submitWord(server, second, 'READY')).toEqual(refusal('not_turn'));
+    expect(await vote(server, second, 'accept')).toEqual(refusal('not_voting'));
     const otherLetter = match.currentLetter === 'A' ? 'B' : 'A';
-    expect(await submitWord(server, first, `${otherLetter}pple`)).toEqual({ status: 400, body: { ok: false, reason: 'invalid_letter' } });
+    expect(await submitWord(server, first, `${otherLetter}pple`)).toEqual(refusal('invalid_letter'));
     const word = `${match.currentLetter}pple`;
     expect(await submitWord(server, first, word)).toEqual({ status: 200, body: { ok: true, accepted: true } });
-    expect(await waitForMatch(events, (next) => next.state === 'voting')).toMatchObject({
+    expect((await waitForGame(events, 'lastwordstanding', ({ match }) => match.state === 'voting')).match).toMatchObject({
       pendingWord: { word, playerId: first },
       votes: { submittedIds: [], totalEligible: 2, voteEndsAt: match.turnStartedAt! + TURN_MS },
     });
-    expect(await vote(server, first, 'accept')).toEqual({ status: 400, body: { ok: false, reason: 'not_eligible' } });
+    expect(await vote(server, first, 'accept')).toEqual(refusal('not_eligible'));
     expect(await vote(server, late.playerId, 'accept')).toEqual({ status: 403, body: { error: 'not_a_player' } });
     const voting = await getState(server);
     expect(voting).toMatchObject({ lifecycleStage: 'playing', waitingPlayers: [{ id: late.playerId, name: 'Late' }] });
-    expect(matchIn(voting).order).not.toContain(late.playerId);
+    expect(asGame(voting, 'lastwordstanding').match.order).not.toContain(late.playerId);
   });
 
   it('scores a word most voters accept and moves on; half the votes against give a last chance in half the time, and a second rejection puts the player out, though they still vote', async () => {
@@ -115,7 +104,7 @@ describe('last word standing', () => {
     expect((await submitWord(server, second, word)).status).toBe(200);
     expect((await vote(server, first, 'accept')).status).toBe(200);
     expect((await vote(server, third, 'reject')).status).toBe(200);
-    const lastChance = await waitForMatch(events, (next) => next.lastOutcome?.word === word);
+    const lastChance = (await waitForGame(events, 'lastwordstanding', ({ match }) => match.lastOutcome?.word === word)).match;
     expect(lastChance).toMatchObject({
       state: 'active', currentPlayerId: second, lastChance: true, turnEndsAt: lastChance.turnStartedAt! + TURN_MS / 2,
       usedWords: [{ playerId: first }], lastOutcome: { playerId: second, outcome: 'rejected', lastChance: false },
@@ -138,14 +127,14 @@ describe('last word standing', () => {
     const unvoted = `${match.currentLetter}ord`;
     expect((await submitWord(server, first, unvoted)).status).toBe(200);
     await moveClock(server, TURN_MS);
-    const accepted = await waitForMatch(events, (next) => next.lastOutcome?.word === unvoted);
+    const accepted = (await waitForGame(events, 'lastwordstanding', ({ match }) => match.lastOutcome?.word === unvoted)).match;
     expect(accepted).toMatchObject({ state: 'active', currentPlayerId: second, usedWords: [{ word: unvoted, playerId: first }] });
 
     const tied = `${accepted.currentLetter}ord2`;
     expect((await submitWord(server, second, tied)).status).toBe(200);
     expect((await vote(server, third, 'reject')).status).toBe(200);
     await moveClock(server, TURN_MS);
-    expect(await waitForMatch(events, (next) => next.lastOutcome?.word === tied)).toMatchObject({
+    expect((await waitForGame(events, 'lastwordstanding', ({ match }) => match.lastOutcome?.word === tied)).match).toMatchObject({
       state: 'active', currentPlayerId: second, lastChance: true, usedWords: [{ word: unvoted }], lastOutcome: { outcome: 'rejected' },
     });
   });
@@ -159,16 +148,16 @@ describe('last word standing', () => {
     while (!playedOn(match.currentLetter)) match = await playTurn(server, events, match, 'accept');
 
     const { word } = playedOn(match.currentLetter)!;
-    expect(await submitWord(server, match.currentPlayerId!, word.toLowerCase())).toEqual({ status: 400, body: { ok: false, reason: 'duplicate' } });
+    expect(await submitWord(server, match.currentPlayerId!, word.toLowerCase())).toEqual(refusal('duplicate'));
   });
 
   it('ends a match on a turn or a vote, back to the lobby without its turn timer, and refuses to end one not started', async () => {
     const server = await startServer();
-    await joinGame(server, ['Ada', 'Bo']);
+    await joinGame(server, 'lastwordstanding', ['Ada', 'Bo']);
     const events = await openEvents(server);
     const ended = { lifecycleStage: 'lobby', match: { id: 0, state: 'idle', order: [] } };
 
-    expect(await gameMaster(server, 'end')).toEqual({ status: 400, body: { ok: false, reason: 'not_active' } });
+    expect(await gameMaster(server, 'end')).toEqual(refusal('not_active'));
     await startMatch(server, events);
     expect(await gameMaster(server, 'end')).toEqual({ status: 200, body: { ok: true } });
     expect(await getState(server)).toMatchObject(ended);
@@ -176,7 +165,7 @@ describe('last word standing', () => {
     // The ended match's turn would have run out a second into this one.
     const match = await startMatch(server, events);
     await moveClock(server, TURN_MS - 1);
-    expect(matchIn(await getState(server))).toMatchObject({ state: 'active', currentPlayerId: match.order[0], eliminatedPlayerIds: [] });
+    expect(asGame(await getState(server), 'lastwordstanding').match).toMatchObject({ state: 'active', currentPlayerId: match.order[0], eliminatedPlayerIds: [] });
     expect((await submitWord(server, match.order[0], `${match.currentLetter}ord`)).status).toBe(200);
     expect(await gameMaster(server, 'end')).toEqual({ status: 200, body: { ok: true } });
     expect(await getState(server)).toMatchObject(ended);
@@ -187,7 +176,7 @@ describe('last word standing', () => {
     const [first, second] = match.order;
 
     await moveClock(server, TURN_MS);
-    const tied = await waitForMatch(events, (next) => next.lastOutcome?.outcome === 'timeout');
+    const tied = (await waitForGame(events, 'lastwordstanding', ({ match }) => match.lastOutcome?.outcome === 'timeout')).match;
     expect(tied).toMatchObject({
       state: 'active', currentPlayerId: second, activePlayerIds: [second], winnerId: null, lastRevival: null,
       lastOutcome: { playerId: first, word: null, lastChance: false },
@@ -199,7 +188,7 @@ describe('last word standing', () => {
 
     const [leader, trailer] = (await playTurn(server, events, await startMatch(server, events), 'accept')).order;
     await moveClock(server, TURN_MS);
-    expect(await waitForMatch(events, (next) => next.state === 'finished')).toMatchObject({
+    expect((await waitForGame(events, 'lastwordstanding', ({ match }) => match.state === 'finished')).match).toMatchObject({
       activePlayerIds: [leader], winnerIds: [leader], scores: { [leader]: 1, [trailer]: 0 },
     });
     expect((await getState(server)).lifecycleStage).toBe('complete');
@@ -225,15 +214,15 @@ describe('last word standing', () => {
     });
     expect((await getState(server)).lifecycleStage).toBe('playing');
 
-    expect(await submitWord(server, second, 'READY')).toEqual({ status: 400, body: { ok: false, reason: 'not_revived' } });
-    expect(await submitWord(server, first, 'APPLE')).toEqual({ status: 400, body: { ok: false, reason: 'invalid_command' } });
+    expect(await submitWord(server, second, 'READY')).toEqual(refusal('not_revived'));
+    expect(await submitWord(server, first, 'APPLE')).toEqual(refusal('invalid_command'));
     expect(await submitWord(server, first, 'ready')).toEqual({ status: 200, body: { ok: true, accepted: true } });
-    expect(await waitForMatch(events, (next) => next.revivalReadyPlayerIds.length === 1)).toMatchObject({
+    expect((await waitForGame(events, 'lastwordstanding', ({ match }) => match.revivalReadyPlayerIds.length === 1)).match).toMatchObject({
       state: 'revival-ready', revivalReadyPlayerIds: [first],
     });
-    expect(await submitWord(server, first, 'READY')).toEqual({ status: 400, body: { ok: false, reason: 'already_ready' } });
+    expect(await submitWord(server, first, 'READY')).toEqual(refusal('already_ready'));
     expect((await submitWord(server, third, 'READY')).status).toBe(200);
-    const resumed = await waitForMatch(events, (next) => next.state === 'active');
+    const resumed = (await waitForGame(events, 'lastwordstanding', ({ match }) => match.state === 'active')).match;
     expect(resumed).toMatchObject({ currentPlayerId: first, currentLetter: expect.stringMatching(/^[A-Z]$/), revivalReadyPlayerIds: [first, third] });
 
     expect(await voteOut(server, events, await playTurn(server, events, resumed, 'accept'))).toMatchObject({
@@ -249,7 +238,7 @@ describe('last word standing', () => {
     await moveClock(server, INACTIVE_AFTER_MS);
     expect((await getState(server)).inactivePlayerIds).toEqual([]);
     await moveClock(server, TURN_MS + 2 * longTurnMs);
-    expect(await waitForMatch(events, (next) => next.state === 'revival-ready')).toMatchObject({
+    expect((await waitForGame(events, 'lastwordstanding', ({ match }) => match.state === 'revival-ready')).match).toMatchObject({
       activePlayerIds: [first, second, third], eliminatedPlayerIds: [], lastOutcome: { playerId: third, outcome: 'timeout' },
       lastRevival: { wordNumber: 1, revivedPlayerIds: [first, second, third] },
     });
@@ -259,7 +248,7 @@ describe('last word standing', () => {
     for (const id of [first, second]) expect((await submitWord(server, id, 'READY')).status).toBe(200);
     expect((await getState(server)).inactivePlayerIds).toEqual([third]);
     expect(await eject(server, third)).toEqual({ status: 200, body: { ok: true } });
-    const resumed = await waitForMatch(events, (next) => next.state === 'active');
+    const resumed = (await waitForGame(events, 'lastwordstanding', ({ match }) => match.state === 'active')).match;
     expect(resumed).toMatchObject({ order: [first, second], activePlayerIds: [first, second], currentPlayerId: first });
     expect(resumed.scores).toEqual({ [first]: 0, [second]: 0 });
     expect((await getState(server)).inactivePlayerIds).toEqual([]);

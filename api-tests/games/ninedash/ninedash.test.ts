@@ -1,9 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import { fixtureDir, getState, startServer, submitWord, type TestServer } from '../../harness/index.js';
-import { beginRound, refusal } from '../categoryclashshared/cases.js';
 import {
-  giveWords, openLobby, playToVote, roundOf, voteOut, waitForRound, type CategoryClashServerState,
-} from '../categoryclashshared/helpers.js';
+  asGame, fixtureDir, getState, refusal, startServer, submitWord, waitForGame, type TestServer,
+} from '../../harness/index.js';
+import { beginRound } from '../categoryclashshared/cases.js';
+import { giveWords, openLobby, playToVote, voteOut } from '../categoryclashshared/helpers.js';
 import { tileWord } from './helpers.js';
 
 /** The only nine-letter word the fixture's answer list holds, so every round's source word. */
@@ -22,12 +22,12 @@ describe('Nine Dash', () => {
     const server = await startNineDash();
     const { ids: [ada], events } = await openLobby(server, 'ninedash', ['Ada', 'Bo']);
 
-    expect(await submitWord(server, ada, 'DUAL')).toEqual(refusal({ reason: 'round_not_active' }));
+    expect(await submitWord(server, ada, 'DUAL')).toEqual(refusal('round_not_active'));
     const round = await beginRound(server, events);
     expect(round).toMatchObject({ sourceWord: SOURCE_WORD, letter: null, categories: [] });
     expect(round.letters!.join('')).not.toBe(SOURCE_WORD);
     expect([...round.letters!].sort()).toEqual([...SOURCE_WORD].sort());
-    expect(((await getState(server)) as CategoryClashServerState).settings.categories).toEqual([]);
+    expect(asGame(await getState(server), 'ninedash').settings.categories).toEqual([]);
   });
 
   it('takes words made from the tiles, each tile used once, and scores each by its length', async () => {
@@ -37,9 +37,9 @@ describe('Nine Dash', () => {
 
     await giveWords(server, [[ada, tileWord(round, 0, 5)], [ada, 'LOUD']]);
     for (const word of ['Z', 'TT']) {
-      expect(await submitWord(server, ada, word), word).toEqual(refusal({ reason: 'invalid_letters' }));
+      expect(await submitWord(server, ada, word), word).toEqual(refusal('invalid_letters'));
     }
-    expect(roundOf(await getState(server)).scoresByPlayer).toEqual({ [ada]: 9 });
+    expect(asGame(await getState(server), 'ninedash').round.scoresByPlayer).toEqual({ [ada]: 9 });
   });
 
   it('refuses a word the player already gave, whatever its case, and one another player gave, naming them', async () => {
@@ -48,8 +48,8 @@ describe('Nine Dash', () => {
     await beginRound(server, events);
 
     await giveWords(server, [[ada, 'Loud']]);
-    expect(await submitWord(server, ada, 'LOUD')).toEqual(refusal({ reason: 'already_used_by_self', blockedWord: 'loud' }));
-    expect(await submitWord(server, bo, 'loud')).toEqual(refusal({ reason: 'duplicate', blockedByName: 'Ada' }));
+    expect(await submitWord(server, ada, 'LOUD')).toEqual(refusal('already_used_by_self', { blockedWord: 'loud' }));
+    expect(await submitWord(server, bo, 'loud')).toEqual(refusal('duplicate', { blockedByName: 'Ada' }));
   });
 
   it('scores the words kept after the vote, doubling the source word whatever its case but not an anagram of it', async () => {
@@ -64,7 +64,7 @@ describe('Nine Dash', () => {
     expect((await voteOut(server, bo, [anonymousWords!.find(({ word }) => word === votedOut)!.id])).status).toBe(200);
     expect((await voteOut(server, ada)).status).toBe(200);
 
-    const { resultsByPlayer } = await waitForRound(events, (next) => next.state === 'results');
+    const { resultsByPlayer } = (await waitForGame(events, 'ninedash', ({ round }) => round.state === 'results')).round;
     expect(resultsByPlayer).toMatchObject({ [ada]: { finalScore: 18, votedOut: 1 }, [bo]: { finalScore: 13, votedOut: 0 } });
   });
 });

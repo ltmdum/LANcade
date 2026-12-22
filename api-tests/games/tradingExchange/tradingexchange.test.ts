@@ -1,12 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import type { TradingExchangeMatchState, TradingExchangeState } from '@lancade/shared';
 import {
-  gameMaster, getState, join, joinAll, moveClock, openEvents, post, startRound, startServer, type EventStream, type TestServer,
+  INACTIVE_AFTER_MS, asGame, gameMaster, getState, join, joinAll, moveClock, openEvents, post, refusal, startRound,
+  startServer, type EventStream, type TestServer,
 } from '../../harness/index.js';
-import { eject, INACTIVE_AFTER_MS } from '../../plugins/waiting-players-helpers.js';
-import {
-  cardTotal, changeSettings, exchangeIn, exchangeState, sendAuctionOrders, startExchange, submitOrders,
-} from './helpers.js';
+import { eject } from '../../plugins/waiting-players-helpers.js';
+import { cardTotal, changeSettings, exchangeState, sendAuctionOrders, startExchange, submitOrders } from './helpers.js';
 
 /** How long a trading round lasts without a trade: the duration the Game Master starts the game with. */
 const ROUND_MS = 5_000;
@@ -52,12 +51,12 @@ describe('tradingexchange', () => {
     await gameMaster(server, 'game', { gameId: 'tradingexchange' });
     const lobby = await getState(server);
     expect(lobby).toMatchObject({ lifecycleStage: 'lobby', gameSettings: { cardsPerPlayer: 2, autoSubmitMs: 0 } });
-    expect(exchangeIn(lobby).state).toBe('idle');
+    expect(asGame(lobby, 'tradingexchange').exchange.state).toBe('idle');
 
     expect((await startRound(server, ROUND_MS)).status).toBe(200);
 
     const started = await getState(server);
-    const exchange = exchangeIn(started);
+    const exchange = asGame(started, 'tradingexchange').exchange;
     expect(started.lifecycleStage).toBe('playing');
     expect(exchange).toMatchObject({
       id: 1, state: 'auction', cardsPerPlayer: 2, totalRounds: 3, currentRound: 0, revealedCardCount: 0,
@@ -87,7 +86,7 @@ describe('tradingexchange', () => {
     const act = (playerId: string, action: object | null, key = server.playerKey) =>
       post(server, '/api/round/action', { key, playerId, action });
 
-    expect(await act(ada, { type: 'unknown' })).toEqual({ status: 400, body: { ok: false, reason: 'unknown_action' } });
+    expect(await act(ada, { type: 'unknown' })).toEqual(refusal('unknown_action'));
     expect((await act(ada, null)).body).toMatchObject({ reason: 'unknown_action' });
     expect((await act(ada, { type: 'submit_orders' })).body).toMatchObject({ reason: 'invalid_payload' });
     expect((await submitOrders(server, ada, 20, 20)).body).toMatchObject({ reason: 'bid_must_be_less_than_offer' });
@@ -167,7 +166,7 @@ describe('tradingexchange', () => {
     const state = await getState(server);
     const total = cardTotal(trading);
     expect(state.lifecycleStage).toBe('complete');
-    expect(exchangeIn(state)).toMatchObject({
+    expect(asGame(state, 'tradingexchange').exchange).toMatchObject({
       state: 'finished', revealedCardCount: 1, roundEndsAt: null, trueValue: total,
       trades: [
         { buyerId: ada, sellerId: bo, price: 50 },
@@ -201,7 +200,7 @@ describe('tradingexchange', () => {
     await gameMaster(server, 'game', { gameId: 'tradingexchange' });
 
     expect(await changeSettings(server, { unknownKey: 42 }))
-      .toEqual({ status: 400, body: { ok: false, reason: 'unknown_setting' } });
+      .toEqual(refusal('unknown_setting'));
     for (const cardsPerPlayer of [0, 14, 2.5]) {
       expect((await changeSettings(server, { cardsPerPlayer })).body).toMatchObject({ reason: 'invalid_value' });
     }
@@ -214,21 +213,21 @@ describe('tradingexchange', () => {
     const exchange = await exchangeState(server);
     expect(exchange).toMatchObject({ cardsPerPlayer: 3, totalRounds: 4 });
     for (const id of ids) expect(exchange.playerCards[id]).toHaveLength(3);
-    expect(await changeSettings(server, { cardsPerPlayer: 2 })).toEqual({ status: 400, body: { ok: false, reason: 'game_active' } });
+    expect(await changeSettings(server, { cardsPerPlayer: 2 })).toEqual(refusal('game_active'));
   });
 
   it('lets the Game Master end a game early, back to the lobby, but not before it starts', async () => {
     const server = await startServer();
     await joinAll(server, ['Ada', 'Bo']);
     await gameMaster(server, 'game', { gameId: 'tradingexchange' });
-    expect(await gameMaster(server, 'end')).toEqual({ status: 400, body: { ok: false, reason: 'not_active' } });
+    expect(await gameMaster(server, 'end')).toEqual(refusal('not_active'));
     await startRound(server, ROUND_MS);
 
     expect(await gameMaster(server, 'end')).toEqual({ status: 200, body: { ok: true } });
 
     const ended = await getState(server);
     expect(ended.lifecycleStage).toBe('lobby');
-    expect(exchangeIn(ended).state).toBe('idle');
+    expect(asGame(ended, 'tradingexchange').exchange.state).toBe('idle');
   });
 
   it('starts trading without an ejected player who had not sent their auction orders', async () => {
@@ -242,6 +241,6 @@ describe('tradingexchange', () => {
 
     const state = await getState(server);
     expect(state).toMatchObject({ lifecycleStage: 'playing', inactivePlayerIds: [] });
-    expect(exchangeIn(state)).toMatchObject({ state: 'trading', currentRound: 1, participants: [ada, bo] });
+    expect(asGame(state, 'tradingexchange').exchange).toMatchObject({ state: 'trading', currentRound: 1, participants: [ada, bo] });
   });
 });

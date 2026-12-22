@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import type { MindMatchState } from '@lancade/shared';
-import { gameMaster, join, post, startGame, startServer, type TestServer } from '../harness/index.js';
+import { gameMaster, join, joinAll, post, refusal, startGame, startServer, type TestServer } from '../harness/index.js';
 
 /** Each round route, with a body that would be valid for a current player. */
 const ROUTES: [string, object][] = [
@@ -37,12 +37,12 @@ describe('round routes', () => {
 
     const reply = await post(server, `/api/round/votes?key=${server.playerKey}`, { playerId: ada, decision: 'accept' });
 
-    expect(reply).toEqual({ status: 400, body: { ok: false, reason: 'not_voting' } });
+    expect(reply).toEqual(refusal('not_voting'));
   });
 
   it('refuses ejected and waiting players at every round route', async () => {
     const server = await startServer();
-    for (const name of ['Ada', 'Bo', 'Cy']) await join(server, name);
+    await joinAll(server, ['Ada', 'Bo', 'Cy']);
     const ejected = (await join(server, 'Di')).playerId;
     expect((await gameMaster(server, 'eject', { playerId: ejected })).status).toBe(200);
     await startGame(server, 'mindmatch');

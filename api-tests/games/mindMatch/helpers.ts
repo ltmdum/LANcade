@@ -1,26 +1,24 @@
-// Mind Match's moves through HTTP and the event stream, shared by its API-suite file and
-// the 10-phone test's scripted players.
+// Mind Match's moves through HTTP and the event stream, for its API-suite file and the medal cases,
+// and exported for the 10-phone test's scripted players (LANcade#79).
 import { expect } from 'vitest';
-import type { FinishRoundRequest, MindMatchState, ServerState, StartRoundRequest } from '@lancade/shared';
+import type { FinishRoundRequest, StartRoundRequest } from '@lancade/shared';
 import {
-  gameMaster, getState, joinAll, post, submitWord, type EventStream, type Reply, type TestServer,
+  asGame, gameMaster, getState, post, submitWord, waitForGame, type EventStream, type Reply, type StateOf, type TestServer,
 } from '../../harness/index.js';
 
-/** The state while Mind Match is the game. */
-export type MindMatchServerState = ServerState & MindMatchState;
+/** Mind Match's lowest target score: a pair that gives the same word in two rounds reaches it. */
+const LOWEST_TARGET = 5;
 
 /** A player's word for a round: their ID and the word. */
 export type PlayerWord = [playerId: string, word: string];
 
 /**
- * Choose Mind Match as Game Master, then join players to it.
- * @param server The server.
- * @param names The players' names, in the order they join.
- * @returns Their IDs, in the same order.
+ * Make the chosen Mind Match a short game, as Game Master in the lobby: its lowest target score, so
+ * two rounds decide it. A pair with the same word scores 3; a word nobody else gave scores nothing.
+ * @param server The server, with Mind Match chosen.
  */
-export async function joinMindMatch(server: TestServer, names: string[]): Promise<string[]> {
-  expect((await gameMaster(server, 'game', { gameId: 'mindmatch' })).status).toBe(200);
-  return joinAll(server, names);
+export async function shortenGame(server: TestServer): Promise<void> {
+  expect((await gameMaster(server, 'settings', { settings: { winningScore: LOWEST_TARGET } })).status).toBe(200);
 }
 
 /**
@@ -28,8 +26,8 @@ export async function joinMindMatch(server: TestServer, names: string[]): Promis
  * @param server The server.
  * @returns The state.
  */
-export async function mindMatchState(server: TestServer): Promise<MindMatchServerState> {
-  return (await getState(server)) as MindMatchServerState;
+export async function mindMatchState(server: TestServer): Promise<StateOf<'mindmatch'>> {
+  return asGame(await getState(server), 'mindmatch');
 }
 
 /**
@@ -39,12 +37,11 @@ export async function mindMatchState(server: TestServer): Promise<MindMatchServe
  * @param events An open event stream.
  * @returns The round's first state.
  */
-export async function startRound(server: TestServer, events: EventStream): Promise<MindMatchServerState> {
+export async function startRound(server: TestServer, events: EventStream): Promise<StateOf<'mindmatch'>> {
   const { round } = await mindMatchState(server);
   const body: Omit<StartRoundRequest, 'key'> = { durationMs: 60_000 };
   expect((await gameMaster(server, 'start', body)).status).toBe(200);
-  const next = await events.waitForState((state) => (state as MindMatchServerState).round.id === round.id + 1);
-  return next as MindMatchServerState;
+  return waitForGame(events, 'mindmatch', (state) => state.round.id === round.id + 1);
 }
 
 /**
@@ -66,7 +63,7 @@ export function finishRound(server: TestServer, playerId: string, roundId: numbe
  * @param words The players' words.
  * @returns The state after the last word.
  */
-export async function submitWords(server: TestServer, words: PlayerWord[]): Promise<MindMatchServerState> {
+export async function submitWords(server: TestServer, words: PlayerWord[]): Promise<StateOf<'mindmatch'>> {
   for (const [playerId, word] of words) expect((await submitWord(server, playerId, word)).status).toBe(200);
   return mindMatchState(server);
 }
@@ -79,7 +76,7 @@ export async function submitWords(server: TestServer, words: PlayerWord[]): Prom
  * @param words The players' words.
  * @returns The state after the last word.
  */
-export async function playRound(server: TestServer, events: EventStream, words: PlayerWord[]): Promise<MindMatchServerState> {
+export async function playRound(server: TestServer, events: EventStream, words: PlayerWord[]): Promise<StateOf<'mindmatch'>> {
   await startRound(server, events);
   return submitWords(server, words);
 }

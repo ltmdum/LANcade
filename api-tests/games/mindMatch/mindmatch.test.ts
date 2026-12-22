@@ -1,15 +1,14 @@
 import { describe, it, expect } from 'vitest';
 import {
-  gameMaster, join, moveClock, openEvents, startServer, submitWord, vote, type TestServer,
+  INACTIVE_AFTER_MS, gameMaster, join, joinGame, moveClock, openEvents, refusal, startServer, submitWord, vote,
+  waitForGame, type TestServer,
 } from '../../harness/index.js';
-import {
-  finishRound, joinMindMatch, mindMatchState, playRound, startRound, submitWords, type MindMatchServerState, type PlayerWord,
-} from './helpers.js';
+import { finishRound, mindMatchState, playRound, startRound, submitWords, type PlayerWord } from './helpers.js';
 
 describe('mind match', () => {
   it('starts a round once 3 players have joined, with a prompt and a score of 0 for each', async () => {
     const server = await startServer();
-    const [ada, bo] = await joinMindMatch(server, ['Ada', 'Bo']);
+    const [ada, bo] = await joinGame(server, 'mindmatch', ['Ada', 'Bo']);
     const events = await openEvents(server);
 
     expect(await gameMaster(server, 'start', { durationMs: 60_000 })).toEqual({
@@ -26,10 +25,10 @@ describe('mind match', () => {
 
   it('refuses a word outside a round and an empty word, and keeps only the last word a player sends', async () => {
     const server = await startServer();
-    const [ada, bo, cy] = await joinMindMatch(server, ['Ada', 'Bo', 'Cy']);
+    const [ada, bo, cy] = await joinGame(server, 'mindmatch', ['Ada', 'Bo', 'Cy']);
     const events = await openEvents(server);
 
-    expect(await submitWord(server, ada, 'first')).toEqual({ status: 400, body: { ok: false, reason: 'round_not_active' } });
+    expect(await submitWord(server, ada, 'first')).toEqual(refusal('round_not_active'));
     await startRound(server, events);
     expect(await submitWord(server, ada, '   ')).toEqual({ status: 400, body: { error: 'word_empty' } });
     expect(await submitWord(server, ada, 'first')).toEqual({ status: 200, body: { ok: true, accepted: true } });
@@ -42,7 +41,7 @@ describe('mind match', () => {
 
   it('scores 3 each for a pair, 1 each for three or more whatever the case, and nothing for a word unlike any other', async () => {
     const server = await startServer();
-    const [ada, bo, cy] = await joinMindMatch(server, ['Ada', 'Bo', 'Cy']);
+    const [ada, bo, cy] = await joinGame(server, 'mindmatch', ['Ada', 'Bo', 'Cy']);
     const events = await openEvents(server);
 
     const pair = await playRound(server, events, [[ada, 'match'], [bo, 'match'], [cy, 'zebra']]);
@@ -69,7 +68,7 @@ describe('mind match', () => {
 
   it('ends in a tie between the highest scorers once they pass the winning score of 25', async () => {
     const server = await startServer();
-    const [ada, bo, cy, di, ed] = await joinMindMatch(server, ['Ada', 'Bo', 'Cy', 'Di', 'Ed']);
+    const [ada, bo, cy, di, ed] = await joinGame(server, 'mindmatch', ['Ada', 'Bo', 'Cy', 'Di', 'Ed']);
     const events = await openEvents(server);
     const words: PlayerWord[] = [[ada, 'match'], [bo, 'match'], [cy, 'other'], [di, 'other'], [ed, 'other']];
 
@@ -83,11 +82,11 @@ describe('mind match', () => {
 
   it('takes a winning score set in the lobby, where the one highest scorer past it wins and the game is complete until ended', async () => {
     const server = await startServer();
-    const [ada, bo, cy] = await joinMindMatch(server, ['Ada', 'Bo', 'Cy']);
+    const [ada, bo, cy] = await joinGame(server, 'mindmatch', ['Ada', 'Bo', 'Cy']);
     const events = await openEvents(server);
 
     expect(await gameMaster(server, 'settings', { settings: { winningScore: 5 } })).toEqual({ status: 200, body: { ok: true } });
-    await events.waitForState((state) => (state as MindMatchServerState).gameSettings.winningScore === 5);
+    await waitForGame(events, 'mindmatch', (state) => state.gameSettings.winningScore === 5);
     await playRound(server, events, [[ada, 'match'], [bo, 'match'], [cy, 'zebra']]);
     const won = await playRound(server, events, [[ada, 'match'], [bo, 'zebra'], [cy, 'match']]);
 
@@ -100,9 +99,8 @@ describe('mind match', () => {
 
   it('refuses a winning score that is not a whole number from 5 to 100, an unknown setting, and any change once a round starts', async () => {
     const server = await startServer();
-    await joinMindMatch(server, ['Ada', 'Bo', 'Cy']);
+    await joinGame(server, 'mindmatch', ['Ada', 'Bo', 'Cy']);
     const events = await openEvents(server);
-    const refusal = (reason: string) => ({ status: 400, body: { ok: false, reason } });
 
     for (const winningScore of [4, 101, 2.5, -1]) {
       expect(await gameMaster(server, 'settings', { settings: { winningScore } }), `${winningScore}`).toEqual(refusal('invalid_value'));
@@ -115,11 +113,11 @@ describe('mind match', () => {
 
   it('ends a game in play or at its results, back to the lobby with no scores, and refuses to end one not started', async () => {
     const server = await startServer();
-    const [ada, bo, cy] = await joinMindMatch(server, ['Ada', 'Bo', 'Cy']);
+    const [ada, bo, cy] = await joinGame(server, 'mindmatch', ['Ada', 'Bo', 'Cy']);
     const events = await openEvents(server);
     const ended = { lifecycleStage: 'lobby', round: { id: 0, state: 'idle', prompt: null, result: null }, scores: {}, winnerIds: [] };
 
-    expect(await gameMaster(server, 'end')).toEqual({ status: 400, body: { ok: false, reason: 'not_active' } });
+    expect(await gameMaster(server, 'end')).toEqual(refusal('not_active'));
     await startRound(server, events);
     expect(await gameMaster(server, 'end')).toEqual({ status: 200, body: { ok: true } });
     expect(await mindMatchState(server)).toMatchObject(ended);
@@ -131,7 +129,7 @@ describe('mind match', () => {
 
   it('offers a claim to each player whose word is like another word, and refuses a claim or skip from anyone else', async () => {
     const server = await startServer();
-    const [ada, bo, cy, di] = await joinMindMatch(server, ['Ada', 'Bo', 'Cy', 'Di']);
+    const [ada, bo, cy, di] = await joinGame(server, 'mindmatch', ['Ada', 'Bo', 'Cy', 'Di']);
     const events = await openEvents(server);
 
     const { round, lifecycleStage } = await playRound(server, events, [[ada, 'same'], [bo, 'same'], [cy, 'sane'], [di, 'zebra']]);
@@ -145,14 +143,14 @@ describe('mind match', () => {
       ],
       claimableTargets: { [ada]: ['sane'], [bo]: ['sane'], [cy]: ['same'] },
     });
-    expect(await submitWord(server, di, 'same')).toEqual({ status: 400, body: { ok: false, reason: 'no_claimable_targets' } });
-    expect(await finishRound(server, di, round.id)).toEqual({ status: 400, body: { ok: false, reason: 'no_action_required' } });
-    expect(await submitWord(server, cy, 'zebra')).toEqual({ status: 400, body: { ok: false, reason: 'target_not_similar_enough' } });
+    expect(await submitWord(server, di, 'same')).toEqual(refusal('no_claimable_targets'));
+    expect(await finishRound(server, di, round.id)).toEqual(refusal('no_action_required'));
+    expect(await submitWord(server, cy, 'zebra')).toEqual(refusal('target_not_similar_enough'));
   });
 
   it('accepts a claim on a pair that one of the pair backs and the other skips, merging the claimant in, and scores it once results are shown', async () => {
     const server = await startServer();
-    const [ada, bo, cy] = await joinMindMatch(server, ['Ada', 'Bo', 'Cy']);
+    const [ada, bo, cy] = await joinGame(server, 'mindmatch', ['Ada', 'Bo', 'Cy']);
     const events = await openEvents(server);
     const { round } = await playRound(server, events, [[ada, 'same'], [bo, 'same'], [cy, 'sane']]);
 
@@ -175,7 +173,7 @@ describe('mind match', () => {
 
   it('waits for every claim, then puts each to a vote of every player in turn, the claims counting as accepts', async () => {
     const server = await startServer();
-    const [ada, bo, cy, di] = await joinMindMatch(server, ['Ada', 'Bo', 'Cy', 'Di']);
+    const [ada, bo, cy, di] = await joinGame(server, 'mindmatch', ['Ada', 'Bo', 'Cy', 'Di']);
     const events = await openEvents(server);
     await playRound(server, events, [[ada, 'same'], [bo, 'same'], [cy, 'sane'], [di, 'sage']]);
 
@@ -186,7 +184,7 @@ describe('mind match', () => {
       { claimantWord: 'sane', targetWord: 'same', votes: { [cy]: 'accept', [ada]: 'accept' } },
       { claimantWord: 'sage', targetWord: 'same', votes: { [di]: 'accept', [bo]: 'accept' } },
     ]);
-    expect(await vote(server, ada, 'accept')).toEqual({ status: 400, body: { ok: false, reason: 'already_voted' } });
+    expect(await vote(server, ada, 'accept')).toEqual(refusal('already_voted'));
 
     await votes(server, [[bo, 'reject'], [di, 'accept']]);
     expect((await mindMatchState(server)).round).toMatchObject({ state: 'voting', currentClaimIndex: 1, claims: [{ accepted: true }, {}] });
@@ -200,7 +198,7 @@ describe('mind match', () => {
 
   it('rejects a claim with only half the votes, whether voted on or settled by the claims and skips alone', async () => {
     const server = await startServer();
-    const [ada, bo, cy, di] = await joinMindMatch(server, ['Ada', 'Bo', 'Cy', 'Di']);
+    const [ada, bo, cy, di] = await joinGame(server, 'mindmatch', ['Ada', 'Bo', 'Cy', 'Di']);
     const events = await openEvents(server);
     const voted = await playRound(server, events, [[ada, 'same'], [bo, 'same'], [cy, 'sane'], [di, 'sage']]);
     await submitWords(server, [[cy, 'same'], [di, 'same'], [ada, 'sane']]);
@@ -224,7 +222,7 @@ describe('mind match', () => {
 
   it('puts a claim between two words nobody shared to the vote, passing when both claim each other and failing one-sided', async () => {
     const server = await startServer();
-    const [ada, bo, cy] = await joinMindMatch(server, ['Ada', 'Bo', 'Cy']);
+    const [ada, bo, cy] = await joinGame(server, 'mindmatch', ['Ada', 'Bo', 'Cy']);
     const events = await openEvents(server);
     const words: PlayerWord[] = [[ada, 'cat'], [bo, 'car'], [cy, 'cap']];
 
@@ -234,7 +232,7 @@ describe('mind match', () => {
     expect((await mindMatchState(server)).round).toMatchObject({
       state: 'voting', claims: [{ claimantId: ada, targetPlayerIds: [bo], isMutual: false, votes: { [ada]: 'accept', [bo]: 'accept' } }],
     });
-    expect(await vote(server, bo, 'accept')).toEqual({ status: 400, body: { ok: false, reason: 'already_voted' } });
+    expect(await vote(server, bo, 'accept')).toEqual(refusal('already_voted'));
     expect(await vote(server, cy, 'accept')).toEqual({ status: 200, body: { ok: true } });
     expect((await mindMatchState(server)).round).toMatchObject({
       state: 'voting_results', claims: [{ accepted: true }], result: { groups: [{ word: 'car', playerIds: [ada, bo], points: 3 }, {}] },
@@ -251,7 +249,7 @@ describe('mind match', () => {
 
   it('has no vote when everyone offered a claim skips, and accepts a claim a pair makes over the skipping player', async () => {
     const server = await startServer();
-    const [ada, bo, cy] = await joinMindMatch(server, ['Ada', 'Bo', 'Cy']);
+    const [ada, bo, cy] = await joinGame(server, 'mindmatch', ['Ada', 'Bo', 'Cy']);
     const events = await openEvents(server);
     const words: PlayerWord[] = [[ada, 'same'], [bo, 'same'], [cy, 'sane']];
 
@@ -270,16 +268,13 @@ describe('mind match', () => {
   });
 
   describe('holding the game up', () => {
-    /** How long the game waits on a player before they hold it up, and may be ejected. */
-    const HOLDS_UP_AFTER_MS = 15_000;
-
     it('marks the players who have not sent a word, and carries on without an ejected one, who scores nothing', async () => {
       const server = await startServer();
-      const [ada, bo, cy, di] = await joinMindMatch(server, ['Ada', 'Bo', 'Cy', 'Di']);
+      const [ada, bo, cy, di] = await joinGame(server, 'mindmatch', ['Ada', 'Bo', 'Cy', 'Di']);
       const events = await openEvents(server);
 
       await playRound(server, events, [[ada, 'apple'], [bo, 'apple']]);
-      await moveClock(server, HOLDS_UP_AFTER_MS);
+      await moveClock(server, INACTIVE_AFTER_MS);
       expect((await mindMatchState(server)).inactivePlayerIds).toEqual([cy, di].sort());
       expect((await submitWords(server, [[cy, 'zebra']])).inactivePlayerIds).toEqual([di]);
       expect(await gameMaster(server, 'eject', { playerId: di })).toEqual({ status: 200, body: { ok: true } });
@@ -291,11 +286,11 @@ describe('mind match', () => {
 
     it('marks the players who have not acted on a claim, and still counts an ejected one\'s word for the others', async () => {
       const server = await startServer();
-      const [ada, bo, cy, di] = await joinMindMatch(server, ['Ada', 'Bo', 'Cy', 'Di']);
+      const [ada, bo, cy, di] = await joinGame(server, 'mindmatch', ['Ada', 'Bo', 'Cy', 'Di']);
       const events = await openEvents(server);
 
       const { round } = await playRound(server, events, [[ada, 'apple'], [di, 'apple'], [bo, 'apples'], [cy, 'zebra']]);
-      await moveClock(server, HOLDS_UP_AFTER_MS);
+      await moveClock(server, INACTIVE_AFTER_MS);
       expect((await mindMatchState(server)).inactivePlayerIds).toEqual([ada, bo, di].sort());
       await finishRound(server, ada, round.id);
       await finishRound(server, bo, round.id);
@@ -310,13 +305,13 @@ describe('mind match', () => {
 
     it('marks the players who have not voted on a claim, and settles it without an ejected one', async () => {
       const server = await startServer();
-      const [ada, bo, cy, di] = await joinMindMatch(server, ['Ada', 'Bo', 'Cy', 'Di']);
+      const [ada, bo, cy, di] = await joinGame(server, 'mindmatch', ['Ada', 'Bo', 'Cy', 'Di']);
       const events = await openEvents(server);
 
       const { round } = await playRound(server, events, [[ada, 'apple'], [bo, 'apples'], [cy, 'zebra'], [di, 'mango']]);
       await submitWords(server, [[bo, 'apple']]);
       await finishRound(server, ada, round.id);
-      await moveClock(server, HOLDS_UP_AFTER_MS);
+      await moveClock(server, INACTIVE_AFTER_MS);
       expect(await mindMatchState(server)).toMatchObject({ round: { state: 'voting' }, inactivePlayerIds: [cy, di].sort() });
       await votes(server, [[cy, 'accept']]);
       expect((await gameMaster(server, 'eject', { playerId: di })).status).toBe(200);

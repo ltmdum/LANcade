@@ -3,18 +3,12 @@ import type {
   JoinPlayerResponse, MindMatchState, ServerState, UndercoverAgentState,
 } from '@lancade/shared';
 import {
-  gameMaster, getState, join, joinAll, moveClock, openEvents, post, startGame, startServer, type TestServer,
+  INACTIVE_AFTER_MS, gameMaster, getState, join, joinAll, joinAs, moveClock, openEvents, post, startGame, startServer,
+  submitWord, type TestServer,
 } from '../harness/index.js';
-import { placeCard, telepathyHands } from './telepathy-moves.js';
-import {
-  HOLD_UPS, INACTIVE_AFTER_MS, eject, joinAs, playLostLevel, playMindMatchToTheEnd, submitWord,
-} from './waiting-players-helpers.js';
-
-/** Every game, as the default games config enables them. */
-const GAMES = [
-  'telepathy', 'quickfire', 'multicat', 'lastwordstanding', 'fiveletterword', 'mindmatch', 'alphabetrace',
-  'undercoveragent', 'doublebluff', 'tradingexchange', 'ninedash',
-];
+import { cardsInPlay, levelOf, losingPlacer, placeCard } from '../games/telepathy/helpers.js';
+import { EVERY_GAME } from './games-config.js';
+import { HOLD_UPS, eject, playLostLevel, playMindMatchToTheEnd } from './waiting-players-helpers.js';
 
 /** The fewest players each game needs; any other game needs one. */
 const MIN_PLAYERS: Record<string, number> = {
@@ -58,7 +52,7 @@ describe('waiting players', () => {
       const server = await startServer();
       await joinAll(server, ['Ada', 'Bo']);
       await startGame(server, 'telepathy');
-      const hands = await telepathyHands(server);
+      const { hands } = await levelOf(server);
       const events = await openEvents(server);
 
       const carol = await join(server, 'Carol');
@@ -67,7 +61,7 @@ describe('waiting players', () => {
       const state = await events.waitForState((s) => s.waitingPlayers.length > 0);
       expect(state.waitingPlayers).toEqual([{ id: carol.playerId, name: 'Carol' }]);
       expect(names(state).players).not.toContain('Carol');
-      expect(await telepathyHands(server)).toEqual(hands);
+      expect((await levelOf(server)).hands).toEqual(hands);
     });
 
     it('does not keep a Mind Match round waiting on a mid-round joiner', async () => {
@@ -124,10 +118,10 @@ describe('waiting players', () => {
       await startGame(server, 'telepathy');
       const carol = await join(server, 'Carol');
 
-      await placeCard(server, 'lowest');
+      await placeCard(server, cardsInPlay(await levelOf(server))[0].playerId);
       expect(names(await getState(server))).toEqual({ players: ['Ada', 'Bo'], waiting: ['Carol'] });
 
-      await placeCard(server, 'loses');
+      await placeCard(server, losingPlacer(await levelOf(server)));
       const state = await getState(server);
       expect(state.players).toContainEqual({ id: carol.playerId, name: 'Carol' });
       expect(state.waitingPlayers).toEqual([]);
@@ -419,7 +413,7 @@ describe('waiting players', () => {
     },
   );
 
-  describe.each(GAMES)('ejecting from %s', (gameId) => {
+  describe.each(EVERY_GAME.map(({ id }) => id))('ejecting from %s', (gameId) => {
     it('leaves no trace of a player ejected in the lobby, there or in the next round', async () => {
       const server = await startServer();
       const ids = await joinAll(server, ['Alice', 'Bob', 'Carol', 'Dave']);

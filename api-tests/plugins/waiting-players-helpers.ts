@@ -1,35 +1,14 @@
-import type {
-  CategoryClashState, EjectPlayerRequest, ErrorResponse, JoinPlayerRequest, JoinPlayerResponse,
-  OkResponse, SubmitWordRequest, SubmitWordResponse, WordRefusal,
-} from '@lancade/shared';
+import type { EjectPlayerRequest, ErrorResponse, OkResponse } from '@lancade/shared';
 import {
-  gameMaster, getState, moveClock, post, startGame, type Reply, type TestServer,
+  CLIENT_GRACE_MS, INACTIVE_AFTER_MS, asGame, gameMaster, getState, moveClock, startGame, submitWord, type Reply,
+  type TestServer,
 } from '../harness/index.js';
-import { placeCard } from './telepathy-moves.js';
-
-/** How long the game must wait on a player, or a device go without a heartbeat, before they may be ejected. */
-export const INACTIVE_AFTER_MS = 15_000;
-
-/** How long timed games wait for late finishes, as the server's default `CLIENT_GRACE_MS` says. */
-const CLIENT_GRACE_MS = 5000;
+import { CATEGORY_CLASH_GAMES, giveWords } from '../games/categoryclashshared/helpers.js';
+import { shortenGame } from '../games/mindMatch/helpers.js';
+import { levelOf, losingPlacer, placeCard } from '../games/telepathy/helpers.js';
 
 /** The round or turn length the per-game helpers start timed games with. */
 const ROUND_MS = 10_000;
-
-/**
- * Join from a device that may already hold a player ID, as a page does when it
- * rejoins or its player changes their name.
- * @param server The server.
- * @param name The name to join under.
- * @param playerId The ID the device holds.
- * @returns The reply.
- */
-export function joinAs(
-  server: TestServer, name: string, playerId?: string,
-): Promise<Reply<JoinPlayerResponse | ErrorResponse>> {
-  const body: JoinPlayerRequest = { key: server.playerKey, name, playerId };
-  return post(server, '/api/players/join', body);
-}
 
 /**
  * Eject a player or waiting player, as the Game Master.
@@ -43,39 +22,24 @@ export function eject(server: TestServer, playerId: string): Promise<Reply<OkRes
 }
 
 /**
- * Submit a word, or a game's command word, as a player.
- * @param server The server.
- * @param playerId The player.
- * @param word The word.
- * @param category The category it is for, in Category Clash games.
- * @returns The reply.
- */
-export function submitWord(
-  server: TestServer, playerId: string, word: string, category?: string,
-): Promise<Reply<SubmitWordResponse | WordRefusal | ErrorResponse>> {
-  const body: SubmitWordRequest = { key: server.playerKey, playerId, word, category };
-  return post(server, '/api/round/submit', body);
-}
-
-/**
  * Play a Telepathy level and lose it, which takes the game between rounds.
  * @param server The server, whose players have joined.
  */
 export async function playLostLevel(server: TestServer): Promise<void> {
   await startGame(server, 'telepathy');
-  await placeCard(server, 'loses');
+  await placeCard(server, losingPlacer(await levelOf(server)));
 }
 
 /**
- * Play Mind Match to its end, with a winning score of 5: in each of two rounds the
- * first two players submit the same word, for 3 points each, and the third another.
- * The first two share gold, and the third wins bronze.
+ * Play a short game of Mind Match to its end: in each of two rounds the first two players
+ * submit the same word, for 3 points each, and the third another. The first two share gold,
+ * and the third wins bronze.
  * @param server The server, whose three players have joined.
  * @param playerIds The three players.
  */
 export async function playMindMatchToTheEnd(server: TestServer, playerIds: string[]): Promise<void> {
   await gameMaster(server, 'game', { gameId: 'mindmatch' });
-  await gameMaster(server, 'settings', { settings: { winningScore: 5 } });
+  await shortenGame(server);
   for (let round = 0; round < 2; round++) {
     await gameMaster(server, 'start', { durationMs: 60_000 });
     for (const [i, playerId] of playerIds.entries()) await submitWord(server, playerId, i < 2 ? 'match' : 'other');
@@ -83,14 +47,14 @@ export async function playMindMatchToTheEnd(server: TestServer, playerIds: strin
 }
 
 /**
- * Submit a word every Category Clash game accepts in its round: the round's
+ * Give a word every Category Clash game accepts in its round: the round's
  * nine-letter word in Nine Dash, else a word on the round's letter.
  * @param server The server, in a Category Clash round.
  * @param playerId The player.
  */
-async function submitRoundWord(server: TestServer, playerId: string): Promise<void> {
-  const { round } = await getState(server) as CategoryClashState;
-  await submitWord(server, playerId, round.sourceWord ?? `${round.letter}ap`, round.categories[0]);
+async function giveRoundWord(server: TestServer, playerId: string): Promise<void> {
+  const { round } = asGame(await getState(server), CATEGORY_CLASH_GAMES);
+  await giveWords(server, [[playerId, round.sourceWord ?? `${round.letter}ap`, round.categories[0]]]);
 }
 
 /**
@@ -129,14 +93,14 @@ async function holdUpStart(server: TestServer, gameId: string): Promise<void> {
 }
 
 /**
- * Play a Category Clash round in which one player submits a word, then let the
+ * Play a Category Clash round in which one player gives a word, then let the
  * vote on it wait on them until they are inactive.
  * @param server The server, whose players have joined.
  * @param gameId The game.
- * @param playerId The player who submits.
+ * @param playerId The player who gives the word.
  */
 async function holdUpVoting(server: TestServer, gameId: string, playerId: string): Promise<void> {
   await startGame(server, gameId, ROUND_MS);
-  await submitRoundWord(server, playerId);
+  await giveRoundWord(server, playerId);
   await moveClock(server, ROUND_MS + CLIENT_GRACE_MS + INACTIVE_AFTER_MS);
 }

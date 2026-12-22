@@ -1,16 +1,15 @@
 import { describe, it, expect } from 'vitest';
 import type { ServerState } from '@lancade/shared';
-import { gameMaster, getState, moveClock, startServer, submitWord } from '../../harness/index.js';
 import {
-  castVotes, catchAgent, guess, matchOf, openLobby, readyAll, roundEnded, rolesOf, startReveal, voteFor, waitForMatch,
+  INACTIVE_AFTER_MS, asGame, gameMaster, getState, moveClock, refusal, startServer, submitWord, waitForGame,
+} from '../../harness/index.js';
+import {
+  castVotes, catchAgent, guess, openLobby, readyAll, roundEnded, rolesOf, startReveal, voteFor,
 } from '../undercovershared/helpers.js';
 import { GAME_ID, giveClues, playRound, playToVote, type Match } from './helpers.js';
 
 /** Four players, the most these cases need. */
 const FOUR_PLAYERS = ['Ada', 'Bo', 'Cy', 'Di'];
-
-/** How long the game waits on a player before they hold it up. */
-const HOLD_UP_MS = 15_000;
 
 /**
  * Double Bluff's match in a state.
@@ -18,16 +17,7 @@ const HOLD_UP_MS = 15_000;
  * @returns The match.
  */
 function match(state: ServerState): Match {
-  return matchOf<Match>(state);
-}
-
-/**
- * A game's refusal, as a round or Game Master route answers it.
- * @param reason The game's reason.
- * @returns The status and body.
- */
-function refusal(reason: string) {
-  return { status: 400, body: { ok: false, reason } };
+  return asGame(state, GAME_ID).match;
 }
 
 /**
@@ -151,7 +141,7 @@ describe('doubleBluff', () => {
 
           const scenario = `the ${giver} in wave ${wave}`;
           expect((await submitWord(server, giver === 'agent' ? agent : civilians[0], reveal.word!)).status, scenario).toBe(200);
-          expect(await waitForMatch(events, roundEnded), scenario).toMatchObject({
+          expect((await waitForGame(events, GAME_ID, ({ match }) => roundEnded(match))).match, scenario).toMatchObject({
             state: 'idle', finishReason, winnerIsUndercover: true, scores: { [agent]: 2, [civilians[0]]: 0, [civilians[1]]: 0 },
           });
         }
@@ -181,7 +171,7 @@ describe('doubleBluff', () => {
       await giveClues(server, [[agent, 'agent1'], ...civilians.map((id, i): [string, string] => [id, `civilian${i}-1`])]);
       await giveClues(server, [[agent, 'agent2'], ...civilians.map((id, i): [string, string] => [id, `civilian${i}-2`])]);
 
-      const voting = await waitForMatch<Match>(events, (next) => next.state === 'voting');
+      const voting = (await waitForGame(events, GAME_ID, ({ match }) => match.state === 'voting')).match;
       expect(voting.firstClues).toEqual([]);
       const byPlayer = new Map(voting.submissions.map((submission) => [submission.playerId, submission]));
       expect(byPlayer.get(agent)).toMatchObject({ clues: ['agent2'], displayedClue: 'agent2' });
@@ -203,7 +193,7 @@ describe('doubleBluff', () => {
         await giveClues(server, [[agent, 'agent1'], [one, oneClues[0]], [two, twoClues[0]]]);
         await giveClues(server, [[agent, 'agent2'], [one, oneClues[1]], [two, twoClues[1]]]);
 
-        const voting = await waitForMatch<Match>(events, (next) => next.state === 'voting');
+        const voting = (await waitForGame(events, GAME_ID, ({ match }) => match.state === 'voting')).match;
         const shown = new Set(voting.submissions.map((submission) => submission.displayedClue));
         expect(shown.size, `${oneClues} and ${twoClues}`).toBe(3);
       }
@@ -232,7 +222,7 @@ describe('doubleBluff', () => {
       await playToVote(server, events, ids);
 
       await castVotes(server, [[ada, bo], [bo, cy], [cy, ada]]);
-      expect(await waitForMatch<Match>(events, (next) => next.currentVoteRound === 2))
+      expect((await waitForGame(events, GAME_ID, ({ match }) => match.currentVoteRound === 2)).match)
         .toMatchObject({ state: 'voting', voteRounds: [{ isTie: true, targetPlayerId: null }] });
     });
 
@@ -242,7 +232,7 @@ describe('doubleBluff', () => {
       const { agent, civilians: [one, two] } = rolesOf(await playToVote(server, events, ids));
 
       await castVotes(server, [[agent, one], [two, one], [one, agent]]);
-      expect(await waitForMatch(events, roundEnded)).toMatchObject({
+      expect((await waitForGame(events, GAME_ID, ({ match }) => roundEnded(match))).match).toMatchObject({
         finishReason: 'wrong_vote', winnerIsUndercover: true, scores: { [agent]: 3, [one]: 1, [two]: 0 },
       });
     });
@@ -329,7 +319,7 @@ describe('doubleBluff', () => {
       const { events } = await openLobby(server, GAME_ID);
       const first = await startReveal(server, events);
       await gameMaster(server, 'end');
-      await waitForMatch(events, roundEnded);
+      await waitForGame(events, GAME_ID, ({ match }) => roundEnded(match));
       expect((await gameMaster(server, 'game', { gameId: GAME_ID })).status).toBe(200);
 
       expect((await startReveal(server, events)).word).not.toBe(first.word);
@@ -345,7 +335,7 @@ describe('doubleBluff', () => {
        * @returns The lifecycle stage and the players holding the game up.
        */
       async function heldUp() {
-        await moveClock(server, HOLD_UP_MS);
+        await moveClock(server, INACTIVE_AFTER_MS);
         const { lifecycleStage, inactivePlayerIds } = await getState(server);
         return { lifecycleStage, inactivePlayerIds };
       }
@@ -377,7 +367,7 @@ describe('doubleBluff', () => {
       await startReveal(server, events);
       await readyAll(server, events, ids);
       await giveClues(server, [[ada, 'ada1'], [bo, 'bo1'], [cy, 'cy1']]);
-      await moveClock(server, HOLD_UP_MS);
+      await moveClock(server, INACTIVE_AFTER_MS);
 
       expect((await gameMaster(server, 'eject', { playerId: di })).status).toBe(200);
       const state = await events.waitForState((next) => roundEnded(match(next)));

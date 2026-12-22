@@ -1,9 +1,9 @@
 // Multicat is the game that offers several categories a round, so its Game Master's choice is played here.
 import { describe, it, expect } from 'vitest';
 import type { CategoriesChosen, CategorySettings } from '@lancade/shared';
-import { gameMaster, getState, startServer, type TestServer } from '../../harness/index.js';
-import { beginRound, refusal } from './cases.js';
-import { openLobby, type CategoryClashServerState } from './helpers.js';
+import { asGame, gameMaster, getState, refusal, startServer, type TestServer } from '../../harness/index.js';
+import { beginRound } from './cases.js';
+import { openLobby } from './helpers.js';
 
 /**
  * Read the category settings, as `GET /api/state` gives them.
@@ -11,7 +11,7 @@ import { openLobby, type CategoryClashServerState } from './helpers.js';
  * @returns The settings.
  */
 async function categorySettings(server: TestServer): Promise<CategorySettings> {
-  return ((await getState(server)) as CategoryClashServerState).settings;
+  return asGame(await getState(server), 'multicat').settings;
 }
 
 describe('multi-category manager', () => {
@@ -22,15 +22,15 @@ describe('multi-category manager', () => {
     const [first, second, third, fourth] = settings.categories;
 
     expect(settings).toMatchObject({ selectedCategories: [first, second, third], selectedCategory: first, categoryMode: 'multi' });
-    expect(await gameMaster(server, 'category', { categories: [] })).toEqual(refusal({ reason: 'empty' }));
-    expect(await gameMaster(server, 'category', { categories: ['Nope'] })).toEqual(refusal({ reason: 'empty' }));
+    expect(await gameMaster(server, 'category', { categories: [] })).toEqual(refusal('empty'));
+    expect(await gameMaster(server, 'category', { categories: ['Nope'] })).toEqual(refusal('empty'));
     expect(await gameMaster(server, 'category', { categories: [fourth, 'Nope', second, fourth] })).toEqual({
       status: 200, body: { ok: true, categories: [fourth, second] },
     });
     expect((await beginRound(server, events)).categories).toEqual([fourth, second]);
 
     for (const change of [{ categories: [first] }, { random: true, count: 2 }, { addCustom: 'Custom' }]) {
-      expect(await gameMaster(server, 'category', change), JSON.stringify(change)).toEqual(refusal({ reason: 'round_active' }));
+      expect(await gameMaster(server, 'category', change), JSON.stringify(change)).toEqual(refusal('round_active'));
     }
     expect(await categorySettings(server)).toMatchObject({ categories: settings.categories, selectedCategories: [fourth, second] });
   });
@@ -57,7 +57,7 @@ describe('multi-category manager', () => {
       categories: [...categories, 'My Custom'], selectedCategories: [...selectedCategories!, 'My Custom'],
     });
     for (const name of ['My Custom', categories[0]]) {
-      expect(await gameMaster(server, 'category', { addCustom: name }), name).toEqual(refusal({ reason: 'duplicate' }));
+      expect(await gameMaster(server, 'category', { addCustom: name }), name).toEqual(refusal('duplicate'));
     }
   });
 });

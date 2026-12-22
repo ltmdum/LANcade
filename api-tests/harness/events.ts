@@ -2,9 +2,7 @@ import type { HandoverEvent, ServerState } from '@lancade/shared';
 import { readReply } from './http.js';
 import { recordEvent, recordReply } from './payloads.js';
 import type { TestServer } from './server.js';
-
-/** How long a wait for an event lasts by default, in real milliseconds. */
-const WAIT_MS = 2000;
+import { WAIT_MS } from './timings.js';
 
 /** One event from the stream: its name and its parsed data. */
 interface ServerEvent {

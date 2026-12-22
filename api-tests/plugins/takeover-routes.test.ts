@@ -1,9 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import type { TakeoverAskResponse } from '@lancade/shared';
-import { get, join, moveClock, openEvents, startServer } from '../harness/index.js';
-import {
-  TAKEOVER_AFTER_MS, answerTakeOver, askToTakeOver, claimGameMaster, gameMasterAway,
-} from './game-master-helpers.js';
+import { TAKEOVER_AFTER_MS, get, join, moveClock, openEvents, startServer } from '../harness/index.js';
+import { answerTakeOver, askToTakeOver, claimGameMaster, gameMasterAway } from './game-master-helpers.js';
 
 describe('take-over routes', () => {
   it('confirms the Game Master key, so a returning Game Master can open their link again, but not the player key', async () => {

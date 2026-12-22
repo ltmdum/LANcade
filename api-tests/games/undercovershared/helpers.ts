@@ -1,11 +1,14 @@
-// Helpers for both Undercover Agent games (Undercover Agent and Double Bluff), shared by their
-// API-suite files and the 10-phone test's scripted players. They act only through HTTP, and read
-// every random pick (such as the secret word and the agent) from the event stream.
+// Helpers for both Undercover Agent games (Undercover Agent and Double Bluff), for their API-suite
+// files, and exported for the 10-phone test's scripted players (LANcade#79). They act only through
+// HTTP, and read every random pick (such as the secret word and the agent) from the event stream.
 import { expect } from 'vitest';
-import type { DoubleBluffState, OkResponse, Refusal, ServerState, SubmitVotesRequest, UndercoverAgentState } from '@lancade/shared';
+import type { DoubleBluffState, OkResponse, Refusal, SubmitVotesRequest, UndercoverAgentState } from '@lancade/shared';
 import {
-  gameMaster, join, openEvents, post, submitWord, type EventStream, type Reply, type TestServer,
+  gameMaster, joinGame, openEvents, post, submitWord, waitForGame, type EventStream, type Reply, type TestServer,
 } from '../../harness/index.js';
+
+/** Both games' IDs. */
+const UNDERCOVER_GAMES = ['undercoveragent', 'doublebluff'] as const;
 
 /** A match of either game. The helpers read only the parts both games share. */
 export type UndercoverMatch = (UndercoverAgentState | DoubleBluffState)['match'];
@@ -14,12 +17,13 @@ export type UndercoverMatch = (UndercoverAgentState | DoubleBluffState)['match']
 export const THREE_PLAYERS = ['Ada', 'Bo', 'Cy'];
 
 /**
- * The match in a state of either game, as the game's own match type when one is given.
- * @param state A state, sent while either game is chosen.
- * @returns Its match.
+ * Wait on the stream for a match of either game that matches.
+ * @param events A stream opened once the game was chosen.
+ * @param match Whether a match is the one to wait for.
+ * @returns The matching match, as the game's own match type when one is given.
  */
-export function matchOf<M extends UndercoverMatch = UndercoverMatch>(state: ServerState): M {
-  return (state as UndercoverAgentState | DoubleBluffState).match as M;
+async function waitForMatch<M extends UndercoverMatch>(events: EventStream, match: (match: UndercoverMatch) => boolean): Promise<M> {
+  return (await waitForGame(events, UNDERCOVER_GAMES, (state) => match(state.match))).match as M;
 }
 
 /**
@@ -47,23 +51,7 @@ export async function openLobby(
   gameId: string,
   names = THREE_PLAYERS,
 ): Promise<{ ids: string[]; events: EventStream }> {
-  expect((await gameMaster(server, 'game', { gameId })).status).toBe(200);
-  const ids: string[] = [];
-  for (const name of names) ids.push((await join(server, name)).playerId);
-  return { ids, events: await openEvents(server) };
-}
-
-/**
- * Wait on the stream for a state whose match matches.
- * @param events A stream opened once the game was chosen.
- * @param match Whether a match is the one to wait for.
- * @returns The matching match.
- */
-export async function waitForMatch<M extends UndercoverMatch = UndercoverMatch>(
-  events: EventStream,
-  match: (match: M) => boolean,
-): Promise<M> {
-  return matchOf<M>(await events.waitForState((state) => match(matchOf<M>(state))));
+  return { ids: await joinGame(server, gameId, names), events: await openEvents(server) };
 }
 
 /**
@@ -163,4 +151,40 @@ export async function guess<M extends UndercoverMatch = UndercoverMatch>(
 ): Promise<M> {
   expect((await submitWord(server, match.undercoverPlayerId!, word)).status).toBe(200);
   return waitForMatch<M>(events, roundEnded);
+}
+
+/**
+ * Start a round, reveal and ready every player, give the clues, and wait for the vote.
+ * @param server The server, with the game chosen.
+ * @param events The stream, waited past the end of any round before.
+ * @param playerIds Every player.
+ * @param giveClues Gives the clues the game needs, from the match once the clues begin.
+ * @returns The match once the vote begins.
+ */
+export async function reachVote<M extends UndercoverMatch>(
+  server: TestServer,
+  events: EventStream,
+  playerIds: string[],
+  giveClues: (match: M) => Promise<void>,
+): Promise<M> {
+  await startReveal(server, events);
+  await giveClues(await readyAll<M>(server, events, playerIds));
+  return waitForMatch<M>(events, (match) => match.state === 'voting');
+}
+
+/**
+ * Finish a round from its vote: the civilians catch the agent, who then guesses the secret word.
+ * @param server The server.
+ * @param events The stream.
+ * @param voting The match in the vote.
+ * @param word The agent's guess.
+ * @returns The match once the round has ended.
+ */
+export async function catchAndGuess<M extends UndercoverMatch>(
+  server: TestServer,
+  events: EventStream,
+  voting: UndercoverMatch,
+  word: string,
+): Promise<M> {
+  return guess<M>(server, events, await catchAgent(server, events, voting), word);
 }

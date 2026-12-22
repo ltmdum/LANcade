@@ -2,16 +2,7 @@ import type {
   ErrorResponse, OkResponse, TakeoverAnswerRequest, TakeoverAskRequest, TakeoverAskResponse, TakeoverClaimRequest,
   TakeoverClaimResponse,
 } from '@lancade/shared';
-import { moveClock, post, type Reply, type TestServer } from '../harness/index.js';
-
-/** How long the Game Master must have been away before players may ask to take over. */
-export const TAKEOVER_AFTER_MS = 20_000;
-
-/** How long a device may go without a heartbeat before it counts as gone. */
-export const OFFLINE_AFTER_MS = 15_000;
-
-/** How long a wait for the server to notice something lasts, in real milliseconds. */
-const WAIT_MS = 2000;
+import { TAKEOVER_AFTER_MS, WAIT_MS, moveClock, post, type Reply, type TestServer } from '../harness/index.js';
 
 /**
  * Send a heartbeat from a Game Master page, as the page does every few seconds.

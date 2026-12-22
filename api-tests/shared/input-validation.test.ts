@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { gameMaster, join, post, startServer } from '../harness/index.js';
+import { gameMaster, join, post, refusal, startServer } from '../harness/index.js';
 
 describe('input validation', () => {
   it('takes a name of up to 20 characters without its outer spaces, and refuses any other', async () => {
@@ -23,7 +23,7 @@ describe('input validation', () => {
 
     // Telepathy takes no words, so a word that passes the check gets the game's own refusal.
     for (const word of ['hello', 'a'.repeat(100)]) {
-      expect(await submit(word)).toEqual({ status: 400, body: { ok: false, reason: 'not_supported' } });
+      expect(await submit(word)).toEqual(refusal('not_supported'));
     }
     for (const [word, error] of [[42, 'word_invalid_type'], ['', 'word_empty'], ['a'.repeat(101), 'input_too_long']]) {
       expect(await submit(word), String(word)).toEqual({ status: 400, body: { error } });
