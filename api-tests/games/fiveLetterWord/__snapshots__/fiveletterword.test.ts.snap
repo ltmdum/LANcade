@@ -1,0 +1,906 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`fiveletterword > answers a start mid-round, yet the round carries on unchanged once its countdown ends 1`] = `
+"GET /api/state 200: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    gracePeriodSeconds: number
+    hardMode: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  match: {
+    finishOrder: []
+    graceEndsAt: null
+    id: number
+    playerStates: {
+      grid: {
+        letters: string[]
+        word: string
+      }[]
+      playerId: string
+      playerName: string
+      solved: boolean
+    }[]
+    rowBests: {
+      greenCount: number
+      letters: string[]
+      yellowCount: number
+    }[]
+    state: string
+    targetWord: null
+    winnerId: null
+    winnerName: null
+  }
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: {
+    startedAt: number
+    startsAt: number
+  } | null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/game-master/start 200: {
+  ok: boolean
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}
+POST /api/round/submit 200: {
+  accepted: boolean
+  ok: boolean
+  result: {
+    correctCount: number
+    letters: string[]
+    presentCount: number
+  }
+}"
+`;
+
+exports[`fiveletterword > ends at once, with no grace period, when the last player still guessing solves it 1`] = `
+"GET /api/state 200: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    gracePeriodSeconds: number
+    hardMode: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  match: {
+    finishOrder: {
+      playerId: string
+      playerName: string
+      solved: boolean
+      solvedAtRow: number
+    }[]
+    graceEndsAt: null
+    id: number
+    playerStates: {
+      grid: {
+        letters: string[]
+        word: string
+      }[]
+      playerId: string
+      playerName: string
+      solved: boolean
+    }[]
+    rowBests: {
+      greenCount: number
+      letters: string[]
+      yellowCount: number
+    }[]
+    state: string
+    targetWord: string | null
+    winnerId: string | null
+    winnerName: string | null
+  }
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  olympics?: {
+    Ada: {
+      bronze: number
+      gold: number
+      silver: number
+      total: number
+    }
+  }
+  pendingStart: {
+    startedAt: number
+    startsAt: number
+  } | null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/game-master/start 200: {
+  ok: boolean
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}
+POST /api/round/submit 200: {
+  accepted: boolean
+  ok: boolean
+  result: {
+    correctCount: number
+    letters: string[]
+    presentCount: number
+  }
+}"
+`;
+
+exports[`fiveletterword > ends with no winner, word shown, once every player has used their six guesses 1`] = `
+"GET /api/events 200: text/event-stream
+GET /api/state 200: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    gracePeriodSeconds: number
+    hardMode: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  match: {
+    finishOrder: []
+    graceEndsAt: null
+    id: number
+    playerStates: {
+      grid: {
+        letters: string[]
+        word: string
+      }[]
+      playerId: string
+      playerName: string
+      solved: boolean
+    }[]
+    rowBests: {
+      greenCount: number
+      letters: string[]
+      yellowCount: number
+    }[]
+    state: string
+    targetWord: null
+    winnerId: null
+    winnerName: null
+  }
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: {
+    startedAt: number
+    startsAt: number
+  } | null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/game-master/start 200: {
+  ok: boolean
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}
+POST /api/round/submit 200: {
+  accepted: boolean
+  ok: boolean
+  result: {
+    correctCount: number
+    letters: string[]
+    presentCount: number
+  }
+}
+POST /api/round/submit 400: {
+  ok: boolean
+  reason: string
+}
+state: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    gracePeriodSeconds: number
+    hardMode: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  match: {
+    finishOrder: {
+      playerId: string
+      playerName: string
+      solved: boolean
+      solvedAtRow: null
+    }[]
+    graceEndsAt: null
+    id: number
+    playerStates: {
+      grid: {
+        letters: string[]
+        word: string
+      }[]
+      playerId: string
+      playerName: string
+      solved: boolean
+    }[]
+    rowBests: {
+      greenCount: number
+      letters: string[]
+      yellowCount: number
+    }[]
+    state: string
+    targetWord: string | null
+    winnerId: null
+    winnerName: null
+  }
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}"
+`;
+
+exports[`fiveletterword > keeps green letters in place in hard mode, which the Game Master turns on or off only between rounds 1`] = `
+"GET /api/state 200: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    gracePeriodSeconds: number
+    hardMode: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  match: {
+    finishOrder: {
+      playerId: string
+      playerName: string
+      solved: boolean
+      solvedAtRow: null
+    }[]
+    graceEndsAt: null
+    id: number
+    playerStates: {
+      grid: {
+        letters: string[]
+        word: string
+      }[]
+      playerId: string
+      playerName: string
+      solved: boolean
+    }[]
+    rowBests: {
+      greenCount: number
+      letters: string[]
+      yellowCount: number
+    }[]
+    state: string
+    targetWord: string | null
+    winnerId: null
+    winnerName: null
+  }
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: {
+    startedAt: number
+    startsAt: number
+  } | null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}
+POST /api/game-master/end 200: {
+  ok: boolean
+}
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/game-master/settings 200: {
+  ok: boolean
+}
+POST /api/game-master/settings 400: {
+  ok: boolean
+  reason: string
+}
+POST /api/game-master/start 200: {
+  ok: boolean
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}
+POST /api/round/submit 200: {
+  accepted: boolean
+  ok: boolean
+  result: {
+    correctCount: number
+    letters: string[]
+    presentCount: number
+  }
+}
+POST /api/round/submit 400: {
+  ok: boolean
+  reason: string
+}"
+`;
+
+exports[`fiveletterword > lets the Game Master end a round under way or in its grace period, showing the word 1`] = `
+"GET /api/state 200: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    gracePeriodSeconds: number
+    hardMode: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  match: {
+    finishOrder: {
+      playerId: string
+      playerName: string
+      solved: boolean
+      solvedAtRow: number | null
+    }[]
+    graceEndsAt: number | null
+    id: number
+    playerStates: {
+      grid: {
+        letters: string[]
+        word: string
+      }[]
+      playerId: string
+      playerName: string
+      solved: boolean
+    }[]
+    rowBests: {
+      greenCount: number
+      letters: string[]
+      yellowCount: number
+    }[]
+    state: string
+    targetWord: string | null
+    winnerId: string | null
+    winnerName: string | null
+  }
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  olympics?: {
+    Ada: {
+      bronze: number
+      gold: number
+      silver: number
+      total: number
+    }
+    Bo: {
+      bronze: number
+      gold: number
+      silver: number
+      total: number
+    }
+  }
+  pendingStart: {
+    startedAt: number
+    startsAt: number
+  } | null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}
+POST /api/game-master/end 200: {
+  ok: boolean
+}
+POST /api/game-master/end 400: {
+  ok: boolean
+  reason: string
+}
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/game-master/start 200: {
+  ok: boolean
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}
+POST /api/round/submit 200: {
+  accepted: boolean
+  ok: boolean
+  result: {
+    correctCount: number
+    letters: string[]
+    presentCount: number
+  }
+}
+POST /api/round/submit 400: {
+  ok: boolean
+  reason: string
+}"
+`;
+
+exports[`fiveletterword > makes the first to solve the winner, then lets the others guess on, word shown, until the grace period ends 1`] = `
+"GET /api/state 200: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    gracePeriodSeconds: number
+    hardMode: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  match: {
+    finishOrder: {
+      playerId: string
+      playerName: string
+      solved: boolean
+      solvedAtRow: number | null
+    }[]
+    graceEndsAt: number | null
+    id: number
+    playerStates: {
+      grid: {
+        letters: string[]
+        word: string
+      }[]
+      playerId: string
+      playerName: string
+      solved: boolean
+    }[]
+    rowBests: {
+      greenCount: number
+      letters: string[]
+      yellowCount: number
+    }[]
+    state: string
+    targetWord: string | null
+    winnerId: string | null
+    winnerName: string | null
+  }
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: string[]
+  olympics?: {
+    Ada: {
+      bronze: number
+      gold: number
+      silver: number
+      total: number
+    }
+    Bo: {
+      bronze: number
+      gold: number
+      silver: number
+      total: number
+    }
+    Cy: {
+      bronze: number
+      gold: number
+      silver: number
+      total: number
+    }
+  }
+  pendingStart: {
+    startedAt: number
+    startsAt: number
+  } | null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/game-master/settings 200: {
+  ok: boolean
+}
+POST /api/game-master/start 200: {
+  ok: boolean
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}
+POST /api/round/submit 200: {
+  accepted: boolean
+  ok: boolean
+  result: {
+    correctCount: number
+    letters: string[]
+    presentCount: number
+  }
+}
+POST /api/round/submit 400: {
+  ok: boolean
+  reason: string
+}"
+`;
+
+exports[`fiveletterword > refuses to start without players, then starts one round for every player, its word hidden 1`] = `
+"GET /api/state 200: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    gracePeriodSeconds: number
+    hardMode: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  match: {
+    finishOrder: []
+    graceEndsAt: null
+    id: number
+    playerStates: {
+      grid: []
+      playerId: string
+      playerName: string
+      solved: boolean
+    }[]
+    rowBests: []
+    state: string
+    targetWord: null
+    winnerId: null
+    winnerName: null
+  }
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: {
+    startedAt: number
+    startsAt: number
+  } | null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/game-master/start 200: {
+  ok: boolean
+}
+POST /api/game-master/start 409: {
+  error: string
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}"
+`;
+
+exports[`fiveletterword > scores each guess on its player's own grid, shows the best of each row, and refuses words that do not fit 1`] = `
+"GET /api/state 200: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    gracePeriodSeconds: number
+    hardMode: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  match: {
+    finishOrder: []
+    graceEndsAt: null
+    id: number
+    playerStates: {
+      grid: {
+        letters: string[]
+        word: string
+      }[]
+      playerId: string
+      playerName: string
+      solved: boolean
+    }[]
+    rowBests: {
+      greenCount: number
+      letters: string[]
+      yellowCount: number
+    }[]
+    state: string
+    targetWord: null
+    winnerId: null
+    winnerName: null
+  }
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: {
+    startedAt: number
+    startsAt: number
+  } | null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/game-master/start 200: {
+  ok: boolean
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}
+POST /api/round/submit 200: {
+  accepted: boolean
+  ok: boolean
+  result: {
+    correctCount: number
+    letters: string[]
+    presentCount: number
+  }
+}
+POST /api/round/submit 400: {
+  ok: boolean
+  reason: string
+}"
+`;

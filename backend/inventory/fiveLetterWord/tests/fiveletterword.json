@@ -1,0 +1,85 @@
+{
+  "fiveletterword > startRound > fails when no players": [
+    "games/fiveLetterWord/fiveletterword.test.ts > fiveletterword > refuses to start without players, then starts one round for every player, its word hidden"
+  ],
+  "fiveletterword > startRound > starts successfully with players": [
+    "games/fiveLetterWord/fiveletterword.test.ts > fiveletterword > refuses to start without players, then starts one round for every player, its word hidden"
+  ],
+  "fiveletterword > startRound > fails when round already active": [
+    "games/fiveLetterWord/fiveletterword.test.ts > fiveletterword > answers a start mid-round, yet the round carries on unchanged once its countdown ends"
+  ],
+  "fiveletterword > startRound > initializes player states for all players": [
+    "games/fiveLetterWord/fiveletterword.test.ts > fiveletterword > refuses to start without players, then starts one round for every player, its word hidden"
+  ],
+  "fiveletterword > submitWord - single player > accepts valid 5-letter word": [
+    "games/fiveLetterWord/fiveletterword.test.ts > fiveletterword > scores each guess on its player's own grid, shows the best of each row, and refuses words that do not fit"
+  ],
+  "fiveletterword > submitWord - single player > rejects word not in valid list": [
+    "games/fiveLetterWord/fiveletterword.test.ts > fiveletterword > scores each guess on its player's own grid, shows the best of each row, and refuses words that do not fit"
+  ],
+  "fiveletterword > submitWord - single player > rejects word with wrong length": [
+    "games/fiveLetterWord/fiveletterword.test.ts > fiveletterword > scores each guess on its player's own grid, shows the best of each row, and refuses words that do not fit"
+  ],
+  "fiveletterword > submitWord - single player > wins when guessing correct word": [
+    "games/fiveLetterWord/fiveletterword.test.ts > fiveletterword > ends at once, with no grace period, when the last player still guessing solves it"
+  ],
+  "fiveletterword > submitWord - single player > loses after 6 wrong guesses": [
+    "games/fiveLetterWord/fiveletterword.test.ts > fiveletterword > ends with no winner, word shown, once every player has used their six guesses"
+  ],
+  "fiveletterword > submitWord - single player > rejects submissions after out of guesses": [
+    "games/fiveLetterWord/fiveletterword.test.ts > fiveletterword > ends with no winner, word shown, once every player has used their six guesses"
+  ],
+  "fiveletterword > submitWord - multiplayer > allows all players to submit independently": [
+    "games/fiveLetterWord/fiveletterword.test.ts > fiveletterword > scores each guess on its player's own grid, shows the best of each row, and refuses words that do not fit"
+  ],
+  "fiveletterword > submitWord - multiplayer > first player to solve wins": [
+    "games/fiveLetterWord/fiveletterword.test.ts > fiveletterword > makes the first to solve the winner, then lets the others guess on, word shown, until the grace period ends"
+  ],
+  "fiveletterword > submitWord - multiplayer > game ends when all players are done": [
+    "games/fiveLetterWord/fiveletterword.test.ts > fiveletterword > ends with no winner, word shown, once every player has used their six guesses"
+  ],
+  "fiveletterword > rowBests > computes best results for each row": [
+    "games/fiveLetterWord/fiveletterword.test.ts > fiveletterword > scores each guess on its player's own grid, shows the best of each row, and refuses words that do not fit"
+  ],
+  "fiveletterword > rowBests > returns empty array when no guesses": [
+    "games/fiveLetterWord/fiveletterword.test.ts > fiveletterword > refuses to start without players, then starts one round for every player, its word hidden"
+  ],
+  "fiveletterword > endGame > ends active game": [
+    "games/fiveLetterWord/fiveletterword.test.ts > fiveletterword > lets the Game Master end a round under way or in its grace period, showing the word"
+  ],
+  "fiveletterword > endGame > fails when game not active": [
+    "games/fiveLetterWord/fiveletterword.test.ts > fiveletterword > lets the Game Master end a round under way or in its grace period, showing the word"
+  ],
+  "fiveletterword > getState > hides target word during active game": [
+    "games/fiveLetterWord/fiveletterword.test.ts > fiveletterword > refuses to start without players, then starts one round for every player, its word hidden"
+  ],
+  "fiveletterword > getState > reveals target word when game finished": [
+    "games/fiveLetterWord/fiveletterword.test.ts > fiveletterword > lets the Game Master end a round under way or in its grace period, showing the word"
+  ],
+  "fiveletterword > hard mode > rejects guess that moves a green letter": [
+    "games/fiveLetterWord/fiveletterword.test.ts > fiveletterword > keeps green letters in place in hard mode, which the Game Master turns on or off only between rounds"
+  ],
+  "fiveletterword > hard mode > allows guess that keeps green letters in place": [
+    "games/fiveLetterWord/fiveletterword.test.ts > fiveletterword > keeps green letters in place in hard mode, which the Game Master turns on or off only between rounds"
+  ],
+  "fiveletterword > hard mode > passes through when hard mode is off": [
+    "games/fiveLetterWord/fiveletterword.test.ts > fiveletterword > keeps green letters in place in hard mode, which the Game Master turns on or off only between rounds"
+  ],
+  "fiveletterword > updateSettings > enables hard mode": [
+    "games/fiveLetterWord/fiveletterword.test.ts > fiveletterword > keeps green letters in place in hard mode, which the Game Master turns on or off only between rounds"
+  ],
+  "fiveletterword > updateSettings > disables hard mode": [
+    "games/fiveLetterWord/fiveletterword.test.ts > fiveletterword > keeps green letters in place in hard mode, which the Game Master turns on or off only between rounds"
+  ],
+  "fiveletterword > updateSettings > rejects settings update when round is active": [
+    "games/fiveLetterWord/fiveletterword.test.ts > fiveletterword > keeps green letters in place in hard mode, which the Game Master turns on or off only between rounds"
+  ],
+  "fiveletterword > updateSettings > returns default gameSettings": [
+    "games/fiveLetterWord/fiveletterword.test.ts > fiveletterword > keeps green letters in place in hard mode, which the Game Master turns on or off only between rounds"
+  ],
+  "fiveletterword > getLifecycleStage > is lobby before the game, playing through the grace period, then complete": [
+    "games/fiveLetterWord/fiveletterword.test.ts > fiveletterword > refuses to start without players, then starts one round for every player, its word hidden",
+    "games/fiveLetterWord/fiveletterword.test.ts > fiveletterword > makes the first to solve the winner, then lets the others guess on, word shown, until the grace period ends",
+    "games/fiveLetterWord/fiveletterword.test.ts > fiveletterword > lets the Game Master end a round under way or in its grace period, showing the word"
+  ]
+}
