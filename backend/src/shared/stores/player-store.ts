@@ -1,6 +1,6 @@
 import crypto from 'crypto';
 import type { PlayerInfo } from '@lancade/shared';
-import { realClock, type Clock } from '../utils/clock.js';
+import { clockOf, type Clock } from '../utils/clock.js';
 
 /** The outcome of joining: the player, or why they couldn't join. */
 export interface JoinPlayerResult {
@@ -48,10 +48,11 @@ export function createPlayerId(): string {
 
 /**
  * Create an in-memory player store for tracking joined players.
- * @param clock The clock; the real one by default.
+ * @param options The clock; the real one by default.
  * @returns Player store instance.
  */
-export function createPlayerStore(clock: Pick<Clock, 'now'> = realClock): PlayerStore {
+export function createPlayerStore(options: { clock?: Pick<Clock, 'now'> } = {}): PlayerStore {
+  const clock = clockOf(options);
   const players = new Map<string, Player>();
   /** Names of removed players, so a round's results can still name them. */
   const removedNames = new Map<string, string>();

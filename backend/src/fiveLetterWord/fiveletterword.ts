@@ -1,7 +1,7 @@
 import type { PlayerInfo, PlayerFinishInfo, LifecycleStage, GuessResult, LetterStatus, GameReply, WordReply } from '@lancade/shared';
 import { createPlayerStore, PlayerStore } from '../shared/stores/player-store.js';
 import type { SessionStore } from '../shared/stores/session-store.js';
-import { realClock, type Clock, type Timer } from '../shared/utils/clock.js';
+import { clockOf, type Clock, type Timer } from '../shared/utils/clock.js';
 import { loadValidGuesses, loadAnswerWords, pickRandomWord } from './word-list.js';
 import { evaluateGuess } from './scoring.js';
 
@@ -152,7 +152,7 @@ function computeRowBests(playerStates: Map<string, PlayerGameState>): RowBestRes
  * @returns Five Letter Word game instance.
  */
 export function createGame(options: FiveLetterWordGameOptions = {}) {
-  const clock = options.clock ?? realClock;
+  const clock = clockOf(options);
   const onStateChange = options.onStateChange || (() => {});
   const playerStore = options.playerStore || createPlayerStore();
   const sessionStore = options.sessionStore;

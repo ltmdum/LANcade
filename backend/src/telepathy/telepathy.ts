@@ -1,6 +1,6 @@
 import type { TelepathyState, TelepathyGameState, LifecycleStage, GameReply, WordReply } from '@lancade/shared';
 import { createGameBase } from '../shared/stores/game-base.js';
-import { realClock, type Clock } from '../shared/utils/clock.js';
+import { clockOf, type Clock } from '../shared/utils/clock.js';
 
 /** Lifecycle stage for each phase. Each level is a round. */
 const STAGE_BY_PHASE: Record<TelepathyGameState['phase'], LifecycleStage> = {
@@ -42,7 +42,7 @@ function shuffleArray<T>(arr: T[]): T[] {
  */
 export function createGame(options: TelepathyOptions) {
   const { onStateChange } = options;
-  const clock = options.clock ?? realClock;
+  const clock = clockOf(options);
   const base = createGameBase({ playerStore: options.playerStore });
 
   let phase: TelepathyGameState['phase'] = 'idle';

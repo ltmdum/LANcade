@@ -1,5 +1,5 @@
 import type { BaseGame } from './types.js';
-import { realClock, type Clock } from '../shared/utils/clock.js';
+import { clockOf, type Clock } from '../shared/utils/clock.js';
 
 /** How long the game must wait on a player before they count as inactive. */
 export const INACTIVE_AFTER_MS = 15_000;
@@ -67,7 +67,7 @@ export interface Presence {
  * @returns Presence tracker.
  */
 export function createPresence(options: { clock?: Pick<Clock, 'now'> } = {}): Presence {
-  const clock = options.clock ?? realClock;
+  const clock = clockOf(options);
   const now = () => clock.now();
   const waitedOnSince = new Map<string, number>();
   const lastSeen = new Map<string, number>();

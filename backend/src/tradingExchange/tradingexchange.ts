@@ -11,7 +11,7 @@ import type {
 } from '@lancade/shared';
 import { createGameBase } from '../shared/stores/game-base.js';
 import { PlayerStore } from '../shared/stores/player-store.js';
-import { realClock, type Clock, type Timer } from '../shared/utils/clock.js';
+import { clockOf, type Clock, type Timer } from '../shared/utils/clock.js';
 import { createDeck, shuffle, dealCards } from '../shared/cards/deck.js';
 import {
   matchAuction,
@@ -108,7 +108,7 @@ function createEmptyMatch(): Match {
  * @returns Game instance implementing required interface.
  */
 export function createGame(options: TradingExchangeGameOptions = {}) {
-  const clock = options.clock ?? realClock;
+  const clock = clockOf(options);
   const onStateChange = options.onStateChange || (() => {});
   let match = createEmptyMatch();
   let inactivityTimer: Timer | null = null;

@@ -1,4 +1,4 @@
-import { realClock, type Clock } from './clock.js';
+import { clockOf, type Clock } from './clock.js';
 
 /**
  * In-memory rate limiter that tracks failed attempts per IP address.
@@ -16,10 +16,11 @@ interface AttemptRecord {
  * Create a rate limiter instance.
  * @param maxAttempts Maximum failed attempts before blocking.
  * @param cooldownMs Duration in milliseconds to block after exceeding maxAttempts.
- * @param clock The clock; the real one by default.
+ * @param options The clock; the real one by default.
  * @returns Rate limiter with isBlocked, recordFailure, and reset methods.
  */
-export function createRateLimiter(maxAttempts = 10, cooldownMs = 60_000, clock: Pick<Clock, 'now'> = realClock) {
+export function createRateLimiter(maxAttempts = 10, cooldownMs = 60_000, options: { clock?: Pick<Clock, 'now'> } = {}) {
+  const clock = clockOf(options);
   const attempts = new Map<string, AttemptRecord>();
 
   /**
