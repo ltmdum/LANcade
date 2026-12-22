@@ -954,7 +954,8 @@
     "matchBidAgainstOffers > breaks ties by timestamp",
     "matchOfferAgainstBids > matches offer with highest crossing bid",
     "matchOfferAgainstBids > returns null when no bids cross",
-    "matchOfferAgainstBids > excludes self from matching"
+    "matchOfferAgainstBids > excludes self from matching",
+    "matchOfferAgainstBids > breaks ties by timestamp"
   ],
   "tradingExchange/tests/plugin.test.ts": [
     "Trading Exchange plugin > lets players join and starts in the lobby",
@@ -1081,5 +1082,8 @@
     "undercoverAgent > holding the game up > waits on players who have not voted, then on the agent to guess",
     "undercoverAgent > holding the game up > ends the round with no points when the player whose turn it is is ejected",
     "undercoverAgent > holding the game up > ends the round when the agent is ejected while guessing, and the next round goes ahead without them"
+  ],
+  "undercovershared/tests/words.test.ts": [
+    "selectRandomWord > starts the word list afresh once every word has been used"
   ]
 }

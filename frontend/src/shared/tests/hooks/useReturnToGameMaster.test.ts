@@ -64,14 +64,27 @@ describe('useReturnToGameMaster', () => {
     expect(replace).not.toHaveBeenCalled();
   });
 
-  it('keeps the key when the server cannot be reached', async () => {
+  it.each([null, 500])('keeps the key when the server cannot be reached or fails (%s)', async (status) => {
     localStorage.setItem('gameMasterKey', 'GMKEY');
-    const fetchMock = answer(null);
+    const fetchMock = answer(status);
 
     renderHook(() => useReturnToGameMaster(player, true, true));
 
     await waitFor(() => expect(fetchMock).toHaveBeenCalled());
     expect(localStorage.getItem('gameMasterKey')).toBe('GMKEY');
+    expect(replace).not.toHaveBeenCalled();
+  });
+
+  it('stays on the player link once the page has left before the server answers', async () => {
+    localStorage.setItem('gameMasterKey', 'GMKEY');
+    let answerCheck: (response: { ok: boolean; status: number }) => void = () => {};
+    vi.stubGlobal('fetch', vi.fn(() => new Promise((resolve) => { answerCheck = resolve; })));
+
+    const { unmount } = renderHook(() => useReturnToGameMaster(player, true, true));
+    unmount();
+    answerCheck({ ok: true, status: 204 });
+
+    await new Promise((resolve) => setTimeout(resolve, 0));
     expect(replace).not.toHaveBeenCalled();
   });
 
