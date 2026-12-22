@@ -13,9 +13,9 @@ Games are plugins. Each game has a backend folder (`backend/src/<game>/`, engine
 
 ### 1. Backend engine
 
-In `backend/src/yourgame/yourgame.ts`, return an object implementing `BaseGame` (see `backend/src/plugins/types.ts`): `getState`, `getLifecycleStage`, `joinPlayer`, `getWaitingOn`, `removePlayer`, `submitWord`, `submitVotes` and `startRound`, plus whichever optional methods it needs: `endGame` (End Game, and running out of players), `updateSettings`, the category methods (`selectCategory`, `addCategory`, `selectRandomCategory`), `getOlympicsResult` and `dispose` (for timers). Category methods are called from the `/api/game-master/category` route; see an existing category game's factory for how they're forwarded. Add your state type to `shared/src/types.ts` and its `GameState` union; `getState()` returns it without `game` and `games`, which the server adds. The other methods' results are sent as they are, so they return the payload types in `shared/src/api.ts` (`GameReply`, `WordReply`, `CategoryChosen`…), refusing with `{ ok: false, reason }`.
+In `backend/src/yourgame/yourgame.ts`, return an object implementing `BaseGame` (see `backend/src/plugins/types.ts`): `getState`, `getLifecycleStage`, `joinPlayer`, `getWaitingOn`, `removePlayer`, `submitWord`, `submitVotes` and `startRound`, plus whichever optional methods it needs: `endGame` (End Game, and running out of players), `updateSettings`, the category methods (`selectCategory`, `addCategory`, `selectRandomCategory`), `getOlympicsResult` and `dispose` (for timers). The `/api/game-master/category` route calls the category methods (see an existing category game's factory). Add your state type to `shared/src/types.ts` and its `GameState` union; `getState()` returns it without `game` and `games`, which the server adds. The other methods' results are sent as they are, so they return the payload types in `shared/src/api.ts` (`GameReply`, `WordReply`, `CategoryChosen`…), refusing with `{ ok: false, reason }`.
 
-**Time.** Read the time and set timers only through the factory's `clock` option, as `clockOf(options)` from `backend/src/shared/utils/clock.ts` gives it (the real clock when absent): `now()`, and `setTimeout`/`setInterval`, which return a timer to `cancel()`. Never call `Date.now` or the global timers: the test server (`test-server.ts`) moves its clock only on `POST /__test/clock`.
+**Time.** Read the time and set timers only through `clockOf(options)` from `backend/src/shared/utils/clock.ts`: the factory's `clock` option, or the real clock: `now()`, and `setTimeout`/`setInterval`, which return a timer to `cancel()`. Never call `Date.now` or the global timers: the test server (`test-server.ts`) moves its clock only on `POST /__test/clock`.
 
 **Lifecycle stage.** `getLifecycleStage()` reports one of four stages every game shares (see `GLOSSARY.md`): `lobby`, `playing` (a round, including its voting), `between-rounds` and `complete`. The server and `App.tsx` decide what to show from the stage alone (players see the shared lobby instead of your screen in `lobby`), never from your own phase names. Map phases with a `Record` so an unmapped phase is a type error, and test the stage at each step of a real game:
 
@@ -25,16 +25,16 @@ const STAGE_BY_PHASE: Record<YourGameState['phase'], LifecycleStage> = {
 };
 ```
 
-**Joining.** Someone joining while the game is `playing` waits; the server calls `joinPlayer` once the stage leaves `playing`. So your player list is fixed for the length of a round. The `playerId` passed in is either a current player renaming or a new ID from the server; pass it to the player store unchanged.
+**Joining.** Someone joining while the game is `playing` waits; the server calls `joinPlayer` once the stage leaves `playing`, so your player list is fixed for a round. The `playerId` passed in is either a current player renaming or a new ID from the server; pass it to the player store unchanged.
 
-**Waiting on players.** `getWaitingOn()` returns who the game can't move on without right now (whose turn it is, who hasn't voted), leaving out anyone a timer will move past or whose waiting is part of play. Return `[]` outside `playing`. After 15 seconds the server marks them **inactive** and the Game Master may eject them; a game that waits on nobody can't have players ejected mid-round.
+**Waiting on players.** `getWaitingOn()` returns who the game can't move on without right now (whose turn it is, who hasn't voted), leaving out anyone a timer will move past or whose waiting is part of play. Return `[]` outside `playing`. After 15 s the server marks them **inactive** and the Game Master may eject them; a game that waits on nobody can't have players ejected mid-round.
 
 **Ejecting.** The server removes the player from the player store, then calls `removePlayer(playerId)`; drop every trace of them (scores, turns) so nothing shows as "Unknown". The store still knows their name for results, and the server broadcasts afterwards.
 - Mid-round, carry on without them and re-check what was waiting on them. If the game can't carry on, end the round with no points, go `between-rounds`, return `true`, and set `ejectingEndsRound: true` in the frontend config so the Game Master is warned. Otherwise return `false`.
 - If an ejection leaves fewer than `minPlayers` while the game is underway, the server calls `endGame()` (which must return to the lobby) and awards no medals.
 - The server refuses actions from anyone who isn't a current player or the Game Master before they reach your game.
 
-`backend/src/plugins/tests/waiting-players.test.ts` ejects a player from every game; add your own tests for `getWaitingOn()` in each phase and for ejecting someone you're waiting on.
+Test `getWaitingOn()` in each phase, and ejecting someone you wait on.
 
 ### 2. Backend plugin
 
@@ -64,7 +64,7 @@ export const plugin: GamePlugin = {
 
 Optional `definition` fields: `minPlayers` (default 1; Start needs this many), `maxPlayers` (counting waiting players; extra joins get `game_full`), `startCountdownMs` (3-2-1-GO before the round clock).
 
-Register it in `backend/src/plugins/games.ts`, add the ID to `KNOWN_GAMES` in `scripts/validate-games-config.js`, and enable it in `games.config.json` (`{ "id": "yourgame", "displayName": "Your Game Name" }`; the build fails on unknown IDs or an empty list).
+Register it in `backend/src/plugins/games.ts`; add the ID to `KNOWN_GAMES` in `scripts/validate-games-config.js` and `EVERY_GAME` in `api-tests/plugins/games-config.ts`, with a `HOLD_UPS` entry beside it in `waiting-players-helpers.ts` (else no case ejects mid-game); enable it in `games.config.json` (`{ "id": "yourgame", "displayName": "Your Game Name" }`; the build fails on unknown IDs or an empty list).
 
 ### 3. Frontend
 
