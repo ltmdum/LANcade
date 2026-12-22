@@ -1,4 +1,5 @@
-import type { State } from './http.js';
+import { readReply, type State } from './http.js';
+import { recordEvent, recordReply } from './payloads.js';
 import type { TestServer } from './server.js';
 
 /** What the Game Master's page is told when another player takes over, just before its stream closes. */
@@ -51,10 +52,13 @@ export async function openEvents(server: TestServer, options: { key?: string; pa
   const query = new URLSearchParams({ key: options.key ?? server.playerKey });
   if (options.page) query.set('page', options.page);
   const controller = new AbortController();
-  const response = await fetch(`${server.base}/api/events?${query}`, { signal: controller.signal });
+  const path = `/api/events?${query}`;
+  const response = await fetch(`${server.base}${path}`, { signal: controller.signal });
   if (response.status !== 200) {
-    throw new Error(`GET /api/events answered ${response.status}: ${await response.text()}`);
+    const reply = await readReply('GET', path, response);
+    throw new Error(`GET /api/events answered ${reply.status}: ${JSON.stringify(reply.body)}`);
   }
+  recordReply('GET', path, response);
   open.add(controller);
   const events = readEvents(response.body!);
   return {
@@ -133,9 +137,14 @@ function readEvents(body: ReadableStream<Uint8Array>) {
       let last: unknown = null;
       for (;;) {
         for (; cursor < events.length; cursor++) {
-          if (events[cursor].name !== name) continue;
-          last = events[cursor].data;
-          if (match(last as T)) return events[cursor++].data as T;
+          const event = events[cursor];
+          recordEvent(event.name, event.data);
+          if (event.name !== name) continue;
+          last = event.data;
+          if (match(last as T)) {
+            cursor++;
+            return last as T;
+          }
         }
         if (ended) throw new Error(`The event stream ended with no matching ${name} event. The last: ${JSON.stringify(last)}`);
         await nextEvent(deadline - Date.now(), () => new Error(
