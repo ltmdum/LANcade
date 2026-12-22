@@ -1,3 +1,5 @@
+import { inject } from 'vitest';
+import { checkPayload } from './schemas.js';
 import { PayloadShapes, replyKey } from './shapes.js';
 
 /** The shapes of the payloads the current case has read. */
@@ -13,8 +15,19 @@ export function mediaType(response: Response): string | null {
 }
 
 /**
- * Record a reply the case received: its JSON body's shape, or for any other body
- * only its media type. Replies to `POST /__test/clock` aren't recorded.
+ * Check a JSON payload against its key's type in the payload table, and record its shape.
+ * @param key The payload key.
+ * @param value The parsed payload.
+ * @throws If it doesn't match, failing the case.
+ */
+function recordJson(key: string, value: unknown): void {
+  checkPayload(inject('payloadDefinitions'), key, value);
+  shapes.addJson(key, value);
+}
+
+/**
+ * Record a reply the case received: its JSON body, checked and its shape recorded, or
+ * for any other body only its media type. Replies to `POST /__test/clock` aren't recorded.
  * @param method The request's method.
  * @param path The request's path and query.
  * @param response The reply.
@@ -24,17 +37,17 @@ export function recordReply(method: string, path: string, response: Response, bo
   const key = replyKey(method, path, response.status);
   if (!key) return;
   const type = mediaType(response);
-  if (type === 'application/json') shapes.addJson(key, body);
+  if (type === 'application/json') recordJson(key, body);
   else shapes.addMediaType(key, type);
 }
 
 /**
- * Record an event-stream event the case read.
+ * Record an event-stream event the case read, checking it against its type.
  * @param name The event's name, e.g. `state`.
  * @param data Its parsed data.
  */
 export function recordEvent(name: string, data: unknown): void {
-  shapes.addJson(name, data);
+  recordJson(name, data);
 }
 
 /**
