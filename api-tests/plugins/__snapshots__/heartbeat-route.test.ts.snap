@@ -1,0 +1,423 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`heartbeat route > accepts a heartbeat from a device that has not joined yet 1`] = `"POST /api/heartbeat 204: (no media type)"`;
+
+exports[`heartbeat route > counts every device that sends a heartbeat, joined or not 1`] = `
+"GET /api/state 200: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    startingRound: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>?: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  telepathy: {
+    hands: null
+    lastPlaced: null
+    lossDetails: null
+    phase: string
+    round: number
+    targetRound: number
+    totalCardsInRound: number
+    totalPlaced: number
+  }
+  waitingPlayers: []
+}
+POST /api/heartbeat 204: (no media type)
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}"
+`;
+
+exports[`heartbeat route > records a heartbeat for the player and answers with no body 1`] = `
+"GET /api/state 200: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    startingRound: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: string[]
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  telepathy: {
+    hands: null
+    lastPlaced: null
+    lossDetails: null
+    phase: string
+    round: number
+    targetRound: number
+    totalCardsInRound: number
+    totalPlaced: number
+  }
+  waitingPlayers: []
+}
+POST /api/heartbeat 204: (no media type)
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}"
+`;
+
+exports[`heartbeat route > records a heartbeat from a Game Master page that only watches, with no player 1`] = `
+"GET /api/state 200: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    startingRound: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {}
+  players: []
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  telepathy: {
+    hands: null
+    lastPlaced: null
+    lossDetails: null
+    phase: string
+    round: number
+    targetRound: number
+    totalCardsInRound: number
+    totalPlaced: number
+  }
+  waitingPlayers: []
+}
+POST /api/heartbeat 204: (no media type)"
+`;
+
+exports[`heartbeat route > records a heartbeat from a Game Master page, and from the Game Master as a player 1`] = `
+"GET /api/state 200: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: string
+  gameSettings: {
+    startingRound: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: string[]
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  telepathy: {
+    hands: null
+    lastPlaced: null
+    lossDetails: null
+    phase: string
+    round: number
+    targetRound: number
+    totalCardsInRound: number
+    totalPlaced: number
+  }
+  waitingPlayers: []
+}
+POST /api/heartbeat 204: (no media type)
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}"
+`;
+
+exports[`heartbeat route > records no Game Master heartbeat from a player page 1`] = `
+"GET /api/state 200: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    startingRound: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  telepathy: {
+    hands: null
+    lastPlaced: null
+    lossDetails: null
+    phase: string
+    round: number
+    targetRound: number
+    totalCardsInRound: number
+    totalPlaced: number
+  }
+  waitingPlayers: []
+}
+POST /api/heartbeat 204: (no media type)
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}"
+`;
+
+exports[`heartbeat route > refuses a heartbeat without a valid key, recording nothing 1`] = `
+"GET /api/state 200: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    startingRound: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: string[]
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  telepathy: {
+    hands: null
+    lastPlaced: null
+    lossDetails: null
+    phase: string
+    round: number
+    targetRound: number
+    totalCardsInRound: number
+    totalPlaced: number
+  }
+  waitingPlayers: []
+}
+POST /api/heartbeat 401: {
+  error: string
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}"
+`;
+
+exports[`heartbeat route > tells everyone when a heartbeat changes which player is the Game Master 1`] = `
+"GET /api/events 200: text/event-stream
+POST /api/heartbeat 204: (no media type)
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}
+state: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: string | null
+  gameSettings: {
+    startingRound: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  telepathy: {
+    hands: null
+    lastPlaced: null
+    lossDetails: null
+    phase: string
+    round: number
+    targetRound: number
+    totalCardsInRound: number
+    totalPlaced: number
+  }
+  waitingPlayers: []
+}"
+`;

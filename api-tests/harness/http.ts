@@ -1,6 +1,7 @@
 import { expect } from 'vitest';
 import type { ServerState, StartPending } from '@lancade/shared';
 import type { TestServer } from './server.js';
+import { mediaType, recordReply } from './payloads.js';
 
 /** A server's answer: its status, and its body as JSON, or as text when it isn't JSON. */
 export interface Reply<T = unknown> {
@@ -33,9 +34,21 @@ async function send<T>(server: TestServer, method: string, path: string, body?: 
     headers: body ? { 'Content-Type': 'application/json' } : {},
     body: body ? JSON.stringify(body) : undefined,
   });
+  return readReply<T>(method, path, response);
+}
+
+/**
+ * Read a reply's body, and record its shape for the case.
+ * @param method The request's method.
+ * @param path The request's path and query.
+ * @param response The reply.
+ * @returns The status, and the body as JSON, or as text when it isn't JSON.
+ */
+export async function readReply<T>(method: string, path: string, response: Response): Promise<Reply<T>> {
   const text = await response.text();
-  const isJson = response.headers.get('content-type')?.startsWith('application/json');
-  return { status: response.status, body: isJson ? JSON.parse(text) : text };
+  const body = mediaType(response) === 'application/json' ? JSON.parse(text) : text;
+  recordReply(method, path, response, body);
+  return { status: response.status, body };
 }
 
 /**

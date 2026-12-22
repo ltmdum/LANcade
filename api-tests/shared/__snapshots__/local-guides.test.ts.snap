@@ -1,0 +1,3 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`local guides > serves the guides from DOCS_DIR on an offline host 1`] = `"GET /docs/* 200: text/html"`;

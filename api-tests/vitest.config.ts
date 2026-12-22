@@ -13,5 +13,7 @@ export default defineConfig({
     // The ported list may be empty.
     passWithNoTests: true,
     setupFiles: ['harness/setup.ts'],
+    // Each case's payload shapes are only ever written from Node; other servers compare with them.
+    snapshotEnvironment: process.env.LANCADE_SERVER ? 'harness/compare-only.ts' : undefined,
   },
 });
