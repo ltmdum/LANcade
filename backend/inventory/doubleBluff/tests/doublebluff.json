@@ -1,0 +1,203 @@
+{
+  "doubleBluff > round start validation > rejects start with fewer than 3 players": [
+    "games/doubleBluff/doublebluff.test.ts > doubleBluff > round start > refuses to start with fewer than 3 players"
+  ],
+  "doubleBluff > round start validation > successfully starts with 3 players": [
+    "games/doubleBluff/doublebluff.test.ts > doubleBluff > round start > starts in the reveal with a secret word and every score at 0, and refuses settings until the game ends"
+  ],
+  "doubleBluff > round start validation > sets state to reveal on start": [
+    "games/doubleBluff/doublebluff.test.ts > doubleBluff > round start > starts in the reveal with a secret word and every score at 0, and refuses settings until the game ends"
+  ],
+  "doubleBluff > round start validation > assigns a word on start": [
+    "games/doubleBluff/doublebluff.test.ts > doubleBluff > round start > starts in the reveal with a secret word and every score at 0, and refuses settings until the game ends"
+  ],
+  "doubleBluff > round start validation > initialises scores to 0 for all players": [
+    "games/doubleBluff/doublebluff.test.ts > doubleBluff > round start > starts in the reveal with a secret word and every score at 0, and refuses settings until the game ends"
+  ],
+  "doubleBluff > round start validation > broadcasts winningScore default in state": [
+    "games/doubleBluff/doublebluff.test.ts > doubleBluff > settings > has a winning score of 5 that the Game Master can set to a whole number from 1 to 50"
+  ],
+  "doubleBluff > settings > accepts valid winningScore values": [
+    "games/doubleBluff/doublebluff.test.ts > doubleBluff > settings > has a winning score of 5 that the Game Master can set to a whole number from 1 to 50"
+  ],
+  "doubleBluff > settings > rejects invalid winningScore values": [
+    "games/doubleBluff/doublebluff.test.ts > doubleBluff > settings > has a winning score of 5 that the Game Master can set to a whole number from 1 to 50"
+  ],
+  "doubleBluff > settings > rejects settings changes during active game": [
+    "games/doubleBluff/doublebluff.test.ts > doubleBluff > round start > starts in the reveal with a secret word and every score at 0, and refuses settings until the game ends"
+  ],
+  "doubleBluff > settings > broadcasts updated gameSettings": [
+    "games/doubleBluff/doublebluff.test.ts > doubleBluff > settings > has a winning score of 5 that the Game Master can set to a whole number from 1 to 50"
+  ],
+  "doubleBluff > reveal phase > player can reveal their role via REVEAL command": [
+    "games/doubleBluff/doublebluff.test.ts > doubleBluff > reveal phase > tells each player their role, one of them the agent, and starts the first clues once everyone is ready"
+  ],
+  "doubleBluff > reveal phase > tracks revealed players": [
+    "games/doubleBluff/doublebluff.test.ts > doubleBluff > reveal phase > tells each player their role, one of them the agent, and starts the first clues once everyone is ready"
+  ],
+  "doubleBluff > reveal phase > player can ready after revealing": [
+    "games/doubleBluff/doublebluff.test.ts > doubleBluff > reveal phase > tells each player their role, one of them the agent, and starts the first clues once everyone is ready"
+  ],
+  "doubleBluff > reveal phase > cannot reveal twice": [
+    "games/doubleBluff/doublebluff.test.ts > doubleBluff > reveal phase > refuses a second reveal, and ready before reveal"
+  ],
+  "doubleBluff > reveal phase > cannot ready before revealing": [
+    "games/doubleBluff/doublebluff.test.ts > doubleBluff > reveal phase > refuses a second reveal, and ready before reveal"
+  ],
+  "doubleBluff > reveal phase > transitions to submitting when all players ready": [
+    "games/doubleBluff/doublebluff.test.ts > doubleBluff > reveal phase > tells each player their role, one of them the agent, and starts the first clues once everyone is ready"
+  ],
+  "doubleBluff > reveal phase > exactly one player gets undercover role": [
+    "games/doubleBluff/doublebluff.test.ts > doubleBluff > reveal phase > tells each player their role, one of them the agent, and starts the first clues once everyone is ready"
+  ],
+  "doubleBluff > clue wave 1 > any player can submit without waiting for turns": [
+    "games/doubleBluff/doublebluff.test.ts > doubleBluff > clue wave 1 > takes one clue from each player in any order, the same word too, then shows the agent the civilians' clues"
+  ],
+  "doubleBluff > clue wave 1 > tracks submitted players during the wave": [
+    "games/doubleBluff/doublebluff.test.ts > doubleBluff > clue wave 1 > takes one clue from each player in any order, the same word too, then shows the agent the civilians' clues"
+  ],
+  "doubleBluff > clue wave 1 > rejects empty clues": [
+    "games/doubleBluff/doublebluff.test.ts > doubleBluff > clue wave 1 > refuses a blank clue and a second clue in the same wave"
+  ],
+  "doubleBluff > clue wave 1 > rejects a second submission in the same wave": [
+    "games/doubleBluff/doublebluff.test.ts > doubleBluff > clue wave 1 > refuses a blank clue and a second clue in the same wave"
+  ],
+  "doubleBluff > clue wave 1 > allows duplicate clues during wave 1": [
+    "games/doubleBluff/doublebluff.test.ts > doubleBluff > clue wave 1 > takes one clue from each player in any order, the same word too, then shows the agent the civilians' clues"
+  ],
+  "doubleBluff > clue wave 1 > stays in wave 1 until everyone has submitted": [
+    "games/doubleBluff/doublebluff.test.ts > doubleBluff > clue wave 1 > takes one clue from each player in any order, the same word too, then shows the agent the civilians' clues"
+  ],
+  "doubleBluff > clue wave 1 > transitions to wave 2 when all players submitted": [
+    "games/doubleBluff/doublebluff.test.ts > doubleBluff > clue wave 1 > takes one clue from each player in any order, the same word too, then shows the agent the civilians' clues"
+  ],
+  "doubleBluff > clue wave 1 > exposes anonymous civilian first clues to the agent in wave 2": [
+    "games/doubleBluff/doublebluff.test.ts > doubleBluff > clue wave 1 > takes one clue from each player in any order, the same word too, then shows the agent the civilians' clues"
+  ],
+  "doubleBluff > clue wave 1 > civilian submitting the secret word in wave 1 ends the round immediately": [
+    "games/doubleBluff/doublebluff.test.ts > doubleBluff > the secret word as a clue > ends the round with 2 points for the agent when anyone gives the secret word, in either wave"
+  ],
+  "doubleBluff > clue wave 1 > agent submitting the secret word in wave 1 ends the round immediately": [
+    "games/doubleBluff/doublebluff.test.ts > doubleBluff > the secret word as a clue > ends the round with 2 points for the agent when anyone gives the secret word, in either wave"
+  ],
+  "doubleBluff > clue wave 2 > allows the same wave-2 word from two different players": [
+    "games/doubleBluff/doublebluff.test.ts > doubleBluff > clue wave 2 > refuses a player's own first clue, and from the agent a civilian's, but takes any other word"
+  ],
+  "doubleBluff > clue wave 2 > rejects a player resubmitting their own wave-1 word": [
+    "games/doubleBluff/doublebluff.test.ts > doubleBluff > clue wave 2 > refuses a player's own first clue, and from the agent a civilian's, but takes any other word"
+  ],
+  "doubleBluff > clue wave 2 > rejects the agent submitting a shown civilian first clue": [
+    "games/doubleBluff/doublebluff.test.ts > doubleBluff > clue wave 2 > refuses a player's own first clue, and from the agent a civilian's, but takes any other word"
+  ],
+  "doubleBluff > clue wave 2 > allows the agent to submit a fresh non-duplicate wave-2 word": [
+    "games/doubleBluff/doublebluff.test.ts > doubleBluff > clue wave 2 > refuses a player's own first clue, and from the agent a civilian's, but takes any other word"
+  ],
+  "doubleBluff > clue wave 2 > allows a wave-2 clue matching another player discarded wave-1 clue": [
+    "games/doubleBluff/doublebluff.test.ts > doubleBluff > clue wave 2 > refuses a player's own first clue, and from the agent a civilian's, but takes any other word"
+  ],
+  "doubleBluff > clue wave 2 > civilian submitting the secret word ends the round immediately": [
+    "games/doubleBluff/doublebluff.test.ts > doubleBluff > the secret word as a clue > ends the round with 2 points for the agent when anyone gives the secret word, in either wave"
+  ],
+  "doubleBluff > clue wave 2 > agent submitting the secret word ends the round immediately": [
+    "games/doubleBluff/doublebluff.test.ts > doubleBluff > the secret word as a clue > ends the round with 2 points for the agent when anyone gives the secret word, in either wave"
+  ],
+  "doubleBluff > clue wave 2 > builds displayed clues and transitions to voting when all submitted": [
+    "games/doubleBluff/doublebluff.test.ts > doubleBluff > clue wave 2 > goes to the vote showing one of each civilian's two clues, and the agent's second clue"
+  ],
+  "doubleBluff > clue wave 2 > displays a random one of each civilian clue pair": [
+    "games/doubleBluff/doublebluff.test.ts > doubleBluff > clue wave 2 > goes to the vote showing one of each civilian's two clues, and the agent's second clue"
+  ],
+  "doubleBluff > clue wave 2 > always displays the agent second clue": [
+    "games/doubleBluff/doublebluff.test.ts > doubleBluff > clue wave 2 > goes to the vote showing one of each civilian's two clues, and the agent's second clue"
+  ],
+  "doubleBluff > clue wave 2 > avoids displaying duplicate words when two civilians share a first clue": [
+    "games/doubleBluff/doublebluff.test.ts > doubleBluff > clue wave 2 > shows no word twice when showing a civilian's other clue avoids it"
+  ],
+  "doubleBluff > clue wave 2 > avoids any civilian displayed clue duplicating the agent second clue": "pending",
+  "doubleBluff > clue wave 2 > avoids displaying duplicate words when one civilian's second clue duplicates another's first": [
+    "games/doubleBluff/doublebluff.test.ts > doubleBluff > clue wave 2 > shows no word twice when showing a civilian's other clue avoids it"
+  ],
+  "doubleBluff > clue wave 2 > keeps the random baseline when it is already duplicate-free": "pending",
+  "doubleBluff > clue wave 2 > flips the fewest civilians needed to clear a duplicate": "pending",
+  "doubleBluff > voting phase > records votes from players": [
+    "games/doubleBluff/doublebluff.test.ts > doubleBluff > voting phase > takes one vote from each player for another player, only during the vote"
+  ],
+  "doubleBluff > voting phase > cannot vote for self": [
+    "games/doubleBluff/doublebluff.test.ts > doubleBluff > voting phase > takes one vote from each player for another player, only during the vote"
+  ],
+  "doubleBluff > voting phase > cannot vote for a non-participant": [
+    "games/doubleBluff/doublebluff.test.ts > doubleBluff > voting phase > takes one vote from each player for another player, only during the vote"
+  ],
+  "doubleBluff > voting phase > cannot vote twice": [
+    "games/doubleBluff/doublebluff.test.ts > doubleBluff > voting phase > takes one vote from each player for another player, only during the vote"
+  ],
+  "doubleBluff > voting phase > cannot vote when not in voting phase": [
+    "games/doubleBluff/doublebluff.test.ts > doubleBluff > voting phase > takes one vote from each player for another player, only during the vote"
+  ],
+  "doubleBluff > voting phase > tie triggers a re-vote": [
+    "games/doubleBluff/doublebluff.test.ts > doubleBluff > voting phase > votes again after a tie, sending the new vote round on the event stream"
+  ],
+  "doubleBluff > voting phase > broadcasts the new vote round when the last vote creates a tie": [
+    "games/doubleBluff/doublebluff.test.ts > doubleBluff > voting phase > votes again after a tie, sending the new vote round on the event stream"
+  ],
+  "doubleBluff > voting phase > majority vote for undercover agent transitions to guessing": [
+    "games/doubleBluff/doublebluff.test.ts > doubleBluff > guessing phase > lets only a caught agent guess, and a right guess scores 1 for the agent and each correct voter"
+  ],
+  "doubleBluff > voting phase > majority vote for civilian results in agent getting 3 points": [
+    "games/doubleBluff/doublebluff.test.ts > doubleBluff > voting phase > gives the agent 3 points, and 1 to each correct voter, when the vote catches a civilian"
+  ],
+  "doubleBluff > guessing phase > non-agent cannot guess": [
+    "games/doubleBluff/doublebluff.test.ts > doubleBluff > guessing phase > lets only a caught agent guess, and a right guess scores 1 for the agent and each correct voter"
+  ],
+  "doubleBluff > guessing phase > correct final guess scores agent and voters": [
+    "games/doubleBluff/doublebluff.test.ts > doubleBluff > guessing phase > lets only a caught agent guess, and a right guess scores 1 for the agent and each correct voter"
+  ],
+  "doubleBluff > guessing phase > wrong final guess scores civilians including correct voters": [
+    "games/doubleBluff/doublebluff.test.ts > doubleBluff > guessing phase > scores 2 for each civilian who voted for the agent when the agent guesses wrong"
+  ],
+  "doubleBluff > game end > first player to reach the winning score wins the game": [
+    "games/doubleBluff/doublebluff.test.ts > doubleBluff > game end > wins the game for the highest scorer once anyone reaches the winning score"
+  ],
+  "doubleBluff > game end > Game Master can end active game early": [
+    "games/doubleBluff/doublebluff.test.ts > doubleBluff > game end > lets the Game Master end the game in any phase of a round"
+  ],
+  "doubleBluff > game end > cannot end already idle game": [
+    "games/doubleBluff/doublebluff.test.ts > doubleBluff > game end > ends the game between rounds, clearing the scores, but not before the first round"
+  ],
+  "doubleBluff > game end > can end game between rounds": [
+    "games/doubleBluff/doublebluff.test.ts > doubleBluff > game end > ends the game between rounds, clearing the scores, but not before the first round"
+  ],
+  "doubleBluff > game end > can end game during submitting phase": [
+    "games/doubleBluff/doublebluff.test.ts > doubleBluff > game end > lets the Game Master end the game in any phase of a round"
+  ],
+  "doubleBluff > game end > can end game during voting phase": [
+    "games/doubleBluff/doublebluff.test.ts > doubleBluff > game end > lets the Game Master end the game in any phase of a round"
+  ],
+  "doubleBluff > used words persistence > persists used words across game instances via session store": [
+    "games/doubleBluff/doublebluff.test.ts > doubleBluff > used words > picks a secret word not used before in the session, after the game is chosen again"
+  ],
+  "doubleBluff > getLifecycleStage > is lobby before the first round and playing through every phase of a round": [
+    "games/doubleBluff/doublebluff.test.ts > doubleBluff > holding the game up > is held up by nobody in the lobby, then by whoever has not readied, given this wave's clue, voted or guessed"
+  ],
+  "doubleBluff > getLifecycleStage > is between rounds once a round ends without a winner, and lobby again after the game is ended": [
+    "games/doubleBluff/doublebluff.test.ts > doubleBluff > game end > ends the game between rounds, clearing the scores, but not before the first round"
+  ],
+  "doubleBluff > getLifecycleStage > is complete once someone reaches the winning score": [
+    "games/doubleBluff/doublebluff.test.ts > doubleBluff > game end > wins the game for the highest scorer once anyone reaches the winning score"
+  ],
+  "doubleBluff > holding the game up > waits on nobody in the lobby": [
+    "games/doubleBluff/doublebluff.test.ts > doubleBluff > holding the game up > is held up by nobody in the lobby, then by whoever has not readied, given this wave's clue, voted or guessed"
+  ],
+  "doubleBluff > holding the game up > waits on players who are not ready in the reveal": [
+    "games/doubleBluff/doublebluff.test.ts > doubleBluff > holding the game up > is held up by nobody in the lobby, then by whoever has not readied, given this wave's clue, voted or guessed"
+  ],
+  "doubleBluff > holding the game up > waits on players who have not given a clue in this wave": [
+    "games/doubleBluff/doublebluff.test.ts > doubleBluff > holding the game up > is held up by nobody in the lobby, then by whoever has not readied, given this wave's clue, voted or guessed"
+  ],
+  "doubleBluff > holding the game up > waits on players who have not voted, then on the agent to guess": [
+    "games/doubleBluff/doublebluff.test.ts > doubleBluff > holding the game up > is held up by nobody in the lobby, then by whoever has not readied, given this wave's clue, voted or guessed"
+  ],
+  "doubleBluff > holding the game up > ends the round with no points when a player who has not given a clue is ejected": [
+    "games/doubleBluff/doublebluff.test.ts > doubleBluff > holding the game up > ends the round with no points when a player who has not given a clue is ejected"
+  ]
+}
