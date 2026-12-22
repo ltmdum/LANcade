@@ -1,0 +1,2942 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`mind match > accepts a claim on a pair that one of the pair backs and the other skips, merging the claimant in, and scores it once results are shown 1`] = `
+"GET /api/events 200: text/event-stream
+GET /api/state 200: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    winningScore: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  round: {
+    claimableTargets: {
+      <id>?: string[]
+    }
+    claims: {
+      accepted: boolean
+      claimantId: string
+      claimantName: string
+      claimantWord: string
+      involvedPlayers: {
+        <id>: string
+      }
+      isMutual: boolean
+      resolved: boolean
+      targetPlayerIds: string[]
+      targetWord: string
+      votes: {
+        <id>: string
+      }
+    }[]
+    currentClaimIndex: number
+    durationMs: null
+    endsAt: null
+    id: number
+    prompt: {
+      blankPosition: string
+      id: number
+      text: string
+    } | null
+    result: {
+      groups: {
+        playerIds: string[]
+        playerNames: string[]
+        points: number
+        word: string
+      }[]
+      scoreChanges: {
+        <id>: number
+      }
+    } | null
+    startedAt: number | null
+    state: string
+    submissions: {
+      playerId: string
+      playerName: string
+      word: string
+    }[]
+    submittedPlayerIds: string[]
+  }
+  scores: {
+    <id>: number
+  }
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+  winnerIds: []
+  winnerNames: []
+}
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/game-master/start 200: {
+  ok: boolean
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}
+POST /api/round/finish 200: {
+  ok: boolean
+}
+POST /api/round/submit 200: {
+  accepted: boolean
+  ok: boolean
+}
+state: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    winningScore: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  round: {
+    claimableTargets: {}
+    claims: []
+    currentClaimIndex: number
+    durationMs: null
+    endsAt: null
+    id: number
+    prompt: {
+      blankPosition: string
+      id: number
+      text: string
+    } | null
+    result: null
+    startedAt: number | null
+    state: string
+    submissions: []
+    submittedPlayerIds: []
+  }
+  scores: {
+    <id>: number
+  }
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+  winnerIds: []
+  winnerNames: []
+}"
+`;
+
+exports[`mind match > ends a game in play or at its results, back to the lobby with no scores, and refuses to end one not started 1`] = `
+"GET /api/events 200: text/event-stream
+GET /api/state 200: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    winningScore: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  round: {
+    claimableTargets: {}
+    claims: []
+    currentClaimIndex: number
+    durationMs: null
+    endsAt: null
+    id: number
+    prompt: {
+      blankPosition: string
+      id: number
+      text: string
+    } | null
+    result: {
+      groups: {
+        playerIds: string[]
+        playerNames: string[]
+        points: number
+        word: string
+      }[]
+      scoreChanges: {
+        <id>: number
+      }
+    } | null
+    startedAt: number | null
+    state: string
+    submissions: {
+      playerId: string
+      playerName: string
+      word: string
+    }[]
+    submittedPlayerIds: string[]
+  }
+  scores: {
+    <id>?: number
+  }
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+  winnerIds: []
+  winnerNames: []
+}
+POST /api/game-master/end 200: {
+  ok: boolean
+}
+POST /api/game-master/end 400: {
+  ok: boolean
+  reason: string
+}
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/game-master/start 200: {
+  ok: boolean
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}
+POST /api/round/submit 200: {
+  accepted: boolean
+  ok: boolean
+}
+state: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    winningScore: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  round: {
+    claimableTargets: {}
+    claims: []
+    currentClaimIndex: number
+    durationMs: null
+    endsAt: null
+    id: number
+    prompt: {
+      blankPosition: string
+      id: number
+      text: string
+    } | null
+    result: null
+    startedAt: number | null
+    state: string
+    submissions: []
+    submittedPlayerIds: []
+  }
+  scores: {
+    <id>: number
+  }
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+  winnerIds: []
+  winnerNames: []
+}"
+`;
+
+exports[`mind match > ends in a tie between the highest scorers once they pass the winning score of 25 1`] = `
+"GET /api/events 200: text/event-stream
+GET /api/state 200: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    winningScore: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  olympics?: {
+    Ada: {
+      bronze: number
+      gold: number
+      silver: number
+      total: number
+    }
+    Bo: {
+      bronze: number
+      gold: number
+      silver: number
+      total: number
+    }
+    Cy: {
+      bronze: number
+      gold: number
+      silver: number
+      total: number
+    }
+    Di: {
+      bronze: number
+      gold: number
+      silver: number
+      total: number
+    }
+    Ed: {
+      bronze: number
+      gold: number
+      silver: number
+      total: number
+    }
+  }
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  round: {
+    claimableTargets: {}
+    claims: []
+    currentClaimIndex: number
+    durationMs: null
+    endsAt: null
+    id: number
+    prompt: {
+      blankPosition: string
+      id: number
+      text: string
+    } | null
+    result: {
+      groups: {
+        playerIds: string[]
+        playerNames: string[]
+        points: number
+        word: string
+      }[]
+      scoreChanges: {
+        <id>: number
+      }
+    } | null
+    startedAt: number | null
+    state: string
+    submissions: {
+      playerId: string
+      playerName: string
+      word: string
+    }[]
+    submittedPlayerIds: string[]
+  }
+  scores: {
+    <id>: number
+  }
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+  winnerIds: string[]
+  winnerNames: string[]
+}
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/game-master/start 200: {
+  ok: boolean
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}
+POST /api/round/submit 200: {
+  accepted: boolean
+  ok: boolean
+}
+state: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    winningScore: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  round: {
+    claimableTargets: {}
+    claims: []
+    currentClaimIndex: number
+    durationMs: null
+    endsAt: null
+    id: number
+    prompt: {
+      blankPosition: string
+      id: number
+      text: string
+    } | null
+    result: {
+      groups: {
+        playerIds: string[]
+        playerNames: string[]
+        points: number
+        word: string
+      }[]
+      scoreChanges: {
+        <id>: number
+      }
+    } | null
+    startedAt: number | null
+    state: string
+    submissions: {
+      playerId: string
+      playerName: string
+      word: string
+    }[]
+    submittedPlayerIds: string[]
+  }
+  scores: {
+    <id>: number
+  }
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+  winnerIds: []
+  winnerNames: []
+}"
+`;
+
+exports[`mind match > has no vote when everyone offered a claim skips, and accepts a claim a pair makes over the skipping player 1`] = `
+"GET /api/events 200: text/event-stream
+GET /api/state 200: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    winningScore: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  round: {
+    claimableTargets: {
+      <id>?: string[]
+    }
+    claims: {
+      accepted: boolean
+      claimantId: string
+      claimantName: string
+      claimantWord: string
+      involvedPlayers: {
+        <id>: string
+      }
+      isMutual: boolean
+      resolved: boolean
+      targetPlayerIds: string[]
+      targetWord: string
+      votes: {
+        <id>: string
+      }
+    }[]
+    currentClaimIndex: number
+    durationMs: null
+    endsAt: null
+    id: number
+    prompt: {
+      blankPosition: string
+      id: number
+      text: string
+    } | null
+    result: {
+      groups: {
+        playerIds: string[]
+        playerNames: string[]
+        points: number
+        word: string
+      }[]
+      scoreChanges: {
+        <id>: number
+      }
+    } | null
+    startedAt: number | null
+    state: string
+    submissions: {
+      playerId: string
+      playerName: string
+      word: string
+    }[]
+    submittedPlayerIds: string[]
+  }
+  scores: {
+    <id>: number
+  }
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+  winnerIds: []
+  winnerNames: []
+}
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/game-master/start 200: {
+  ok: boolean
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}
+POST /api/round/finish 200: {
+  ok: boolean
+}
+POST /api/round/submit 200: {
+  accepted: boolean
+  ok: boolean
+}
+state: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    winningScore: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  round: {
+    claimableTargets: {
+      <id>?: string[]
+    }
+    claims: []
+    currentClaimIndex: number
+    durationMs: null
+    endsAt: null
+    id: number
+    prompt: {
+      blankPosition: string
+      id: number
+      text: string
+    } | null
+    result: {
+      groups: {
+        playerIds: string[]
+        playerNames: string[]
+        points: number
+        word: string
+      }[]
+      scoreChanges: {
+        <id>: number
+      }
+    } | null
+    startedAt: number | null
+    state: string
+    submissions: {
+      playerId: string
+      playerName: string
+      word: string
+    }[]
+    submittedPlayerIds: string[]
+  }
+  scores: {
+    <id>: number
+  }
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+  winnerIds: []
+  winnerNames: []
+}"
+`;
+
+exports[`mind match > holding the game up > marks the players who have not acted on a claim, and still counts an ejected one's word for the others 1`] = `
+"GET /api/events 200: text/event-stream
+GET /api/state 200: {
+  ejection: {
+    ended: null
+    name: string
+  } | null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    winningScore: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: string[]
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: string[]
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  round: {
+    claimableTargets: {
+      <id>?: string[]
+    }
+    claims: []
+    currentClaimIndex: number
+    durationMs: null
+    endsAt: null
+    id: number
+    prompt: {
+      blankPosition: string
+      id: number
+      text: string
+    } | null
+    result: {
+      groups: {
+        playerIds: string[]
+        playerNames: string[]
+        points: number
+        word: string
+      }[]
+      scoreChanges: {
+        <id>: number
+      }
+    } | null
+    startedAt: number | null
+    state: string
+    submissions: {
+      playerId: string
+      playerName: string
+      word: string
+    }[]
+    submittedPlayerIds: string[]
+  }
+  scores: {
+    <id>: number
+  }
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+  winnerIds: []
+  winnerNames: []
+}
+POST /api/game-master/eject 200: {
+  ok: boolean
+}
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/game-master/start 200: {
+  ok: boolean
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}
+POST /api/round/finish 200: {
+  ok: boolean
+}
+POST /api/round/submit 200: {
+  accepted: boolean
+  ok: boolean
+}
+state: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    winningScore: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  round: {
+    claimableTargets: {}
+    claims: []
+    currentClaimIndex: number
+    durationMs: null
+    endsAt: null
+    id: number
+    prompt: {
+      blankPosition: string
+      id: number
+      text: string
+    } | null
+    result: null
+    startedAt: number | null
+    state: string
+    submissions: []
+    submittedPlayerIds: []
+  }
+  scores: {
+    <id>: number
+  }
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+  winnerIds: []
+  winnerNames: []
+}"
+`;
+
+exports[`mind match > holding the game up > marks the players who have not sent a word, and carries on without an ejected one, who scores nothing 1`] = `
+"GET /api/events 200: text/event-stream
+GET /api/state 200: {
+  ejection: {
+    ended: null
+    name: string
+  } | null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    winningScore: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: string[]
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: string[]
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  round: {
+    claimableTargets: {}
+    claims: []
+    currentClaimIndex: number
+    durationMs: null
+    endsAt: null
+    id: number
+    prompt: {
+      blankPosition: string
+      id: number
+      text: string
+    } | null
+    result: {
+      groups: {
+        playerIds: string[]
+        playerNames: string[]
+        points: number
+        word: string
+      }[]
+      scoreChanges: {
+        <id>: number
+      }
+    } | null
+    startedAt: number | null
+    state: string
+    submissions: {
+      playerId: string
+      playerName: string
+      word: string
+    }[]
+    submittedPlayerIds: string[]
+  }
+  scores: {
+    <id>: number
+  }
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+  winnerIds: []
+  winnerNames: []
+}
+POST /api/game-master/eject 200: {
+  ok: boolean
+}
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/game-master/start 200: {
+  ok: boolean
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}
+POST /api/round/submit 200: {
+  accepted: boolean
+  ok: boolean
+}
+state: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    winningScore: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  round: {
+    claimableTargets: {}
+    claims: []
+    currentClaimIndex: number
+    durationMs: null
+    endsAt: null
+    id: number
+    prompt: {
+      blankPosition: string
+      id: number
+      text: string
+    } | null
+    result: null
+    startedAt: number | null
+    state: string
+    submissions: []
+    submittedPlayerIds: []
+  }
+  scores: {
+    <id>: number
+  }
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+  winnerIds: []
+  winnerNames: []
+}"
+`;
+
+exports[`mind match > holding the game up > marks the players who have not voted on a claim, and settles it without an ejected one 1`] = `
+"GET /api/events 200: text/event-stream
+GET /api/state 200: {
+  ejection: {
+    ended: null
+    name: string
+  } | null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    winningScore: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: string[]
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: string[]
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  round: {
+    claimableTargets: {
+      <id>?: string[]
+    }
+    claims: {
+      accepted: boolean
+      claimantId: string
+      claimantName: string
+      claimantWord: string
+      involvedPlayers: {
+        <id>: string
+      }
+      isMutual: boolean
+      resolved: boolean
+      targetPlayerIds: string[]
+      targetWord: string
+      votes: {
+        <id>: string
+      }
+    }[]
+    currentClaimIndex: number
+    durationMs: null
+    endsAt: null
+    id: number
+    prompt: {
+      blankPosition: string
+      id: number
+      text: string
+    } | null
+    result: {
+      groups: {
+        playerIds: string[]
+        playerNames: string[]
+        points: number
+        word: string
+      }[]
+      scoreChanges: {
+        <id>: number
+      }
+    } | null
+    startedAt: number | null
+    state: string
+    submissions: {
+      playerId: string
+      playerName: string
+      word: string
+    }[]
+    submittedPlayerIds: string[]
+  }
+  scores: {
+    <id>: number
+  }
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+  winnerIds: []
+  winnerNames: []
+}
+POST /api/game-master/eject 200: {
+  ok: boolean
+}
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/game-master/start 200: {
+  ok: boolean
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}
+POST /api/round/finish 200: {
+  ok: boolean
+}
+POST /api/round/submit 200: {
+  accepted: boolean
+  ok: boolean
+}
+POST /api/round/votes 200: {
+  ok: boolean
+}
+state: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    winningScore: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  round: {
+    claimableTargets: {}
+    claims: []
+    currentClaimIndex: number
+    durationMs: null
+    endsAt: null
+    id: number
+    prompt: {
+      blankPosition: string
+      id: number
+      text: string
+    } | null
+    result: null
+    startedAt: number | null
+    state: string
+    submissions: []
+    submittedPlayerIds: []
+  }
+  scores: {
+    <id>: number
+  }
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+  winnerIds: []
+  winnerNames: []
+}"
+`;
+
+exports[`mind match > offers a claim to each player whose word is like another word, and refuses a claim or skip from anyone else 1`] = `
+"GET /api/events 200: text/event-stream
+GET /api/state 200: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    winningScore: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  round: {
+    claimableTargets: {
+      <id>?: string[]
+    }
+    claims: []
+    currentClaimIndex: number
+    durationMs: null
+    endsAt: null
+    id: number
+    prompt: {
+      blankPosition: string
+      id: number
+      text: string
+    } | null
+    result: null
+    startedAt: number | null
+    state: string
+    submissions: {
+      playerId: string
+      playerName: string
+      word: string
+    }[]
+    submittedPlayerIds: string[]
+  }
+  scores: {
+    <id>: number
+  }
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+  winnerIds: []
+  winnerNames: []
+}
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/game-master/start 200: {
+  ok: boolean
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}
+POST /api/round/finish 400: {
+  ok: boolean
+  reason: string
+}
+POST /api/round/submit 200: {
+  accepted: boolean
+  ok: boolean
+}
+POST /api/round/submit 400: {
+  ok: boolean
+  reason: string
+}
+state: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    winningScore: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  round: {
+    claimableTargets: {}
+    claims: []
+    currentClaimIndex: number
+    durationMs: null
+    endsAt: null
+    id: number
+    prompt: {
+      blankPosition: string
+      id: number
+      text: string
+    } | null
+    result: null
+    startedAt: number | null
+    state: string
+    submissions: []
+    submittedPlayerIds: []
+  }
+  scores: {
+    <id>: number
+  }
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+  winnerIds: []
+  winnerNames: []
+}"
+`;
+
+exports[`mind match > puts a claim between two words nobody shared to the vote, passing when both claim each other and failing one-sided 1`] = `
+"GET /api/events 200: text/event-stream
+GET /api/state 200: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    winningScore: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  round: {
+    claimableTargets: {
+      <id>?: string[]
+    }
+    claims: {
+      accepted: boolean
+      claimantId: string
+      claimantName: string
+      claimantWord: string
+      involvedPlayers: {
+        <id>: string
+      }
+      isMutual: boolean
+      resolved: boolean
+      targetPlayerIds: string[]
+      targetWord: string
+      votes: {
+        <id>: string
+      }
+    }[]
+    currentClaimIndex: number
+    durationMs: null
+    endsAt: null
+    id: number
+    prompt: {
+      blankPosition: string
+      id: number
+      text: string
+    } | null
+    result: {
+      groups: {
+        playerIds: string[]
+        playerNames: string[]
+        points: number
+        word: string
+      }[]
+      scoreChanges: {
+        <id>: number
+      }
+    } | null
+    startedAt: number | null
+    state: string
+    submissions: {
+      playerId: string
+      playerName: string
+      word: string
+    }[]
+    submittedPlayerIds: string[]
+  }
+  scores: {
+    <id>: number
+  }
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+  winnerIds: []
+  winnerNames: []
+}
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/game-master/start 200: {
+  ok: boolean
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}
+POST /api/round/finish 200: {
+  ok: boolean
+}
+POST /api/round/submit 200: {
+  accepted: boolean
+  ok: boolean
+}
+POST /api/round/votes 200: {
+  ok: boolean
+}
+POST /api/round/votes 400: {
+  ok: boolean
+  reason: string
+}
+state: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    winningScore: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  round: {
+    claimableTargets: {
+      <id>?: string[]
+    }
+    claims: {
+      accepted: boolean
+      claimantId: string
+      claimantName: string
+      claimantWord: string
+      involvedPlayers: {
+        <id>: string
+      }
+      isMutual: boolean
+      resolved: boolean
+      targetPlayerIds: string[]
+      targetWord: string
+      votes: {
+        <id>: string
+      }
+    }[]
+    currentClaimIndex: number
+    durationMs: null
+    endsAt: null
+    id: number
+    prompt: {
+      blankPosition: string
+      id: number
+      text: string
+    } | null
+    result: {
+      groups: {
+        playerIds: string[]
+        playerNames: string[]
+        points: number
+        word: string
+      }[]
+      scoreChanges: {
+        <id>: number
+      }
+    } | null
+    startedAt: number | null
+    state: string
+    submissions: {
+      playerId: string
+      playerName: string
+      word: string
+    }[]
+    submittedPlayerIds: string[]
+  }
+  scores: {
+    <id>: number
+  }
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+  winnerIds: []
+  winnerNames: []
+}"
+`;
+
+exports[`mind match > refuses a winning score that is not a whole number from 5 to 100, an unknown setting, and any change once a round starts 1`] = `
+"GET /api/events 200: text/event-stream
+GET /api/state 200: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    winningScore: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  round: {
+    claimableTargets: {}
+    claims: []
+    currentClaimIndex: number
+    durationMs: null
+    endsAt: null
+    id: number
+    prompt: {
+      blankPosition: string
+      id: number
+      text: string
+    } | null
+    result: null
+    startedAt: number | null
+    state: string
+    submissions: []
+    submittedPlayerIds: []
+  }
+  scores: {
+    <id>: number
+  }
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+  winnerIds: []
+  winnerNames: []
+}
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/game-master/settings 400: {
+  ok: boolean
+  reason: string
+}
+POST /api/game-master/start 200: {
+  ok: boolean
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}
+state: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    winningScore: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  round: {
+    claimableTargets: {}
+    claims: []
+    currentClaimIndex: number
+    durationMs: null
+    endsAt: null
+    id: number
+    prompt: {
+      blankPosition: string
+      id: number
+      text: string
+    } | null
+    result: null
+    startedAt: number | null
+    state: string
+    submissions: []
+    submittedPlayerIds: []
+  }
+  scores: {
+    <id>: number
+  }
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+  winnerIds: []
+  winnerNames: []
+}"
+`;
+
+exports[`mind match > refuses a word outside a round and an empty word, and keeps only the last word a player sends 1`] = `
+"GET /api/events 200: text/event-stream
+GET /api/state 200: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    winningScore: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  round: {
+    claimableTargets: {}
+    claims: []
+    currentClaimIndex: number
+    durationMs: null
+    endsAt: null
+    id: number
+    prompt: {
+      blankPosition: string
+      id: number
+      text: string
+    } | null
+    result: {
+      groups: {
+        playerIds: string[]
+        playerNames: string[]
+        points: number
+        word: string
+      }[]
+      scoreChanges: {
+        <id>: number
+      }
+    } | null
+    startedAt: number | null
+    state: string
+    submissions: {
+      playerId: string
+      playerName: string
+      word: string
+    }[]
+    submittedPlayerIds: string[]
+  }
+  scores: {
+    <id>: number
+  }
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+  winnerIds: []
+  winnerNames: []
+}
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/game-master/start 200: {
+  ok: boolean
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}
+POST /api/round/submit 200: {
+  accepted: boolean
+  ok: boolean
+}
+POST /api/round/submit 400: {
+  error?: string
+  ok?: boolean
+  reason?: string
+}
+state: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    winningScore: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  round: {
+    claimableTargets: {}
+    claims: []
+    currentClaimIndex: number
+    durationMs: null
+    endsAt: null
+    id: number
+    prompt: {
+      blankPosition: string
+      id: number
+      text: string
+    } | null
+    result: null
+    startedAt: number | null
+    state: string
+    submissions: []
+    submittedPlayerIds: []
+  }
+  scores: {
+    <id>: number
+  }
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+  winnerIds: []
+  winnerNames: []
+}"
+`;
+
+exports[`mind match > rejects a claim with only half the votes, whether voted on or settled by the claims and skips alone 1`] = `
+"GET /api/events 200: text/event-stream
+GET /api/state 200: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    winningScore: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  round: {
+    claimableTargets: {
+      <id>?: string[]
+    }
+    claims: {
+      accepted: boolean
+      claimantId: string
+      claimantName: string
+      claimantWord: string
+      involvedPlayers: {
+        <id>: string
+      }
+      isMutual: boolean
+      resolved: boolean
+      targetPlayerIds: string[]
+      targetWord: string
+      votes: {
+        <id>: string
+      }
+    }[]
+    currentClaimIndex: number
+    durationMs: null
+    endsAt: null
+    id: number
+    prompt: {
+      blankPosition: string
+      id: number
+      text: string
+    } | null
+    result: {
+      groups: {
+        playerIds: string[]
+        playerNames: string[]
+        points: number
+        word: string
+      }[]
+      scoreChanges: {
+        <id>: number
+      }
+    } | null
+    startedAt: number | null
+    state: string
+    submissions: {
+      playerId: string
+      playerName: string
+      word: string
+    }[]
+    submittedPlayerIds: string[]
+  }
+  scores: {
+    <id>: number
+  }
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+  winnerIds: []
+  winnerNames: []
+}
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/game-master/start 200: {
+  ok: boolean
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}
+POST /api/round/finish 200: {
+  ok: boolean
+}
+POST /api/round/submit 200: {
+  accepted: boolean
+  ok: boolean
+}
+POST /api/round/votes 200: {
+  ok: boolean
+}
+state: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    winningScore: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  round: {
+    claimableTargets: {
+      <id>?: string[]
+    }
+    claims: {
+      accepted: boolean
+      claimantId: string
+      claimantName: string
+      claimantWord: string
+      involvedPlayers: {
+        <id>: string
+      }
+      isMutual: boolean
+      resolved: boolean
+      targetPlayerIds: string[]
+      targetWord: string
+      votes: {
+        <id>: string
+      }
+    }[]
+    currentClaimIndex: number
+    durationMs: null
+    endsAt: null
+    id: number
+    prompt: {
+      blankPosition: string
+      id: number
+      text: string
+    } | null
+    result: {
+      groups: {
+        playerIds: string[]
+        playerNames: string[]
+        points: number
+        word: string
+      }[]
+      scoreChanges: {
+        <id>: number
+      }
+    } | null
+    startedAt: number | null
+    state: string
+    submissions: {
+      playerId: string
+      playerName: string
+      word: string
+    }[]
+    submittedPlayerIds: string[]
+  }
+  scores: {
+    <id>: number
+  }
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+  winnerIds: []
+  winnerNames: []
+}"
+`;
+
+exports[`mind match > scores 3 each for a pair, 1 each for three or more whatever the case, and nothing for a word unlike any other 1`] = `
+"GET /api/events 200: text/event-stream
+GET /api/state 200: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    winningScore: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  round: {
+    claimableTargets: {}
+    claims: []
+    currentClaimIndex: number
+    durationMs: null
+    endsAt: null
+    id: number
+    prompt: {
+      blankPosition: string
+      id: number
+      text: string
+    } | null
+    result: {
+      groups: {
+        playerIds: string[]
+        playerNames: string[]
+        points: number
+        word: string
+      }[]
+      scoreChanges: {
+        <id>: number
+      }
+    } | null
+    startedAt: number | null
+    state: string
+    submissions: {
+      playerId: string
+      playerName: string
+      word: string
+    }[]
+    submittedPlayerIds: string[]
+  }
+  scores: {
+    <id>: number
+  }
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+  winnerIds: []
+  winnerNames: []
+}
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/game-master/start 200: {
+  ok: boolean
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}
+POST /api/round/submit 200: {
+  accepted: boolean
+  ok: boolean
+}
+state: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    winningScore: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  round: {
+    claimableTargets: {}
+    claims: []
+    currentClaimIndex: number
+    durationMs: null
+    endsAt: null
+    id: number
+    prompt: {
+      blankPosition: string
+      id: number
+      text: string
+    } | null
+    result: {
+      groups: {
+        playerIds: string[]
+        playerNames: string[]
+        points: number
+        word: string
+      }[]
+      scoreChanges: {
+        <id>: number
+      }
+    } | null
+    startedAt: number | null
+    state: string
+    submissions: {
+      playerId: string
+      playerName: string
+      word: string
+    }[]
+    submittedPlayerIds: string[]
+  }
+  scores: {
+    <id>: number
+  }
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+  winnerIds: []
+  winnerNames: []
+}"
+`;
+
+exports[`mind match > starts a round once 3 players have joined, with a prompt and a score of 0 for each 1`] = `
+"GET /api/events 200: text/event-stream
+GET /api/state 200: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    winningScore: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  round: {
+    claimableTargets: {}
+    claims: []
+    currentClaimIndex: number
+    durationMs: null
+    endsAt: null
+    id: number
+    prompt: null
+    result: null
+    startedAt: null
+    state: string
+    submissions: []
+    submittedPlayerIds: []
+  }
+  scores: {
+    <id>: number
+  }
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+  winnerIds: []
+  winnerNames: []
+}
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/game-master/start 200: {
+  ok: boolean
+}
+POST /api/game-master/start 409: {
+  error: string
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}
+state: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    winningScore: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  round: {
+    claimableTargets: {}
+    claims: []
+    currentClaimIndex: number
+    durationMs: null
+    endsAt: null
+    id: number
+    prompt: {
+      blankPosition: string
+      id: number
+      text: string
+    } | null
+    result: null
+    startedAt: number | null
+    state: string
+    submissions: []
+    submittedPlayerIds: []
+  }
+  scores: {
+    <id>: number
+  }
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+  winnerIds: []
+  winnerNames: []
+}"
+`;
+
+exports[`mind match > takes a winning score set in the lobby, where the one highest scorer past it wins and the game is complete until ended 1`] = `
+"GET /api/events 200: text/event-stream
+GET /api/state 200: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    winningScore: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  olympics?: {
+    Ada: {
+      bronze: number
+      gold: number
+      silver: number
+      total: number
+    }
+    Bo: {
+      bronze: number
+      gold: number
+      silver: number
+      total: number
+    }
+    Cy: {
+      bronze: number
+      gold: number
+      silver: number
+      total: number
+    }
+  }
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  round: {
+    claimableTargets: {}
+    claims: []
+    currentClaimIndex: number
+    durationMs: null
+    endsAt: null
+    id: number
+    prompt: {
+      blankPosition: string
+      id: number
+      text: string
+    } | null
+    result: {
+      groups: {
+        playerIds: string[]
+        playerNames: string[]
+        points: number
+        word: string
+      }[]
+      scoreChanges: {
+        <id>: number
+      }
+    } | null
+    startedAt: number | null
+    state: string
+    submissions: {
+      playerId: string
+      playerName: string
+      word: string
+    }[]
+    submittedPlayerIds: string[]
+  }
+  scores: {
+    <id>?: number
+  }
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+  winnerIds: string[]
+  winnerNames: string[]
+}
+POST /api/game-master/end 200: {
+  ok: boolean
+}
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/game-master/settings 200: {
+  ok: boolean
+}
+POST /api/game-master/start 200: {
+  ok: boolean
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}
+POST /api/round/submit 200: {
+  accepted: boolean
+  ok: boolean
+}
+state: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    winningScore: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  round: {
+    claimableTargets: {}
+    claims: []
+    currentClaimIndex: number
+    durationMs: null
+    endsAt: null
+    id: number
+    prompt: {
+      blankPosition: string
+      id: number
+      text: string
+    } | null
+    result: {
+      groups: {
+        playerIds: string[]
+        playerNames: string[]
+        points: number
+        word: string
+      }[]
+      scoreChanges: {
+        <id>: number
+      }
+    } | null
+    startedAt: number | null
+    state: string
+    submissions: {
+      playerId: string
+      playerName: string
+      word: string
+    }[]
+    submittedPlayerIds: string[]
+  }
+  scores: {
+    <id>: number
+  }
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+  winnerIds: []
+  winnerNames: []
+}"
+`;
+
+exports[`mind match > waits for every claim, then puts each to a vote of every player in turn, the claims counting as accepts 1`] = `
+"GET /api/events 200: text/event-stream
+GET /api/state 200: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    winningScore: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  round: {
+    claimableTargets: {
+      <id>?: string[]
+    }
+    claims: {
+      accepted: boolean
+      claimantId: string
+      claimantName: string
+      claimantWord: string
+      involvedPlayers: {
+        <id>: string
+      }
+      isMutual: boolean
+      resolved: boolean
+      targetPlayerIds: string[]
+      targetWord: string
+      votes: {
+        <id>: string
+      }
+    }[]
+    currentClaimIndex: number
+    durationMs: null
+    endsAt: null
+    id: number
+    prompt: {
+      blankPosition: string
+      id: number
+      text: string
+    } | null
+    result: {
+      groups: {
+        playerIds: string[]
+        playerNames: string[]
+        points: number
+        word: string
+      }[]
+      scoreChanges: {
+        <id>: number
+      }
+    } | null
+    startedAt: number | null
+    state: string
+    submissions: {
+      playerId: string
+      playerName: string
+      word: string
+    }[]
+    submittedPlayerIds: string[]
+  }
+  scores: {
+    <id>: number
+  }
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+  winnerIds: []
+  winnerNames: []
+}
+POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/game-master/start 200: {
+  ok: boolean
+}
+POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}
+POST /api/round/submit 200: {
+  accepted: boolean
+  ok: boolean
+}
+POST /api/round/votes 200: {
+  ok: boolean
+}
+POST /api/round/votes 400: {
+  ok: boolean
+  reason: string
+}
+state: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  gameSettings: {
+    winningScore: number
+  }
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {
+    <id>: number
+  }
+  players: {
+    id: string
+    name: string
+  }[]
+  round: {
+    claimableTargets: {}
+    claims: []
+    currentClaimIndex: number
+    durationMs: null
+    endsAt: null
+    id: number
+    prompt: {
+      blankPosition: string
+      id: number
+      text: string
+    } | null
+    result: null
+    startedAt: number | null
+    state: string
+    submissions: []
+    submittedPlayerIds: []
+  }
+  scores: {
+    <id>: number
+  }
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: []
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+  winnerIds: []
+  winnerNames: []
+}"
+`;
