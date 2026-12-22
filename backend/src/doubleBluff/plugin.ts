@@ -30,6 +30,7 @@ function adaptToBaseGame(game: DoubleBluffGame): BaseGame {
 
 function factory(options: GameFactoryOptions): BaseGame {
   const game = createGame({
+    clock: options.clock,
     onStateChange: options.onStateChange,
     playerStore: options.playerStore,
     sessionStore: options.sessionStore,

@@ -12,6 +12,7 @@ import { buildPodiumFromScores } from '@lancade/shared';
 import { createGameBase } from '../shared/stores/game-base.js';
 import { randomLetter } from '../shared/utils/letters.js';
 import { PlayerStore } from '../shared/stores/player-store.js';
+import { realClock, type Clock, type Timer } from '../shared/utils/clock.js';
 import { CategoryManager } from '../shared/stores/category-manager.js';
 import { MultiCategoryManager } from './stores/multi-category-manager.js';
 
@@ -26,6 +27,7 @@ const STAGE_BY_ROUND_STATE: Record<CategoryClashRoundState['state'], LifecycleSt
 };
 
 export interface CategoryClashEngineOptions {
+  clock?: Clock;
   categories?: string[];
   onStateChange?: () => void;
   clientGraceMs?: number;
@@ -273,6 +275,7 @@ export function createCategoryClashEngine(
   options: CategoryClashEngineOptions,
   strategy: WordSubmissionStrategy
 ): CategoryClashEngine {
+  const clock = options.clock ?? realClock;
   const onStateChange = options.onStateChange || (() => {});
   const clientGraceMs = Number.isFinite(options.clientGraceMs) ? options.clientGraceMs! : 5000;
   const generateRoundData = options.generateRoundData || ((): RoundData => ({ letter: randomLetter(), letters: null }));
@@ -281,7 +284,7 @@ export function createCategoryClashEngine(
   const categoryless = options.categoryless === true;
 
   let round = createEmptyRound();
-  let roundEndTimeout: ReturnType<typeof setTimeout> | null = null;
+  let roundEndTimeout: Timer | null = null;
 
   /**
    * Notify listeners that state has changed.
@@ -303,6 +306,7 @@ export function createCategoryClashEngine(
     canChange: () => round.state !== 'active' && round.state !== 'voting',
     playerStore: options.playerStore,
     categoryManager: categoryManager as CategoryManager,
+    clock,
   });
 
   /**
@@ -310,7 +314,7 @@ export function createCategoryClashEngine(
    */
   function clearRoundTimer(): void {
     if (roundEndTimeout) {
-      clearTimeout(roundEndTimeout);
+      roundEndTimeout.cancel();
       roundEndTimeout = null;
     }
   }
@@ -468,7 +472,7 @@ export function createCategoryClashEngine(
    */
   function startRound(durationMs: number): StartRoundResult {
     clearRoundTimer();
-    const now = Date.now();
+    const now = clock.now();
     const nextId = round.id + 1;
     const selectedCategories = getRoundCategories();
     const roundCategories = categoryless
@@ -499,7 +503,7 @@ export function createCategoryClashEngine(
       votingStartedAt: null,
       finishedByPlayer: new Set(),
     };
-    roundEndTimeout = setTimeout(() => {
+    roundEndTimeout = clock.setTimeout(() => {
       moveToVoting();
     }, durationMs + clientGraceMs);
     notifyChange();
@@ -515,7 +519,7 @@ export function createCategoryClashEngine(
     }
     clearRoundTimer();
     round.state = 'voting';
-    round.votingStartedAt = Date.now();
+    round.votingStartedAt = clock.now();
     round.votesByPlayer = new Map();
     notifyChange();
     // If no one actually submitted words, skip voting
@@ -701,7 +705,7 @@ export function createCategoryClashEngine(
 
     round.votesByPlayer.set(playerId, {
       downvotedWordIds: Array.from(uniqueIds),
-      submittedAt: Date.now(),
+      submittedAt: clock.now(),
     });
 
     notifyChange();

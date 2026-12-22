@@ -1,11 +1,17 @@
 import { PlayerStore } from '../shared/stores/player-store.js';
 import type { SessionStore } from '../shared/stores/session-store.js';
 import type { GameAbout, LifecycleStage } from '@lancade/shared';
+import type { Clock } from '../shared/utils/clock.js';
 
 /**
  * Options passed to a game factory when creating a new game instance.
  */
 export interface GameFactoryOptions {
+  /**
+   * Where the game reads the time and sets timers, instead of `Date.now` and
+   * the global timers; the real clock when absent.
+   */
+  clock?: Clock;
   clientGraceMs: number;
   onStateChange: () => void;
   playerStore: PlayerStore;

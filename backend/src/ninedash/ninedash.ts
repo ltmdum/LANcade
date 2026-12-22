@@ -10,11 +10,13 @@ import {
   type SubmitWordResult,
 } from '../categoryclashshared/categoryclash-engine.js';
 import { PlayerStore } from '../shared/stores/player-store.js';
+import type { Clock } from '../shared/utils/clock.js';
 import { generateGrid, type GenerateGridOptions } from './grid.js';
 import { loadNineLetterWords } from './word-source.js';
 
 /** Options for creating a Nine Dash game instance. */
 export interface NineDashGameOptions {
+  clock?: Clock;
   onStateChange?: () => void;
   clientGraceMs?: number;
   playerStore?: PlayerStore;
@@ -123,6 +125,7 @@ export function createGame(options: NineDashGameOptions = {}): NineDashGame {
       },
       validateActiveWord: (round, key) => validateGridWord(round, key),
       scoreWord: scoreByLength,
+      clock: options.clock,
       onStateChange: options.onStateChange,
       clientGraceMs: options.clientGraceMs,
       playerStore: options.playerStore,

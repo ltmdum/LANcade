@@ -16,7 +16,7 @@ function setup(firstPlayerGameMaster = false) {
   let keys = 0;
   const onHandover = vi.fn();
   const role = createGameMasterRole({
-    now: () => clock.now,
+    clock: { now: () => clock.now },
     newKey: () => `KEY${(keys += 1)}`,
     firstPlayerGameMaster,
     onHandover,

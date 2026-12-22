@@ -5,6 +5,7 @@ import type { GameMasterRole } from './game-master-role.js';
 import { OFFLINE_AFTER_MS, type Presence } from './presence.js';
 import type { WaitingPlayers } from './waiting-players.js';
 import type { PlayerColours } from './player-colours.js';
+import { realClock, type Clock } from '../shared/utils/clock.js';
 
 /** How long the server must have no device connected before the session resets. */
 export const RESET_WHEN_EMPTY_AFTER_MS = 10 * 60_000;
@@ -44,18 +45,19 @@ export interface EmptySessionReset {
 
 /**
  * Create the empty-session reset for a server session.
- * @param options A clock (which tests replace), how long the server must be
+ * @param options The clock (the real one by default), how long the server must be
  *   empty, the session's parts, and what else resetting does, such as going
  *   back to the default game.
  * @returns Empty-session reset.
  */
 export function createEmptySessionReset(options: {
-  now?: () => number;
+  clock?: Pick<Clock, 'now'>;
   afterMs?: number;
   session: SessionParts;
   onReset: () => void;
 }): EmptySessionReset {
-  const now = options.now ?? Date.now;
+  const clock = options.clock ?? realClock;
+  const now = () => clock.now();
   const afterMs = options.afterMs ?? RESET_WHEN_EMPTY_AFTER_MS;
   let lastHeartbeat: number | null = null;
   let emptySince: number | null = null;

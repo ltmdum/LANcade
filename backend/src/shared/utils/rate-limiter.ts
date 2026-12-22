@@ -1,3 +1,5 @@
+import { realClock, type Clock } from './clock.js';
+
 /**
  * In-memory rate limiter that tracks failed attempts per IP address.
  * Blocks an IP after a configurable number of failures for a cooldown period.
@@ -14,9 +16,10 @@ interface AttemptRecord {
  * Create a rate limiter instance.
  * @param maxAttempts Maximum failed attempts before blocking.
  * @param cooldownMs Duration in milliseconds to block after exceeding maxAttempts.
+ * @param clock The clock; the real one by default.
  * @returns Rate limiter with isBlocked, recordFailure, and reset methods.
  */
-export function createRateLimiter(maxAttempts = 10, cooldownMs = 60_000) {
+export function createRateLimiter(maxAttempts = 10, cooldownMs = 60_000, clock: Pick<Clock, 'now'> = realClock) {
   const attempts = new Map<string, AttemptRecord>();
 
   /**
@@ -38,7 +41,7 @@ export function createRateLimiter(maxAttempts = 10, cooldownMs = 60_000) {
    * unbounded map growth.
    */
   function cleanup(): void {
-    const now = Date.now();
+    const now = clock.now();
     for (const [key, record] of attempts) {
       const expiry = record.blockedUntil ?? (record.lastAttempt + cooldownMs);
       if (now > expiry) {
@@ -59,7 +62,7 @@ export function createRateLimiter(maxAttempts = 10, cooldownMs = 60_000) {
     if (!record || !record.blockedUntil) {
       return 0;
     }
-    const remaining = record.blockedUntil - Date.now();
+    const remaining = record.blockedUntil - clock.now();
     if (remaining <= 0) {
       attempts.delete(key);
       return 0;
@@ -79,10 +82,10 @@ export function createRateLimiter(maxAttempts = 10, cooldownMs = 60_000) {
     const record = existing ?? { count: 0, blockedUntil: null as number | null, lastAttempt: 0 };
 
     record.count += 1;
-    record.lastAttempt = Date.now();
+    record.lastAttempt = clock.now();
 
     if (record.count >= maxAttempts && !record.blockedUntil) {
-      record.blockedUntil = Date.now() + cooldownMs;
+      record.blockedUntil = clock.now() + cooldownMs;
       attempts.set(key, record);
       return true;
     }
