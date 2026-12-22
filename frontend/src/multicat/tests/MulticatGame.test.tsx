@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { MulticatGame } from '../MulticatGame';
 import { describeRoundTimer } from '../../categoryclashshared/tests/roundTimerSuite';
@@ -91,6 +91,15 @@ describe('MulticatGame', () => {
   });
 
   describe('active state', () => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+      vi.setSystemTime(new Date('2026-01-01T00:00:00Z'));
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
     it('renders the active panel with letter display', () => {
       const state = createBaseState();
       state.round.state = 'active';
