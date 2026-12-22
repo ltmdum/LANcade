@@ -11,6 +11,7 @@ import type {
 } from '@lancade/shared';
 import { PlayerStore } from '../shared/stores/player-store.js';
 import type { SessionStore } from '../shared/stores/session-store.js';
+import { realClock, type Clock, type Timer } from '../shared/utils/clock.js';
 import { normalizeWord } from '../shared/utils/normalize-word.js';
 import { calculateSimilarity } from '../shared/utils/word-similarity.js';
 import promptsData from './prompts.json' with { type: 'json' };
@@ -31,6 +32,7 @@ const STAGE_BY_ROUND_STATE: Record<MindMatchRoundState['state'], LifecycleStage>
 };
 
 export interface MindMatchGameOptions {
+  clock?: Clock;
   onStateChange?: () => void;
   playerStore?: PlayerStore;
   sessionStore?: SessionStore;
@@ -158,6 +160,7 @@ function selectRandomPrompt(usedIds: Set<number>): MindMatchPrompt {
  * @returns Mind Match game instance.
  */
 export function createGame(options: MindMatchGameOptions = {}): MindMatchGame {
+  const clock = options.clock ?? realClock;
   const onStateChange = options.onStateChange || (() => {});
   const playerStore = options.playerStore;
   const sessionStore = options.sessionStore;
@@ -166,7 +169,7 @@ export function createGame(options: MindMatchGameOptions = {}): MindMatchGame {
   let scores: Record<string, number> = {};
   let winnerIds: string[] = [];
   let winningScore = DEFAULT_WINNING_SCORE;
-  let roundEndTimeout: ReturnType<typeof setTimeout> | null = null;
+  let roundEndTimeout: Timer | null = null;
   const usedPromptIds = new Set<number>();
 
   // Load persisted used prompt IDs from session store
@@ -192,7 +195,7 @@ export function createGame(options: MindMatchGameOptions = {}): MindMatchGame {
    */
   function clearRoundTimer(): void {
     if (roundEndTimeout) {
-      clearTimeout(roundEndTimeout);
+      roundEndTimeout.cancel();
       roundEndTimeout = null;
     }
   }
@@ -276,7 +279,7 @@ export function createGame(options: MindMatchGameOptions = {}): MindMatchGame {
    */
   function getState(): Omit<MindMatchState, 'game' | 'games'> {
     return {
-      serverTime: Date.now(),
+      serverTime: clock.now(),
       players: getPlayers(),
       settings: {
         categories: [],
@@ -688,7 +691,7 @@ export function createGame(options: MindMatchGameOptions = {}): MindMatchGame {
     }
 
     clearRoundTimer();
-    const now = Date.now();
+    const now = clock.now();
     const prompt = selectRandomPrompt(usedPromptIds);
     const totalPrompts = (promptsData as MindMatchPrompt[]).length;
     if (usedPromptIds.size >= totalPrompts) {

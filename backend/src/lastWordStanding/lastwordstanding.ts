@@ -18,12 +18,14 @@ const STAGE_BY_MATCH_STATE: Record<LastWordStandingMatchState['state'], Lifecycl
   finished: 'complete',
 };
 import type { SessionStore } from '../shared/stores/session-store.js';
+import { realClock, type Clock, type Timer } from '../shared/utils/clock.js';
 import { randomLetter } from '../shared/utils/letters.js';
 import { PlayerStore } from '../shared/stores/player-store.js';
 
 const SHARED_KEY = 'shared:used-words';
 
 export interface LastWordStandingGameOptions {
+  clock?: Clock;
   onStateChange?: () => void;
   playerStore?: PlayerStore;
   sessionStore?: SessionStore;
@@ -144,11 +146,12 @@ function createEmptyMatch(): Match {
  * @returns Last Word Standing game instance.
  */
 export function createGame(options: LastWordStandingGameOptions = {}): LastWordStandingGame {
+  const clock = options.clock ?? realClock;
   const onStateChange = options.onStateChange || (() => {});
   const sessionStore = options.sessionStore;
   let match = createEmptyMatch();
-  let turnTimeout: ReturnType<typeof setTimeout> | null = null;
-  let voteTimeout: ReturnType<typeof setTimeout> | null = null;
+  let turnTimeout: Timer | null = null;
+  let voteTimeout: Timer | null = null;
   let nextRevivalId = 1;
 
   /**
@@ -163,6 +166,7 @@ export function createGame(options: LastWordStandingGameOptions = {}): LastWordS
     onChange: notifyChange,
     canChange: () => match.state !== 'active' && match.state !== 'voting',
     playerStore: options.playerStore,
+    clock,
   });
 
   /**
@@ -170,7 +174,7 @@ export function createGame(options: LastWordStandingGameOptions = {}): LastWordS
    */
   function clearTurnTimer(): void {
     if (turnTimeout) {
-      clearTimeout(turnTimeout);
+      turnTimeout.cancel();
       turnTimeout = null;
     }
   }
@@ -180,7 +184,7 @@ export function createGame(options: LastWordStandingGameOptions = {}): LastWordS
    */
   function clearVoteTimer(): void {
     if (voteTimeout) {
-      clearTimeout(voteTimeout);
+      voteTimeout.cancel();
       voteTimeout = null;
     }
   }
@@ -299,12 +303,12 @@ export function createGame(options: LastWordStandingGameOptions = {}): LastWordS
    */
   function startTurn(durationMs: number): void {
     clearTurnTimer();
-    const now = Date.now();
+    const now = clock.now();
     match.state = 'active';
     match.currentLetter = randomLetter();
     match.turnStartedAt = now;
     match.turnEndsAt = now + durationMs;
-    turnTimeout = setTimeout(() => {
+    turnTimeout = clock.setTimeout(() => {
       handleTimeout();
     }, durationMs);
   }
@@ -504,7 +508,7 @@ export function createGame(options: LastWordStandingGameOptions = {}): LastWordS
     }
 
     const order = shuffle(playerIds);
-    const now = Date.now();
+    const now = clock.now();
     match = {
       id: match.id + 1,
       state: 'active',
@@ -537,7 +541,7 @@ export function createGame(options: LastWordStandingGameOptions = {}): LastWordS
     }
 
     clearTurnTimer();
-    turnTimeout = setTimeout(() => {
+    turnTimeout = clock.setTimeout(() => {
       handleTimeout();
     }, durationMs);
 
@@ -569,7 +573,7 @@ export function createGame(options: LastWordStandingGameOptions = {}): LastWordS
       return { ok: false, reason: 'eliminated' };
     }
 
-    const now = Date.now();
+    const now = clock.now();
     if (match.turnEndsAt && now > match.turnEndsAt) {
       handleTimeout();
       return { ok: false, reason: 'time_up' };
@@ -615,8 +619,8 @@ export function createGame(options: LastWordStandingGameOptions = {}): LastWordS
     } else {
       // Start vote timeout - same duration as turn time limit
       const voteTimeLimit = match.timeLimitMs || 5000;
-      match.voteEndsAt = Date.now() + voteTimeLimit;
-      voteTimeout = setTimeout(() => {
+      match.voteEndsAt = clock.now() + voteTimeLimit;
+      voteTimeout = clock.setTimeout(() => {
         handleVoteTimeout();
       }, voteTimeLimit);
     }

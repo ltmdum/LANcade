@@ -10,10 +10,12 @@ import {
   type SubmitWordResult,
 } from '../categoryclashshared/categoryclash-engine.js';
 import { PlayerStore } from '../shared/stores/player-store.js';
+import type { Clock } from '../shared/utils/clock.js';
 
 const SHARED_KEY = 'shared:used-words';
 
 export interface MulticatGameOptions {
+  clock?: Clock;
   onStateChange?: () => void;
   clientGraceMs?: number;
   playerStore?: PlayerStore;
@@ -93,6 +95,7 @@ export function createGame(options: MulticatGameOptions = {}): MulticatGame {
         ...config,
         defaultCount: 3,
       }),
+      clock: options.clock,
       onStateChange: options.onStateChange,
       clientGraceMs: options.clientGraceMs,
       playerStore: options.playerStore,

@@ -11,6 +11,7 @@ import { createGame } from './quickfire.js';
  */
 function factory(options: GameFactoryOptions): BaseGame {
   return createGame({
+    clock: options.clock,
     onStateChange: options.onStateChange,
     clientGraceMs: options.clientGraceMs,
     playerStore: options.playerStore,

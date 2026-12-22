@@ -41,7 +41,7 @@ function setup(afterMs?: number) {
   const clock = { now: 0 };
   const onReset = vi.fn();
   const session = sessionParts();
-  const reset = createEmptySessionReset({ now: () => clock.now, afterMs, session, onReset });
+  const reset = createEmptySessionReset({ clock: { now: () => clock.now }, afterMs, session, onReset });
   return { reset, clock, session, onReset };
 }
 

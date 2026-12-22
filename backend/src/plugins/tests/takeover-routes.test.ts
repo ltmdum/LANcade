@@ -32,7 +32,7 @@ describe('take-over routes', () => {
 
   beforeEach(() => {
     clock = { now: 0 };
-    gameMasterRole = createGameMasterRole({ now: () => clock.now, newKey: () => `KEY${clock.now}` });
+    gameMasterRole = createGameMasterRole({ clock: { now: () => clock.now }, newKey: () => `KEY${clock.now}` });
     gameMasterRole.connect('game-master-page');
     gameMasterRole.disconnect('game-master-page');
     playerStore = createPlayerStore();

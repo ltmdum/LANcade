@@ -1,6 +1,7 @@
 import type { PlayerInfo, PlayerFinishInfo, LifecycleStage } from '@lancade/shared';
 import { createPlayerStore, PlayerStore } from '../shared/stores/player-store.js';
 import type { SessionStore } from '../shared/stores/session-store.js';
+import { realClock, type Clock, type Timer } from '../shared/utils/clock.js';
 import { loadValidGuesses, loadAnswerWords, pickRandomWord } from './word-list.js';
 import { evaluateGuess, type GuessResult, type LetterStatus } from './scoring.js';
 
@@ -13,6 +14,7 @@ const STAGE_BY_MATCH_STATE: Record<FiveLetterWordMatchState['state'], LifecycleS
 };
 
 export interface FiveLetterWordGameOptions {
+  clock?: Clock;
   onStateChange?: () => void;
   playerStore?: PlayerStore;
   sessionStore?: SessionStore;
@@ -77,7 +79,7 @@ interface Match {
   winnerId: string | null;
   graceEndsAt: number | null;
   finishOrder: { playerId: string; solvedAtRow: number }[];
-  graceTimeout: ReturnType<typeof setTimeout> | null;
+  graceTimeout: Timer | null;
 }
 
 export interface StartRoundResult {
@@ -156,6 +158,7 @@ function computeRowBests(playerStates: Map<string, PlayerGameState>): RowBestRes
  * @returns Five Letter Word game instance.
  */
 export function createGame(options: FiveLetterWordGameOptions = {}) {
+  const clock = options.clock ?? realClock;
   const onStateChange = options.onStateChange || (() => {});
   const playerStore = options.playerStore || createPlayerStore();
   const sessionStore = options.sessionStore;
@@ -183,7 +186,7 @@ export function createGame(options: FiveLetterWordGameOptions = {}) {
    */
   function clearGraceTimeout(): void {
     if (match.graceTimeout) {
-      clearTimeout(match.graceTimeout);
+      match.graceTimeout.cancel();
       match.graceTimeout = null;
     }
   }
@@ -210,8 +213,8 @@ export function createGame(options: FiveLetterWordGameOptions = {}) {
   function startGracePeriod(): void {
     clearGraceTimeout();
     const durationMs = gracePeriodSeconds * 1000;
-    match.graceEndsAt = Date.now() + gracePeriodSeconds * 1000;
-    match.graceTimeout = setTimeout(() => {
+    match.graceEndsAt = clock.now() + gracePeriodSeconds * 1000;
+    match.graceTimeout = clock.setTimeout(() => {
       endGracePeriod();
     }, durationMs);
   }
@@ -462,7 +465,7 @@ export function createGame(options: FiveLetterWordGameOptions = {}) {
       (match.state === 'grace' && match.winnerId !== null);
 
     return {
-      serverTime: Date.now(),
+      serverTime: clock.now(),
       players: playerStore.listPlayers(),
       settings: {
         categories: [],

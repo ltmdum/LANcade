@@ -1,8 +1,11 @@
 import type { PlayerInfo, CategorySettings } from '@lancade/shared';
 import { createPlayerStore, PlayerStore } from './player-store.js';
 import { createCategoryManager, CategoryManager } from './category-manager.js';
+import { realClock, type Clock } from '../utils/clock.js';
 
 export interface GameBaseOptions {
+  /** Where `serverTime` comes from; the real clock when absent. */
+  clock?: Pick<Clock, 'now'>;
   playerStore?: PlayerStore;
   categoryManager?: CategoryManager;
   categories?: string[];
@@ -28,6 +31,7 @@ export interface GameBase {
  * @returns Base game helpers.
  */
 export function createGameBase(options: GameBaseOptions): GameBase {
+  const clock = options.clock ?? realClock;
   const playerStore = options.playerStore || createPlayerStore();
   const categoryManager = options.categoryManager || createCategoryManager({
     categories: options.categories,
@@ -41,7 +45,7 @@ export function createGameBase(options: GameBaseOptions): GameBase {
    */
   function buildBaseState(): BaseState {
     return {
-      serverTime: Date.now(),
+      serverTime: clock.now(),
       players: playerStore.listPlayers(),
       settings: categoryManager.getSettings(),
     };

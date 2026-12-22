@@ -1,6 +1,7 @@
 import crypto from 'crypto';
 import { ANSWER_WITHIN_MS, type GameMasterTakeoverState, type PlayerInfo } from '@lancade/shared';
 import { OFFLINE_AFTER_MS } from './presence.js';
+import { realClock, type Clock } from '../shared/utils/clock.js';
 
 /** How long the Game Master must have been away before players may ask to take over. */
 export const TAKEOVER_AFTER_MS = 20_000;
@@ -155,18 +156,19 @@ function createGameMasterSlot(now: () => number): GameMasterSlot {
 
 /**
  * Create the Game Master role for a server session.
- * @param options A clock (which tests replace), how to make a new Game Master key,
+ * @param options The clock (the real one by default), how to make a new Game Master key,
  *   whether the first player may become Game Master before any Game Master connects, and
  *   a callback for each handover.
  * @returns Game Master role.
  */
 export function createGameMasterRole(options: {
-  now?: () => number;
+  clock?: Pick<Clock, 'now'>;
   newKey: () => string;
   firstPlayerGameMaster?: boolean;
   onHandover?: (name: string) => void;
 }): GameMasterRole {
-  const now = options.now ?? Date.now;
+  const clock = options.clock ?? realClock;
+  const now = () => clock.now();
   let currentKey = options.newKey();
   const retired = new Set<string>();
   let lastSeen: number | null = null;

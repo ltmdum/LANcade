@@ -1,5 +1,6 @@
 import crypto from 'crypto';
 import type { PlayerInfo, JoinPlayerResult } from '@lancade/shared';
+import { realClock, type Clock } from '../utils/clock.js';
 
 export interface Player {
   id: string;
@@ -39,9 +40,10 @@ export function createPlayerId(): string {
 
 /**
  * Create an in-memory player store for tracking joined players.
+ * @param clock The clock; the real one by default.
  * @returns Player store instance.
  */
-export function createPlayerStore(): PlayerStore {
+export function createPlayerStore(clock: Pick<Clock, 'now'> = realClock): PlayerStore {
   const players = new Map<string, Player>();
   /** Names of removed players, so a round's results can still name them. */
   const removedNames = new Map<string, string>();
@@ -115,7 +117,7 @@ export function createPlayerStore(): PlayerStore {
     if (payload.playerId && players.has(payload.playerId)) {
       const player = players.get(payload.playerId)!;
       player.name = name;
-      player.lastSeen = Date.now();
+      player.lastSeen = clock.now();
       return { ok: true, playerId: player.id, name: player.name };
     }
 
@@ -123,8 +125,8 @@ export function createPlayerStore(): PlayerStore {
     const player: Player = {
       id: playerId,
       name,
-      joinedAt: Date.now(),
-      lastSeen: Date.now(),
+      joinedAt: clock.now(),
+      lastSeen: clock.now(),
     };
     players.set(playerId, player);
     return { ok: true, playerId, name };

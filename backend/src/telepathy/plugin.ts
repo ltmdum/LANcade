@@ -6,6 +6,7 @@ import { START_COUNTDOWN_MS } from '../plugins/countdown.js';
 
 function factory(options: GameFactoryOptions): BaseGame {
   return createGame({
+    clock: options.clock,
     onStateChange: options.onStateChange,
     playerStore: options.playerStore,
   });

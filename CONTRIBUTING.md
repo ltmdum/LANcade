@@ -6,7 +6,7 @@ Use `npm` (not yarn). `npm run dev` runs the backend and frontend with hot reloa
 
 Games are plugins. Each game has a backend folder (`backend/src/<game>/`, engine plus `plugin.ts`) and a frontend folder (`frontend/src/<game>/`, components plus `plugin.tsx`), each with its own `tests/`. Families of games share code in folders such as `categoryclashshared/` and `undercovershared/`; everything else shared lives in `backend/src/shared/`, `frontend/src/shared/` or the `shared/` workspace (only what both sides use). The categories and word lists are in `data/`.
 
-- `server.ts` and `App.tsx` never reference a specific game; games are found through the plugin registries in `backend/src/plugins/` and `frontend/src/plugins/`.
+- The server (`create-server.ts` and `backend/src/server/`) and `App.tsx` never reference a specific game; games are found through the plugin registries in `backend/src/plugins/` and `frontend/src/plugins/`.
 - Games never depend on each other. Code two games need goes in a shared folder, not copied.
 
 ## Adding a game
@@ -14,6 +14,8 @@ Games are plugins. Each game has a backend folder (`backend/src/<game>/`, engine
 ### 1. Backend engine
 
 In `backend/src/yourgame/yourgame.ts`, return an object implementing `BaseGame` (see `backend/src/plugins/types.ts`): `getState`, `getLifecycleStage`, `joinPlayer`, `getWaitingOn`, `removePlayer`, `submitWord`, `submitVotes` and `startRound`, plus whichever optional methods it needs: `endGame` (End Game, and running out of players), `updateSettings`, the category methods (`selectCategory`, `addCategory`, `selectRandomCategory`), `getOlympicsResult` and `dispose` (for timers). Category methods are called from the `/api/game-master/category` route; see an existing category game's factory for how they're forwarded.
+
+**Time.** Read the time and set timers only through the factory's `clock` option (`now()`, and `setTimeout`/`setInterval`, which return a timer to `cancel()`), falling back to `realClock` from `backend/src/shared/utils/clock.ts`. Never call `Date.now` or the global timers: the test server (`test-server.ts`) moves its clock only on `POST /__test/clock`.
 
 **Lifecycle stage.** `getLifecycleStage()` reports one of four stages every game shares (see `GLOSSARY.md`): `lobby`, `playing` (a round, including its voting), `between-rounds` and `complete`. The server and `App.tsx` decide what to show from the stage alone (players see the shared lobby instead of your screen in `lobby`), never from your own phase names. Map phases with a `Record` so an unmapped phase is a type error, and test the stage at each step of a real game:
 

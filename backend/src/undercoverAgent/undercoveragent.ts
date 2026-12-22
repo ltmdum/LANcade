@@ -7,6 +7,7 @@ import type {
 } from '@lancade/shared';
 import { PlayerStore } from '../shared/stores/player-store.js';
 import type { SessionStore } from '../shared/stores/session-store.js';
+import { realClock, type Clock } from '../shared/utils/clock.js';
 import { normalizeWord } from '../shared/utils/normalize-word.js';
 import {
   checkForWinner,
@@ -47,6 +48,7 @@ const STAGE_BY_MATCH_STATE: Record<UndercoverAgentMatchState['state'], Lifecycle
 };
 
 export interface UndercoverAgentGameOptions {
+  clock?: Clock;
   onStateChange?: () => void;
   playerStore?: PlayerStore;
   sessionStore?: SessionStore;
@@ -146,6 +148,7 @@ function createEmptyMatch(): Match {
  * @returns Undercover Agent game instance.
  */
 export function createGame(options: UndercoverAgentGameOptions = {}) {
+  const clock = options.clock ?? realClock;
   const onStateChange = options.onStateChange || (() => {});
   const playerStore = options.playerStore;
   const sessionStore = options.sessionStore;
@@ -222,7 +225,7 @@ export function createGame(options: UndercoverAgentGameOptions = {}) {
    */
   function getState(): Omit<UndercoverAgentState, 'game' | 'games'> {
     return {
-      serverTime: Date.now(),
+      serverTime: clock.now(),
       players: playerStore ? playerStore.listPlayers() : [],
       settings: { categories: [], selectedCategory: '' },
       gameSettings: { winningScore },

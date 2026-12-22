@@ -14,11 +14,13 @@ const STAGE_BY_MATCH_STATE: Record<AlphabetRaceMatchState['state'], LifecycleSta
   finished: 'complete',
 };
 import type { SessionStore } from '../shared/stores/session-store.js';
+import { realClock, type Clock, type Timer } from '../shared/utils/clock.js';
 import { PlayerStore } from '../shared/stores/player-store.js';
 
 const SHARED_KEY = 'shared:used-words';
 
 export interface AlphabetRaceGameOptions {
+  clock?: Clock;
   onStateChange?: () => void;
   playerStore?: PlayerStore;
   sessionStore?: SessionStore;
@@ -135,10 +137,11 @@ function createEmptyMatch(): Match {
  * @returns AlphabetRaceGame instance.
  */
 export function createGame(options: AlphabetRaceGameOptions = {}): AlphabetRaceGame {
+  const clock = options.clock ?? realClock;
   const onStateChange = options.onStateChange || (() => {});
   const sessionStore = options.sessionStore;
   let match = createEmptyMatch();
-  let voteTimer: ReturnType<typeof setTimeout> | null = null;
+  let voteTimer: Timer | null = null;
 
   /**
    * Notify listeners that state has changed.
@@ -152,6 +155,7 @@ export function createGame(options: AlphabetRaceGameOptions = {}): AlphabetRaceG
     onChange: notifyChange,
     canChange: () => match.state !== 'racing' && match.state !== 'voting',
     playerStore: options.playerStore,
+    clock,
   });
 
   /**
@@ -159,7 +163,7 @@ export function createGame(options: AlphabetRaceGameOptions = {}): AlphabetRaceG
    */
   function clearVoteTimer(): void {
     if (voteTimer) {
-      clearTimeout(voteTimer);
+      voteTimer.cancel();
       voteTimer = null;
     }
   }
@@ -343,9 +347,9 @@ export function createGame(options: AlphabetRaceGameOptions = {}): AlphabetRaceG
    */
   function startVoteTimer(): void {
     clearVoteTimer();
-    const now = Date.now();
+    const now = clock.now();
     match.voteEndsAt = now + match.voteTimeoutMs;
-    voteTimer = setTimeout(() => {
+    voteTimer = clock.setTimeout(() => {
       handleVoteTimeout();
     }, match.voteTimeoutMs);
   }

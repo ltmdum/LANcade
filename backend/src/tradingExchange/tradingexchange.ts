@@ -9,6 +9,7 @@ import type {
 } from '@lancade/shared';
 import { createGameBase } from '../shared/stores/game-base.js';
 import { PlayerStore } from '../shared/stores/player-store.js';
+import { realClock, type Clock, type Timer } from '../shared/utils/clock.js';
 import { createDeck, shuffle, dealCards } from '../shared/cards/deck.js';
 import {
   matchAuction,
@@ -70,6 +71,7 @@ interface Match {
 }
 
 export interface TradingExchangeGameOptions {
+  clock?: Clock;
   onStateChange?: () => void;
   playerStore?: PlayerStore;
 }
@@ -104,10 +106,11 @@ function createEmptyMatch(): Match {
  * @returns Game instance implementing required interface.
  */
 export function createGame(options: TradingExchangeGameOptions = {}) {
+  const clock = options.clock ?? realClock;
   const onStateChange = options.onStateChange || (() => {});
   let match = createEmptyMatch();
-  let inactivityTimer: ReturnType<typeof setTimeout> | null = null;
-  const autoSubmitTimers = new Map<string, ReturnType<typeof setTimeout>>();
+  let inactivityTimer: Timer | null = null;
+  const autoSubmitTimers = new Map<string, Timer>();
   let cardsPerPlayer = DEFAULT_CARDS_PER_PLAYER;
   let autoSubmitMs = DEFAULT_AUTO_SUBMIT_MS;
 
@@ -116,6 +119,7 @@ export function createGame(options: TradingExchangeGameOptions = {}) {
     onChange: () => onStateChange(),
     canChange: () => match.state === 'idle',
     playerStore: options.playerStore,
+    clock,
   });
 
   /** Broadcast state to all clients. */
@@ -126,7 +130,7 @@ export function createGame(options: TradingExchangeGameOptions = {}) {
   /** Clear any active inactivity timer. */
   function clearInactivityTimer(): void {
     if (inactivityTimer) {
-      clearTimeout(inactivityTimer);
+      inactivityTimer.cancel();
       inactivityTimer = null;
     }
   }
@@ -135,7 +139,7 @@ export function createGame(options: TradingExchangeGameOptions = {}) {
   function clearAutoSubmitTimer(playerId: string): void {
     const timer = autoSubmitTimers.get(playerId);
     if (timer) {
-      clearTimeout(timer);
+      timer.cancel();
       autoSubmitTimers.delete(playerId);
     }
     match.autoSubmitEndsAt.delete(playerId);
@@ -143,7 +147,7 @@ export function createGame(options: TradingExchangeGameOptions = {}) {
 
   /** Clear all auto-submit timers. */
   function clearAllAutoSubmitTimers(): void {
-    for (const timer of autoSubmitTimers.values()) clearTimeout(timer);
+    for (const timer of autoSubmitTimers.values()) timer.cancel();
     autoSubmitTimers.clear();
     match.autoSubmitEndsAt.clear();
   }
@@ -152,9 +156,9 @@ export function createGame(options: TradingExchangeGameOptions = {}) {
   function startAutoSubmitTimer(playerId: string): void {
     if (match.autoSubmitMs <= 0 || match.state !== 'trading') return;
     clearAutoSubmitTimer(playerId);
-    const now = Date.now();
+    const now = clock.now();
     match.autoSubmitEndsAt.set(playerId, now + match.autoSubmitMs);
-    autoSubmitTimers.set(playerId, setTimeout(() => {
+    autoSubmitTimers.set(playerId, clock.setTimeout(() => {
       handleAutoSubmit(playerId);
     }, match.autoSubmitMs));
   }
@@ -232,7 +236,7 @@ export function createGame(options: TradingExchangeGameOptions = {}) {
       buyerId,
       sellerId,
       price,
-      timestamp: Date.now(),
+      timestamp: clock.now(),
     });
     const buyerOrder = match.orders.get(buyerId);
     if (buyerOrder) {
@@ -257,7 +261,7 @@ export function createGame(options: TradingExchangeGameOptions = {}) {
       return { ok: false, reason: 'not_participant' };
     }
 
-    const now = Date.now();
+    const now = clock.now();
     match.orders.set(playerId, { bid, offer, bidTs: now, offerTs: now });
     match.auctionSubmittedIds.add(playerId);
 
@@ -297,9 +301,9 @@ export function createGame(options: TradingExchangeGameOptions = {}) {
   /** Reset the inactivity timer to its full duration. */
   function resetInactivityTimer(): void {
     clearInactivityTimer();
-    const now = Date.now();
+    const now = clock.now();
     match.roundEndsAt = now + match.inactivityTimeoutMs;
-    inactivityTimer = setTimeout(handleRoundTimeout, match.inactivityTimeoutMs);
+    inactivityTimer = clock.setTimeout(handleRoundTimeout, match.inactivityTimeoutMs);
   }
 
   /** Handle inactivity timer expiration — advance round or finish. */
@@ -328,7 +332,7 @@ export function createGame(options: TradingExchangeGameOptions = {}) {
     }
 
     clearAutoSubmitTimer(playerId);
-    const now = Date.now();
+    const now = clock.now();
     match.orders.set(playerId, { bid, offer, bidTs: now, offerTs: now });
 
     let traded = false;
@@ -381,7 +385,7 @@ export function createGame(options: TradingExchangeGameOptions = {}) {
   /** Create settlement trades for any outstanding positions. */
   function settlePositions(): void {
     const positions = computeNetPositions();
-    const now = Date.now();
+    const now = clock.now();
     for (const [playerId, pos] of positions) {
       if (pos > 0) {
         for (let i = 0; i < pos; i++) {

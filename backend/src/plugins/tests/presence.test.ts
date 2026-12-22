@@ -22,7 +22,7 @@ function setup() {
   const ids = ['Alice', 'Bob', 'Carol'].map((name) => game.joinPlayer({ name }).playerId!);
   game.startRound(30000);
   const clock = { now: 0 };
-  const presence = createPresence({ now: () => clock.now });
+  const presence = createPresence({ clock: { now: () => clock.now } });
   return { game, presence, clock, ids };
 }
 
