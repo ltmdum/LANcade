@@ -1,0 +1,26 @@
+{
+  "loadGamesConfig > reads the games from the file GAMES_CONFIG_PATH names": [
+    "plugins/config.test.ts > games config > offers the games in the file GAMES_CONFIG_PATH names, by their own names"
+  ],
+  "loadGamesConfig > falls back to the project's own config when GAMES_CONFIG_PATH names no file": [
+    "plugins/config.test.ts > games config > falls back to the project's own config, with a warning, when GAMES_CONFIG_PATH names no file"
+  ],
+  "loadGamesConfig > rejects a broken config ({ games: )": [
+    "plugins/config.test.ts > games config > refuses to start with broken JSON in the config, saying why"
+  ],
+  "loadGamesConfig > rejects a broken config (null)": [
+    "plugins/config.test.ts > games config > refuses to start with no object in the config, saying why"
+  ],
+  "loadGamesConfig > rejects a broken config ({ \"games\": \"quickfire\" })": [
+    "plugins/config.test.ts > games config > refuses to start with no games array in the config, saying why"
+  ],
+  "initializeGames > enables the configured games": [
+    "plugins/config.test.ts > games config > offers the games in the file GAMES_CONFIG_PATH names, by their own names"
+  ],
+  "initializeGames > names any game it does not know, and the games it does": [
+    "plugins/config.test.ts > games config > refuses to start with a game it does not know in the config, saying why"
+  ],
+  "initializeGames > needs at least one game": [
+    "plugins/config.test.ts > games config > refuses to start with no games in the config, saying why"
+  ]
+}

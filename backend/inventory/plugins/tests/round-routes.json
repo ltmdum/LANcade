@@ -1,0 +1,42 @@
+{
+  "round routes > lets a current player act": [
+    "plugins/round-routes.test.ts > round routes > lets a current player act"
+  ],
+  "round routes > passes on the game's refusal, saying why": [
+    "plugins/round-routes.test.ts > round routes > passes on the game's refusal, saying why"
+  ],
+  "round routes > refuses an ejected player at /api/round/submit": [
+    "plugins/round-routes.test.ts > round routes > refuses ejected and waiting players at every round route"
+  ],
+  "round routes > refuses an ejected player at /api/round/finish": [
+    "plugins/round-routes.test.ts > round routes > refuses ejected and waiting players at every round route"
+  ],
+  "round routes > refuses an ejected player at /api/round/votes": [
+    "plugins/round-routes.test.ts > round routes > refuses ejected and waiting players at every round route"
+  ],
+  "round routes > refuses an ejected player at /api/round/action": [
+    "plugins/round-routes.test.ts > round routes > refuses ejected and waiting players at every round route"
+  ],
+  "round routes > refuses a waiting player at /api/round/submit": [
+    "plugins/round-routes.test.ts > round routes > refuses ejected and waiting players at every round route"
+  ],
+  "round routes > refuses a waiting player at /api/round/finish": [
+    "plugins/round-routes.test.ts > round routes > refuses ejected and waiting players at every round route"
+  ],
+  "round routes > refuses a waiting player at /api/round/votes": [
+    "plugins/round-routes.test.ts > round routes > refuses ejected and waiting players at every round route"
+  ],
+  "round routes > refuses a waiting player at /api/round/action": [
+    "plugins/round-routes.test.ts > round routes > refuses ejected and waiting players at every round route"
+  ],
+  "round routes > lets the Game Master act without being a player": [
+    "plugins/round-routes.test.ts > round routes > lets the Game Master act without being a player"
+  ],
+  "round routes > refuses a request that names no player": [
+    "plugins/round-routes.test.ts > round routes > refuses a request that names no player, or has no valid key"
+  ],
+  "round routes > refuses a request without a valid key": [
+    "plugins/round-routes.test.ts > round routes > refuses a request that names no player, or has no valid key"
+  ],
+  "round routes > reports when no game is active": "dropped: the server always has a game (it refuses to start with none enabled), so no request reaches this check"
+}

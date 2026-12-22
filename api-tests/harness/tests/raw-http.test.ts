@@ -14,7 +14,7 @@ describe('the raw-bytes helper', () => {
     canned.listen(0, '127.0.0.1');
     await once(canned, 'listening');
     const { port } = canned.address() as net.AddressInfo;
-    const server: TestServer = { base: `http://127.0.0.1:${port}`, playerKey: '', gameMasterKey: '' };
+    const server: TestServer = { base: `http://127.0.0.1:${port}`, playerKey: '', gameMasterKey: '', stderr: () => '' };
 
     const connection = await connect(server);
     const read = [await connection.response(), await connection.response(), await connection.response()];

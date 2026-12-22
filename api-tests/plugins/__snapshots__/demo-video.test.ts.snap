@@ -1,0 +1,39 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`demo videos > are published from docs/videos on the LANcade website, each with the still the tiles show 1`] = `
+"GET /api/catalogue 200: {
+  games: {
+    family?: string
+    howToPlay: string[]
+    icon: string
+    id: string
+    maxPlayers?: number
+    medals: boolean
+    minPlayers: number
+    name: string
+    posterUrl: string
+    shortName: string
+    tagline: string
+    videoUrl: string
+  }[]
+}"
+`;
+
+exports[`demo videos > come from the server's own copies on an offline host 1`] = `
+"GET /api/catalogue 200: {
+  games: {
+    family?: string
+    howToPlay: string[]
+    icon: string
+    id: string
+    maxPlayers?: number
+    medals: boolean
+    minPlayers: number
+    name: string
+    posterUrl: string
+    shortName: string
+    tagline: string
+    videoUrl: string
+  }[]
+}"
+`;

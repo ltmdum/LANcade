@@ -1,0 +1,21 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`games config > falls back to the project's own config, with a warning, when GAMES_CONFIG_PATH names no file 1`] = `
+"GET /api/games 200: {
+  games: {
+    id: string
+    name: string
+  }[]
+  selectedGameId: string
+}"
+`;
+
+exports[`games config > offers the games in the file GAMES_CONFIG_PATH names, by their own names 1`] = `
+"GET /api/games 200: {
+  games: {
+    id: string
+    name: string
+  }[]
+  selectedGameId: string
+}"
+`;

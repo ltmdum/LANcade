@@ -65,6 +65,17 @@ export function post<T = unknown>(server: TestServer, path: string, body?: objec
 }
 
 /**
+ * Send a PUT with a JSON body.
+ * @param server The server.
+ * @param path The path and query.
+ * @param body The JSON body.
+ * @returns The status and body.
+ */
+export function put<T = unknown>(server: TestServer, path: string, body: object): Promise<Reply<T>> {
+  return send<T>(server, 'PUT', path, body);
+}
+
+/**
  * Read the state, as `GET /api/state` gives it.
  * @param server The server.
  * @param key The key to ask with; the player key by default.

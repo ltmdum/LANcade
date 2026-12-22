@@ -31,6 +31,18 @@ export interface TestServer {
   playerKey: string;
   /** The key in the Game Master link. */
   gameMasterKey: string;
+  /**
+   * What the server has written to stderr so far, such as its warnings.
+   * @returns The text.
+   */
+  stderr(): string;
+}
+
+/** How a server that stopped by itself ended: its exit code and everything it printed. */
+export interface ServerExit {
+  code: number | null;
+  stdout: string;
+  stderr: string;
 }
 
 /** The servers started in the current test, stopped after it. */
@@ -43,6 +55,38 @@ const running = new Set<ChildProcess>();
  * @returns The running server.
  */
 export async function startServer(env: Record<string, string> = {}): Promise<TestServer> {
+  return readStartupLines(spawnServer(env));
+}
+
+/**
+ * Start a server that should stop by itself, such as one given a broken config,
+ * and wait for it to exit. One still running is stopped after the test.
+ * @param env The test's own settings.
+ * @returns Its exit code and everything it printed.
+ */
+export function runServerToExit(env: Record<string, string> = {}): Promise<ServerExit> {
+  const child = spawnServer(env);
+  let stdout = '';
+  let stderr = '';
+  child.stdout!.on('data', (chunk: Buffer) => { stdout += chunk.toString(); });
+  child.stderr!.on('data', (chunk: Buffer) => { stderr += chunk.toString(); });
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(`The server was still running after ${STARTUP_TIMEOUT_MS} ms.\n${stdout}`)), STARTUP_TIMEOUT_MS);
+    child.once('error', (error) => reject(new Error(`The server could not start: ${error.message}`)));
+    child.once('close', (code) => {
+      clearTimeout(timer);
+      resolve({ code, stdout, stderr });
+    });
+  });
+}
+
+/**
+ * Spawn the server under test on a free loopback port with the test's settings,
+ * to be stopped after the test.
+ * @param env The test's own settings.
+ * @returns The server's process.
+ */
+function spawnServer(env: Record<string, string>): ChildProcess {
   const [command, ...args] = (process.env.LANCADE_SERVER || DEFAULT_SERVER).split(/\s+/);
   const inherited = Object.fromEntries(Object.entries(process.env).filter(([name]) => !SERVER_SETTINGS.includes(name)));
   const child = spawn(command, args, {
@@ -51,7 +95,7 @@ export async function startServer(env: Record<string, string> = {}): Promise<Tes
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   running.add(child);
-  return readStartupLines(child);
+  return child;
 }
 
 /**
@@ -78,6 +122,7 @@ function readStartupLines(child: ChildProcess): Promise<TestServer> {
         base: seen.get('Listening on')!,
         playerKey: lastPathPart(seen.get('Player URL:')!),
         gameMasterKey: lastPathPart(seen.get('Game Master URL:')!),
+        stderr: () => errors,
       });
     });
   });

@@ -1,0 +1,75 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`game registry > lets the Game Master choose only a configured game 1`] = `
+"POST /api/game-master/game 200: {
+  ok: boolean
+  selectedGameId: string
+}
+POST /api/game-master/game 400: {
+  error: string
+}"
+`;
+
+exports[`game registry > offers only the configured games, in the config's order, starting on the first 1`] = `
+"GET /api/games 200: {
+  games: {
+    id: string
+    name: string
+  }[]
+  selectedGameId: string
+}
+GET /api/state 200: {
+  ejection: null
+  firstPlayerGameMaster: boolean
+  game: {
+    id: string
+    name: string
+  }
+  gameMasterId: null
+  games: {
+    id: string
+    name: string
+  }[]
+  inactivePlayerIds: []
+  joinPath: string
+  lifecycleStage: string
+  minPlayers: number
+  offlineHost: boolean
+  offlinePlayerIds: []
+  pendingStart: null
+  playerColours: {}
+  players: []
+  round: {
+    categories: []
+    category: null
+    durationMs: null
+    endsAt: null
+    id: number
+    letter: null
+    letters: null
+    participants: []
+    resultsByPlayer: null
+    scoresByPlayer: {}
+    startedAt: null
+    state: string
+    votesSubmittedIds: []
+    winnerIds: []
+    winnerNames: []
+    wordsByPlayer: []
+  }
+  serverTime: number
+  sessionId: string
+  settings: {
+    categories: string[]
+    categoryMode: string
+    selectedCategories: string[]
+    selectedCategory: string
+  }
+  takeover: {
+    available: boolean
+    noGameMasterYet: boolean
+    request: null
+  }
+  waitingPlayers: []
+}"
+`;

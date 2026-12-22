@@ -1,0 +1,186 @@
+{
+  "game catalogue > telepathy > says what it is in a short name and one line": [
+    "plugins/catalogue.test.ts > game catalogue > describes each game in a short name, one line, three short how-to-play lines and a line icon"
+  ],
+  "game catalogue > telepathy > names its family only when the short name leaves it out": [
+    "plugins/catalogue.test.ts > game catalogue > describes each game in a short name, one line, three short how-to-play lines and a line icon"
+  ],
+  "game catalogue > telepathy > explains how to play in three short lines": [
+    "plugins/catalogue.test.ts > game catalogue > describes each game in a short name, one line, three short how-to-play lines and a line icon"
+  ],
+  "game catalogue > telepathy > has a line icon that screens can colour": [
+    "plugins/catalogue.test.ts > game catalogue > describes each game in a short name, one line, three short how-to-play lines and a line icon"
+  ],
+  "game catalogue > telepathy > links any video to a file published from docs/videos, with the still the app's tiles show": [
+    "plugins/demo-video.test.ts > demo videos > are published from docs/videos on the LANcade website, each with the still the tiles show"
+  ],
+  "game catalogue > quickfire > says what it is in a short name and one line": [
+    "plugins/catalogue.test.ts > game catalogue > describes each game in a short name, one line, three short how-to-play lines and a line icon"
+  ],
+  "game catalogue > quickfire > names its family only when the short name leaves it out": [
+    "plugins/catalogue.test.ts > game catalogue > describes each game in a short name, one line, three short how-to-play lines and a line icon"
+  ],
+  "game catalogue > quickfire > explains how to play in three short lines": [
+    "plugins/catalogue.test.ts > game catalogue > describes each game in a short name, one line, three short how-to-play lines and a line icon"
+  ],
+  "game catalogue > quickfire > has a line icon that screens can colour": [
+    "plugins/catalogue.test.ts > game catalogue > describes each game in a short name, one line, three short how-to-play lines and a line icon"
+  ],
+  "game catalogue > quickfire > links any video to a file published from docs/videos, with the still the app's tiles show": [
+    "plugins/demo-video.test.ts > demo videos > are published from docs/videos on the LANcade website, each with the still the tiles show"
+  ],
+  "game catalogue > multicat > says what it is in a short name and one line": [
+    "plugins/catalogue.test.ts > game catalogue > describes each game in a short name, one line, three short how-to-play lines and a line icon"
+  ],
+  "game catalogue > multicat > names its family only when the short name leaves it out": [
+    "plugins/catalogue.test.ts > game catalogue > describes each game in a short name, one line, three short how-to-play lines and a line icon"
+  ],
+  "game catalogue > multicat > explains how to play in three short lines": [
+    "plugins/catalogue.test.ts > game catalogue > describes each game in a short name, one line, three short how-to-play lines and a line icon"
+  ],
+  "game catalogue > multicat > has a line icon that screens can colour": [
+    "plugins/catalogue.test.ts > game catalogue > describes each game in a short name, one line, three short how-to-play lines and a line icon"
+  ],
+  "game catalogue > multicat > links any video to a file published from docs/videos, with the still the app's tiles show": [
+    "plugins/demo-video.test.ts > demo videos > are published from docs/videos on the LANcade website, each with the still the tiles show"
+  ],
+  "game catalogue > lastwordstanding > says what it is in a short name and one line": [
+    "plugins/catalogue.test.ts > game catalogue > describes each game in a short name, one line, three short how-to-play lines and a line icon"
+  ],
+  "game catalogue > lastwordstanding > names its family only when the short name leaves it out": [
+    "plugins/catalogue.test.ts > game catalogue > describes each game in a short name, one line, three short how-to-play lines and a line icon"
+  ],
+  "game catalogue > lastwordstanding > explains how to play in three short lines": [
+    "plugins/catalogue.test.ts > game catalogue > describes each game in a short name, one line, three short how-to-play lines and a line icon"
+  ],
+  "game catalogue > lastwordstanding > has a line icon that screens can colour": [
+    "plugins/catalogue.test.ts > game catalogue > describes each game in a short name, one line, three short how-to-play lines and a line icon"
+  ],
+  "game catalogue > lastwordstanding > links any video to a file published from docs/videos, with the still the app's tiles show": [
+    "plugins/demo-video.test.ts > demo videos > are published from docs/videos on the LANcade website, each with the still the tiles show"
+  ],
+  "game catalogue > fiveletterword > says what it is in a short name and one line": [
+    "plugins/catalogue.test.ts > game catalogue > describes each game in a short name, one line, three short how-to-play lines and a line icon"
+  ],
+  "game catalogue > fiveletterword > names its family only when the short name leaves it out": [
+    "plugins/catalogue.test.ts > game catalogue > describes each game in a short name, one line, three short how-to-play lines and a line icon"
+  ],
+  "game catalogue > fiveletterword > explains how to play in three short lines": [
+    "plugins/catalogue.test.ts > game catalogue > describes each game in a short name, one line, three short how-to-play lines and a line icon"
+  ],
+  "game catalogue > fiveletterword > has a line icon that screens can colour": [
+    "plugins/catalogue.test.ts > game catalogue > describes each game in a short name, one line, three short how-to-play lines and a line icon"
+  ],
+  "game catalogue > fiveletterword > links any video to a file published from docs/videos, with the still the app's tiles show": [
+    "plugins/demo-video.test.ts > demo videos > are published from docs/videos on the LANcade website, each with the still the tiles show"
+  ],
+  "game catalogue > mindmatch > says what it is in a short name and one line": [
+    "plugins/catalogue.test.ts > game catalogue > describes each game in a short name, one line, three short how-to-play lines and a line icon"
+  ],
+  "game catalogue > mindmatch > names its family only when the short name leaves it out": [
+    "plugins/catalogue.test.ts > game catalogue > describes each game in a short name, one line, three short how-to-play lines and a line icon"
+  ],
+  "game catalogue > mindmatch > explains how to play in three short lines": [
+    "plugins/catalogue.test.ts > game catalogue > describes each game in a short name, one line, three short how-to-play lines and a line icon"
+  ],
+  "game catalogue > mindmatch > has a line icon that screens can colour": [
+    "plugins/catalogue.test.ts > game catalogue > describes each game in a short name, one line, three short how-to-play lines and a line icon"
+  ],
+  "game catalogue > mindmatch > links any video to a file published from docs/videos, with the still the app's tiles show": [
+    "plugins/demo-video.test.ts > demo videos > are published from docs/videos on the LANcade website, each with the still the tiles show"
+  ],
+  "game catalogue > alphabetrace > says what it is in a short name and one line": [
+    "plugins/catalogue.test.ts > game catalogue > describes each game in a short name, one line, three short how-to-play lines and a line icon"
+  ],
+  "game catalogue > alphabetrace > names its family only when the short name leaves it out": [
+    "plugins/catalogue.test.ts > game catalogue > describes each game in a short name, one line, three short how-to-play lines and a line icon"
+  ],
+  "game catalogue > alphabetrace > explains how to play in three short lines": [
+    "plugins/catalogue.test.ts > game catalogue > describes each game in a short name, one line, three short how-to-play lines and a line icon"
+  ],
+  "game catalogue > alphabetrace > has a line icon that screens can colour": [
+    "plugins/catalogue.test.ts > game catalogue > describes each game in a short name, one line, three short how-to-play lines and a line icon"
+  ],
+  "game catalogue > alphabetrace > links any video to a file published from docs/videos, with the still the app's tiles show": [
+    "plugins/demo-video.test.ts > demo videos > are published from docs/videos on the LANcade website, each with the still the tiles show"
+  ],
+  "game catalogue > undercoveragent > says what it is in a short name and one line": [
+    "plugins/catalogue.test.ts > game catalogue > describes each game in a short name, one line, three short how-to-play lines and a line icon"
+  ],
+  "game catalogue > undercoveragent > names its family only when the short name leaves it out": [
+    "plugins/catalogue.test.ts > game catalogue > describes each game in a short name, one line, three short how-to-play lines and a line icon"
+  ],
+  "game catalogue > undercoveragent > explains how to play in three short lines": [
+    "plugins/catalogue.test.ts > game catalogue > describes each game in a short name, one line, three short how-to-play lines and a line icon"
+  ],
+  "game catalogue > undercoveragent > has a line icon that screens can colour": [
+    "plugins/catalogue.test.ts > game catalogue > describes each game in a short name, one line, three short how-to-play lines and a line icon"
+  ],
+  "game catalogue > undercoveragent > links any video to a file published from docs/videos, with the still the app's tiles show": [
+    "plugins/demo-video.test.ts > demo videos > are published from docs/videos on the LANcade website, each with the still the tiles show"
+  ],
+  "game catalogue > doublebluff > says what it is in a short name and one line": [
+    "plugins/catalogue.test.ts > game catalogue > describes each game in a short name, one line, three short how-to-play lines and a line icon"
+  ],
+  "game catalogue > doublebluff > names its family only when the short name leaves it out": [
+    "plugins/catalogue.test.ts > game catalogue > describes each game in a short name, one line, three short how-to-play lines and a line icon"
+  ],
+  "game catalogue > doublebluff > explains how to play in three short lines": [
+    "plugins/catalogue.test.ts > game catalogue > describes each game in a short name, one line, three short how-to-play lines and a line icon"
+  ],
+  "game catalogue > doublebluff > has a line icon that screens can colour": [
+    "plugins/catalogue.test.ts > game catalogue > describes each game in a short name, one line, three short how-to-play lines and a line icon"
+  ],
+  "game catalogue > doublebluff > links any video to a file published from docs/videos, with the still the app's tiles show": [
+    "plugins/demo-video.test.ts > demo videos > are published from docs/videos on the LANcade website, each with the still the tiles show"
+  ],
+  "game catalogue > tradingexchange > says what it is in a short name and one line": [
+    "plugins/catalogue.test.ts > game catalogue > describes each game in a short name, one line, three short how-to-play lines and a line icon"
+  ],
+  "game catalogue > tradingexchange > names its family only when the short name leaves it out": [
+    "plugins/catalogue.test.ts > game catalogue > describes each game in a short name, one line, three short how-to-play lines and a line icon"
+  ],
+  "game catalogue > tradingexchange > explains how to play in three short lines": [
+    "plugins/catalogue.test.ts > game catalogue > describes each game in a short name, one line, three short how-to-play lines and a line icon"
+  ],
+  "game catalogue > tradingexchange > has a line icon that screens can colour": [
+    "plugins/catalogue.test.ts > game catalogue > describes each game in a short name, one line, three short how-to-play lines and a line icon"
+  ],
+  "game catalogue > tradingexchange > links any video to a file published from docs/videos, with the still the app's tiles show": [
+    "plugins/demo-video.test.ts > demo videos > are published from docs/videos on the LANcade website, each with the still the tiles show"
+  ],
+  "game catalogue > ninedash > says what it is in a short name and one line": [
+    "plugins/catalogue.test.ts > game catalogue > describes each game in a short name, one line, three short how-to-play lines and a line icon"
+  ],
+  "game catalogue > ninedash > names its family only when the short name leaves it out": [
+    "plugins/catalogue.test.ts > game catalogue > describes each game in a short name, one line, three short how-to-play lines and a line icon"
+  ],
+  "game catalogue > ninedash > explains how to play in three short lines": [
+    "plugins/catalogue.test.ts > game catalogue > describes each game in a short name, one line, three short how-to-play lines and a line icon"
+  ],
+  "game catalogue > ninedash > has a line icon that screens can colour": [
+    "plugins/catalogue.test.ts > game catalogue > describes each game in a short name, one line, three short how-to-play lines and a line icon"
+  ],
+  "game catalogue > ninedash > links any video to a file published from docs/videos, with the still the app's tiles show": [
+    "plugins/demo-video.test.ts > demo videos > are published from docs/videos on the LANcade website, each with the still the tiles show"
+  ],
+  "game catalogue > describes a game with its players, defaulting to one or more": [
+    "plugins/catalogue.test.ts > game catalogue > describes every game players can play here, with its players"
+  ],
+  "game catalogue > gives a game's demo video the still published beside it": [
+    "plugins/demo-video.test.ts > demo videos > are published from docs/videos on the LANcade website, each with the still the tiles show"
+  ],
+  "game catalogue > keeps the games in the order given": [
+    "plugins/catalogue.test.ts > game catalogue > lists only the configured games, in the config's order"
+  ],
+  "game catalogue > writes every game to a file for host apps": "pending",
+  "game catalogue > route > describes the games players can play": [
+    "plugins/catalogue.test.ts > game catalogue > describes each game in a short name, one line, three short how-to-play lines and a line icon"
+  ],
+  "game catalogue > route > needs a valid key": [
+    "plugins/catalogue.test.ts > game catalogue > describes each game in a short name, one line, three short how-to-play lines and a line icon"
+  ],
+  "game catalogue > route > points the videos at the server's own copies on an offline host": [
+    "plugins/catalogue.test.ts > game catalogue > describes each game in a short name, one line, three short how-to-play lines and a line icon"
+  ]
+}

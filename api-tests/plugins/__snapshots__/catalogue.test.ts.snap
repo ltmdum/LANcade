@@ -1,0 +1,249 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`game catalogue > describes each game in a short name, one line, three short how-to-play lines and a line icon 1`] = `
+"GET /api/catalogue 200: {
+  games: {
+    family?: string
+    howToPlay: string[]
+    icon: string
+    id: string
+    maxPlayers?: number
+    medals: boolean
+    minPlayers: number
+    name: string
+    posterUrl: string
+    shortName: string
+    tagline: string
+    videoUrl: string
+  }[]
+}"
+`;
+
+exports[`game catalogue > describes every game players can play here, with its players 1`] = `
+[
+  {
+    "howToPlay": [
+      "Everyone is dealt numbered cards",
+      "Together, play them onto one pile, lowest first",
+      "No communication, vibes only",
+    ],
+    "icon": "<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="6" width="10" height="14" rx="2"/><path d="M10 6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-4"/></svg>",
+    "id": "telepathy",
+    "maxPlayers": 20,
+    "medals": false,
+    "minPlayers": 2,
+    "name": "Telepathy",
+    "posterUrl": "https://ltmdum.github.io/LANcade/videos/telepathy.jpg",
+    "shortName": "Telepathy",
+    "tagline": "Place the cards in order, without talking",
+    "videoUrl": "https://ltmdum.github.io/LANcade/videos/telepathy.mp4",
+  },
+  {
+    "family": "Category Clash",
+    "howToPlay": [
+      "Everyone gets the same category and letter",
+      "Submit as many words that fit as you can",
+      "Vote out the dodgy ones; most words wins",
+    ],
+    "icon": "<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>",
+    "id": "quickfire",
+    "medals": true,
+    "minPlayers": 1,
+    "name": "Category Clash: Quick Fire",
+    "posterUrl": "https://ltmdum.github.io/LANcade/videos/quickfire.jpg",
+    "shortName": "Quick Fire",
+    "tagline": "As many words as you can for one category",
+    "videoUrl": "https://ltmdum.github.io/LANcade/videos/quickfire.mp4",
+  },
+  {
+    "family": "Category Clash",
+    "howToPlay": [
+      "Everyone gets the same letter and categories",
+      "Write one word for each category",
+      "Vote out the dodgy ones; most words wins",
+    ],
+    "icon": "<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M9 4v16"/></svg>",
+    "id": "multicat",
+    "medals": true,
+    "minPlayers": 1,
+    "name": "Category Clash: Multicat",
+    "posterUrl": "https://ltmdum.github.io/LANcade/videos/multicat.jpg",
+    "shortName": "Multicat",
+    "tagline": "One letter, a word for every category",
+    "videoUrl": "https://ltmdum.github.io/LANcade/videos/multicat.mp4",
+  },
+  {
+    "howToPlay": [
+      "Take turns: you get a category and a letter",
+      "Submit a word that fits before time runs out",
+      "Run out of time or get voted down twice and you're out",
+    ],
+    "icon": "<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20 9 6l4 7 3-4 6 11z"/></svg>",
+    "id": "lastwordstanding",
+    "medals": true,
+    "minPlayers": 2,
+    "name": "Last Word Standing",
+    "posterUrl": "https://ltmdum.github.io/LANcade/videos/lastwordstanding.jpg",
+    "shortName": "Last Word Standing",
+    "tagline": "Submit a word before the clock runs out",
+    "videoUrl": "https://ltmdum.github.io/LANcade/videos/lastwordstanding.mp4",
+  },
+  {
+    "howToPlay": [
+      "Everyone guesses the same 5-letter word",
+      "Six tries; colours show which letters are right",
+      "First to solve it wins",
+    ],
+    "icon": "<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="8" width="4" height="8" rx="1"/><rect x="7" y="8" width="4" height="8" rx="1"/><rect x="12" y="8" width="4" height="8" rx="1"/><rect x="17" y="8" width="4" height="8" rx="1"/></svg>",
+    "id": "fiveletterword",
+    "medals": true,
+    "minPlayers": 1,
+    "name": "5 Letter Word",
+    "posterUrl": "https://ltmdum.github.io/LANcade/videos/fiveletterword.jpg",
+    "shortName": "5 Letter Word",
+    "tagline": "Race to guess the secret word",
+    "videoUrl": "https://ltmdum.github.io/LANcade/videos/fiveletterword.mp4",
+  },
+  {
+    "howToPlay": [
+      "Everyone fills in the same blank",
+      "Match exactly one other player for the most points",
+      "First to the target score wins",
+    ],
+    "icon": "<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/></svg>",
+    "id": "mindmatch",
+    "medals": true,
+    "minPlayers": 3,
+    "name": "Mind Match",
+    "posterUrl": "https://ltmdum.github.io/LANcade/videos/mindmatch.jpg",
+    "shortName": "Mind Match",
+    "tagline": "Fill in the blank the same as someone else",
+    "videoUrl": "https://ltmdum.github.io/LANcade/videos/mindmatch.mp4",
+  },
+  {
+    "howToPlay": [
+      "Work through all 26 letters, one at a time",
+      "Be first with a word that fits the category",
+      "Most accepted words wins",
+    ],
+    "icon": "<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 8.5 6h1L14 20M5.5 15h7"/><path d="M16 4v16M16 4h5l-1.5 3L21 10h-5"/></svg>",
+    "id": "alphabetrace",
+    "medals": true,
+    "minPlayers": 2,
+    "name": "Alphabet Race",
+    "posterUrl": "https://ltmdum.github.io/LANcade/videos/alphabetrace.jpg",
+    "shortName": "Alphabet Race",
+    "tagline": "First accepted word takes the letter",
+    "videoUrl": "https://ltmdum.github.io/LANcade/videos/alphabetrace.mp4",
+  },
+  {
+    "howToPlay": [
+      "Everyone but the agent sees the secret word",
+      "Take turns giving a clue; the agent bluffs",
+      "Vote out the agent, or fool everyone",
+    ],
+    "icon": "<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6M6 8h12"/></svg>",
+    "id": "undercoveragent",
+    "medals": true,
+    "minPlayers": 3,
+    "name": "Undercover Agent",
+    "posterUrl": "https://ltmdum.github.io/LANcade/videos/undercoveragent.jpg",
+    "shortName": "Undercover Agent",
+    "tagline": "Spot who doesn't know the secret word",
+    "videoUrl": "https://ltmdum.github.io/LANcade/videos/undercoveragent.mp4",
+  },
+  {
+    "family": "Undercover Agent",
+    "howToPlay": [
+      "Everyone but the agent sees the secret word",
+      "Give two clues at once; one from each pair is shown",
+      "Vote out the agent, or fool everyone",
+    ],
+    "icon": "<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="9" r="3"/><circle cx="17" cy="9" r="3"/><path d="M1 20c.6-3 3-5 6-5s5.4 2 6 5M13 17c1-1.3 2.4-2 4-2 3 0 5.4 2 6 5M3 8h8M13 8h8"/></svg>",
+    "id": "doublebluff",
+    "medals": true,
+    "minPlayers": 3,
+    "name": "Undercover Agent: Double Bluff",
+    "posterUrl": "https://ltmdum.github.io/LANcade/videos/doublebluff.jpg",
+    "shortName": "Double Bluff",
+    "tagline": "Two clues each, but only one is shown",
+    "videoUrl": "https://ltmdum.github.io/LANcade/videos/doublebluff.mp4",
+  },
+  {
+    "howToPlay": [
+      "Everyone is dealt cards, most of them hidden",
+      "Buy and sell on what all the cards add up to",
+      "Most profit when the cards are revealed wins",
+    ],
+    "icon": "<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>",
+    "id": "tradingexchange",
+    "medals": true,
+    "minPlayers": 2,
+    "name": "Trading Exchange",
+    "posterUrl": "https://ltmdum.github.io/LANcade/videos/tradingexchange.jpg",
+    "shortName": "Trading Exchange",
+    "tagline": "Buy low, sell high on the cards in play",
+    "videoUrl": "https://ltmdum.github.io/LANcade/videos/tradingexchange.mp4",
+  },
+  {
+    "howToPlay": [
+      "Nine letters in a 3×3 grid",
+      "Build as many words as you can; longer scores more",
+      "Find the nine-letter word for double points",
+    ],
+    "icon": "<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="5" height="5" rx="1"/><rect x="9.5" y="3" width="5" height="5" rx="1"/><rect x="16" y="3" width="5" height="5" rx="1"/><rect x="3" y="9.5" width="5" height="5" rx="1"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><rect x="16" y="9.5" width="5" height="5" rx="1"/><rect x="3" y="16" width="5" height="5" rx="1"/><rect x="9.5" y="16" width="5" height="5" rx="1"/><rect x="16" y="16" width="5" height="5" rx="1"/></svg>",
+    "id": "ninedash",
+    "medals": true,
+    "minPlayers": 1,
+    "name": "Nine Dash",
+    "posterUrl": "https://ltmdum.github.io/LANcade/videos/ninedash.jpg",
+    "shortName": "Nine Dash",
+    "tagline": "Make words from a grid of nine letters",
+    "videoUrl": "https://ltmdum.github.io/LANcade/videos/ninedash.mp4",
+  },
+]
+`;
+
+exports[`game catalogue > describes every game players can play here, with its players 2`] = `
+"GET /api/catalogue 200: {
+  games: {
+    family?: string
+    howToPlay: string[]
+    icon: string
+    id: string
+    maxPlayers?: number
+    medals: boolean
+    minPlayers: number
+    name: string
+    posterUrl: string
+    shortName: string
+    tagline: string
+    videoUrl: string
+  }[]
+}"
+`;
+
+exports[`game catalogue > lists only the configured games, in the config's order 1`] = `
+"GET /api/catalogue 200: {
+  games: {
+    family?: string
+    howToPlay: string[]
+    icon: string
+    id: string
+    maxPlayers?: number
+    medals: boolean
+    minPlayers: number
+    name: string
+    posterUrl: string
+    shortName: string
+    tagline: string
+    videoUrl: string
+  }[]
+}"
+`;
+
+exports[`game catalogue > needs a valid key 1`] = `
+"GET /api/catalogue 401: {
+  error: string
+}"
+`;

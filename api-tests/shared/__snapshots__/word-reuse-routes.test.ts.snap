@@ -1,0 +1,36 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`word reuse routes > allows words from previous games until the Game Master turns it off 1`] = `
+"GET /api/game-master/word-reuse 200: {
+  enabled: boolean
+}
+PUT /api/game-master/word-reuse 200: {
+  enabled: boolean
+  ok: boolean
+}"
+`;
+
+exports[`word reuse routes > refuses reads and writes without the Game Master key 1`] = `
+"GET /api/game-master/word-reuse 200: {
+  enabled: boolean
+}
+GET /api/game-master/word-reuse 401: {
+  error: string
+}
+PUT /api/game-master/word-reuse 401: {
+  error: string
+}"
+`;
+
+exports[`word reuse routes > rejects anything but a boolean, leaving the setting alone 1`] = `
+"GET /api/game-master/word-reuse 200: {
+  enabled: boolean
+}
+PUT /api/game-master/word-reuse 200: {
+  enabled: boolean
+  ok: boolean
+}
+PUT /api/game-master/word-reuse 400: {
+  error: string
+}"
+`;

@@ -1,0 +1,29 @@
+{
+  "word reuse routes > reports reuse enabled by default": [
+    "shared/word-reuse-routes.test.ts > word reuse routes > allows words from previous games until the Game Master turns it off"
+  ],
+  "word reuse routes > reports the stored value": [
+    "shared/word-reuse-routes.test.ts > word reuse routes > allows words from previous games until the Game Master turns it off"
+  ],
+  "word reuse routes > stores a boolean sent by the Game Master": [
+    "shared/word-reuse-routes.test.ts > word reuse routes > allows words from previous games until the Game Master turns it off"
+  ],
+  "word reuse routes > rejects a string and leaves the stored value alone": [
+    "shared/word-reuse-routes.test.ts > word reuse routes > rejects anything but a boolean, leaving the setting alone"
+  ],
+  "word reuse routes > rejects a number and leaves the stored value alone": [
+    "shared/word-reuse-routes.test.ts > word reuse routes > rejects anything but a boolean, leaving the setting alone"
+  ],
+  "word reuse routes > rejects an object and leaves the stored value alone": [
+    "shared/word-reuse-routes.test.ts > word reuse routes > rejects anything but a boolean, leaving the setting alone"
+  ],
+  "word reuse routes > rejects null and leaves the stored value alone": [
+    "shared/word-reuse-routes.test.ts > word reuse routes > rejects anything but a boolean, leaving the setting alone"
+  ],
+  "word reuse routes > refuses reads without the Game Master key": [
+    "shared/word-reuse-routes.test.ts > word reuse routes > refuses reads and writes without the Game Master key"
+  ],
+  "word reuse routes > refuses writes without the Game Master key": [
+    "shared/word-reuse-routes.test.ts > word reuse routes > refuses reads and writes without the Game Master key"
+  ]
+}
