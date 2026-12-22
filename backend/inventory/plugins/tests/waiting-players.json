@@ -217,7 +217,7 @@
   "waiting players > ejecting from alphabetrace > starts the next round without them": [
     "plugins/waiting-players.test.ts > waiting players > ejecting from alphabetrace > leaves no trace of a player ejected in the lobby, there or in the next round"
   ],
-  "waiting players > ejecting from alphabetrace > goes back to the lobby, with no trace of them, when too few players are left": "pending",
+  "waiting players > ejecting from alphabetrace > goes back to the lobby, with no trace of them, when too few players are left": "dropped: unreachable over HTTP: Alphabet Race never waits on anyone, so nobody can be ejected mid-race",
   "waiting players > ejecting from undercoveragent > leaves no trace of the player in the lobby": [
     "plugins/waiting-players.test.ts > waiting players > ejecting from undercoveragent > leaves no trace of a player ejected in the lobby, there or in the next round"
   ],

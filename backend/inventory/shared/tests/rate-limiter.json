@@ -13,7 +13,7 @@
   ],
   "rate-limiter > tracks IPs independently": "pending",
   "rate-limiter > normalises IPv6-mapped IPv4 addresses": "pending",
-  "rate-limiter > reset clears attempt count": "dropped: nothing in the server calls reset, so no request clears a device's wrong keys",
+  "rate-limiter > reset clears attempt count": "dropped: unreachable over HTTP: nothing in the server calls reset",
   "rate-limiter > recordFailure returns false when not yet blocked": [
     "shared/rate-limiter.test.ts > rate limiter > refuses a device for 60 s from its 10th wrong key, then counts its wrong keys afresh"
   ],

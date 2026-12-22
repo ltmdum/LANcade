@@ -14,5 +14,5 @@
   "classifyAccessKey > returns null when length does not match": [
     "shared/access-key.test.ts > access keys > refuses a key that is unknown, missing, not text or of the wrong length"
   ],
-  "classifyAccessKey > keys of different lengths from each other yield null on a mismatch": "dropped: the server makes both keys KEY_LENGTH long, so keys of different lengths never meet"
+  "classifyAccessKey > keys of different lengths from each other yield null on a mismatch": "dropped: unreachable over HTTP: the server makes both keys KEY_LENGTH long, so keys of different lengths never meet"
 }

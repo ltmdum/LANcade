@@ -11,7 +11,7 @@
   "player store > gives a new player the ID the server assigned": [
     "shared/player-store.test.ts > player store > lists the players by name, each with an ID the server gave them"
   ],
-  "player store > names an unknown player \"Unknown\"": "dropped: a fallback no request reaches, since the server only names players it gave an ID",
+  "player store > names an unknown player \"Unknown\"": "dropped: unreachable over HTTP: the server only names players it gave an ID",
   "player store > prevents duplicate names (case-insensitive)": [
     "shared/player-store.test.ts > player store > refuses a name another player has, in any case"
   ],

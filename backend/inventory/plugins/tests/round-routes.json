@@ -38,5 +38,5 @@
   "round routes > refuses a request without a valid key": [
     "plugins/round-routes.test.ts > round routes > refuses a request that names no player, or has no valid key"
   ],
-  "round routes > reports when no game is active": "dropped: the server always has a game (it refuses to start with none enabled), so no request reaches this check"
+  "round routes > reports when no game is active": "dropped: unreachable over HTTP: the server always has a game, since it refuses to start with none enabled"
 }

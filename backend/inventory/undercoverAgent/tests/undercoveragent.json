@@ -170,7 +170,7 @@
   "undercoverAgent > join player > player store integration works": [
     "games/undercoverAgent/undercoveragent.test.ts > undercoverAgent > lobby > joins players with a score of 0 each and the default winning score of 5, waiting on nobody"
   ],
-  "undercoverAgent > join player > returns error when no player store configured": "dropped: the server always gives the game its player store, so no request can reach a game without one",
+  "undercoverAgent > join player > returns error when no player store configured": "dropped: unreachable over HTTP: the server always gives the game its player store",
   "undercoverAgent > join player > initializes score to 0 for new players": [
     "games/undercoverAgent/undercoveragent.test.ts > undercoverAgent > lobby > joins players with a score of 0 each and the default winning score of 5, waiting on nobody"
   ],

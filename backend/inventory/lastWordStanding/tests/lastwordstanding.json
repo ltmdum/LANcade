@@ -59,7 +59,7 @@
   "lastwordstanding > new elimination rules > rejects ready when the round is not in the revival-ready phase": [
     "games/lastWordStanding/lastwordstanding.test.ts > last word standing > starts with two or more players in a shuffled order, on a random letter in the chosen category, and refuses moves out of turn"
   ],
-  "lastwordstanding > new elimination rules > finishes a solo round immediately": "pending",
+  "lastwordstanding > new elimination rules > finishes a solo round immediately": "dropped: unreachable over HTTP: a match starts only with 2 players",
   "lastwordstanding > getLifecycleStage > is lobby before the game and playing through turns and votes": [
     "games/lastWordStanding/lastwordstanding.test.ts > last word standing > starts with two or more players in a shuffled order, on a random letter in the chosen category, and refuses moves out of turn"
   ],

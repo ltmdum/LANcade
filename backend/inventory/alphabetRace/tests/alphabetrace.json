@@ -77,7 +77,7 @@
   "alphabetrace > voting phase > rejects vote from late-joining non-participant": [
     "games/alphabetRace/alphabetrace.test.ts > alphabetrace > keeps a late joiner waiting, out of the race, until it ends"
   ],
-  "alphabetrace > voting phase > auto-accepts word with single player when no voters exist": "pending",
+  "alphabetrace > voting phase > auto-accepts word with single player when no voters exist": "dropped: unreachable over HTTP: a race starts only with 2 players, and nobody can be ejected from one, so a word always has a voter",
   "alphabetrace > voting phase > accepts decision as a plain string": [
     "games/alphabetRace/alphabetrace.test.ts > alphabetrace > scores the word and moves on to the next letter once the voters accept it"
   ],
