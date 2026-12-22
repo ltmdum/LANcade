@@ -1,0 +1,19 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`security headers > lets pages load only from the server itself, and videos and their stills also from the LANcade website 1`] = `
+"GET /health 200: {
+  ok: boolean
+}"
+`;
+
+exports[`security headers > on an offline host, loads videos and stills only from the server itself 1`] = `
+"GET /health 200: {
+  ok: boolean
+}"
+`;
+
+exports[`security headers > sets the security headers on every reply, with no HSTS over HTTP 1`] = `
+"GET /health 200: {
+  ok: boolean
+}"
+`;

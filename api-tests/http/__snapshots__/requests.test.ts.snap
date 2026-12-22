@@ -1,7 +1,100 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
+exports[`requests > answers HEAD on a JSON route with its headers and no body 1`] = `
+"GET /health 200: {
+  ok: boolean
+}"
+`;
+
+exports[`requests > answers JSON and text with no ETag, and files with one 1`] = `
+"GET /health 200: {
+  ok: boolean
+}"
+`;
+
+exports[`requests > answers a body it refuses with the security headers 1`] = `
+"GET /health 200: {
+  ok: boolean
+}
+POST /api/players/join 400: {
+  error: string
+}
+POST /api/players/join 413: {
+  error: string
+}
+POST /api/players/join 415: {
+  error: string
+}"
+`;
+
 exports[`requests > answers a wrong method on an API route with the JSON 404 1`] = `
 "POST /api/state 404: {
+  error: string
+}"
+`;
+
+exports[`requests > answers requests on one connection in order, sent one at a time or together 1`] = `
+"GET /api/nope 404: {
+  error: string
+}
+GET /health 200: {
+  ok: boolean
+}"
+`;
+
+exports[`requests > closes the connection after answering an HTTP/1.0 request 1`] = `
+"GET /health 200: {
+  ok: boolean
+}"
+`;
+
+exports[`requests > matches a route in any case, with or without one trailing slash 1`] = `
+"GET /HEALTH 200: {
+  ok: boolean
+}
+GET /Health/ 200: {
+  ok: boolean
+}"
+`;
+
+exports[`requests > reads a body as JSON only when it is sent as JSON, with any parameters 1`] = `
+"POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}
+POST /api/players/join 400: {
+  error: string
+}"
+`;
+
+exports[`requests > reads a body of exactly 10 KB, and refuses one byte more with 413 1`] = `
+"POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}
+POST /api/players/join 413: {
+  error: string
+}"
+`;
+
+exports[`requests > reads a chunked body 1`] = `
+"POST /api/players/join 200: {
+  name: string
+  playerId: string
+  waiting: boolean
+}"
+`;
+
+exports[`requests > reads a head Node counts as one byte under 16 KB, and at 16 KB answers 431 and closes 1`] = `
+"GET /health 200: {
+  ok: boolean
+}"
+`;
+
+exports[`requests > refuses malformed JSON, and JSON that is not an object or array, with 400 1`] = `
+"POST /api/players/join 400: {
   error: string
 }"
 `;

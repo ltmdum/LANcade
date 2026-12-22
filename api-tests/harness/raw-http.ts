@@ -1,6 +1,7 @@
 import { once } from 'node:events';
 import net from 'node:net';
 import type { Reply } from './http.js';
+import { recordPayload } from './payloads.js';
 import type { TestServer } from './server.js';
 import { WAIT_MS } from './timings.js';
 
@@ -24,7 +25,8 @@ export interface RawConnection {
    */
   send(bytes: string | Buffer): void;
   /**
-   * Wait for the next whole response.
+   * Wait for the next whole response. One with a JSON body is checked and its shape recorded,
+   * as `get` and `post` do, under the request it answers.
    * @param options `head: true` for the answer to a `HEAD`, which has no body.
    * @returns The response.
    */
@@ -62,6 +64,8 @@ export function rawRequest(line: string, headers: string[] = [], body?: string |
 export async function connect(server: TestServer): Promise<RawConnection> {
   const { hostname, port } = new URL(server.base);
   const socket = net.connect(Number(port), hostname);
+  /** The method and path of each request sent and not yet answered, oldest first. */
+  const unanswered: [method: string, path: string][] = [];
   let unread: Buffer = Buffer.alloc(0);
   let ended = false;
   let wake = () => {};
@@ -102,12 +106,20 @@ export async function connect(server: TestServer): Promise<RawConnection> {
   }
 
   return {
-    send: (bytes) => { socket.write(bytes); },
-    response: ({ head = false } = {}) => waitFor(() => {
-      const parsed = parseResponse(unread, head, ended);
-      if (parsed) unread = parsed.rest;
-      return parsed?.response ?? null;
-    }, 'a whole response'),
+    send: (bytes) => {
+      unanswered.push(...requestLines(bytes));
+      socket.write(bytes);
+    },
+    response: async ({ head = false } = {}) => {
+      const response = await waitFor(() => {
+        const parsed = parseResponse(unread, head, ended);
+        if (parsed) unread = parsed.rest;
+        return parsed?.response ?? null;
+      }, 'a whole response');
+      const request = unanswered.shift();
+      if (request && !head) recordJsonReply(...request, response);
+      return response;
+    },
     closed: () => waitFor(() => (ended ? undefined : null), 'it closed'),
   };
 }
@@ -134,6 +146,27 @@ export function replyOf(response: RawResponse): Reply {
   const text = response.body.toString();
   const json = response.headers['content-type']?.startsWith('application/json');
   return { status: response.status, body: json ? JSON.parse(text) : text };
+}
+
+/**
+ * The request line of each request that starts in some bytes sent.
+ * @param bytes Requests, or parts of one.
+ * @returns Each request's method and path, in order.
+ */
+function requestLines(bytes: string | Buffer): [method: string, path: string][] {
+  const text = Buffer.from(bytes).toString('latin1');
+  return [...text.matchAll(/(?:^|\r\n)([A-Z]+) (\S+) HTTP\/1\.[01]\r\n/g)].map(([, method, path]) => [method, path]);
+}
+
+/**
+ * Check a response with a JSON body against the payload table and record its shape.
+ * @param method The method of the request it answers.
+ * @param path The path of the request it answers.
+ * @param response The response.
+ */
+function recordJsonReply(method: string, path: string, response: RawResponse): void {
+  const type = response.headers['content-type']?.split(';')[0].trim();
+  if (type === 'application/json') recordPayload(method, path, response.status, type, JSON.parse(response.body.toString()));
 }
 
 /**

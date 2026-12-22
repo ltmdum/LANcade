@@ -7,8 +7,8 @@ describe('the payload check', () => {
   it("passes a payload of its key's type, and fails one whose key has no entry", () => {
     const ada = { playerId: 'a', name: 'Ada', waiting: false };
     expect(() => checkPayload(definitions, 'POST /api/players/join 200', ada)).not.toThrow();
-    expect(() => checkPayload(definitions, 'GET /api/nope 404', { error: 'not_found' }))
-      .toThrow('No payload type for GET /api/nope 404');
+    expect(() => checkPayload(definitions, 'GET /api/unmapped 404', { error: 'not_found' }))
+      .toThrow('No payload type for GET /api/unmapped 404');
   });
 
   it('fails a key the type does not declare, a missing required key and a wrong JSON type, naming each', () => {

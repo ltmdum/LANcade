@@ -34,9 +34,21 @@ function recordJson(key: string, value: unknown): void {
  * @param body Its parsed body, if it is JSON.
  */
 export function recordReply(method: string, path: string, response: Response, body?: unknown): void {
-  const key = replyKey(method, path, response.status);
+  recordPayload(method, path, response.status, mediaType(response), body);
+}
+
+/**
+ * Record a reply by its parts, as `recordReply` does: a JSON body checked and its shape
+ * recorded, or for any other body only its media type.
+ * @param method The request's method.
+ * @param path The request's path and query.
+ * @param status The reply's status.
+ * @param type Its media type, without parameters, or null if it has none.
+ * @param body Its parsed body, if it is JSON.
+ */
+export function recordPayload(method: string, path: string, status: number, type: string | null, body?: unknown): void {
+  const key = replyKey(method, path, status);
   if (!key) return;
-  const type = mediaType(response);
   if (type === 'application/json') recordJson(key, body);
   else shapes.addMediaType(key, type);
 }
