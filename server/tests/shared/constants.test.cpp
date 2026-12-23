@@ -10,7 +10,7 @@ namespace {
 
 TEST_CASE("The shared constants have the values in shared/constants.json") {
   std::ifstream file(LANCADE_CONSTANTS_JSON);
-  const auto constants = nlohmann::json::parse(file);
+  const auto constants = nlohmann::ordered_json::parse(file);
 
   CHECK(constants["MAX_PLAYER_NAME_LENGTH"] == kMaxPlayerNameLength);
   CHECK(constants["ANSWER_WITHIN_MS"] == kAnswerWithin.count());

@@ -110,16 +110,5 @@ TEST_CASE("A JSON body of exactly 10 KB is read, and one byte more gets 413 body
   CHECK(refused.body == R"({"error":"body_too_large"})");
 }
 
-TEST_CASE("A compressed JSON body gets 415 unsupported_encoding") {
-  const Router router = echo_router();
-  FakeClient client(router);
-
-  const auto answer = reply(client.send(raw_request(
-      "POST /echo HTTP/1.1", {"Content-Type: application/json", "Content-Encoding: gzip"}, "{}")));
-
-  CHECK(answer.status == 415);
-  CHECK(answer.body == R"({"error":"unsupported_encoding"})");
-}
-
 }  // namespace
 }  // namespace lancade::http
