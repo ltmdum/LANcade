@@ -1,0 +1,44 @@
+{
+  "resolveBindAddress > uses the first LAN address when no explicit HOST is set": [
+    "catch2: Without HOST, the server listens on the first LAN address"
+  ],
+  "resolveBindAddress > refuses to start when no LAN address is available": [
+    "catch2: Without HOST or a LAN address, the server refuses to start and says how to fix it"
+  ],
+  "resolveBindAddress > explains how to fix a missing LAN in the error": [
+    "catch2: Without HOST or a LAN address, the server refuses to start and says how to fix it"
+  ],
+  "resolveBindAddress > accepts HOST=192.168.1.5 (private or loopback)": [
+    "catch2: A private or loopback HOST is listened on, even with no LAN address found"
+  ],
+  "resolveBindAddress > accepts HOST=10.0.0.5 (private or loopback)": [
+    "catch2: A private or loopback HOST is listened on, even with no LAN address found"
+  ],
+  "resolveBindAddress > accepts HOST=172.20.10.1 (private or loopback)": [
+    "catch2: A private or loopback HOST is listened on, even with no LAN address found"
+  ],
+  "resolveBindAddress > accepts HOST=127.0.0.1 (private or loopback)": [
+    "catch2: A private or loopback HOST is listened on, even with no LAN address found"
+  ],
+  "resolveBindAddress > uses a valid explicit HOST even with no discovered LAN addresses": [
+    "catch2: A private or loopback HOST is listened on, even with no LAN address found"
+  ],
+  "resolveBindAddress > rejects HOST=0.0.0.0 (every IPv4 network)": [
+    "catch2: A HOST that is every network, public, carrier-grade NAT or a hostname is refused"
+  ],
+  "resolveBindAddress > rejects HOST=:: (every network)": [
+    "catch2: A HOST that is every network, public, carrier-grade NAT or a hostname is refused"
+  ],
+  "resolveBindAddress > rejects HOST=8.8.8.8 (a public address)": [
+    "catch2: A HOST that is every network, public, carrier-grade NAT or a hostname is refused"
+  ],
+  "resolveBindAddress > rejects HOST=100.64.0.1 (a carrier-grade NAT address)": [
+    "catch2: A HOST that is every network, public, carrier-grade NAT or a hostname is refused"
+  ],
+  "resolveBindAddress > rejects HOST=localhost (a hostname)": [
+    "catch2: A HOST that is every network, public, carrier-grade NAT or a hostname is refused"
+  ],
+  "resolveBindAddress > rejects HOST=fdevil.example (a hostname that looks like an IPv6 prefix)": [
+    "catch2: A HOST that is every network, public, carrier-grade NAT or a hostname is refused"
+  ]
+}

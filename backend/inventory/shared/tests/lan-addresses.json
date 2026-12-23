@@ -1,0 +1,17 @@
+{
+  "chooseLanAddresses > puts an iPhone's hotspot first, and never its 10.x mobile-data address": [
+    "catch2: An iPhone's hotspot comes first, and its 10.x mobile-data address never"
+  ],
+  "chooseLanAddresses > puts an Android phone's hotspot first, and never its mobile data": [
+    "catch2: An Android phone's hotspot comes first, and its mobile data never"
+  ],
+  "chooseLanAddresses > never listens on mobile data or a VPN, even with nothing else": [
+    "catch2: Mobile data and VPN addresses are never listened on, even with nothing else"
+  ],
+  "chooseLanAddresses > prefers a laptop's Wi-Fi, then Ethernet, then a container network, leaving out its VPN": [
+    "catch2: A laptop's Wi-Fi comes before its Ethernet, then a container network, never its VPN"
+  ],
+  "chooseLanAddresses > leaves out loopback, IPv6 and public addresses": [
+    "catch2: Loopback, IPv6 and public addresses are left out"
+  ]
+}

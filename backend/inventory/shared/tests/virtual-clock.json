@@ -1,5 +1,9 @@
 {
-  "virtual clock > fires due timers in deadline order, with the clock at each deadline": "pending",
-  "virtual clock > repeats intervals until they are cancelled, and never fires a cancelled timeout": "pending",
+  "virtual clock > fires due timers in deadline order, with the clock at each deadline": [
+    "catch2: The virtual clock fires due timers in deadline order, with the clock at each deadline"
+  ],
+  "virtual clock > repeats intervals until they are cancelled, and never fires a cancelled timeout": [
+    "catch2: The virtual clock repeats intervals until cancelled, and never fires a cancelled timeout"
+  ],
   "virtual clock > finishes each timer's follow-up work before running the next timer": "pending"
 }

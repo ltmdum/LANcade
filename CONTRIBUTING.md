@@ -1,6 +1,6 @@
 # Contributing to LANcade
 
-Use `npm` (not yarn). `npm run dev` runs the backend and frontend with hot reload; `npm test` runs the tests, including the API suite (`api-tests/`), which drives the built server over HTTP; `npm run test:coverage` measures coverage too.
+Use `npm` (not yarn). Building also needs CMake 3.28+ and a C++20 compiler (GCC 13, Clang 18, Xcode 26 or Visual Studio 2022). `npm run dev` runs the backend and frontend with hot reload, and `npm run dev:cpp` the C++ server in `server/` instead, rebuilt on each save; `npm test` runs the tests, including the API suite (`api-tests/`), which drives the built server over HTTP; `npm run test:coverage` measures coverage too.
 
 ## Architecture
 
