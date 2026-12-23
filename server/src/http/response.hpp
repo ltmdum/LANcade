@@ -91,6 +91,14 @@ class Response {
   static Response json(int status, const nlohmann::ordered_json& body);
 
   /**
+   * @brief A JSON error, `{"error": <code>}`, as every refusal the server sends.
+   * @param status The status code.
+   * @param code The error code, such as `not_found`.
+   * @return The response, typed as `json` types it.
+   */
+  static Response error(int status, std::string_view code);
+
+  /**
    * @brief A text answer, as Express's `res.send` sends a string: typed HTML unless a
    * `Content-Type` header is set.
    * @param status The status code.
@@ -132,6 +140,18 @@ class Response {
    * @return The response, or `next()` when there is no such file.
    */
   static Response file(const Request& request, const FileSource& files, const std::string& path);
+
+  /**
+   * @brief A file in a static folder, as Express's `static` sends it, by the path below the
+   * folder that `static_file_path` reads.
+   * @param request The request.
+   * @param files Where to read it.
+   * @param folder The folder.
+   * @param rest The request's path below the folder's own, not decoded.
+   * @return The response, or `next()` when the path is refused or there is no such file.
+   */
+  static Response static_file(const Request& request, const FileSource& files,
+                              std::string_view folder, std::string_view rest);
 
   /**
    * @brief Opens an event stream, as Node's `GET /api/events` does: a 200 typed

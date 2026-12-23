@@ -10,7 +10,7 @@
 #include <utility>
 #include <vector>
 
-#include "http/static-path.hpp"
+#include "http/text.hpp"
 #include "http/uri.hpp"
 
 namespace lancade::http {
@@ -23,12 +23,11 @@ namespace {
  */
 std::vector<std::string> segments_of(std::string_view pattern) {
   std::vector<std::string> segments;
-  for (std::size_t at = 1; at <= pattern.size();) {
-    const std::size_t end = std::min(pattern.find('/', at), pattern.size());
-    if (end > at) {
-      segments.emplace_back(pattern.substr(at, end - at));
+  for (const std::string_view part :
+       split(pattern.substr(std::min<std::size_t>(1, pattern.size())), '/')) {
+    if (!part.empty()) {
+      segments.emplace_back(part);
     }
-    at = end + 1;
   }
   return segments;
 }
@@ -138,8 +137,7 @@ void Router::files(std::string_view prefix, const FileSource& source, std::strin
        .segments = segments_of(prefix),
        .prefix = true,
        .handler = [&source, folder = std::move(folder)](Request& request, std::string_view rest) {
-         const auto path = static_file_path(folder, rest);
-         return path ? Response::file(request, source, *path) : Response::next();
+         return Response::static_file(request, source, folder, rest);
        }});
 }
 
@@ -169,7 +167,7 @@ Response Router::answer(Request& request) const {
 }
 
 Response Router::refuse(int status, std::string_view error) const {
-  return with_defaults(Response::json(status, {{"error", error}}));
+  return with_defaults(Response::error(status, error));
 }
 
 Response Router::with_defaults(Response response) const {

@@ -1,9 +1,22 @@
 // Which addresses are on the local network.
 #pragma once
 
+#include <array>
+#include <optional>
 #include <string_view>
 
 namespace lancade {
+
+/// The four numbers of a dotted address or netmask; nullopt for a part with no leading digits.
+using Octets = std::array<std::optional<int>, 4>;
+
+/**
+ * @brief Reads dotted text as Node's helpers do, with `split('.')` and `parseInt`: each part's
+ * leading digits.
+ * @param text The text, such as `192.168.1.5` or `255.255.255.0`.
+ * @return The four numbers, or nullopt unless there are exactly four parts.
+ */
+[[nodiscard]] std::optional<Octets> dotted_quad(std::string_view text);
 
 /**
  * @brief Whether an address is private: RFC 1918 IPv4, loopback, or IPv6 unique-local or

@@ -46,7 +46,7 @@ ExtraRoute clock_route(std::shared_ptr<VirtualClock> clock) {
           [clock = std::move(clock)](const http::Request& request) {
             const auto advance = advance_of(request.body());
             if (!advance) {
-              return http::Response::json(400, {{"error", "invalid_request"}});
+              return http::Response::error(400, "invalid_request");
             }
             clock->advance(*advance);
             return http::Response::json(200, {{"now", clock->now()}});

@@ -16,6 +16,7 @@
 #include <utility>
 
 #include "http/response.hpp"
+#include "http/text.hpp"
 
 namespace lancade::http {
 namespace {
@@ -57,10 +58,9 @@ enum class BodyMode : std::uint8_t {
 BodyMode read_mode(const Request& request) {
   const bool has_body =
       !request.header("Content-Length").empty() || !request.header("Transfer-Encoding").empty();
-  std::string_view type = request.header("Content-Type");
-  type = type.substr(0, type.find(';'));
-  type = type.substr(0, type.find_last_not_of(" \t") + 1);
-  if (!has_body || !same_name(type, "application/json")) {
+  const std::string_view type = request.header("Content-Type");
+  const std::string_view essence = trim(type.substr(0, type.find(';')));
+  if (!has_body || !same_name(essence, "application/json")) {
     return BodyMode::discard;
   }
   const std::string_view encoding = request.header("Content-Encoding");
@@ -73,8 +73,8 @@ BodyMode read_mode(const Request& request) {
  * @param limit The limit.
  * @return One clock step after the limit.
  */
-TimePoint past(TimePoint since, Clock::duration limit) {
-  return since + limit + Clock::duration{1};
+TimePoint past(TimePoint since, SteadyClock::duration limit) {
+  return since + limit + SteadyClock::duration{1};
 }
 
 }  // namespace
@@ -154,7 +154,7 @@ class Connection::State {
    * @param length How many bytes llhttp passed.
    * @return 0, or -1 to stop the parser once the head reaches its limit.
    */
-  int count(std::size_t length);
+  int count_head_bytes(std::size_t length);
 
   /**
    * @brief Writes a response to the output: all of it, or its head when its body is streamed.
@@ -165,8 +165,9 @@ class Connection::State {
   /// Writes the streamed body's next piece to the output, and its end once it ends.
   void pull();
 
-  /// Notes when the connection starts waiting for its next request, for the idle limit.
-  void settle();
+  /// Notes whether the connection waits for its next request, and since when, for the idle
+  /// limit.
+  void track_idle();
 
   /**
    * @brief When the running time limit is passed.
@@ -185,7 +186,7 @@ class Connection::State {
    * @param parser The parser.
    * @return Its connection's state.
    */
-  static State& of(llhttp_t* parser);
+  static State& state_of(llhttp_t* parser);
 
   const Router* router_;
   std::string client_ip_;
@@ -243,7 +244,7 @@ Connection::State::~State() {
   }
 }
 
-Connection::State& Connection::State::of(llhttp_t* parser) {
+Connection::State& Connection::State::state_of(llhttp_t* parser) {
   return *static_cast<State*>(parser->data);
 }
 
@@ -252,7 +253,7 @@ const llhttp_settings_t& Connection::State::settings() {
     llhttp_settings_t built{};
     llhttp_settings_init(&built);
     built.on_message_begin = [](llhttp_t* parser) {
-      State& state = of(parser);
+      State& state = state_of(parser);
       state.request_ = Request{};
       state.request_.client_ip_ = state.client_ip_;
       state.request_start_ = state.now_;
@@ -262,31 +263,30 @@ const llhttp_settings_t& Connection::State::settings() {
       return 0;
     };
     built.on_url = [](llhttp_t* parser, const char* at, std::size_t length) {
-      of(parser).request_.target_.append(at, length);
-      return of(parser).count(length);
+      state_of(parser).request_.target_.append(at, length);
+      return state_of(parser).count_head_bytes(length);
     };
     built.on_header_field = [](llhttp_t* parser, const char* at, std::size_t length) {
-      of(parser).field_.append(at, length);
-      return of(parser).count(length);
+      state_of(parser).field_.append(at, length);
+      return state_of(parser).count_head_bytes(length);
     };
     built.on_header_value = [](llhttp_t* parser, const char* at, std::size_t length) {
-      of(parser).value_.append(at, length);
-      return of(parser).count(length);
+      state_of(parser).value_.append(at, length);
+      return state_of(parser).count_head_bytes(length);
     };
     built.on_header_value_complete = [](llhttp_t* parser) {
-      State& state = of(parser);
+      State& state = state_of(parser);
       if (state.request_.headers_.size() == kHeaderCountLimit) {
         state.head_too_large_ = true;
         return -1;
       }
-      // Node keeps a value without its trailing whitespace.
-      std::string value = std::exchange(state.value_, {});
-      value.erase(value.find_last_not_of(" \t") + 1);
-      state.request_.headers_.emplace_back(std::exchange(state.field_, {}), std::move(value));
+      // Node keeps a value without its trailing whitespace; llhttp drops the leading.
+      const std::string value = std::exchange(state.value_, {});
+      state.request_.headers_.emplace_back(std::exchange(state.field_, {}), trim(value));
       return 0;
     };
     built.on_headers_complete = [](llhttp_t* parser) {
-      State& state = of(parser);
+      State& state = state_of(parser);
       state.request_.method_ = llhttp_method_name(static_cast<llhttp_method_t>(parser->method));
       // Trailers after a chunked body count from zero, as Node counts them.
       state.head_bytes_ = 0;
@@ -296,7 +296,7 @@ const llhttp_settings_t& Connection::State::settings() {
       return parser->upgrade != 0 ? -1 : 0;
     };
     built.on_body = [](llhttp_t* parser, const char* at, std::size_t length) {
-      State& state = of(parser);
+      State& state = state_of(parser);
       if (state.body_mode_ != BodyMode::json || state.body_too_large_) {
         return 0;
       }
@@ -308,7 +308,7 @@ const llhttp_settings_t& Connection::State::settings() {
     };
     // Pause after each request, so it is answered outside the parser.
     built.on_message_complete = [](llhttp_t* parser) {
-      of(parser).keep_alive_ = llhttp_should_keep_alive(parser) != 0;
+      state_of(parser).keep_alive_ = llhttp_should_keep_alive(parser) != 0;
       return static_cast<int>(HPE_PAUSED);
     };
     return built;
@@ -323,7 +323,7 @@ void Connection::State::receive(std::string_view bytes, TimePoint now) {
   }
   pending_.append(bytes);
   parse();
-  settle();
+  track_idle();
 }
 
 std::string Connection::State::take_output(TimePoint now) {
@@ -336,7 +336,7 @@ std::string Connection::State::take_output(TimePoint now) {
   std::string written = std::exchange(out_, {});
   in_flight_ = !written.empty();
   in_flight_since_ = now;
-  settle();
+  track_idle();
   return written;
 }
 
@@ -359,7 +359,7 @@ void Connection::State::tick(TimePoint now) {
     }
     closing_ = true;
   }
-  settle();
+  track_idle();
 }
 
 void Connection::State::parse() {
@@ -416,7 +416,7 @@ void Connection::State::fail() {
   closing_ = true;
 }
 
-int Connection::State::count(std::size_t length) {
+int Connection::State::count_head_bytes(std::size_t length) {
   head_bytes_ += length;
   head_too_large_ = head_bytes_ >= kHeadLimit;
   return head_too_large_ ? -1 : 0;
@@ -514,7 +514,7 @@ std::optional<TimePoint> Connection::State::limit() const {
   return idle_ ? std::optional(past(idle_since_, kIdleLimit)) : std::nullopt;
 }
 
-void Connection::State::settle() {
+void Connection::State::track_idle() {
   const bool waiting = !busy() && !request_start_;
   if (waiting && !idle_) {
     idle_since_ = now_;
@@ -542,5 +542,19 @@ bool Connection::closing() const { return state_->closing(); }
 bool Connection::stalled() const { return state_->stalled(); }
 
 void Connection::on_wake(std::function<void()> wake) { state_->on_wake(std::move(wake)); }
+
+DriverStep next_step(Connection& connection, bool writing, bool reading, TimePoint now) {
+  DriverStep step;
+  if (connection.stalled()) {
+    step.close = true;
+    return step;
+  }
+  if (!writing) {
+    step.write = connection.take_output(now);
+    step.close = step.write.empty() && connection.closing();
+  }
+  step.read = !step.close && !reading && connection.wants_input();
+  return step;
+}
 
 }  // namespace lancade::http

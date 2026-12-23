@@ -6,7 +6,6 @@
 #include "http/request.hpp"
 #include "http/response.hpp"
 #include "http/router.hpp"
-#include "http/static-path.hpp"
 #include "shared/utils/root-static-files.hpp"
 
 namespace lancade {
@@ -21,8 +20,7 @@ void register_page_routes(http::Router& router, const http::FileSource& files,
   // The common root-level files, by the path asked for, as Express's static reads it.
   for (const auto path : kRootStaticFiles) {
     router.get(path, [&files, static_dir](const http::Request& request) {
-      const auto file = http::static_file_path(static_dir, request.path());
-      return file ? http::Response::file(request, files, *file) : http::Response::next();
+      return http::Response::static_file(request, files, static_dir, request.path());
     });
   }
   // The page renders whatever the URL asks for: the landing pages show "Use your invite link".
@@ -37,7 +35,7 @@ void register_page_routes(http::Router& router, const http::FileSource& files,
 void register_fallbacks(http::Router& router) {
   router.fallback([](const http::Request& request) {
     if (request.path().starts_with("/api/")) {
-      return http::Response::json(404, {{"error", "not_found"}});
+      return http::Response::error(404, "not_found");
     }
     return http::Response::next();
   });

@@ -64,6 +64,14 @@ void RealClock::arm(const std::shared_ptr<Scheduled>& timer) {
 
 void RealClock::cancel(Scheduled& timer) noexcept { timer.wait.reset(); }
 
+Timer Clock::set_timeout(std::function<void()> callback, std::chrono::milliseconds delay) {
+  return schedule(std::move(callback), delay, false);
+}
+
+Timer Clock::set_interval(std::function<void()> callback, std::chrono::milliseconds interval) {
+  return schedule(std::move(callback), interval, true);
+}
+
 RealClock::RealClock(asio::io_context& io) : io_(io) {}
 
 RealClock::~RealClock() { stop(); }
@@ -72,14 +80,6 @@ std::int64_t RealClock::now() const {
   return std::chrono::duration_cast<std::chrono::milliseconds>(
              std::chrono::system_clock::now().time_since_epoch())
       .count();
-}
-
-Timer RealClock::set_timeout(std::function<void()> callback, std::chrono::milliseconds delay) {
-  return schedule(std::move(callback), delay, false);
-}
-
-Timer RealClock::set_interval(std::function<void()> callback, std::chrono::milliseconds interval) {
-  return schedule(std::move(callback), interval, true);
 }
 
 void RealClock::stop() noexcept {
@@ -102,11 +102,7 @@ Timer RealClock::schedule(std::function<void()> callback, std::chrono::milliseco
   std::erase_if(timers_, [](const auto& timer) { return timer.expired(); });
   timers_.push_back(scheduled);
   arm(scheduled);
-  return Timer([weak = std::weak_ptr(scheduled)] {
-    if (const auto timer = weak.lock()) {
-      cancel(*timer);
-    }
-  });
+  return handle(scheduled, &RealClock::cancel);
 }
 
 }  // namespace lancade

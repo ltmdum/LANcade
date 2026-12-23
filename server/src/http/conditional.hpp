@@ -11,6 +11,14 @@
 
 namespace lancade::http {
 
+/// What tells one version of a file from another, as conditional requests name it.
+struct Validators {
+  /// Its ETag, such as `W/"a-b690b435e2"`.
+  std::string etag;
+  /// Its `Last-Modified`, an HTTP date.
+  std::string last_modified;
+};
+
 /**
  * @brief Writes a time as an HTTP date, as JavaScript's `toUTCString` does.
  * @param time The time; anything under a second is dropped.
@@ -30,23 +38,19 @@ namespace lancade::http {
  * names the file's ETag (or is `*`) and `If-Modified-Since` isn't before it changed, whichever
  * of them is sent, unless `Cache-Control` says `no-cache`.
  * @param request The request.
- * @param etag The file's ETag.
- * @param last_modified The file's `Last-Modified`.
+ * @param file The file's validators.
  * @return True when the copy is fresh.
  */
-[[nodiscard]] bool fresh(const Request& request, std::string_view etag,
-                         std::string_view last_modified);
+[[nodiscard]] bool fresh(const Request& request, const Validators& file);
 
 /**
  * @brief Whether a `Range` may be answered with a part, as `send` decides: no `If-Range` is sent,
  * or it names the file as it is now, by an ETag it contains or a date no earlier than the
  * file's.
  * @param request The request.
- * @param etag The file's ETag.
- * @param last_modified The file's `Last-Modified`.
+ * @param file The file's validators.
  * @return True when a part may be sent; false to send the whole file.
  */
-[[nodiscard]] bool range_fresh(const Request& request, std::string_view etag,
-                               std::string_view last_modified);
+[[nodiscard]] bool range_fresh(const Request& request, const Validators& file);
 
 }  // namespace lancade::http

@@ -17,6 +17,7 @@
 #include "http/range.hpp"
 #include "http/request.hpp"
 #include "http/response.hpp"
+#include "http/static-path.hpp"
 
 namespace lancade::http {
 namespace {
@@ -96,12 +97,15 @@ std::string_view content_type(std::string_view path) {
 }
 
 /**
- * @brief A file's ETag, as Node's `etag` writes it: weak, from its size and time.
+ * @brief A file's validators: its ETag as Node's `etag` writes it (weak, from its size and
+ * time, such as `W/"a-b690b435e2"`), and its `Last-Modified`.
  * @param info The file.
- * @return The ETag, such as `W/"a-b690b435e2"`.
+ * @return Them.
  */
-std::string etag_of(const FileInfo& info) {
-  return std::format(R"(W/"{:x}-{:x}")", info.size, info.modified.time_since_epoch().count());
+Validators validators_of(const FileInfo& info) {
+  return {
+      .etag = std::format(R"(W/"{:x}-{:x}")", info.size, info.modified.time_since_epoch().count()),
+      .last_modified = format_http_date(info.modified)};
 }
 
 /**
@@ -110,18 +114,17 @@ std::string etag_of(const FileInfo& info) {
  * @param request The request.
  * @param file The file.
  * @param path Its path, for its type.
- * @param etag Its ETag, for `If-Range`.
- * @param last_modified Its `Last-Modified`, for `If-Range`.
+ * @param validators Its validators, for `If-Range`.
  * @return The response, without the headers every answer about the file carries.
  */
 Response send_body(const Request& request, std::unique_ptr<OpenFile> file, std::string_view path,
-                   std::string_view etag, std::string_view last_modified) {
+                   const Validators& validators) {
   const FileInfo info = file->info();
-  const RangeAnswer range = range_fresh(request, etag, last_modified)
+  const RangeAnswer range = range_fresh(request, validators)
                                 ? read_range(request.header("Range"), info.size)
                                 : RangeAnswer{};
   if (range.kind == RangeAnswer::Kind::unsatisfiable) {
-    return std::move(Response::json(416, {{"error", "range_not_satisfiable"}})
+    return std::move(Response::error(416, "range_not_satisfiable")
                          .header("Content-Range", std::format("bytes */{}", info.size)));
   }
   const bool part = range.kind == RangeAnswer::Kind::part;
@@ -142,21 +145,26 @@ Response send_body(const Request& request, std::unique_ptr<OpenFile> file, std::
 
 }  // namespace
 
+Response Response::static_file(const Request& request, const FileSource& files,
+                               std::string_view folder, std::string_view rest) {
+  const auto path = static_file_path(folder, rest);
+  return path ? file(request, files, *path) : next();
+}
+
 Response Response::file(const Request& request, const FileSource& files, const std::string& path) {
   std::unique_ptr<OpenFile> file = files.open(path);
   if (!file) {
     return next();
   }
   const FileInfo info = file->info();
-  const std::string etag = etag_of(info);
-  const std::string last_modified = format_http_date(info.modified);
-  Response response = fresh(request, etag, last_modified)
+  const Validators validators = validators_of(info);
+  Response response = fresh(request, validators)
                           ? empty(304)
-                          : send_body(request, std::move(file), path, etag, last_modified);
+                          : send_body(request, std::move(file), path, validators);
   response.header("Accept-Ranges", "bytes");
   response.header("Cache-Control", "public, max-age=0");
-  response.header("Last-Modified", last_modified);
-  response.header("ETag", etag);
+  response.header("Last-Modified", validators.last_modified);
+  response.header("ETag", validators.etag);
   if (info.gzipped) {
     // Sent gzipped to every client, so a cache keeps it apart from a plain copy.
     response.header("Vary", "Accept-Encoding");

@@ -87,7 +87,7 @@ TEST_CASE("A request no route answers, a wrong method included, gets the fallbac
     if (request.path() == "/pass") {
       return Response::next();
     }
-    return request.path().starts_with("/api/") ? Response::json(404, {{"error", "not_found"}})
+    return request.path().starts_with("/api/") ? Response::error(404, "not_found")
                                                : Response::text(404, "Not found");
   });
   FakeClient client(router);
@@ -183,7 +183,7 @@ TEST_CASE("A mounted router answers below its path with its own headers and 404,
   router.default_header("X-Frame-Options", "DENY");
   router.mount("/docs", std::move(docs));
   router.mount("/quiet", std::move(quiet));
-  router.fallback([](const Request&) { return Response::json(404, {{"error", "outer"}}); });
+  router.fallback([](const Request&) { return Response::error(404, "outer"); });
   FakeClient client(router);
   const auto get = [&client](const std::string& line) {
     return reply(client.send(raw_request(line)));

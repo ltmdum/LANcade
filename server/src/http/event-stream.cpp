@@ -40,7 +40,7 @@ class EventStream::Shared {
       backlog_ += piece;
     }
     if (std::exchange(waiting_, false)) {
-      rouse();
+      wake();
     }
   }
 
@@ -49,7 +49,7 @@ class EventStream::Shared {
   void end() {
     if (!inert_) {
       inert_ = true;
-      rouse();
+      wake();
     }
   }
 
@@ -87,7 +87,7 @@ class EventStream::Shared {
    * @brief Sets what tells the connection there is new work.
    * @param wake What to call.
    */
-  void watch(std::function<void()> wake) { wake_ = std::move(wake); }
+  void on_wake(std::function<void()> wake) { wake_ = std::move(wake); }
 
   /// @copydoc EventStream::on_close
   void on_close(std::function<void()> callback) { on_close_ = std::move(callback); }
@@ -106,7 +106,7 @@ class EventStream::Shared {
 
  private:
   /// Tells the connection there is new work, once its body has started.
-  void rouse() const {
+  void wake() const {
     if (wake_) {
       wake_();
     }
@@ -147,7 +147,7 @@ class EventStream::Body final : public BodySource {
   void stop() noexcept override { shared_->drop(); }
 
   void start(TimePoint now, const std::function<void()>& wake) override {
-    shared_->watch(wake);
+    shared_->on_wake(wake);
     started_ = now;
     next_heartbeat_ = now + kHeartbeatInterval;
   }

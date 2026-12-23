@@ -27,15 +27,6 @@ VirtualClock::VirtualClock(std::int64_t start) : time_(start) {}
 
 std::int64_t VirtualClock::now() const { return time_; }
 
-Timer VirtualClock::set_timeout(std::function<void()> callback, std::chrono::milliseconds delay) {
-  return schedule(std::move(callback), delay, false);
-}
-
-Timer VirtualClock::set_interval(std::function<void()> callback,
-                                 std::chrono::milliseconds interval) {
-  return schedule(std::move(callback), interval, true);
-}
-
 void VirtualClock::advance(std::chrono::milliseconds by) {
   const std::int64_t target = time_ + by.count();
   while (const auto timer = take_next_due(target)) {
@@ -54,12 +45,10 @@ Timer VirtualClock::schedule(std::function<void()> callback, std::chrono::millis
   auto timer = std::make_shared<Scheduled>(Scheduled{std::move(callback), time_ + delay.count(),
                                                      repeat ? std::optional(delay) : std::nullopt});
   add(timer);
-  return Timer([weak = std::weak_ptr(timer)] {
-    if (const auto cancelled = weak.lock()) {
-      cancelled->cancelled = true;
-    }
-  });
+  return handle(timer, &VirtualClock::cancel);
 }
+
+void VirtualClock::cancel(Scheduled& timer) noexcept { timer.cancelled = true; }
 
 std::shared_ptr<VirtualClock::Scheduled> VirtualClock::take_next_due(std::int64_t until) {
   std::erase_if(timers_, [](const auto& entry) { return entry.second->cancelled; });

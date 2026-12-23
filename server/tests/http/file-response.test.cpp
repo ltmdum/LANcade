@@ -254,6 +254,8 @@ TEST_CASE("A file send stalled for 60 s stays open, and 1 ms more closes it unwr
   CHECK(at_limit.connection().take_output(at_limit.now()).size() == kFileChunk);
   CHECK(stalled.connection().stalled());
   CHECK(stalled.closed());
+  // The driver closes at once, without waiting for the write.
+  CHECK(next_step(stalled.connection(), true, false, stalled.now()).close);
 }
 
 TEST_CASE("A file cut short while it is sent closes the connection, so its length isn't misread") {

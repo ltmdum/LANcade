@@ -7,6 +7,7 @@
 #include <string_view>
 #include <utility>
 
+#include "http/text.hpp"
 #include "http/uri.hpp"
 
 namespace lancade::http {
@@ -84,10 +85,8 @@ std::optional<std::string> Request::query(std::string_view name) const {
   const std::string_view query = std::string_view(target_).substr(question + 1);
   std::optional<std::string> found;
   bool not_a_string = false;
-  for (std::size_t at = 0; at <= query.size();) {
-    const std::size_t end = std::min(query.find('&', at), query.size());
-    const auto [raw_name, raw_value] = split_part(query.substr(at, end - at));
-    at = end + 1;
+  for (const std::string_view part : split(query, '&')) {
+    const auto [raw_name, raw_value] = split_part(part);
     const std::string decoded = decode_query(raw_name);
     const std::size_t bracket = bracket_start(decoded);
     if (decoded.substr(0, bracket) != name) {

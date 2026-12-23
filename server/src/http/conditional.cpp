@@ -10,6 +10,8 @@
 #include <string>
 #include <string_view>
 
+#include "http/text.hpp"
+
 namespace lancade::http {
 namespace {
 
@@ -60,17 +62,8 @@ bool has_date_form(std::string_view text) {
  * @return True when a call returned true.
  */
 bool any_item(std::string_view list, const std::function<bool(std::string_view)>& visit) {
-  for (std::size_t at = 0; at <= list.size();) {
-    const std::size_t end = std::min(list.find(',', at), list.size());
-    std::string_view item = list.substr(at, end - at);
-    item.remove_prefix(std::min(item.find_first_not_of(' '), item.size()));
-    item = item.substr(0, item.find_last_not_of(' ') + 1);
-    if (visit(item)) {
-      return true;
-    }
-    at = end + 1;
-  }
-  return false;
+  return std::ranges::any_of(split(list, ','),
+                             [&visit](std::string_view item) { return visit(trim(item, " ")); });
 }
 
 /**
@@ -112,7 +105,7 @@ std::optional<std::chrono::sys_seconds> parse_http_date(std::string_view text) {
          std::chrono::seconds{seconds};
 }
 
-bool fresh(const Request& request, std::string_view etag, std::string_view last_modified) {
+bool fresh(const Request& request, const Validators& file) {
   const std::string_view none_match = request.header("If-None-Match");
   const std::string_view modified_since = request.header("If-Modified-Since");
   if (none_match.empty() && modified_since.empty()) {
@@ -122,24 +115,24 @@ bool fresh(const Request& request, std::string_view etag, std::string_view last_
   if (any_item(request.header("Cache-Control"), no_cache)) {
     return false;
   }
-  const auto names_file = [etag](std::string_view tag) {
-    return tag == etag || "W/" + std::string(tag) == etag || tag == "W/" + std::string(etag);
+  const auto names_file = [&etag = file.etag](std::string_view tag) {
+    return tag == etag || "W/" + std::string(tag) == etag || tag == "W/" + etag;
   };
   if (!none_match.empty() && none_match != "*" && !any_item(none_match, names_file)) {
     return false;
   }
-  return modified_since.empty() || no_later(last_modified, modified_since);
+  return modified_since.empty() || no_later(file.last_modified, modified_since);
 }
 
-bool range_fresh(const Request& request, std::string_view etag, std::string_view last_modified) {
+bool range_fresh(const Request& request, const Validators& file) {
   const std::string_view if_range = request.header("If-Range");
   if (if_range.empty()) {
     return true;
   }
   if (if_range.find('"') != std::string_view::npos) {
-    return if_range.find(etag) != std::string_view::npos;
+    return if_range.find(file.etag) != std::string_view::npos;
   }
-  return no_later(last_modified, if_range);
+  return no_later(file.last_modified, if_range);
 }
 
 }  // namespace lancade::http

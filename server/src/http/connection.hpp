@@ -20,7 +20,8 @@ namespace lancade::http {
 /// A driver calls `receive` with bytes read, `take_output` whenever it isn't writing (after
 /// each call above and after each write completes), and `tick` at `deadline()`. It reads only
 /// while `wants_input()`, and closes the socket once `take_output` returns nothing and
-/// `closing()` is true, or at once when `stalled()`, without waiting for the write.
+/// `closing()` is true, or at once when `stalled()`, without waiting for the write. `next_step`
+/// applies these rules after each event.
 class Connection {
  public:
   /**
@@ -98,5 +99,28 @@ class Connection {
   class State;
   std::unique_ptr<State> state_;
 };
+
+/// What a driver does next, by the rules `Connection` sets out.
+struct DriverStep {
+  /// Close the socket now: the connection stalled, or it is closing with nothing left to write.
+  bool close = false;
+  /// Bytes to write next, taken from the connection; empty when there are none, or while
+  /// earlier ones are still being written.
+  std::string write;
+  /// Start reading: the connection wants input and no read is in progress.
+  bool read = false;
+};
+
+/**
+ * @brief What a driver does after anything happens (bytes read, a write done, a tick or a
+ * wake): close, take the next output to write, and read, as `Connection`'s rules say.
+ * @param connection The connection.
+ * @param writing Whether bytes taken earlier are still being written.
+ * @param reading Whether a read is in progress.
+ * @param now The time.
+ * @return What to do.
+ */
+[[nodiscard]] DriverStep next_step(Connection& connection, bool writing, bool reading,
+                                   TimePoint now);
 
 }  // namespace lancade::http

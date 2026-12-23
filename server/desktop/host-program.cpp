@@ -1,4 +1,4 @@
-#include "desktop/host.hpp"
+#include "desktop/host-program.hpp"
 
 #include <asio/io_context.hpp>
 #include <asio/signal_set.hpp>
@@ -71,10 +71,10 @@ SettingLookup with_root_defaults(SettingLookup settings,
 ServerCallbacks console_callbacks(std::ostream& out, std::ostream& err) {
   return {
       .started =
-          [&out](const Listening& listening) {
-            out << "Listening on http://" << listening.address << ":" << listening.port << "\n"
-                << "Player URL: " << listening.player_url << "\n"
-                << "Game Master URL: " << listening.game_master_url << "\n"
+          [&out](const InviteLinks& links) {
+            out << "Listening on http://" << links.address << ":" << links.port << "\n"
+                << "Player URL: " << links.player_url << "\n"
+                << "Game Master URL: " << links.game_master_url << "\n"
                 << std::flush;
           },
       .log =
@@ -85,7 +85,7 @@ ServerCallbacks console_callbacks(std::ostream& out, std::ostream& err) {
   };
 }
 
-int run_host(const char* argv0, ServerOptions options) {
+int run_host_program(const char* argv0, ServerOptions options) {
   const auto root = find_root_folder(executable_path(argv0).parent_path());
   Server server(with_root_defaults(environment_variable, root),
                 console_callbacks(std::cout, std::cerr), std::move(options));

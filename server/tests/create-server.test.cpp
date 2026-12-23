@@ -48,7 +48,7 @@ using testing::SettingTable;
 
 /// What a server told its host program, and what `run()` returned.
 struct Heard {
-  std::promise<Listening> started;
+  std::promise<InviteLinks> started;
   std::vector<std::string> stopped;
   std::optional<std::string> returned;
 };
@@ -60,7 +60,7 @@ struct Heard {
  */
 ServerCallbacks recorder(Heard& heard) {
   return {
-      .started = [&heard](const Listening& listening) { heard.started.set_value(listening); },
+      .started = [&heard](const InviteLinks& links) { heard.started.set_value(links); },
       .log = {},
       .stopped = [&heard](const std::string& error) { heard.stopped.push_back(error); },
   };
@@ -121,18 +121,18 @@ TEST_CASE(
       fake_settings({{"HOST", "127.0.0.1"}, {"PORT", "0"}, {"STATIC_DIR", frontend.dir()}}),
       recorder(heard));
   std::thread runner([&] { heard.returned = server.run(); });
-  const Listening listening = heard.started.get_future().get();
+  const InviteLinks links = heard.started.get_future().get();
 
-  const auto page = ask(listening.port, "GET /p/key HTTP/1.1");
-  const auto clock = ask(listening.port, "POST /__test/clock HTTP/1.1");
+  const auto page = ask(links.port, "GET /p/key HTTP/1.1");
+  const auto clock = ask(links.port, "POST /__test/clock HTTP/1.1");
   server.stop();
   runner.join();
 
-  const std::string base = "http://127.0.0.1:" + std::to_string(listening.port);
-  CHECK(listening.address == "127.0.0.1");
-  CHECK(listening.port != 0);
-  CHECK_THAT(listening.player_url, Matches(base + "/p/[A-Z2-9]{8}"));
-  CHECK_THAT(listening.game_master_url, Matches(base + "/gm/[A-Z2-9]{8}"));
+  const std::string base = "http://127.0.0.1:" + std::to_string(links.port);
+  CHECK(links.address == "127.0.0.1");
+  CHECK(links.port != 0);
+  CHECK_THAT(links.player_url, Matches(base + "/p/[A-Z2-9]{8}"));
+  CHECK_THAT(links.game_master_url, Matches(base + "/gm/[A-Z2-9]{8}"));
   CHECK(page.body == "<!doctype html>");
   CHECK(clock.status == 404);
   CHECK(heard.stopped == std::vector<std::string>{""});

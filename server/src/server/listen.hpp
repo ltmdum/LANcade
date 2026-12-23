@@ -1,4 +1,4 @@
-// Listening, and the invite links the startup lines print.
+// Opening the listener, and the invite links the startup lines print.
 #pragma once
 
 #include <asio/io_context.hpp>
@@ -13,7 +13,7 @@
 namespace lancade {
 
 /// Where a server listens and its invite links: what its three startup lines print.
-struct Listening {
+struct InviteLinks {
   /// The address it listens on.
   std::string address;
   /// The port it got, even when `PORT` was 0.
@@ -33,10 +33,10 @@ struct Listening {
  * @return The listener.
  * @throws std::runtime_error When it can't listen there, such as when the port is in use.
  */
-[[nodiscard]] std::unique_ptr<http::Listener> listen(asio::io_context& io,
-                                                     const http::Router& router,
-                                                     const std::string& address,
-                                                     std::uint16_t port);
+[[nodiscard]] std::unique_ptr<http::Listener> open_listener(asio::io_context& io,
+                                                            const http::Router& router,
+                                                            const std::string& address,
+                                                            std::uint16_t port);
 
 /**
  * @brief Where a listener listens, and the invite links there.
@@ -45,7 +45,7 @@ struct Listening {
  * @param context The server's context, for its keys.
  * @return Them.
  */
-[[nodiscard]] Listening listening(const http::Listener& listener, const std::string& address,
-                                  const ServerContext& context);
+[[nodiscard]] InviteLinks invite_links(const http::Listener& listener, const std::string& address,
+                                       const ServerContext& context);
 
 }  // namespace lancade

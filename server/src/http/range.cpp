@@ -8,6 +8,8 @@
 #include <string_view>
 #include <vector>
 
+#include "http/text.hpp"
+
 namespace lancade::http {
 namespace {
 
@@ -24,7 +26,7 @@ struct Span {
  * @return The number, or nullopt when no digit comes first.
  */
 std::optional<std::uint64_t> js_int(std::string_view text) {
-  text.remove_prefix(std::min(text.find_first_not_of(" \t"), text.size()));
+  text = trim(text);
   if (text.starts_with('+')) {
     text.remove_prefix(1);
   }
@@ -68,18 +70,16 @@ std::optional<Span> one_range(std::string_view spec, std::uint64_t size) {
 }  // namespace
 
 RangeAnswer read_range(std::string_view header, std::uint64_t size) {
-  const std::size_t unit = std::min(header.find_first_not_of(' '), header.size());
-  if (!header.substr(unit).starts_with("bytes=")) {
+  constexpr std::string_view kUnit = "bytes=";
+  header = trim(header, " ");
+  if (!header.starts_with(kUnit)) {
     return {};
   }
   std::vector<Span> spans;
-  const std::string_view list = header.substr(unit + 6);
-  for (std::size_t at = 0; at <= list.size();) {
-    const std::size_t end = std::min(list.find(',', at), list.size());
-    if (const auto span = one_range(list.substr(at, end - at), size)) {
+  for (const std::string_view part : split(header.substr(kUnit.size()), ',')) {
+    if (const auto span = one_range(part, size)) {
       spans.push_back(*span);
     }
-    at = end + 1;
   }
   if (spans.empty()) {
     return {.kind = RangeAnswer::Kind::unsatisfiable};
