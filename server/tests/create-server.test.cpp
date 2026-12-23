@@ -13,6 +13,7 @@
 #include <cstdint>
 #include <filesystem>
 #include <fstream>
+#include <functional>
 #include <future>
 #include <map>
 #include <memory>
@@ -36,6 +37,11 @@
 #ifdef __linux__
 #include <netinet/in.h>
 #include <sys/socket.h>
+#endif
+
+#if __has_include(<sys/resource.h>)
+#include <sys/resource.h>
+#include <unistd.h>
 #endif
 
 namespace lancade {
@@ -179,32 +185,115 @@ TEST_CASE("A bad setting or a port in use stops the server starting, without a c
 /// A body that throws when the connection pulls it, as a broken callback on the event loop would.
 class ThrowingBody final : public http::BodySource {
  public:
+  /**
+   * @brief A body that fails when pulled.
+   * @param fail What throws.
+   */
+  explicit ThrowingBody(std::function<void()> fail) : fail_(std::move(fail)) {}
+
   [[nodiscard]] std::optional<std::uint64_t> length() const override { return std::nullopt; }
 
-  bool pull(std::string& /*out*/) override { throw std::runtime_error("broken body"); }
+  bool pull(std::string& /*out*/) override {
+    fail_();
+    return false;
+  }
+
+ private:
+  std::function<void()> fail_;
 };
 
 TEST_CASE("An exception thrown on the event loop stops the server, with the error") {
+  const std::vector<std::pair<std::function<void()>, std::string>> cases{
+      {[] { throw std::runtime_error("broken body"); },
+       "The server stopped on an error: broken body"},
+      {[] { throw 1; }, "The server stopped on an error."},
+  };
+  for (const auto& [fail, error] : cases) {
+    Heard heard;
+    ServerOptions options;
+    options.extra_routes.push_back({http::Method::get, "/broken", [&fail](const http::Request&) {
+                                      return http::Response::streamed(
+                                          200, std::make_shared<ThrowingBody>(fail));
+                                    }});
+    Server server(fake_settings({{"HOST", "127.0.0.1"}, {"PORT", "0"}}), recorder(heard),
+                  std::move(options));
+    std::thread runner([&] { heard.returned = server.run(); });
+    const auto port = heard.started.get_future().get().port;
+
+    asio::io_context io;
+    asio::ip::tcp::socket socket(io);
+    socket.connect({asio::ip::make_address("127.0.0.1"), port});
+    asio::write(socket, asio::buffer(http::testing::raw_request("GET /broken HTTP/1.1")));
+    runner.join();
+
+    CHECK(heard.stopped == std::vector<std::string>{error});
+    CHECK(heard.returned == error);
+  }
+}
+
+#if __has_include(<sys/resource.h>)
+/// Holds the process at the file descriptors it has open, so the next one it opens fails with
+/// EMFILE, until destroyed.
+class DescriptorsExhausted {
+ public:
+  DescriptorsExhausted() {
+    getrlimit(RLIMIT_NOFILE, &saved_);
+    // The lowest free descriptor: with the limit there, every free one is past it.
+    const int lowest_free = dup(0);
+    close(lowest_free);
+    rlimit lowered = saved_;
+    lowered.rlim_cur = static_cast<rlim_t>(lowest_free);
+    setrlimit(RLIMIT_NOFILE, &lowered);
+  }
+  DescriptorsExhausted(const DescriptorsExhausted&) = delete;
+  DescriptorsExhausted& operator=(const DescriptorsExhausted&) = delete;
+  DescriptorsExhausted(DescriptorsExhausted&&) = delete;
+  DescriptorsExhausted& operator=(DescriptorsExhausted&&) = delete;
+  ~DescriptorsExhausted() { setrlimit(RLIMIT_NOFILE, &saved_); }
+
+ private:
+  rlimit saved_{};
+};
+
+TEST_CASE("A failed accept, such as with no descriptors left, is logged and tried again") {
   Heard heard;
-  ServerOptions options;
-  options.extra_routes.push_back({http::Method::get, "/broken", [](const http::Request&) {
-                                    return http::Response::streamed(
-                                        200, std::make_shared<ThrowingBody>());
-                                  }});
-  Server server(fake_settings({{"HOST", "127.0.0.1"}, {"PORT", "0"}}), recorder(heard),
-                std::move(options));
+  std::promise<std::string> retried;
+  bool logged = false;
+  ServerCallbacks callbacks = recorder(heard);
+  // Each retry logs again; only the first is kept.
+  callbacks.log = [&retried, &logged](LogLevel /*level*/, std::string_view message) {
+    if (message.starts_with("Could not accept") && !std::exchange(logged, true)) {
+      retried.set_value(std::string(message));
+    }
+  };
+  Server server(fake_settings({{"HOST", "127.0.0.1"}, {"PORT", "0"}}), std::move(callbacks));
   std::thread runner([&] { heard.returned = server.run(); });
   const auto port = heard.started.get_future().get().port;
-
   asio::io_context io;
-  asio::ip::tcp::socket socket(io);
-  socket.connect({asio::ip::make_address("127.0.0.1"), port});
-  asio::write(socket, asio::buffer(http::testing::raw_request("GET /broken HTTP/1.1")));
+  // Opened first, but connected only once the server can't accept it.
+  asio::ip::tcp::socket socket(io, asio::ip::tcp::v4());
+  auto message = retried.get_future();
+  std::future_status logged_in_time{};
+  {
+    const DescriptorsExhausted exhausted;
+    socket.connect({asio::ip::make_address("127.0.0.1"), port});
+    logged_in_time = message.wait_for(std::chrono::seconds(5));
+  }
+
+  asio::write(socket,
+              asio::buffer(http::testing::raw_request("GET /x HTTP/1.1", {"Connection: close"})));
+  std::string bytes;
+  std::error_code end;
+  asio::read(socket, asio::dynamic_buffer(bytes), end);
+  server.stop();
   runner.join();
 
-  CHECK(heard.stopped == std::vector<std::string>{"The server stopped on an error: broken body"});
-  CHECK(heard.returned == heard.stopped.at(0));
+  REQUIRE(logged_in_time == std::future_status::ready);
+  CHECK_THAT(message.get(), StartsWith("Could not accept a connection, trying again: "));
+  CHECK(http::testing::reply(bytes).status == 404);
+  CHECK(heard.stopped == std::vector<std::string>{""});
 }
+#endif
 
 #ifdef __linux__
 /**
