@@ -1,0 +1,85 @@
+// One HTTP connection's logic, with no socket: bytes and time go in, bytes to send and a close
+// come out. The Asio listener drives it on real sockets; tests and fuzzers drive it directly.
+#pragma once
+
+#include <memory>
+#include <optional>
+#include <string>
+#include <string_view>
+
+#include "http/limits.hpp"
+#include "http/router.hpp"
+
+namespace lancade::http {
+
+/// One HTTP connection's logic: it parses requests, answers them in order through a Router, and
+/// keeps the limits. It answers one request at a time: it parses no more input while a
+/// response is unsent, so input waits in the socket.
+///
+/// A driver calls `receive` with bytes read, `take_output` whenever it isn't writing (after
+/// each call above and after each write completes), and `tick` at `deadline()`. It reads only
+/// while `wants_input()`, and closes the socket once `take_output` returns nothing and
+/// `closing()` is true.
+class Connection {
+ public:
+  /**
+   * @brief Opens a connection.
+   * @param router The routes it answers with. It must outlive the connection.
+   * @param client_ip The address of the device at the other end.
+   * @param now When it opened.
+   */
+  Connection(const Router& router, std::string client_ip, TimePoint now);
+
+  /// Closes it, stopping any body still being sent.
+  ~Connection();
+
+  Connection(const Connection&) = delete;
+  Connection& operator=(const Connection&) = delete;
+  Connection(Connection&&) = delete;
+  Connection& operator=(Connection&&) = delete;
+
+  /**
+   * @brief Takes bytes read from the client.
+   * @param bytes The bytes.
+   * @param now When they arrived.
+   */
+  void receive(std::string_view bytes, TimePoint now);
+
+  /**
+   * @brief Takes the bytes to write next. Each call also says everything taken before has
+   * been written.
+   * @param now The time.
+   * @return The bytes, or empty when there is nothing to write yet.
+   */
+  [[nodiscard]] std::string take_output(TimePoint now);
+
+  /**
+   * @brief Lets time pass, for the limits.
+   * @param now The time.
+   */
+  void tick(TimePoint now);
+
+  /**
+   * @brief When `tick` must next be called.
+   * @return The time, or nullopt when no limit is running.
+   */
+  [[nodiscard]] std::optional<TimePoint> deadline() const;
+
+  /**
+   * @brief Whether to read from the client now.
+   * @return False while a response is unsent or the connection is closing.
+   */
+  [[nodiscard]] bool wants_input() const;
+
+  /**
+   * @brief Whether the connection ends once the bytes taken are written.
+   * @return True once it will write nothing more.
+   */
+  [[nodiscard]] bool closing() const;
+
+ private:
+  class State;
+  std::unique_ptr<State> state_;
+};
+
+}  // namespace lancade::http
