@@ -9,11 +9,23 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 option(LANCADE_SANITIZE "Build everything with ASan and UBSan (GCC and Clang, not on Windows)" OFF)
 option(LANCADE_COVERAGE "Instrument LANcade's own code for Clang's source-based coverage" OFF)
 option(BUILD_TESTING "Build the Catch2 tests" ON)
+option(LANCADE_FUZZ "Build the libFuzzer targets in fuzz/ (Clang only, always with ASan and UBSan)"
+  OFF)
 
 find_program(CCACHE_PROGRAM ccache)
 if(CCACHE_PROGRAM AND NOT DEFINED CMAKE_CXX_COMPILER_LAUNCHER)
   set(CMAKE_C_COMPILER_LAUNCHER ${CCACHE_PROGRAM})
   set(CMAKE_CXX_COMPILER_LAUNCHER ${CCACHE_PROGRAM})
+endif()
+
+# Fuzz runs never write coverage profiles, so they don't count toward the minimums.
+if(LANCADE_FUZZ)
+  if(NOT CMAKE_CXX_COMPILER_ID MATCHES "Clang" OR LANCADE_COVERAGE)
+    message(FATAL_ERROR "LANCADE_FUZZ needs Clang, for libFuzzer, and LANCADE_COVERAGE off")
+  endif()
+  set(LANCADE_SANITIZE ON)
+  # Everything reports its edges to libFuzzer; only the targets link libFuzzer's main.
+  add_compile_options(-fsanitize=fuzzer-no-link)
 endif()
 
 # Before the dependencies, so the libraries are instrumented too.
@@ -47,4 +59,9 @@ add_subdirectory(test-host)
 if(BUILD_TESTING)
   enable_testing()
   add_subdirectory(tests)
+endif()
+
+# Without LANCADE_FUZZ the targets are only compiled on request, so clang-tidy reads them.
+if(LANCADE_FUZZ OR BUILD_TESTING)
+  add_subdirectory(fuzz)
 endif()

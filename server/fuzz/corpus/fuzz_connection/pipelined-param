@@ -1,0 +1,5 @@
+GET /p/a%20b?page=2&page=3 HTTP/1.1
+Host: lancade
+
+GET /P/x/ HTTP/1.0
+

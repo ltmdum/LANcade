@@ -8,32 +8,14 @@
 #include <vector>
 
 #include "http/connection.hpp"
-#include "http/fields.hpp"
 #include "http/limits.hpp"
 #include "http/router.hpp"
+#include "response-parser.hpp"
 
 namespace lancade::http::testing {
 
 /// The address a FakeClient connects from unless a test names another.
 inline constexpr std::string_view kClientIp = "192.168.1.20";
-
-/// A response the connection wrote, parsed.
-struct Reply {
-  /// The status code.
-  int status = 0;
-  /// The headers, in the order written.
-  Fields headers;
-  /// The body, without any chunk framing.
-  std::string body;
-};
-
-/**
- * @brief A response's header, by case-insensitive name.
- * @param reply The response.
- * @param name The header's name.
- * @return Its value, or empty when the response has none.
- */
-[[nodiscard]] std::string header(const Reply& reply, std::string_view name);
 
 /// One client on one Connection, on fake time that moves only when the test says.
 class FakeClient {

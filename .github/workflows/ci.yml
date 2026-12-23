@@ -206,6 +206,12 @@ jobs:
         working-directory: server
         run: ctest --test-dir build/i386 --output-on-failure
 
+  # Each libFuzzer target for 60 s, as five parallel jobs; fuzz.yml also runs them weekly.
+  fuzz:
+    uses: ./.github/workflows/fuzz.yml
+    with:
+      seconds: 60
+
   lint:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -357,7 +363,7 @@ jobs:
   # Attests and publishes the bundle once every check job passes. Holds the write
   # access, and runs no npm.
   publish:
-    needs: [node, cpp, sanitizers, i386, lint, desktop-linux-x86_64, bundle]
+    needs: [node, cpp, sanitizers, i386, fuzz, lint, desktop-linux-x86_64, bundle]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:

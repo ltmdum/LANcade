@@ -1,0 +1,4 @@
+HEAD /assets/style.css HTTP/1.1
+Host: lancade
+If-None-Match: *
+

@@ -29,12 +29,32 @@
         "CMAKE_CXX_COMPILER": "clang++-18",
         "LANCADE_COVERAGE": "ON"
       }
+    },
+    {
+      "name": "fuzz",
+      "inherits": "base",
+      "displayName": "The libFuzzer targets, optimized, with ASan, UBSan and assertions (clang-18)",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+        "CMAKE_C_FLAGS_RELWITHDEBINFO": "-O1 -g",
+        "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "-O1 -g",
+        "CMAKE_C_COMPILER": "clang-18",
+        "CMAKE_CXX_COMPILER": "clang++-18",
+        "BUILD_TESTING": "OFF",
+        "LANCADE_FUZZ": "ON"
+      }
     }
   ],
   "buildPresets": [
     { "name": "dev", "configurePreset": "dev", "configuration": "Debug" },
     { "name": "release", "configurePreset": "release", "configuration": "Release" },
-    { "name": "coverage", "configurePreset": "coverage", "configuration": "Debug" }
+    { "name": "coverage", "configurePreset": "coverage", "configuration": "Debug" },
+    {
+      "name": "fuzz",
+      "configurePreset": "fuzz",
+      "configuration": "RelWithDebInfo",
+      "targets": ["fuzz_connection", "fuzz_range", "fuzz_conditional", "fuzz_path", "fuzz_query"]
+    }
   ],
   "testPresets": [
     {

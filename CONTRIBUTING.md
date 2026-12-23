@@ -109,6 +109,6 @@ Games with `sharesWordPool: true` stop words being reused across games when No r
 - Functions under 80 lines; TSX return blocks under 50. Styling in CSS files only.
 - No duplicated code: extract to a shared folder.
 - New functions and classes get a JSDoc comment; keep the README current.
-- New features need tests, and coverage must never drop. A bug fix starts with a failing test.
+- New features need tests, and coverage must never drop. A bug fix starts with a failing test; for a fuzzer's crash (`server/fuzz/`), a Catch2 case, and the input then joins `server/fuzz/corpus/<target>/`.
 - Coverage minimums live in each workspace's `vitest.config.ts`, and the C++ server's in `server/coverage-minimums.json` (Clang 18's source-based coverage, so `npm run test:coverage` needs clang-18 and llvm-18). A local `npm run test:coverage` fails below them and raises them when beaten; commit the raised values. CI only enforces them.
 - [Conventional commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `docs:`…). Changes reach `main` through pull requests, and must pass `npm test` and `npm run build`.
