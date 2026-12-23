@@ -103,14 +103,11 @@ class Harness {
    * @brief Lets time pass, ticking the connection at each deadline on the way.
    * @param duration How long.
    */
-  void wait(http::Clock::duration duration);
+  void wait(http::SteadyClock::duration duration);
 
   /// Does what the adapter does whenever something happens: takes output, writes it while the
   /// client reads, and reads while the connection wants input, until nothing more happens.
   void step();
-
-  /// Takes the connection's output, and checks it parses as HTTP.
-  void take();
 
   /// Checks the memory the connection holds, with its adapter's output and event streams.
   void check_memory() const;
@@ -186,9 +183,8 @@ void Harness::build_router() {
     streams_.emplace_back(id, stream);
     return http::Response::event_stream(stream);
   });
-  router_.fallback([](const http::Request& /*request*/) {
-    return http::Response::json(404, {{"error", "not_found"}});
-  });
+  router_.fallback(
+      [](const http::Request& /*request*/) { return http::Response::error(404, "not_found"); });
 }
 
 void Harness::run(std::string_view input) {
@@ -248,7 +244,7 @@ void Harness::send(std::string_view bytes) {
   step();
 }
 
-void Harness::wait(http::Clock::duration duration) {
+void Harness::wait(http::SteadyClock::duration duration) {
   const http::TimePoint until = now_ + duration;
   for (int ticks = 0; !closed_; ++ticks) {
     const auto deadline = connection_->deadline();
@@ -265,14 +261,18 @@ void Harness::wait(http::Clock::duration duration) {
 
 void Harness::step() {
   while (!closed_) {
-    if (out_.empty() && !connection_->stalled()) {
-      take();
+    // Reads and writes finish at once here, so none is ever in progress.
+    http::DriverStep next = http::next_step(*connection_, !out_.empty(), false, now_);
+    if (!next.write.empty()) {
+      out_ = std::move(next.write);
+      require(responses_.parse(out_), "every response parses as HTTP");
+      (void)responses_.take();
     }
-    if (connection_->stalled() || (out_.empty() && connection_->closing())) {
+    if (next.close) {
       closed_ = true;
     } else if (reading_ && !out_.empty()) {
       out_.clear();
-    } else if (connection_->wants_input() && !client_.empty()) {
+    } else if (next.read && !client_.empty()) {
       const std::string_view read = std::string_view(client_).substr(0, kRead);
       llhttp_execute(&requests_, read.data(), read.size());
       connection_->receive(read, now_);
@@ -282,12 +282,6 @@ void Harness::step() {
       return;
     }
   }
-}
-
-void Harness::take() {
-  out_ = connection_->take_output(now_);
-  require(responses_.parse(out_), "every response parses as HTTP");
-  (void)responses_.take();
 }
 
 void Harness::check_memory() const {

@@ -50,6 +50,6 @@ namespace lancade {
  * @param options The test host's virtual clock and clock route; the desktop program passes none.
  * @return The exit code: 0 for a requested stop, 1 after printing the error otherwise.
  */
-[[nodiscard]] int run_host(const char* argv0, ServerOptions options);
+[[nodiscard]] int run_host_program(const char* argv0, ServerOptions options);
 
 }  // namespace lancade

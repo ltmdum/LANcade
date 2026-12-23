@@ -27,14 +27,6 @@ class VirtualClock final : public Clock {
   /// @copydoc Clock::now
   [[nodiscard]] std::int64_t now() const override;
 
-  /// @copydoc Clock::set_timeout
-  [[nodiscard]] Timer set_timeout(std::function<void()> callback,
-                                  std::chrono::milliseconds delay) override;
-
-  /// @copydoc Clock::set_interval
-  [[nodiscard]] Timer set_interval(std::function<void()> callback,
-                                   std::chrono::milliseconds interval) override;
-
   /**
    * @brief Moves the clock forward, running each timer that falls due on the way in deadline
    * order (the first set first, on a tie), with the clock set to its deadline.
@@ -45,14 +37,15 @@ class VirtualClock final : public Clock {
  private:
   struct Scheduled;
 
+  /// @copydoc Clock::schedule
+  [[nodiscard]] Timer schedule(std::function<void()> callback, std::chrono::milliseconds delay,
+                               bool repeat) override;
+
   /**
-   * @brief Sets a timer.
-   * @param callback What to run.
-   * @param delay How long from now it is due.
-   * @param repeat Whether it repeats every `delay`.
-   * @return The timer.
+   * @brief Stops a timer's callback from running again.
+   * @param timer The timer.
    */
-  Timer schedule(std::function<void()> callback, std::chrono::milliseconds delay, bool repeat);
+  static void cancel(Scheduled& timer) noexcept;
 
   /**
    * @brief Takes the timer that falls due first by a time, forgetting cancelled ones.

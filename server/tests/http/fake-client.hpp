@@ -39,7 +39,7 @@ class FakeClient {
    * @param duration How long to wait.
    * @return The bytes written back.
    */
-  std::string wait(Clock::duration duration);
+  std::string wait(SteadyClock::duration duration);
 
   /**
    * @brief Whether the connection is closing with nothing left to write.

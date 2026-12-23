@@ -8,10 +8,10 @@ namespace lancade::http {
 
 /// The clock every HTTP timer reads: Asio's steady clock, never the game clock, so moving the
 /// game clock can't drop connections.
-using Clock = std::chrono::steady_clock;
+using SteadyClock = std::chrono::steady_clock;
 
 /// A moment on the HTTP layer's clock.
-using TimePoint = Clock::time_point;
+using TimePoint = SteadyClock::time_point;
 
 /// A head is refused with 431 once its target, header names and values reach this many bytes,
 /// counted as Node counts them, so the largest head read is one byte under.

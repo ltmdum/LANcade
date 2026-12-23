@@ -58,6 +58,10 @@ Response Response::json(int status, const nlohmann::ordered_json& body) {
   return std::move(response.header("Content-Type", "application/json; charset=utf-8"));
 }
 
+Response Response::error(int status, std::string_view code) {
+  return json(status, {{"error", code}});
+}
+
 Response Response::text(int status, std::string body) {
   Response response(Kind::answer, status, std::move(body));
   return std::move(response.header("Content-Type", "text/html; charset=utf-8"));

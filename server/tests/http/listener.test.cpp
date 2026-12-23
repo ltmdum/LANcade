@@ -43,9 +43,9 @@ const tcp::endpoint kLoopback(asio::ip::make_address("127.0.0.1"), 0);
  * @return Whether it holds.
  */
 bool run_until(asio::io_context& io, const std::function<bool()>& done,
-               Clock::duration limit = 5s) {
-  const TimePoint give_up = Clock::now() + limit;
-  while (!done() && Clock::now() < give_up) {
+               SteadyClock::duration limit = 5s) {
+  const TimePoint give_up = SteadyClock::now() + limit;
+  while (!done() && SteadyClock::now() < give_up) {
     io.restart();
     io.run_for(10ms);
   }
@@ -75,7 +75,8 @@ std::vector<tcp::socket> open_connections(asio::io_context& io, const Listener& 
  * @return What arrived, or empty when nothing did within the time given.
  * @param limit How long to wait.
  */
-std::string ask_health(asio::io_context& io, tcp::socket& socket, Clock::duration limit = 5s) {
+std::string ask_health(asio::io_context& io, tcp::socket& socket,
+                       SteadyClock::duration limit = 5s) {
   asio::write(socket, asio::buffer(testing::raw_request("GET /health HTTP/1.1")));
   if (!run_until(io, [&socket] { return socket.available() > 0; }, limit)) {
     return "";

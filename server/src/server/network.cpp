@@ -2,8 +2,6 @@
 
 #include <algorithm>
 #include <bit>
-#include <charconv>
-#include <cstddef>
 #include <memory>
 #include <string>
 #include <string_view>
@@ -36,21 +34,16 @@ constexpr int kLargestTrustedPrefix = 22;
  * @return Its prefix length, such as 24; 0 unless it has four parts.
  */
 int netmask_to_cidr(std::string_view netmask) {
-  if (std::ranges::count(netmask, '.') != 3) {
+  const auto octets = dotted_quad(netmask);
+  if (!octets) {
     return 0;
   }
   int bits = 0;
-  while (true) {
-    const std::size_t dot = netmask.find('.');
-    unsigned octet = 0;
-    const auto part = netmask.substr(0, dot);
-    (void)std::from_chars(std::to_address(part.begin()), std::to_address(part.end()), octet);
-    bits += std::popcount(octet);
-    if (dot == std::string_view::npos) {
-      return bits;
-    }
-    netmask.remove_prefix(dot + 1);
+  for (const auto octet : *octets) {
+    // As JavaScript's `>>> 0`: a part that isn't a number counts as 0.
+    bits += std::popcount(static_cast<unsigned>(octet.value_or(0)));
   }
+  return bits;
 }
 
 #if __has_include(<ifaddrs.h>)

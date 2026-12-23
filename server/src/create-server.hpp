@@ -20,7 +20,7 @@ namespace lancade {
 /// may be empty.
 struct ServerCallbacks {
   /// Once it listens: where, and the invite links. Never called when it fails to start.
-  std::function<void(const Listening&)> started;
+  std::function<void(const InviteLinks&)> started;
   /// Each log message.
   Log log;
   /// Once it has stopped, if it started: empty for a requested stop, otherwise the error.

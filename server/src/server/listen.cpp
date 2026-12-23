@@ -15,8 +15,8 @@
 
 namespace lancade {
 
-std::unique_ptr<http::Listener> listen(asio::io_context& io, const http::Router& router,
-                                       const std::string& address, std::uint16_t port) {
+std::unique_ptr<http::Listener> open_listener(asio::io_context& io, const http::Router& router,
+                                              const std::string& address, std::uint16_t port) {
   try {
     return std::make_unique<http::Listener>(
         io, router, asio::ip::tcp::endpoint(asio::ip::make_address(address), port));
@@ -26,8 +26,8 @@ std::unique_ptr<http::Listener> listen(asio::io_context& io, const http::Router&
   }
 }
 
-Listening listening(const http::Listener& listener, const std::string& address,
-                    const ServerContext& context) {
+InviteLinks invite_links(const http::Listener& listener, const std::string& address,
+                         const ServerContext& context) {
   const std::uint16_t port = listener.endpoint().port();
   // As Node prints it, even for an IPv6 address: no brackets.
   const std::string base = "http://" + address + ":" + std::to_string(port);

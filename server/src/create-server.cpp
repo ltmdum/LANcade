@@ -64,7 +64,7 @@ class Server::Running {
     }
     register_page_routes(router_, context_.files(), context_.settings().static_dir);
     register_fallbacks(router_);
-    listener_ = listen(io, router_, address_, context_.settings().port);
+    listener_ = open_listener(io, router_, address_, context_.settings().port);
     listener_->start({
         .failed =
             [this](std::error_code error) {
@@ -82,8 +82,8 @@ class Server::Running {
    * @brief Where it listens, and the invite links.
    * @return Them.
    */
-  [[nodiscard]] Listening listening() const {
-    return lancade::listening(*listener_, address_, context_);
+  [[nodiscard]] InviteLinks invite_links() const {
+    return lancade::invite_links(*listener_, address_, context_);
   }
 
   /**
@@ -142,7 +142,7 @@ std::string Server::run() {
   }
   running_ = running.get();
   if (callbacks_.started) {
-    callbacks_.started(running->listening());
+    callbacks_.started(running->invite_links());
   }
   serve(*running);
   running_ = nullptr;

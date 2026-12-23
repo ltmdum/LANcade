@@ -51,7 +51,7 @@ class SocketConnection : public std::enable_shared_from_this<SocketConnection> {
                    std::function<void(const SocketConnection*)> closed)
       : socket_(std::move(socket)),
         timer_(socket_.get_executor()),
-        connection_(router, std::move(device), Clock::now()),
+        connection_(router, std::move(device), SteadyClock::now()),
         closed_(std::move(closed)) {}
 
   /// Starts reading. A stream's wake steps later, from the event loop, never inside its call.
@@ -79,21 +79,19 @@ class SocketConnection : public std::enable_shared_from_this<SocketConnection> {
     if (!socket_.is_open()) {
       return;
     }
-    if (connection_.stalled()) {
+    DriverStep next =
+        next_step(connection_, writing_ || !out_.empty(), reading_, SteadyClock::now());
+    if (next.close) {
       close();
       return;
     }
-    if (!writing_ && out_.empty()) {
-      out_ = connection_.take_output(Clock::now());
-      if (out_.empty() && connection_.closing()) {
-        close();
-        return;
-      }
+    if (!next.write.empty()) {
+      out_ = std::move(next.write);
     }
     if (!writing_ && !out_.empty()) {
       write();
     }
-    if (!reading_ && connection_.wants_input()) {
+    if (next.read) {
       read();
     }
     wait();
@@ -110,7 +108,7 @@ class SocketConnection : public std::enable_shared_from_this<SocketConnection> {
         self->close();
         return;
       }
-      self->connection_.receive({self->buffer_.data(), length}, Clock::now());
+      self->connection_.receive({self->buffer_.data(), length}, SteadyClock::now());
       self->step();
     });
   }
@@ -143,7 +141,7 @@ class SocketConnection : public std::enable_shared_from_this<SocketConnection> {
       const auto self = weak.lock();
       if (!error && self) {
         self->waiting_for_.reset();
-        self->connection_.tick(Clock::now());
+        self->connection_.tick(SteadyClock::now());
         self->step();
       }
     });

@@ -2,7 +2,7 @@
 #include <cstddef>
 #include <span>
 
-#include "desktop/host.hpp"
+#include "desktop/host-program.hpp"
 
 /**
  * @brief Runs the server until SIGTERM or SIGINT.
@@ -12,5 +12,5 @@
  */
 int main(int argc, char** argv) {
   const std::span arguments(argv, static_cast<std::size_t>(argc));
-  return lancade::run_host(arguments.empty() ? "" : arguments.front(), {});
+  return lancade::run_host_program(arguments.empty() ? "" : arguments.front(), {});
 }

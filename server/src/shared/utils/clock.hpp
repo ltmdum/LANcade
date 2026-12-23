@@ -72,8 +72,7 @@ class Clock {
    * @param delay How long to wait.
    * @return The timer.
    */
-  [[nodiscard]] virtual Timer set_timeout(std::function<void()> callback,
-                                          std::chrono::milliseconds delay) = 0;
+  [[nodiscard]] Timer set_timeout(std::function<void()> callback, std::chrono::milliseconds delay);
 
   /**
    * @brief Runs a callback repeatedly until the timer is cancelled.
@@ -81,8 +80,36 @@ class Clock {
    * @param interval How long between runs.
    * @return The timer.
    */
-  [[nodiscard]] virtual Timer set_interval(std::function<void()> callback,
-                                           std::chrono::milliseconds interval) = 0;
+  [[nodiscard]] Timer set_interval(std::function<void()> callback,
+                                   std::chrono::milliseconds interval);
+
+ protected:
+  /**
+   * @brief Sets a timer, as `set_timeout` and `set_interval` do.
+   * @param callback What to run.
+   * @param delay How long until it first runs.
+   * @param repeat Whether it repeats every `delay`.
+   * @return The timer.
+   */
+  [[nodiscard]] virtual Timer schedule(std::function<void()> callback,
+                                       std::chrono::milliseconds delay, bool repeat) = 0;
+
+  /**
+   * @brief A handle on a timer a clock keeps. It holds the timer weakly, so it never keeps the
+   * timer, or the clock, alive.
+   * @param timer The timer.
+   * @param cancel Stops the timer's callback from running again.
+   * @return The handle.
+   */
+  template <typename Scheduled>
+  [[nodiscard]] static Timer handle(const std::shared_ptr<Scheduled>& timer,
+                                    void (*cancel)(Scheduled&) noexcept) {
+    return Timer([weak = std::weak_ptr(timer), cancel] {
+      if (const auto scheduled = weak.lock()) {
+        cancel(*scheduled);
+      }
+    });
+  }
 };
 
 /// The real clock: the wall time, and timers on the server's Asio event loop.
@@ -105,14 +132,6 @@ class RealClock final : public Clock {
   /// @copydoc Clock::now
   [[nodiscard]] std::int64_t now() const override;
 
-  /// @copydoc Clock::set_timeout
-  [[nodiscard]] Timer set_timeout(std::function<void()> callback,
-                                  std::chrono::milliseconds delay) override;
-
-  /// @copydoc Clock::set_interval
-  [[nodiscard]] Timer set_interval(std::function<void()> callback,
-                                   std::chrono::milliseconds interval) override;
-
   /// Cancels every timer, and runs none set later, so the event loop can run out of work as the
   /// server stops.
   void stop() noexcept;
@@ -133,14 +152,9 @@ class RealClock final : public Clock {
    */
   static void cancel(Scheduled& timer) noexcept;
 
-  /**
-   * @brief Sets a timer.
-   * @param callback What to run.
-   * @param delay How long until it first runs.
-   * @param repeat Whether it repeats every `delay`.
-   * @return The timer.
-   */
-  Timer schedule(std::function<void()> callback, std::chrono::milliseconds delay, bool repeat);
+  /// @copydoc Clock::schedule
+  [[nodiscard]] Timer schedule(std::function<void()> callback, std::chrono::milliseconds delay,
+                               bool repeat) override;
 
   asio::io_context& io_;
   /// Every timer set, to cancel on stop; a finished one has expired.

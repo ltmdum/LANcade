@@ -16,7 +16,7 @@ std::string FakeClient::send(std::string_view bytes) {
   return drain();
 }
 
-std::string FakeClient::wait(Clock::duration duration) {
+std::string FakeClient::wait(SteadyClock::duration duration) {
   now_ += duration;
   connection_.tick(now_);
   return drain();
@@ -30,9 +30,10 @@ Connection& FakeClient::connection() { return connection_; }
 
 std::string FakeClient::drain() {
   std::string written;
-  for (std::string out = connection_.take_output(now_); !out.empty();
-       out = connection_.take_output(now_)) {
-    written += out;
+  // Each write finishes at once, and the test sends input itself.
+  for (DriverStep step = next_step(connection_, false, true, now_); !step.write.empty();
+       step = next_step(connection_, false, true, now_)) {
+    written += step.write;
   }
   return written;
 }

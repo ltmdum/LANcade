@@ -1,6 +1,6 @@
 // What the desktop and test host programs add around lancade::Server: settings from the
 // environment and the root folder, the console, and stopping on a signal.
-#include "desktop/host.hpp"
+#include "desktop/host-program.hpp"
 
 #include <catch2/catch_test_macros.hpp>
 #include <filesystem>
