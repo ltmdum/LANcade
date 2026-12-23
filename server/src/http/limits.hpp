@@ -47,6 +47,10 @@ inline constexpr std::size_t kEventBacklogLimit = std::size_t{64} * 1024;
 /// How often an open event stream sends a `:heartbeat` comment, from when it opens.
 inline constexpr std::chrono::seconds kHeartbeatInterval{30};
 
+/// How long the listener waits to accept again after an accept fails while it still listens,
+/// such as when the process has no file descriptors left.
+inline constexpr std::chrono::milliseconds kAcceptRetryDelay{500};
+
 /// The most connections open at once; the listener stops accepting until one closes.
 inline constexpr std::size_t kConnectionLimit = 64;
 

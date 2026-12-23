@@ -4,10 +4,12 @@
 
 #include <asio/io_context.hpp>
 #include <asio/ip/tcp.hpp>
+#include <asio/steady_timer.hpp>
 #include <cstddef>
 #include <functional>
 #include <map>
 #include <memory>
+#include <optional>
 #include <string>
 #include <system_error>
 #include <vector>
@@ -23,6 +25,16 @@ struct ConnectionCaps {
   std::size_t total = kConnectionLimit;
   /// From one device: another one is closed as soon as it is accepted.
   std::size_t per_device = kDeviceConnectionLimit;
+};
+
+/// What a listener tells its owner about accepting connections.
+struct ListenerCallbacks {
+  /// Called once if the listening socket itself fails later, such as when the network goes away;
+  /// the listener has then stopped accepting.
+  std::function<void(std::error_code)> failed;
+  /// Called each time accepting a connection fails while the socket still listens, such as when
+  /// the process runs out of file descriptors; the listener accepts again after a short wait.
+  std::function<void(std::error_code)> retrying;
 };
 
 class SocketConnection;
@@ -52,10 +64,9 @@ class Listener {
 
   /**
    * @brief Starts accepting connections.
-   * @param failed Called once if accepting fails later, such as when the network goes away;
-   * the listener has then stopped accepting.
+   * @param callbacks What it calls when accepting fails.
    */
-  void start(std::function<void(std::error_code)> failed = {});
+  void start(ListenerCallbacks callbacks = {});
 
   /**
    * @brief The address and port it listens on.
@@ -71,6 +82,13 @@ class Listener {
   void accept();
 
   /**
+   * @brief Answers a failed accept: stops when the listening socket itself is gone, otherwise
+   * reports it and accepts again after a short wait.
+   * @param error Why it failed.
+   */
+  void accept_failed(std::error_code error);
+
+  /**
    * @brief Serves an accepted connection, or closes it when its device is at the cap.
    * @param socket The connection.
    */
@@ -84,12 +102,15 @@ class Listener {
   void release(const SocketConnection* socket, const std::string& device);
 
   asio::ip::tcp::acceptor acceptor_;
+  /// The wait before accepting again after a failed accept; destroying it ends the wait.
+  std::optional<asio::steady_timer> retry_;
   const Router& router_;
   ConnectionCaps caps_;
-  std::function<void(std::error_code)> failed_;
+  ListenerCallbacks callbacks_;
   std::vector<std::shared_ptr<SocketConnection>> sockets_;
   /// Open connections by device address.
   std::map<std::string, std::size_t> per_device_;
+  /// Whether an accept, or the wait before one, is in progress.
   bool accepting_ = false;
   bool stopped_ = false;
 };
