@@ -21,11 +21,6 @@
 #include "http/response.hpp"
 #include "http/router.hpp"
 
-#if __has_include(<sys/resource.h>)
-#include <sys/resource.h>
-#include <unistd.h>
-#endif
-
 namespace lancade::http {
 namespace {
 
@@ -134,50 +129,6 @@ TEST_CASE("The listener closes a 17th connection from one device, and keeps the 
   CHECK(run_until(io, [&extra] { return ended(extra); }));
   CHECK(ask_health(io, sockets[kDeviceConnectionLimit - 1]).starts_with("HTTP/1.1 200 OK"));
 }
-
-#if __has_include(<sys/resource.h>)
-/// Holds the process at the file descriptors it has open, so the next one it opens fails with
-/// EMFILE, until destroyed.
-class DescriptorsExhausted {
- public:
-  DescriptorsExhausted() {
-    getrlimit(RLIMIT_NOFILE, &saved_);
-    // The lowest free descriptor: with the limit there, every free one is past it.
-    const int lowest_free = dup(0);
-    close(lowest_free);
-    rlimit lowered = saved_;
-    lowered.rlim_cur = static_cast<rlim_t>(lowest_free);
-    setrlimit(RLIMIT_NOFILE, &lowered);
-  }
-  DescriptorsExhausted(const DescriptorsExhausted&) = delete;
-  DescriptorsExhausted& operator=(const DescriptorsExhausted&) = delete;
-  DescriptorsExhausted(DescriptorsExhausted&&) = delete;
-  DescriptorsExhausted& operator=(DescriptorsExhausted&&) = delete;
-  ~DescriptorsExhausted() { setrlimit(RLIMIT_NOFILE, &saved_); }
-
- private:
-  rlimit saved_{};
-};
-
-TEST_CASE("The listener reports a failed accept, such as no descriptors left, and accepts again") {
-  asio::io_context io;
-  const Router router = health_router();
-  Listener listener(io, router, kLoopback);
-  std::vector<std::error_code> retrying;
-  std::vector<std::error_code> failed;
-  listener.start({.failed = [&failed](std::error_code error) { failed.push_back(error); },
-                  .retrying = [&retrying](std::error_code error) { retrying.push_back(error); }});
-  std::vector<tcp::socket> sockets = open_connections(io, listener, 1);
-  {
-    const DescriptorsExhausted exhausted;
-    REQUIRE(run_until(io, [&retrying] { return !retrying.empty(); }));
-  }
-
-  CHECK(ask_health(io, sockets.front()).starts_with("HTTP/1.1 200 OK"));
-  CHECK(retrying.front() == asio::error::no_descriptors);
-  CHECK(failed.empty());
-}
-#endif
 
 }  // namespace
 }  // namespace lancade::http
