@@ -1,0 +1,32 @@
+# Every third-party library the server builds, pinned by archive URL and SHA-256. CI's
+# FetchContent cache keys on this file, so a pin changes here and nowhere else.
+include(FetchContent)
+
+FetchContent_Declare(asio
+  URL https://github.com/chriskohlhoff/asio/archive/refs/tags/asio-1-32-0.tar.gz
+  URL_HASH SHA256=f1b94b80eeb00bb63a3c8cef5047d4e409df4d8a3fe502305976965827d95672
+  SYSTEM EXCLUDE_FROM_ALL)
+FetchContent_Declare(llhttp
+  URL https://github.com/nodejs/llhttp/archive/refs/tags/release/v9.5.0.tar.gz
+  URL_HASH SHA256=956d68fbe263eecd774aadc4e8880fdb380526f712745ab4ee1402d251a3b362
+  SYSTEM EXCLUDE_FROM_ALL)
+FetchContent_Declare(nlohmann_json
+  URL https://github.com/nlohmann/json/releases/download/v3.12.0/json.tar.xz
+  URL_HASH SHA256=42f6e95cad6ec532fd372391373363b62a14af6d771056dbfc86160e6dfff7aa
+  SYSTEM EXCLUDE_FROM_ALL)
+FetchContent_Declare(Catch2
+  URL https://github.com/catchorg/Catch2/archive/refs/tags/v3.16.1.tar.gz
+  URL_HASH SHA256=d16bd1b8b2364918bd472cb216394acb93bde6784890df0d91bccfb3f28d777d
+  SYSTEM EXCLUDE_FROM_ALL)
+
+set(LLHTTP_BUILD_SHARED_LIBS OFF)
+set(LLHTTP_BUILD_STATIC_LIBS ON)
+FetchContent_MakeAvailable(asio llhttp nlohmann_json)
+
+# Standalone Asio ships headers only, with no CMake of its own. ASIO_NO_TYPEID: RTTI is off.
+find_package(Threads REQUIRED)
+add_library(asio INTERFACE)
+target_include_directories(asio SYSTEM INTERFACE ${asio_SOURCE_DIR}/asio/include)
+target_compile_definitions(asio INTERFACE ASIO_STANDALONE ASIO_NO_DEPRECATED ASIO_NO_TYPEID
+  $<$<PLATFORM_ID:Windows>:_WIN32_WINNT=0x0A00>)
+target_link_libraries(asio INTERFACE Threads::Threads)
