@@ -2,6 +2,7 @@
 // come out. The Asio listener drives it on real sockets; tests and fuzzers drive it directly.
 #pragma once
 
+#include <functional>
 #include <memory>
 #include <optional>
 #include <string>
@@ -66,8 +67,17 @@ class Connection {
   [[nodiscard]] std::optional<TimePoint> deadline() const;
 
   /**
+   * @brief Sets what to call when a streamed body has new work while the driver waits: bytes
+   * to take, or an earlier `deadline()`. It runs inside the stream's own calls, so post the
+   * work (`take_output`, then a timer for the deadline) rather than doing it there.
+   * @param wake What to call.
+   */
+  void on_wake(std::function<void()> wake);
+
+  /**
    * @brief Whether to read from the client now.
-   * @return False while a response is unsent or the connection is closing.
+   * @return False while a response is unsent or the connection is closing, except that while a
+   * body streams it reads until input arrives, so a client that leaves is heard.
    */
   [[nodiscard]] bool wants_input() const;
 

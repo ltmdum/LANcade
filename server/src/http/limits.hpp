@@ -33,6 +33,13 @@ inline constexpr std::chrono::seconds kHeadTimeLimit{10};
 /// How long a whole request may take to arrive, from its first byte, before 408 and a close.
 inline constexpr std::chrono::seconds kRequestTimeLimit{30};
 
+/// The most bytes an event stream holds unsent, while the phone reads slower than events come;
+/// one byte more ends the stream and drops them.
+inline constexpr std::size_t kEventBacklogLimit = std::size_t{64} * 1024;
+
+/// How often an open event stream sends a `:heartbeat` comment, from when it opens.
+inline constexpr std::chrono::seconds kHeartbeatInterval{30};
+
 /// The most connections open at once; the listener stops accepting until one closes.
 inline constexpr std::size_t kConnectionLimit = 64;
 
