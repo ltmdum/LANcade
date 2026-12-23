@@ -1,0 +1,70 @@
+name: Fuzz
+
+# Each libFuzzer target in server/fuzz/ runs as its own job: 60 s each when CI calls this on
+# every push and PR, and 30 minutes each on Sundays or when started by hand. A crash fails its
+# job and uploads the input. The inputs a run adds stay on the runner: corpus growth is never
+# committed.
+on:
+  workflow_call:
+    inputs:
+      seconds:
+        description: How long each target runs
+        type: number
+        required: true
+  schedule:
+    - cron: '0 3 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CMAKE_BUILD_PARALLEL_LEVEL: 4
+  # Called from CI: the seconds it passes. Weekly or by hand: 30 minutes.
+  SECONDS_PER_TARGET: ${{ inputs.seconds || 1800 }}
+
+jobs:
+  fuzz:
+    runs-on: ubuntu-24.04
+    # 15 minutes from CI, and room for the weekly 30 to build and run.
+    timeout-minutes: ${{ inputs.seconds && 15 || 45 }}
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [fuzz_connection, fuzz_range, fuzz_conditional, fuzz_path, fuzz_query]
+
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: server/build/downloads
+          key: fetchcontent-${{ hashFiles('server/cmake/dependencies.cmake') }}
+
+      # The fuzz preset: clang-18 with libFuzzer, ASan and UBSan, at -O1 with assertions.
+      - name: Configure the fuzz build
+        working-directory: server
+        run: cmake --preset fuzz
+
+      - name: Build ${{ matrix.target }}
+        working-directory: server
+        run: cmake --build --preset fuzz --target ${{ matrix.target }}
+
+      # Starts from the checked-in seeds; what it finds goes to the runner's temp folder.
+      - name: Run ${{ matrix.target }} for ${{ env.SECONDS_PER_TARGET }} s
+        working-directory: server
+        run: |
+          mkdir -p "$RUNNER_TEMP/corpus" "$RUNNER_TEMP/crash"
+          build/fuzz/fuzz/${{ matrix.target }} "$RUNNER_TEMP/corpus" fuzz/corpus/${{ matrix.target }} \
+            -dict=fuzz/corpus/http.dict -max_total_time="$SECONDS_PER_TARGET" -timeout=10 \
+            -artifact_prefix="$RUNNER_TEMP/crash/" -print_final_stats=1
+
+      - name: Upload the input that crashed
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ${{ matrix.target }}-crash
+          path: ${{ runner.temp }}/crash/
+          if-no-files-found: ignore

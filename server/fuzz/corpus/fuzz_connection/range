@@ -1,0 +1,4 @@
+GET /assets/video.mp4 HTTP/1.1
+Host: lancade
+Range: bytes=100-
+
