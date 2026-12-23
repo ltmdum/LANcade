@@ -1,7 +1,8 @@
 # The libFuzzer targets: fuzz-<name>.cpp builds fuzz_<name>, whose seeds are in
 # corpus/fuzz_<name>/. They share support.cpp and two of the Catch2 helpers: the fake file source
 # and the response parser. With LANCADE_FUZZ they link libFuzzer; otherwise each is an object
-# library built only on request, so it stays in compile_commands.json for clang-tidy.
+# library built only on request, so it stays in compile_commands.json for clang-tidy. A crash
+# becomes a failing Catch2 case first; once fixed, its input joins corpus/fuzz_<name>/.
 if(LANCADE_FUZZ)
   set(LANCADE_FUZZ_KIND)
 else()
