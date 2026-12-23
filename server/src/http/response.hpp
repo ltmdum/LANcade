@@ -70,6 +70,15 @@ class BodySource {
   virtual void tick([[maybe_unused]] TimePoint now) {}
 };
 
+/**
+ * @brief The reason phrase written after a status code, such as `Not Found` after 404.
+ * @param status The status code.
+ * @return Its phrase.
+ * @throws std::invalid_argument For a status the server has no phrase for, so a response with
+ * one can't be built and its handler gets 500.
+ */
+[[nodiscard]] std::string_view reason_phrase(int status);
+
 /// What a handler answers a request with. `next()` passes the request on to the next route.
 class Response {
  public:
@@ -153,7 +162,7 @@ class Response {
 
   /**
    * @brief The status code.
-   * @return It.
+   * @return It; 0 for `next()`, which answers nothing.
    */
   [[nodiscard]] int status() const;
 
@@ -182,13 +191,19 @@ class Response {
   [[nodiscard]] const std::shared_ptr<BodySource>& source() const;
 
  private:
+  /// Whether a response answers the request or passes it on.
+  enum class Kind : std::uint8_t { answer, next };
+
   /**
-   * @brief A response with a status and body and no headers yet.
+   * @brief A response with no headers yet.
+   * @param kind Whether it answers.
    * @param status The status code; 0 for `next()`.
    * @param body The body.
+   * @throws std::invalid_argument For an answer whose status has no reason phrase.
    */
-  Response(int status, std::string body);
+  Response(Kind kind, int status, std::string body);
 
+  Kind kind_;
   int status_;
   Fields headers_;
   std::string body_;

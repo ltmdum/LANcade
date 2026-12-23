@@ -3,7 +3,6 @@
 #include <llhttp.h>
 
 #include <algorithm>
-#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <format>
@@ -16,41 +15,10 @@
 #include <string_view>
 #include <utility>
 
+#include "http/response.hpp"
+
 namespace lancade::http {
 namespace {
-
-/// The reason phrase written after each status code the server sends.
-constexpr std::array<std::pair<int, std::string_view>, 19> kReasons{{
-    {200, "OK"},
-    {204, "No Content"},
-    {206, "Partial Content"},
-    {302, "Found"},
-    {304, "Not Modified"},
-    {400, "Bad Request"},
-    {401, "Unauthorized"},
-    {403, "Forbidden"},
-    {404, "Not Found"},
-    {408, "Request Timeout"},
-    {409, "Conflict"},
-    {410, "Gone"},
-    {413, "Payload Too Large"},
-    {415, "Unsupported Media Type"},
-    {416, "Range Not Satisfiable"},
-    {429, "Too Many Requests"},
-    {431, "Request Header Fields Too Large"},
-    {500, "Internal Server Error"},
-    {503, "Service Unavailable"},
-}};
-
-/**
- * @brief The reason phrase written after a status code.
- * @param status The status code.
- * @return Its phrase, or empty for a code the server never sends.
- */
-std::string_view reason(int status) {
-  const auto* found = std::ranges::find(kReasons, status, &std::pair<int, std::string_view>::first);
-  return found == kReasons.end() ? std::string_view() : found->second;
-}
 
 /**
  * @brief Whether a response with this status carries a body, and so its length.
@@ -67,7 +35,7 @@ bool has_body(int status) { return status >= 200 && status != 204 && status != 3
  */
 std::string bare(int status) {
   return std::format("HTTP/1.1 {} {}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n", status,
-                     reason(status));
+                     reason_phrase(status));
 }
 
 /// How a request's body is read, decided once its head is in.
@@ -457,7 +425,7 @@ int Connection::State::count(std::size_t length) {
 void Connection::State::write(const Response& response) {
   const int status = response.status();
   const std::shared_ptr<BodySource>& streamed = response.source();
-  out_ += std::format("HTTP/1.1 {} {}\r\n", status, reason(status));
+  out_ += std::format("HTTP/1.1 {} {}\r\n", status, reason_phrase(status));
   for (const auto& [name, value] : response.headers()) {
     out_ += std::format("{}: {}\r\n", name, value);
   }
