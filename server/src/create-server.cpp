@@ -144,7 +144,7 @@ std::string Server::run() {
   if (callbacks_.started) {
     callbacks_.started(running->listening());
   }
-  io_.run();
+  serve(*running);
   running_ = nullptr;
   std::string error = running->error();
   running.reset();
@@ -152,6 +152,20 @@ std::string Server::run() {
     callbacks_.stopped(error);
   }
   return error;
+}
+
+void Server::serve(Running& running) {
+  while (true) {
+    try {
+      io_.run();
+      return;
+    } catch (const std::exception& error) {
+      // The loop goes on after an exception: it closes every connection and runs out of work.
+      running.stop(std::string("The server stopped on an error: ") + error.what());
+    } catch (...) {
+      running.stop("The server stopped on an error.");
+    }
+  }
 }
 
 void Server::stop() {

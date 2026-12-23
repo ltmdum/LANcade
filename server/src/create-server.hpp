@@ -68,7 +68,8 @@ class Server {
 
   /**
    * @brief Starts the server and serves until it stops. Call it once. A bad setting or a port
-   * in use returns the error at once, calling neither `started` nor `stopped`.
+   * in use returns the error at once, calling neither `started` nor `stopped`. An exception
+   * thrown on the event loop, by a handler, timer or callback, stops the server with its message.
    * @return Empty when `stop()` stopped it, otherwise the error that did, as `stopped` gets it.
    */
   std::string run();
@@ -79,6 +80,13 @@ class Server {
 
  private:
   class Running;
+
+  /**
+   * @brief Runs the event loop until it runs out of work. An exception thrown on it stops the
+   * run with the exception's message, and the loop goes on until the run has stopped.
+   * @param running The run.
+   */
+  void serve(Running& running);
 
   SettingLookup settings_;
   ServerCallbacks callbacks_;
