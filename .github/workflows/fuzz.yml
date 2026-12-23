@@ -38,10 +38,9 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+      - uses: ./.github/actions/setup
         with:
-          path: server/build/downloads
-          key: fetchcontent-${{ hashFiles('server/cmake/dependencies.cmake') }}
+          node: false
 
       # The fuzz preset: clang-18 with libFuzzer, ASan and UBSan, at -O1 with assertions.
       - name: Configure the fuzz build
