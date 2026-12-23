@@ -7,6 +7,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <format>
+#include <functional>
 #include <iterator>
 #include <memory>
 #include <nlohmann/json.hpp>
@@ -139,8 +140,9 @@ class Connection::State {
   void tick(TimePoint now);
 
   /**
-   * @brief When the running time limit is passed.
-   * @return The moment, or nullopt when none runs.
+   * @brief When `tick` must next be called: the running time limit, or the streamed body's
+   * deadline, whichever is earlier.
+   * @return The moment, or nullopt when neither runs.
    */
   [[nodiscard]] std::optional<TimePoint> deadline() const;
 
@@ -150,8 +152,14 @@ class Connection::State {
    */
   [[nodiscard]] bool busy() const;
 
+  /// @copydoc Connection::wants_input
+  [[nodiscard]] bool wants_input() const;
+
   /// @copydoc Connection::closing
   [[nodiscard]] bool closing() const;
+
+  /// @copydoc Connection::on_wake
+  void on_wake(std::function<void()> wake);
 
  private:
   /// Parses input waiting to be parsed, answering each request it completes, until it runs
@@ -190,6 +198,12 @@ class Connection::State {
   void settle();
 
   /**
+   * @brief When the running time limit is passed.
+   * @return The moment, or nullopt when none runs.
+   */
+  [[nodiscard]] std::optional<TimePoint> limit() const;
+
+  /**
    * @brief The callbacks that build a request as llhttp parses it.
    * @return The settings, built once.
    */
@@ -224,6 +238,8 @@ class Connection::State {
   std::string out_;
   /// The streamed body being sent.
   std::shared_ptr<BodySource> source_;
+  /// What the streamed body calls when it has new work while the driver waits.
+  std::function<void()> wake_;
 
   BodyMode body_mode_ = BodyMode::discard;
   bool keep_alive_ = true;
@@ -348,8 +364,10 @@ std::string Connection::State::take_output(TimePoint now) {
 
 void Connection::State::tick(TimePoint now) {
   now_ = now;
-  const auto due = deadline();
-  if (due && now >= *due) {
+  if (source_) {
+    source_->tick(now);
+  }
+  if (const auto due = limit(); due && now >= *due) {
     // A request half in gets 408; a connection waiting for one just closes.
     if (request_start_) {
       request_start_.reset();
@@ -437,6 +455,11 @@ void Connection::State::write(const Response& response) {
   if (streamed && send_body) {
     source_ = streamed;
     chunked_ = !streamed->length();
+    source_->start(now_, [this] {
+      if (wake_) {
+        wake_();
+      }
+    });
     return;
   }
   if (streamed) {
@@ -468,9 +491,25 @@ bool Connection::State::busy() const {
   return closing_ || in_flight_ || !out_.empty() || source_ != nullptr;
 }
 
+bool Connection::State::wants_input() const {
+  // While a body streams, read until input arrives, so a client that leaves is heard.
+  return !busy() || (source_ && !closing_ && pending_.empty());
+}
+
 bool Connection::State::closing() const { return closing_; }
 
+void Connection::State::on_wake(std::function<void()> wake) { wake_ = std::move(wake); }
+
 std::optional<TimePoint> Connection::State::deadline() const {
+  const auto own = limit();
+  const auto body = source_ ? source_->deadline() : std::nullopt;
+  if (!own || !body) {
+    return own ? own : body;
+  }
+  return std::min(*own, *body);
+}
+
+std::optional<TimePoint> Connection::State::limit() const {
   if (closing_) {
     return std::nullopt;
   }
@@ -501,8 +540,10 @@ void Connection::tick(TimePoint now) { state_->tick(now); }
 
 std::optional<TimePoint> Connection::deadline() const { return state_->deadline(); }
 
-bool Connection::wants_input() const { return !state_->busy(); }
+bool Connection::wants_input() const { return state_->wants_input(); }
 
 bool Connection::closing() const { return state_->closing(); }
+
+void Connection::on_wake(std::function<void()> wake) { state_->on_wake(std::move(wake)); }
 
 }  // namespace lancade::http

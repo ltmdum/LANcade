@@ -77,10 +77,14 @@ class FakeClient {
    */
   Connection& connection();
 
- private:
-  /// Takes output until there is none, as a socket that writes everything at once would.
+  /**
+   * @brief Takes output until there is none, as a socket that writes everything at once would,
+   * such as after the connection's `on_wake`.
+   * @return The bytes written.
+   */
   std::string drain();
 
+ private:
   TimePoint now_;
   Connection connection_;
 };

@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <array>
 #include <asio/error.hpp>
+#include <asio/post.hpp>
 #include <asio/socket_base.hpp>
 #include <asio/steady_timer.hpp>
 #include <cstddef>
@@ -35,8 +36,17 @@ class SocketConnection : public std::enable_shared_from_this<SocketConnection> {
         connection_(router, std::move(device), Clock::now()),
         closed_(std::move(closed)) {}
 
-  /// Starts reading.
-  void start() { step(); }
+  /// Starts reading. A stream's wake steps later, from the event loop, never inside its call.
+  void start() {
+    connection_.on_wake([weak = weak_from_this(), executor = socket_.get_executor()] {
+      asio::post(executor, [weak] {
+        if (const auto self = weak.lock()) {
+          self->step();
+        }
+      });
+    });
+    step();
+  }
 
   /// Closes the socket now, without calling back.
   void stop() noexcept {

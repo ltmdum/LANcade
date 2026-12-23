@@ -2,6 +2,7 @@
 #pragma once
 
 #include <cstdint>
+#include <functional>
 #include <memory>
 #include <nlohmann/json.hpp>
 #include <optional>
@@ -9,8 +10,11 @@
 #include <string_view>
 
 #include "http/fields.hpp"
+#include "http/limits.hpp"
 
 namespace lancade::http {
+
+class EventStream;
 
 /// A body sent a piece at a time after the head, such as a file or an event stream. The
 /// connection pulls the next piece only once everything before it is written, so an unread
@@ -40,6 +44,28 @@ class BodySource {
   /// The connection won't pull again before the body ended: the request was `HEAD`, or the
   /// connection closed.
   virtual void stop() noexcept {}
+
+  /**
+   * @brief Called once the head is queued, before the first pull, unless the request was `HEAD`.
+   * @param now The time.
+   * @param wake Tells the connection there is new work while it waits: bytes ready after a
+   * pull appended none, or an earlier `deadline()`. Never call it once `pull` returned false or
+   * `stop()` was called.
+   */
+  virtual void start([[maybe_unused]] TimePoint now,
+                     [[maybe_unused]] const std::function<void()>& wake) {}
+
+  /**
+   * @brief When `tick` must next be called.
+   * @return The time, or nullopt when nothing is due.
+   */
+  [[nodiscard]] virtual std::optional<TimePoint> deadline() const { return std::nullopt; }
+
+  /**
+   * @brief Lets time pass: called at `deadline()` or later.
+   * @param now The time.
+   */
+  virtual void tick([[maybe_unused]] TimePoint now) {}
 };
 
 /// What a handler answers a request with. `next()` passes the request on to the next route.
@@ -83,6 +109,14 @@ class Response {
    * @return The response, with no type until one is set.
    */
   static Response streamed(int status, std::shared_ptr<BodySource> body);
+
+  /**
+   * @brief Opens an event stream, as Node's `GET /api/events` does: a 200 typed
+   * `text/event-stream`, not cached or buffered, whose body the stream writes as events are sent.
+   * @param stream The stream, answering no other request.
+   * @return The response.
+   */
+  static Response event_stream(const EventStream& stream);
 
   /**
    * @brief No answer: the router tries the next route, then the fallback.
