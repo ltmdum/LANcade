@@ -1,0 +1,150 @@
+// What a handler answers with: a value, so a handler can't forget to answer or answer twice.
+#pragma once
+
+#include <cstdint>
+#include <memory>
+#include <nlohmann/json.hpp>
+#include <optional>
+#include <string>
+#include <string_view>
+
+#include "http/fields.hpp"
+
+namespace lancade::http {
+
+/// A body sent a piece at a time after the head, such as a file or an event stream. The
+/// connection pulls the next piece only once everything before it is written, so an unread
+/// body never piles up in memory, and parses no further request until the body ends.
+class BodySource {
+ public:
+  BodySource() = default;
+  BodySource(const BodySource&) = delete;
+  BodySource& operator=(const BodySource&) = delete;
+  BodySource(BodySource&&) = delete;
+  BodySource& operator=(BodySource&&) = delete;
+  virtual ~BodySource() = default;
+
+  /**
+   * @brief The body's length, sent as `Content-Length`.
+   * @return The length, or nullopt to send the body in chunks.
+   */
+  [[nodiscard]] virtual std::optional<std::uint64_t> length() const = 0;
+
+  /**
+   * @brief Appends the body's next bytes. Called each time everything before has been written.
+   * @param out Where to append them; nothing appended means none are ready yet.
+   * @return True while more may follow; false once the body has ended.
+   */
+  virtual bool pull(std::string& out) = 0;
+
+  /// The connection won't pull again before the body ended: the request was `HEAD`, or the
+  /// connection closed.
+  virtual void stop() noexcept {}
+};
+
+/// What a handler answers a request with. `next()` passes the request on to the next route.
+class Response {
+ public:
+  /**
+   * @brief A JSON answer, as Express's `res.json` sends it.
+   * @param status The status code.
+   * @param body The body.
+   * @return The response, typed `application/json; charset=utf-8`.
+   */
+  static Response json(int status, const nlohmann::ordered_json& body);
+
+  /**
+   * @brief A text answer, as Express's `res.send` sends a string: typed HTML unless a
+   * `Content-Type` header is set.
+   * @param status The status code.
+   * @param body The body.
+   * @return The response, typed `text/html; charset=utf-8`.
+   */
+  static Response text(int status, std::string body);
+
+  /**
+   * @brief An answer with no body, such as a 204, untyped as Express's `res.status(...).end()`.
+   * @param status The status code.
+   * @return The response.
+   */
+  static Response empty(int status);
+
+  /**
+   * @brief A 302 to another page, as Express's `res.redirect` sends it.
+   * @param location Where to, already percent-encoded.
+   * @return The response, with a short text body.
+   */
+  static Response redirect(std::string_view location);
+
+  /**
+   * @brief An answer whose body is pulled a piece at a time after the head.
+   * @param status The status code.
+   * @param body The body.
+   * @return The response, with no type until one is set.
+   */
+  static Response streamed(int status, std::shared_ptr<BodySource> body);
+
+  /**
+   * @brief No answer: the router tries the next route, then the fallback.
+   * @return The response that passes.
+   */
+  static Response next();
+
+  /**
+   * @brief Sets a header, replacing any of the same name (ignoring case).
+   * @param name The header's name.
+   * @param value Its value.
+   * @return This response.
+   * @throws std::invalid_argument When either holds a line break or NUL, which would split the
+   * response; the handler then gets 500, as Node refuses such a header.
+   */
+  Response& header(std::string_view name, std::string_view value) &;
+
+  /// @copydoc header(std::string_view, std::string_view) &
+  Response&& header(std::string_view name, std::string_view value) &&;
+
+  /**
+   * @brief The status code.
+   * @return It.
+   */
+  [[nodiscard]] int status() const;
+
+  /**
+   * @brief Whether this passes the request on rather than answering it.
+   * @return True for `next()`.
+   */
+  [[nodiscard]] bool is_next() const;
+
+  /**
+   * @brief The headers set, in order.
+   * @return Them.
+   */
+  [[nodiscard]] const Fields& headers() const;
+
+  /**
+   * @brief The body.
+   * @return It.
+   */
+  [[nodiscard]] const std::string& body() const;
+
+  /**
+   * @brief The body pulled after the head, for a streamed response.
+   * @return It, or null when the body is `body()`.
+   */
+  [[nodiscard]] const std::shared_ptr<BodySource>& source() const;
+
+ private:
+  /**
+   * @brief A response with a status and body and no headers yet.
+   * @param status The status code; 0 for `next()`.
+   * @param body The body.
+   */
+  Response(int status, std::string body);
+
+  int status_;
+  Fields headers_;
+  std::string body_;
+  std::shared_ptr<BodySource> source_;
+};
+
+}  // namespace lancade::http
