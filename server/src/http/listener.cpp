@@ -55,10 +55,14 @@ class SocketConnection : public std::enable_shared_from_this<SocketConnection> {
   }
 
  private:
-  /// After anything happens: writes what is ready, reads if wanted, closes once done, and sets
-  /// the timer.
+  /// After anything happens: writes what is ready, reads if wanted, closes once done or stalled,
+  /// and sets the timer.
   void step() {
     if (!socket_.is_open()) {
+      return;
+    }
+    if (connection_.stalled()) {
+      close();
       return;
     }
     if (!writing_ && out_.empty()) {

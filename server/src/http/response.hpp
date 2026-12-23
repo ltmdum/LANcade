@@ -15,6 +15,8 @@
 namespace lancade::http {
 
 class EventStream;
+class FileSource;
+class Request;
 
 /// A body sent a piece at a time after the head, such as a file or an event stream. The
 /// connection pulls the next piece only once everything before it is written, so an unread
@@ -109,6 +111,18 @@ class Response {
    * @return The response, with no type until one is set.
    */
   static Response streamed(int status, std::shared_ptr<BodySource> body);
+
+  /**
+   * @brief A file, as Express's `send` sends it: with its type, ETag and `Last-Modified`, a 304
+   * when the client's copy is fresh, a 206 for one byte range (416 when none fits), and
+   * `Content-Encoding: gzip` when its stored bytes are gzipped. It is read in 16 KB pieces as
+   * the connection writes them.
+   * @param request The request, for its method and its conditional and `Range` headers.
+   * @param files Where to read it.
+   * @param path Its path; its extension picks the type.
+   * @return The response, or `next()` when there is no such file.
+   */
+  static Response file(const Request& request, const FileSource& files, const std::string& path);
 
   /**
    * @brief Opens an event stream, as Node's `GET /api/events` does: a 200 typed

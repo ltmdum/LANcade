@@ -158,6 +158,9 @@ class Connection::State {
   /// @copydoc Connection::closing
   [[nodiscard]] bool closing() const;
 
+  /// @copydoc Connection::stalled
+  [[nodiscard]] bool stalled() const;
+
   /// @copydoc Connection::on_wake
   void on_wake(std::function<void()> wake);
 
@@ -247,8 +250,14 @@ class Connection::State {
   bool head_too_large_ = false;
   bool headers_done_ = false;
   bool idle_ = true;
-  /// Whether output taken is still being written.
+  /// The streamed body's bytes not sent yet, when its length was sent.
+  std::optional<std::uint64_t> body_left_;
+  /// When the output being written was taken.
+  TimePoint in_flight_since_;
+
+  /// Whether output taken is still being written, and whether it waited too long.
   bool in_flight_ = false;
+  bool stalled_ = false;
   bool closing_ = false;
   /// Whether the streamed body is sent in chunks.
   bool chunked_ = false;
@@ -358,6 +367,7 @@ std::string Connection::State::take_output(TimePoint now) {
   parse();
   std::string written = std::exchange(out_, {});
   in_flight_ = !written.empty();
+  in_flight_since_ = now;
   settle();
   return written;
 }
@@ -368,8 +378,14 @@ void Connection::State::tick(TimePoint now) {
     source_->tick(now);
   }
   if (const auto due = limit(); due && now >= *due) {
-    // A request half in gets 408; a connection waiting for one just closes.
-    if (request_start_) {
+    // A write that stalled is given up; a request half in gets 408; a connection waiting for
+    // one just closes.
+    if (in_flight_) {
+      stalled_ = true;
+      if (source_) {
+        std::exchange(source_, nullptr)->stop();
+      }
+    } else if (request_start_) {
       request_start_.reset();
       out_ += bare(408);
     }
@@ -454,7 +470,8 @@ void Connection::State::write(const Response& response) {
   const bool send_body = has_body(status) && request_.method() != "HEAD";
   if (streamed && send_body) {
     source_ = streamed;
-    chunked_ = !streamed->length();
+    body_left_ = streamed->length();
+    chunked_ = !body_left_;
     source_->start(now_, [this] {
       if (wake_) {
         wake_();
@@ -473,6 +490,9 @@ void Connection::State::write(const Response& response) {
 void Connection::State::pull() {
   std::string piece;
   const bool more = source_->pull(piece);
+  if (body_left_) {
+    *body_left_ -= std::min<std::uint64_t>(*body_left_, piece.size());
+  }
   if (chunked_ && !piece.empty()) {
     out_ += std::format("{:x}\r\n", piece.size());
     out_ += piece;
@@ -483,7 +503,8 @@ void Connection::State::pull() {
   if (!more) {
     out_ += chunked_ ? "0\r\n\r\n" : "";
     source_.reset();
-    closing_ = !keep_alive_;
+    // A body that ended short of its length leaves the client waiting for the rest: close.
+    closing_ = !keep_alive_ || body_left_.value_or(0) > 0;
   }
 }
 
@@ -498,6 +519,8 @@ bool Connection::State::wants_input() const {
 
 bool Connection::State::closing() const { return closing_; }
 
+bool Connection::State::stalled() const { return stalled_; }
+
 void Connection::State::on_wake(std::function<void()> wake) { wake_ = std::move(wake); }
 
 std::optional<TimePoint> Connection::State::deadline() const {
@@ -510,6 +533,10 @@ std::optional<TimePoint> Connection::State::deadline() const {
 }
 
 std::optional<TimePoint> Connection::State::limit() const {
+  // Even the last write before a close may stall.
+  if (in_flight_ && !stalled_) {
+    return past(in_flight_since_, kStallLimit);
+  }
   if (closing_) {
     return std::nullopt;
   }
@@ -543,6 +570,8 @@ std::optional<TimePoint> Connection::deadline() const { return state_->deadline(
 bool Connection::wants_input() const { return state_->wants_input(); }
 
 bool Connection::closing() const { return state_->closing(); }
+
+bool Connection::stalled() const { return state_->stalled(); }
 
 void Connection::on_wake(std::function<void()> wake) { state_->on_wake(std::move(wake)); }
 
