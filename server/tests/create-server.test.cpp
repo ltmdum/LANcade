@@ -15,7 +15,9 @@
 #include <fstream>
 #include <future>
 #include <map>
+#include <memory>
 #include <optional>
+#include <stdexcept>
 #include <string>
 #include <string_view>
 #include <system_error>
@@ -172,6 +174,36 @@ TEST_CASE("A bad setting or a port in use stops the server starting, without a c
           std::future_status::timeout);
     CHECK(heard.stopped.empty());
   }
+}
+
+/// A body that throws when the connection pulls it, as a broken callback on the event loop would.
+class ThrowingBody final : public http::BodySource {
+ public:
+  [[nodiscard]] std::optional<std::uint64_t> length() const override { return std::nullopt; }
+
+  bool pull(std::string& /*out*/) override { throw std::runtime_error("broken body"); }
+};
+
+TEST_CASE("An exception thrown on the event loop stops the server, with the error") {
+  Heard heard;
+  ServerOptions options;
+  options.extra_routes.push_back({http::Method::get, "/broken", [](const http::Request&) {
+                                    return http::Response::streamed(
+                                        200, std::make_shared<ThrowingBody>());
+                                  }});
+  Server server(fake_settings({{"HOST", "127.0.0.1"}, {"PORT", "0"}}), recorder(heard),
+                std::move(options));
+  std::thread runner([&] { heard.returned = server.run(); });
+  const auto port = heard.started.get_future().get().port;
+
+  asio::io_context io;
+  asio::ip::tcp::socket socket(io);
+  socket.connect({asio::ip::make_address("127.0.0.1"), port});
+  asio::write(socket, asio::buffer(http::testing::raw_request("GET /broken HTTP/1.1")));
+  runner.join();
+
+  CHECK(heard.stopped == std::vector<std::string>{"The server stopped on an error: broken body"});
+  CHECK(heard.returned == heard.stopped.at(0));
 }
 
 #ifdef __linux__
