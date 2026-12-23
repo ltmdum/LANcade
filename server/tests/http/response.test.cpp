@@ -52,5 +52,15 @@ TEST_CASE("A header that would break the response's lines makes its handler fail
   CHECK(header(answer, "Set-Cookie").empty());
 }
 
+TEST_CASE("A status the server has no reason phrase for makes its handler fail with 500") {
+  Router router;
+  router.get("/unlisted", [](const Request&) { return Response::empty(299); });
+  FakeClient client(router);
+
+  const auto answer = reply(client.send(raw_request("GET /unlisted HTTP/1.1")));
+
+  CHECK(answer.status == 500);
+}
+
 }  // namespace
 }  // namespace lancade::http
