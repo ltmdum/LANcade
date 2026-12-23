@@ -20,7 +20,7 @@ namespace lancade::http {
 /// A driver calls `receive` with bytes read, `take_output` whenever it isn't writing (after
 /// each call above and after each write completes), and `tick` at `deadline()`. It reads only
 /// while `wants_input()`, and closes the socket once `take_output` returns nothing and
-/// `closing()` is true.
+/// `closing()` is true, or at once when `stalled()`, without waiting for the write.
 class Connection {
  public:
   /**
@@ -86,6 +86,13 @@ class Connection {
    * @return True once it will write nothing more.
    */
   [[nodiscard]] bool closing() const;
+
+  /**
+   * @brief Whether output taken has waited more than 60 s to be written, as when a phone stops
+   * reading: the connection gives up on it and closes.
+   * @return True once it has.
+   */
+  [[nodiscard]] bool stalled() const;
 
  private:
   class State;

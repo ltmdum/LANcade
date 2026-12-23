@@ -3,6 +3,7 @@
 
 #include <cstdint>
 #include <functional>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -12,6 +13,8 @@
 #include "http/response.hpp"
 
 namespace lancade::http {
+
+class FileSource;
 
 /// Answers a request, or passes it on with `Response::next()`.
 using Handler = std::function<Response(const Request&)>;
@@ -65,6 +68,26 @@ class Router {
   void put(std::string_view pattern, Handler handler);
 
   /**
+   * @brief Adds a static folder for `GET` and `HEAD`, as Express's `static` with no index and no
+   * redirect: `prefix/x` sends the folder's file `x`. A missing file passes the request on, as
+   * does a path that leaves the folder or names a dotfile or a folder.
+   * @param prefix The folder's path, such as `/assets`.
+   * @param source Where its files are read. It must outlive the router.
+   * @param folder The folder, such as `frontend/dist/assets`.
+   */
+  void files(std::string_view prefix, const FileSource& source, std::string folder);
+
+  /**
+   * @brief Adds a router that answers every method at the paths below a prefix, as Express's
+   * `app.use(prefix, router)`: its routes match the path below the prefix (`Request::path()`
+   * stays whole), its default headers come before this router's, and when it passes, this
+   * router goes on.
+   * @param prefix Its path, such as `/docs`.
+   * @param inner The router.
+   */
+  void mount(std::string_view prefix, Router inner);
+
+  /**
    * @brief Sets what answers a request no route answered, wrong methods included. Without one,
    * or when it passes too, the answer is a 404 `Not found`.
    * @param handler What answers it.
@@ -89,18 +112,23 @@ class Router {
  private:
   /// A route: what it answers and who answers it.
   struct Route {
-    Method method;
+    /// The method it answers, or nullopt for every method.
+    std::optional<Method> method;
     /// The pattern's segments: `/p/:key` is `p` and `:key`.
     std::vector<std::string> segments;
-    Handler handler;
+    /// Whether it answers the paths below its own too, as a folder does.
+    bool prefix = false;
+    /// What answers it, given the rest of the path below a prefix route's own.
+    std::function<Response(Request&, std::string_view)> handler;
   };
 
   /**
    * @brief Picks the response, before the default headers are added.
    * @param request The request.
-   * @return The response.
+   * @param path The path to match: the request's, or what lies below a mount's prefix.
+   * @return The response, or `next()` when nothing here answers.
    */
-  [[nodiscard]] Response respond(Request& request) const;
+  [[nodiscard]] Response respond(Request& request, std::string_view path) const;
 
   /**
    * @brief Adds the default headers a response doesn't set itself.

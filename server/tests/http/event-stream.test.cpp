@@ -10,6 +10,7 @@
 #include <vector>
 
 #include "fake-client.hpp"
+#include "http/connection.hpp"
 #include "http/limits.hpp"
 #include "http/request.hpp"
 #include "http/response.hpp"
@@ -139,6 +140,27 @@ TEST_CASE("An open stream sends a heartbeat comment every 30 s") {
 
   CHECK(early.empty());
   CHECK(reply(written).body == std::string(kOpening) + ":heartbeat\n\n:heartbeat\n\n");
+}
+
+TEST_CASE("A stream whose phone stops reading ends 60 s after its last write, not at a heartbeat") {
+  std::vector<EventStream> opened;
+  int closes = 0;
+  const Router router = events_router(opened, closes);
+  FakeClient client(router);
+  Connection& connection = client.connection();
+  connection.receive(kOpen, client.now());
+  CHECK_FALSE(connection.take_output(client.now()).empty());
+
+  // Ticked at its deadline, as the driver does.
+  const auto heartbeat = connection.deadline();
+  connection.tick(heartbeat.value_or(client.now()));
+  const bool stalled_at_heartbeat = connection.stalled();
+  connection.tick(client.now() + kStallLimit + 1ms);
+
+  CHECK(heartbeat == client.now() + kHeartbeatInterval);
+  CHECK_FALSE(stalled_at_heartbeat);
+  CHECK(connection.stalled());
+  CHECK(closes == 1);
 }
 
 TEST_CASE("A stream holds 64 KB of unsent events, and one byte more ends it at once") {

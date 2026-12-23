@@ -33,6 +33,13 @@ inline constexpr std::chrono::seconds kHeadTimeLimit{10};
 /// How long a whole request may take to arrive, from its first byte, before 408 and a close.
 inline constexpr std::chrono::seconds kRequestTimeLimit{30};
 
+/// How long output taken may wait to be written, as when a phone stops reading a file, before
+/// the connection closes.
+inline constexpr std::chrono::seconds kStallLimit{60};
+
+/// How many bytes of a file are read at a time.
+inline constexpr std::size_t kFileChunk = std::size_t{16} * 1024;
+
 /// The most bytes an event stream holds unsent, while the phone reads slower than events come;
 /// one byte more ends the stream and drops them.
 inline constexpr std::size_t kEventBacklogLimit = std::size_t{64} * 1024;
