@@ -32,6 +32,8 @@ target_compile_options(lancade_options INTERFACE
   $<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-Wall -Wextra -Wpedantic -fno-rtti>)
 
 add_subdirectory(src)
+add_subdirectory(desktop)
+add_subdirectory(test-host)
 
 if(BUILD_TESTING)
   enable_testing()

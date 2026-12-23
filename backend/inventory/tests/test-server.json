@@ -3,6 +3,10 @@
     "harness/tests/harness.test.ts > the API-suite harness > starts a game past its countdown, with the word lists a test gives it",
     "plugins/heartbeat-route.test.ts > heartbeat route > records a heartbeat for the player and answers with no body"
   ],
-  "the test server > refuses to move the clock by anything but a whole number of milliseconds from zero up": "pending",
-  "the production server > answers 404 to POST /__test/clock": "pending"
+  "the test server > refuses to move the clock by anything but a whole number of milliseconds from zero up": [
+    "catch2: POST /__test/clock refuses anything but a whole number of milliseconds from zero up"
+  ],
+  "the production server > answers 404 to POST /__test/clock": [
+    "catch2: A server listens where its settings say, serves the frontend but no clock route, and stops on request"
+  ]
 }

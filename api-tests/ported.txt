@@ -1,0 +1,8 @@
+harness/tests/compare-only.test.ts
+harness/tests/ported.test.ts
+harness/tests/raw-http.test.ts
+harness/tests/schemas.test.ts
+harness/tests/shapes.test.ts
+shared/error-handler.test.ts
+shared/json-body.test.ts
+shared/root-static-files.test.ts

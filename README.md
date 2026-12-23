@@ -13,7 +13,7 @@ The easiest way to host: the app runs the server on your phone in one tap.
 
 ## Quick Start
 
-Needs Node.js 18+.
+Needs Node.js 18+, CMake 3.28+ and a C++20 compiler (GCC 13, Clang 18, Xcode 26 or Visual Studio 2022) for the C++ server in `server/`.
 
 ```bash
 npm install

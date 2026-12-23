@@ -4,10 +4,14 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "dev": "nodemon",
     "build": "cmake --workflow --preset release",
     "test": "cmake --workflow --preset dev",
     "lint": "npm run lint:format && npm run lint:tidy",
     "lint:format": "git ls-files -co --exclude-standard '*.cpp' '*.hpp' | xargs -r clang-format-18 --dry-run --Werror",
     "lint:tidy": "cmake --preset dev && run-clang-tidy-18 -quiet -j ${CMAKE_BUILD_PARALLEL_LEVEL:-0} -p build/dev -clang-tidy-binary clang-tidy-18 '/server/(src|tests|desktop|test-host|capi|fuzz)/'"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
   }
 }

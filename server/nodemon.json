@@ -1,0 +1,7 @@
+{
+  "watch": [".", "../games.config.json", "../shared/constants.json"],
+  "ignore": ["build/"],
+  "ext": "cpp,hpp,in,txt,json,cmake",
+  "signal": "SIGTERM",
+  "exec": "cmake --preset dev && cmake --build --preset dev --target lancade-server && build/dev/desktop/lancade-server"
+}

@@ -5,10 +5,14 @@ FetchContent_MakeAvailable(Catch2)
 list(APPEND CMAKE_MODULE_PATH ${catch2_SOURCE_DIR}/extras)
 include(Catch)
 
-add_executable(lancade_tests)
+add_executable(lancade_tests create-server.test.cpp)
 target_link_libraries(lancade_tests PRIVATE lancade_server Catch2::Catch2WithMain)
 target_include_directories(lancade_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 
+add_subdirectory(desktop)
 add_subdirectory(http)
+add_subdirectory(server)
+add_subdirectory(shared)
+add_subdirectory(test-host)
 
 catch_discover_tests(lancade_tests DISCOVERY_MODE PRE_TEST)
