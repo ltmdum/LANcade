@@ -95,13 +95,9 @@ void add_address(NetworkInterfaces& interfaces, const std::string& name, Interfa
 
 }  // namespace
 
-NetworkInterfaces list_network_interfaces() {
-  NetworkInterfaces interfaces;
 #if __has_include(<ifaddrs.h>)
-  ifaddrs* list = nullptr;
-  if (getifaddrs(&list) != 0) {
-    return interfaces;
-  }
+NetworkInterfaces interfaces_from(const ifaddrs* list) {
+  NetworkInterfaces interfaces;
   for (const ifaddrs* entry = list; entry != nullptr; entry = entry->ifa_next) {
     // As libuv: only interfaces that are up and running, and only their IP addresses.
     const unsigned running = IFF_UP | IFF_RUNNING;
@@ -118,9 +114,22 @@ NetworkInterfaces list_network_interfaces() {
                 {*address, netmask.value_or(""), entry->ifa_addr->sa_family == AF_INET,
                  (entry->ifa_flags & IFF_LOOPBACK) != 0});
   }
-  freeifaddrs(list);
-#endif
   return interfaces;
+}
+#endif
+
+// Only the live machine reaches this; interfaces_from is what its tests check.
+NetworkInterfaces list_network_interfaces() {
+#if __has_include(<ifaddrs.h>)
+  ifaddrs* list = nullptr;
+  if (getifaddrs(&list) != 0) {
+    return {};
+  }
+  const std::unique_ptr<ifaddrs, decltype(&freeifaddrs)> owned(list, &freeifaddrs);
+  return interfaces_from(list);
+#else
+  return {};
+#endif
 }
 
 void warn_if_untrusted_network(const NetworkInterfaces& interfaces, const Log& log) {

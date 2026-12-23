@@ -7,6 +7,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 option(LANCADE_SANITIZE "Build everything with ASan and UBSan (GCC and Clang, not on Windows)" OFF)
+option(LANCADE_COVERAGE "Instrument LANcade's own code for Clang's source-based coverage" OFF)
 option(BUILD_TESTING "Build the Catch2 tests" ON)
 
 find_program(CCACHE_PROGRAM ccache)
@@ -30,6 +31,14 @@ add_library(lancade_options INTERFACE)
 target_compile_options(lancade_options INTERFACE
   $<$<CXX_COMPILER_ID:MSVC>:/W4 /permissive- /GR->
   $<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-Wall -Wextra -Wpedantic -fno-rtti>)
+
+# Each instrumented process writes its own profile, profiles/<pid>.profraw in the build folder,
+# which scripts/check-cpp-coverage.js merges.
+if(LANCADE_COVERAGE)
+  set(LANCADE_PROFILE -fprofile-instr-generate=${CMAKE_BINARY_DIR}/profiles/%p.profraw)
+  target_compile_options(lancade_options INTERFACE ${LANCADE_PROFILE} -fcoverage-mapping)
+  target_link_options(lancade_options INTERFACE ${LANCADE_PROFILE})
+endif()
 
 add_subdirectory(src)
 add_subdirectory(desktop)
