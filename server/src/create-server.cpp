@@ -65,8 +65,16 @@ class Server::Running {
     register_page_routes(router_, context_.files(), context_.settings().static_dir);
     register_fallbacks(router_);
     listener_ = listen(io, router_, address_, context_.settings().port);
-    listener_->start([this](std::error_code error) {
-      stop("The server stopped listening: " + error.message());
+    listener_->start({
+        .failed =
+            [this](std::error_code error) {
+              stop("The server stopped listening: " + error.message());
+            },
+        .retrying =
+            [log](std::error_code error) {
+              log(LogLevel::warn,
+                  "Could not accept a connection, trying again: " + error.message());
+            },
     });
   }
 

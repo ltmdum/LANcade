@@ -17,6 +17,24 @@
 #include "http/connection.hpp"
 
 namespace lancade::http {
+namespace {
+
+/**
+ * @brief Whether a failed accept means the listening socket itself is gone, rather than one
+ * connection or a resource running short for a while (EMFILE, ENFILE, ENOBUFS, ENOMEM, or a
+ * network error Linux passes on from the connection, which accept(2) says to retry).
+ * @param error Why the accept failed.
+ * @return True for a socket that is closed or no longer listens: EBADF, ENOTSOCK or EOPNOTSUPP,
+ * EINVAL (Linux after a shutdown, lwIP once its connection closed) and ENOTCONN (iOS, once it
+ * reclaims the socket of an app in the background).
+ */
+bool listening_socket_gone(std::error_code error) {
+  return error == asio::error::bad_descriptor || error == asio::error::not_socket ||
+         error == asio::error::operation_not_supported || error == asio::error::invalid_argument ||
+         error == asio::error::not_connected;
+}
+
+}  // namespace
 
 /// One accepted socket, driven through a Connection: it reads while the connection wants input,
 /// writes what it takes from it, and ticks it at its deadline.
@@ -171,8 +189,8 @@ Listener::Listener(asio::io_context& io, const Router& router,
 
 Listener::~Listener() { stop(); }
 
-void Listener::start(std::function<void(std::error_code)> failed) {
-  failed_ = std::move(failed);
+void Listener::start(ListenerCallbacks callbacks) {
+  callbacks_ = std::move(callbacks);
   accept();
 }
 
@@ -182,6 +200,7 @@ void Listener::stop() noexcept {
   stopped_ = true;
   std::error_code ignored;
   acceptor_.close(ignored);
+  retry_.reset();
   for (const auto& socket : std::exchange(sockets_, {})) {
     socket->stop();
   }
@@ -199,16 +218,34 @@ void Listener::accept() {
       return;
     }
     accepting_ = false;
-    if (error && error != asio::error::connection_aborted) {
-      stop();
-      if (failed_) {
-        failed_(error);
-      }
+    if (error) {
+      accept_failed(error);
       return;
     }
-    if (!error) {
-      admit(std::move(socket));
+    admit(std::move(socket));
+    accept();
+  });
+}
+
+void Listener::accept_failed(std::error_code error) {
+  if (listening_socket_gone(error)) {
+    stop();
+    if (callbacks_.failed) {
+      callbacks_.failed(error);
     }
+    return;
+  }
+  if (callbacks_.retrying) {
+    callbacks_.retrying(error);
+  }
+  accepting_ = true;
+  retry_.emplace(acceptor_.get_executor(), kAcceptRetryDelay);
+  retry_->async_wait([this](std::error_code cancelled) {
+    // Aborted means the listener stopped, and may be gone: touch nothing.
+    if (cancelled) {
+      return;
+    }
+    accepting_ = false;
     accept();
   });
 }
