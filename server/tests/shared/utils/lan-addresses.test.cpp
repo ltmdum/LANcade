@@ -35,9 +35,11 @@ TEST_CASE("An iPhone's hotspot comes first, and its 10.x mobile-data address nev
 TEST_CASE("An Android phone's hotspot comes first, and its mobile data never") {
   CHECK(choose_lan_addresses(interfaces({{"rmnet_data0", "10.66.1.9"}, {"ap0", "192.168.43.1"}})) ==
         Addresses{"192.168.43.1"});
-  CHECK(choose_lan_addresses(interfaces(
-            {{"ccmni1", "10.12.0.4"}, {"swlan0", "192.168.200.1"}, {"wlan0", "192.168.1.20"}})) ==
-        Addresses{"192.168.200.1", "192.168.1.20"});
+  CHECK(choose_lan_addresses(interfaces({{"ccmni1", "10.12.0.4"},
+                                         {"apcli0", "192.168.8.2"},
+                                         {"swlan0", "192.168.200.1"},
+                                         {"wlan0", "192.168.1.20"}})) ==
+        Addresses{"192.168.200.1", "192.168.1.20", "192.168.8.2"});
 }
 
 TEST_CASE("Mobile data and VPN addresses are never listened on, even with nothing else") {
@@ -61,6 +63,15 @@ TEST_CASE("A laptop's Wi-Fi comes before its Ethernet, then a container network,
                                          {"enp3s0", "192.168.0.50"},
                                          {"wlp2s0", "192.168.0.201"}})) ==
         Addresses{"192.168.0.201", "192.168.0.50", "172.17.0.1"});
+}
+
+TEST_CASE("A Mac's Wi-Fi comes before its Ethernet, 192.168 before 10.x, each address once") {
+  CHECK(choose_lan_addresses(interfaces({{"ens33", "10.0.2.15"},
+                                         {"en1", "10.0.0.20"},
+                                         {"en0", "10.0.0.21"},
+                                         {"eth1", "192.168.5.9"},
+                                         {"bridge0", "192.168.5.9"}})) ==
+        Addresses{"192.168.5.9", "10.0.0.21", "10.0.0.20", "10.0.2.15"});
 }
 
 TEST_CASE("Loopback, IPv6 and public addresses are left out") {

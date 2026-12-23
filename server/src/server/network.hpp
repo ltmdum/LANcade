@@ -4,6 +4,8 @@
 #include "server/log.hpp"
 #include "shared/utils/lan-addresses.hpp"
 
+struct ifaddrs;
+
 namespace lancade {
 
 /**
@@ -12,6 +14,14 @@ namespace lancade {
  * @return The interfaces; empty where the platform can't list them (`getifaddrs` is missing).
  */
 [[nodiscard]] NetworkInterfaces list_network_interfaces();
+
+/**
+ * @brief The interfaces of a `getifaddrs` list that are up and running, with their IPv4 and IPv6
+ * addresses, as libuv picks them for Node. Defined only where `getifaddrs` exists.
+ * @param list The list's first entry, or null.
+ * @return The interfaces, in the order they first appear.
+ */
+[[nodiscard]] NetworkInterfaces interfaces_from(const ifaddrs* list);
 
 /**
  * @brief Warns if any private interface is on a suspiciously large subnet. Home networks are

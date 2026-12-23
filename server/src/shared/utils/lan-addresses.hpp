@@ -16,6 +16,9 @@ struct InterfaceAddress {
   bool ipv4 = false;
   /// Whether the interface is loopback.
   bool internal = false;
+
+  /// Equal when every field is.
+  friend bool operator==(const InterfaceAddress&, const InterfaceAddress&) = default;
 };
 
 /// A network interface and its addresses.
@@ -24,6 +27,9 @@ struct NetworkInterface {
   std::string name;
   /// Its addresses, in the order the operating system lists them.
   std::vector<InterfaceAddress> addresses;
+
+  /// Equal when every field is.
+  friend bool operator==(const NetworkInterface&, const NetworkInterface&) = default;
 };
 
 /// Every network interface, in the order the operating system lists them.

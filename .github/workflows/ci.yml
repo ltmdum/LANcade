@@ -1,10 +1,11 @@
 name: CI
 
+# Every check runs on every push to any branch and on every PR, so a branch gets the verdict
+# main would. Only the bundle and publish are limited to main.
 on:
   push:
-    branches: [main]
+    branches: ['**']
   pull_request:
-    branches: [main]
 
 # Jobs get only what they ask for below.
 permissions:
@@ -13,6 +14,9 @@ permissions:
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
+
+env:
+  CMAKE_BUILD_PARALLEL_LEVEL: 4
 
 jobs:
   node:
@@ -29,19 +33,286 @@ jobs:
           node-version: 20
           cache: npm
 
+      # The pinned C++ libraries, keyed on the file that pins their hashes.
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: server/build/downloads
+          key: fetchcontent-${{ hashFiles('server/cmake/dependencies.cmake') }}
+
       - run: npm ci
 
       - name: Check the guides' screenshots and demo videos are shrunk (reads headers, no ffmpeg)
         run: node scripts/check-media.js
 
-      - name: Build (validate config, compile all packages)
+      - name: Build (validate config, compile all packages, the C++ server's release build with GCC 13)
         run: npm run build
 
-      - name: Check every backend test case maps to API-suite tests or is pending or dropped (lists the pending)
-        run: node scripts/check-inventory.js
+      - name: Backend tests with coverage minimums
+        run: npm run test:coverage -w backend
 
-      - name: Run tests with coverage minimums
-        run: npm run test:coverage
+      - name: Frontend tests with coverage minimums
+        run: npm run test:coverage -w frontend
+
+      - name: API suite against Node (every file)
+        run: npm test -w api-tests
+
+      - name: Script tests (the inventory check among them, without Catch2 names)
+        run: npm run test:scripts
+
+  # Clang 18's source-based coverage of server/src/ and server/capi/: Catch2 and every server
+  # the API suite starts each write a profile, merged and checked against
+  # server/coverage-minimums.json.
+  cpp:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 20
+          cache: npm
+
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: server/build/downloads
+          key: fetchcontent-${{ hashFiles('server/cmake/dependencies.cmake') }}
+
+      - name: Install llvm-18 if llvm-cov-18 is missing
+        run: command -v llvm-cov-18 || { sudo apt-get update && sudo apt-get install -y llvm-18; }
+
+      - run: npm ci
+
+      - name: Configure the coverage build (clang-18)
+        working-directory: server
+        run: cmake --preset coverage
+
+      - name: Build
+        working-directory: server
+        run: cmake --build --preset coverage
+
+      - name: Catch2
+        working-directory: server
+        run: ctest --preset coverage
+
+      - name: Build the shared package the API suite reads
+        run: npm run build -w shared
+
+      - name: API suite's ported list against the coverage build's test host
+        working-directory: api-tests
+        env:
+          LANCADE_SERVER: server/build/coverage/test-host/lancade-test-server
+        run: npx vitest run
+
+      - name: Check the merged coverage minimums
+        run: node scripts/check-cpp-coverage.js
+
+      - name: Check every backend test case maps to API-suite or Catch2 tests, or is pending or dropped
+        run: |
+          server/build/coverage/tests/lancade_tests --list-tests --verbosity quiet > "$RUNNER_TEMP/catch2-tests.txt"
+          node scripts/check-inventory.js --catch2 "$RUNNER_TEMP/catch2-tests.txt"
+
+  sanitizers:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 20
+          cache: npm
+
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: server/build/downloads
+          key: fetchcontent-${{ hashFiles('server/cmake/dependencies.cmake') }}
+
+      - run: npm ci
+
+      # The dev preset: Debug, with -fsanitize=address,undefined -fno-sanitize-recover=all.
+      - name: Configure the dev build with clang-18 (ASan and UBSan)
+        working-directory: server
+        run: cmake --preset dev -DCMAKE_C_COMPILER=clang-18 -DCMAKE_CXX_COMPILER=clang++-18
+
+      - name: Build
+        working-directory: server
+        run: cmake --build --preset dev
+
+      - name: Catch2
+        working-directory: server
+        run: ctest --preset dev
+
+      - name: Build the shared package the API suite reads
+        run: npm run build -w shared
+
+      # The harness doesn't read a server's exit code, so reports go to files, checked below.
+      - name: API suite's ported list against the sanitized test host
+        working-directory: api-tests
+        env:
+          LANCADE_SERVER: server/build/dev/test-host/lancade-test-server
+          ASAN_OPTIONS: log_path=${{ runner.temp }}/sanitizers/report
+          UBSAN_OPTIONS: print_stacktrace=1:log_path=${{ runner.temp }}/sanitizers/report
+        run: |
+          mkdir -p "$RUNNER_TEMP/sanitizers"
+          npx vitest run
+
+      - name: Fail on any sanitizer report from a test host, a leak found as it stopped included
+        if: ${{ !cancelled() }}
+        run: |
+          if ls "$RUNNER_TEMP"/sanitizers/report.* 2> /dev/null; then
+            cat "$RUNNER_TEMP"/sanitizers/report.*
+            exit 1
+          fi
+
+  # The chip is 32-bit, so size_t overflows would otherwise pass.
+  i386:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: server/build/downloads
+          key: fetchcontent-${{ hashFiles('server/cmake/dependencies.cmake') }}
+
+      - name: Install g++-13-multilib
+        run: sudo apt-get update && sudo apt-get install -y g++-13-multilib
+
+      - name: Configure a -m32 Debug build with GCC 13
+        working-directory: server
+        run: >-
+          cmake --preset dev -B build/i386 -DLANCADE_SANITIZE=OFF
+          -DCMAKE_C_COMPILER=gcc-13 -DCMAKE_CXX_COMPILER=g++-13
+          -DCMAKE_C_FLAGS=-m32 -DCMAKE_CXX_FLAGS=-m32
+
+      - name: Build the Catch2 tests, and check they are 32-bit
+        working-directory: server
+        run: |
+          cmake --build build/i386 --target lancade_tests
+          file build/i386/tests/lancade_tests | tee /dev/stderr | grep -q 'ELF 32-bit'
+
+      - name: Catch2
+        working-directory: server
+        run: ctest --test-dir build/i386 --output-on-failure
+
+  lint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: server/build/downloads
+          key: fetchcontent-${{ hashFiles('server/cmake/dependencies.cmake') }}
+
+      - name: Install clang-format-18 and clang-tidy-18 if missing
+        run: |
+          command -v clang-format-18 && command -v run-clang-tidy-18 ||
+            { sudo apt-get update && sudo apt-get install -y clang-format-18 clang-tidy-18; }
+
+      - name: clang-format (any difference fails)
+        run: npm run lint:format -w server
+
+      - name: clang-tidy (any warning fails)
+        run: npm run lint:tidy -w server
+
+  # The Linux x86_64 download, built in manylinux_2_28 (glibc 2.28, GCC 14) so it runs on
+  # Ubuntu 22.04, Debian 12 and Pi OS bookworm, then tested on the runner. Uploaded, not published.
+  desktop-linux-x86_64:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      MANYLINUX_IMAGE: quay.io/pypa/manylinux_2_28_x86_64:2026.12.19-1@sha256:70ef1f19865cfe172f19bc340a8937d119f29a00822803ae3f1880a6e5ae4de7
+      ARCHIVE: lancade-server-linux-x86_64
+
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: server/build/downloads
+          key: fetchcontent-${{ hashFiles('server/cmake/dependencies.cmake') }}
+
+      - name: Build lancade-server and the test host in manylinux_2_28, with libstdc++ and libgcc linked in
+        run: >-
+          docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -e CMAKE_BUILD_PARALLEL_LEVEL
+          -v "$PWD:$PWD" -w "$PWD/server" "$MANYLINUX_IMAGE" sh -c
+          'cmake --preset release -B build/download
+          -DCMAKE_EXE_LINKER_FLAGS="-static-libstdc++ -static-libgcc" && cmake --build build/download'
+
+      - name: Fail on a glibc symbol newer than 2.28, or a dynamic libstdc++ or libgcc_s
+        run: |
+          for binary in server/build/download/desktop/lancade-server server/build/download/test-host/lancade-test-server; do
+            newest=$(objdump -T "$binary" | grep -o 'GLIBC_[0-9.]*' | sort -uV | tail -n 1)
+            echo "$binary: newest glibc symbol $newest; needs $(readelf -d "$binary" | grep -o '\[lib[^]]*\]' | tr '\n' ' ')"
+            if [ "$(printf '%s\n' GLIBC_2.28 "$newest" | sort -V | tail -n 1)" != GLIBC_2.28 ]; then
+              echo "::error::$binary needs $newest, newer than glibc 2.28"
+              exit 1
+            fi
+            if readelf -d "$binary" | grep -E 'NEEDED.*(libstdc\+\+|libgcc_s)'; then
+              echo "::error::$binary links libstdc++ or libgcc_s dynamically"
+              exit 1
+            fi
+          done
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+
+      - name: Build the frontend (and the rest, as npm run build does)
+        run: npm run build
+
+      - name: Package the archive in the download's layout
+        run: scripts/package-download.sh server/build/download/desktop/lancade-server "$ARCHIVE" download
+
+      # The test host is the same build on the virtual clock, which the API suite needs. Run from
+      # the archive's folder, it finds the archive's files as lancade-server does.
+      - name: API suite's ported list against the archive
+        run: |
+          mkdir -p "$RUNNER_TEMP/archive"
+          tar -xzf "download/$ARCHIVE.tar.gz" -C "$RUNNER_TEMP/archive"
+          cp server/build/download/test-host/lancade-test-server "$RUNNER_TEMP/archive/lancade/"
+          cd api-tests
+          LANCADE_SERVER="$RUNNER_TEMP/archive/lancade/lancade-test-server" npx vitest run
+
+      - name: Start the archive's lancade-server, and fetch the player page it serves
+        run: |
+          rm "$RUNNER_TEMP/archive/lancade/lancade-test-server"
+          HOST=127.0.0.1 PORT=0 "$RUNNER_TEMP/archive/lancade/lancade-server" > "$RUNNER_TEMP/server.log" 2>&1 &
+          server=$!
+          for _ in $(seq 100); do grep -q '^Game Master URL:' "$RUNNER_TEMP/server.log" && break; sleep 0.1; done
+          cat "$RUNNER_TEMP/server.log"
+          curl -fsS -o "$RUNNER_TEMP/player.html" "$(sed -n 's/^Player URL: //p' "$RUNNER_TEMP/server.log")"
+          grep -q '<div id="root">' "$RUNNER_TEMP/player.html"
+          kill -TERM "$server"
+          wait "$server"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ${{ env.ARCHIVE }}
+          path: download/${{ env.ARCHIVE }}.tar.gz
+          if-no-files-found: error
+          retention-days: 7
 
   # Every change to main that passes CI becomes the newest beacon bundle, at
   # https://github.com/ltmdum/LANcade/releases/latest/download/lancade-bundle.tar.gz
@@ -62,6 +333,11 @@ jobs:
           node-version: 20
           cache: npm
 
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: server/build/downloads
+          key: fetchcontent-${{ hashFiles('server/cmake/dependencies.cmake') }}
+
       # No dependency's install scripts run; the build doesn't need them.
       - run: npm ci --ignore-scripts
 
@@ -81,9 +357,9 @@ jobs:
   # Attests and publishes the bundle once every check job passes. Holds the write
   # access, and runs no npm.
   publish:
-    needs: [node, bundle]
+    needs: [node, cpp, sanitizers, i386, lint, desktop-linux-x86_64, bundle]
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     permissions:
       contents: write
       # Build provenance, which the beacon's signing script checks before it signs.
