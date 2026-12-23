@@ -1,0 +1,24 @@
+# Any warning fails `npm run lint -w server`.
+Checks: >
+  -*,
+  bugprone-*,
+  clang-analyzer-*,
+  clang-diagnostic-*,
+  concurrency-*,
+  cppcoreguidelines-*,
+  misc-*,
+  modernize-*,
+  performance-*,
+  portability-*,
+  readability-*,
+  -bugprone-easily-swappable-parameters,
+  -cppcoreguidelines-avoid-magic-numbers,
+  -readability-magic-numbers,
+  -misc-include-cleaner,
+  -modernize-use-trailing-return-type,
+  -readability-identifier-length
+WarningsAsErrors: '*'
+HeaderFilterRegex: '/server/(src|tests|desktop|test-host|capi|fuzz)/'
+CheckOptions:
+  readability-function-size.LineThreshold: 80
+  readability-function-cognitive-complexity.IgnoreMacros: true
