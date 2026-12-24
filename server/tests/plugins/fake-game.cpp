@@ -15,7 +15,8 @@
 
 namespace lancade::testing {
 
-FakeGameContext::FakeGameContext(std::vector<double> numbers) : random_(std::move(numbers)) {}
+FakeGameContext::FakeGameContext(std::vector<double> numbers)
+    : random_(std::move(numbers)), word_lists_(files_, LANCADE_WORDS_DATA_DIR) {}
 
 GameContext FakeGameContext::context() {
   return {clock_, random_, player_store_, session_, word_lists_, std::chrono::seconds(3), [this] {

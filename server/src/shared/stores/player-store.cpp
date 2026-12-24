@@ -16,9 +16,6 @@
 namespace lancade {
 namespace {
 
-/// JavaScript's `trim` whitespace within ASCII.
-constexpr std::string_view kWhitespace = " \t\n\v\f\r";
-
 /**
  * @brief Whether two names are the same in any case, as `toLowerCase` compares them for ASCII.
  * @param a A name.
@@ -76,7 +73,7 @@ std::vector<std::string> PlayerStore::get_player_ids() const {
 }
 
 JoinPlayerResult PlayerStore::join_player(const JoinPlayerPayload& payload) {
-  const std::string name(http::trim(payload.name, kWhitespace));
+  const std::string name(http::trim(payload.name, http::kWhitespace));
   if (name.empty()) {
     return {.ok = false, .player_id = {}, .name = {}, .error = "name_required"};
   }

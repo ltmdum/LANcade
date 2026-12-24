@@ -6,6 +6,7 @@
 #include <string>
 #include <vector>
 
+#include "http/file-source.hpp"
 #include "plugins/types.hpp"
 #include "shared/stores/player-store.hpp"
 #include "shared/stores/session-store.hpp"
@@ -17,7 +18,8 @@
 namespace lancade::testing {
 
 /// What a game's context reaches, as stubs a test controls: the virtual clock from
-/// kClockStart, a random source giving the numbers the test chooses, and fresh stores.
+/// kClockStart, a random source giving the numbers the test chooses, fresh stores, and the
+/// repo's word lists.
 class FakeGameContext {
  public:
   /**
@@ -67,6 +69,7 @@ class FakeGameContext {
   FakeRandom random_;
   PlayerStore player_store_;
   Session session_;
+  http::DiskFiles files_;
   WordLists word_lists_;
   int state_changes_ = 0;
 };

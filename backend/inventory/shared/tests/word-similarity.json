@@ -1,0 +1,41 @@
+{
+  "word-similarity > normalizeWord > lowercases and trims": [
+    "catch2: normalize_word trims and lowercases a word"
+  ],
+  "word-similarity > normalizeWord > handles empty string": [
+    "catch2: normalize_word trims and lowercases a word"
+  ],
+  "word-similarity > damerauLevenshteinDistance > returns 0 for identical strings": [
+    "catch2: damerau_levenshtein_distance is 0 for the same word, and the other's length for none"
+  ],
+  "word-similarity > damerauLevenshteinDistance > returns length of other string when one is empty": [
+    "catch2: damerau_levenshtein_distance is 0 for the same word, and the other's length for none"
+  ],
+  "word-similarity > damerauLevenshteinDistance > counts single substitution": [
+    "catch2: damerau_levenshtein_distance counts each change, and each swap of neighbours, as one"
+  ],
+  "word-similarity > damerauLevenshteinDistance > counts single insertion": [
+    "catch2: damerau_levenshtein_distance counts each change, and each swap of neighbours, as one"
+  ],
+  "word-similarity > damerauLevenshteinDistance > counts single deletion": [
+    "catch2: damerau_levenshtein_distance counts each change, and each swap of neighbours, as one"
+  ],
+  "word-similarity > damerauLevenshteinDistance > counts transposition": [
+    "catch2: damerau_levenshtein_distance counts each change, and each swap of neighbours, as one"
+  ],
+  "word-similarity > damerauLevenshteinDistance > handles multiple edits": [
+    "catch2: damerau_levenshtein_distance counts each change, and each swap of neighbours, as one"
+  ],
+  "word-similarity > calculateSimilarity > returns 1 for identical words": [
+    "catch2: calculate_similarity is 1 less the distance over the longer length, 1 for no words"
+  ],
+  "word-similarity > calculateSimilarity > returns 0 for completely different words": [
+    "catch2: calculate_similarity is 1 less the distance over the longer length, 1 for no words"
+  ],
+  "word-similarity > calculateSimilarity > returns 1 for two empty strings": [
+    "catch2: calculate_similarity is 1 less the distance over the longer length, 1 for no words"
+  ],
+  "word-similarity > calculateSimilarity > returns correct ratio for similar words": [
+    "catch2: calculate_similarity is 1 less the distance over the longer length, 1 for no words"
+  ]
+}
