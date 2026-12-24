@@ -94,7 +94,7 @@ function run(command, args, options = {}) {
  */
 async function main([archive, testHost, ...launcher]) {
   const dir = fs.mkdtempSync(path.join(process.env.RUNNER_TEMP ?? os.tmpdir(), 'download-'));
-  // Windows' own tar (bsdtar) reads the zip, as the README has people extract it.
+  // Windows' own tar (bsdtar) reads the zip, which Git Bash's GNU tar can't.
   const tar = WINDOWS ? path.join(process.env.SystemRoot, 'System32', 'tar.exe') : 'tar';
   run(tar, ['-xf', path.resolve(archive), '-C', dir]);
   const folder = path.join(dir, 'lancade');
