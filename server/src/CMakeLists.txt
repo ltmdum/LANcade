@@ -10,6 +10,7 @@ add_subdirectory(http)
 add_subdirectory(plugins)
 add_subdirectory(server)
 add_subdirectory(shared)
+add_subdirectory(telepathy)
 
 # Windows' secure random source (BCryptGenRandom), sockets and network interfaces
 # (GetAdaptersAddresses).

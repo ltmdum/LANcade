@@ -1,8 +1,10 @@
 // The C++ copies of shared/src/olympics.ts: the medals a session awards.
 #pragma once
 
+#include <cstddef>
 #include <nlohmann/json.hpp>
 #include <string>
+#include <vector>
 
 namespace lancade {
 
@@ -24,5 +26,17 @@ using MedalTally = nlohmann::ordered_map<std::string, MedalCounts>;
  * @param counts The medals.
  */
 void to_json(nlohmann::ordered_json& json, const MedalCounts& counts);
+
+/**
+ * @brief Awards medals from a podium, by Olympic tie rules: two tied for gold means no silver,
+ * three means no silver or bronze, and two tied for silver means no bronze. Fewer than two
+ * players win no silver, and fewer than three no bronze. `shared/medal-cases.json` holds the
+ * cases both servers check.
+ * @param podium The names in first, second and third place, each place a group of tied players.
+ * @param player_count How many players played.
+ * @return Each winner's medals, in the order they were awarded.
+ */
+[[nodiscard]] MedalTally award_medals(const std::vector<std::vector<std::string>>& podium,
+                                      std::size_t player_count);
 
 }  // namespace lancade

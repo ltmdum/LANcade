@@ -33,6 +33,15 @@ struct JoinPlayerResult {
 };
 
 /**
+ * @brief Whether two names are the same in any case, as Node compares them with `toLowerCase`
+ * (ASCII letters only are matched across case).
+ * @param a A name.
+ * @param b Another.
+ * @return True when they are.
+ */
+[[nodiscard]] bool same_name(std::string_view a, std::string_view b);
+
+/**
  * @brief Makes a new random player ID, from the operating system's secure random source.
  * @return 16 lower-case hex digits.
  */

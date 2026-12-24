@@ -14,22 +14,13 @@
 #include "shared/utils/secure-random.hpp"
 
 namespace lancade {
-namespace {
 
-/**
- * @brief Whether two names are the same in any case, as `toLowerCase` compares them for ASCII.
- * @param a A name.
- * @param b Another.
- * @return True when they are.
- */
 bool same_name(std::string_view a, std::string_view b) {
   const auto lower = [](char c) {
     return c >= 'A' && c <= 'Z' ? static_cast<char>(c - 'A' + 'a') : c;
   };
   return std::ranges::equal(a, b, [&lower](char x, char y) { return lower(x) == lower(y); });
 }
-
-}  // namespace
 
 std::string create_player_id() {
   constexpr std::string_view kHex = "0123456789abcdef";

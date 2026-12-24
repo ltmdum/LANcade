@@ -12,10 +12,13 @@
 #include "http/listener.hpp"
 #include "http/router.hpp"
 #include "server/context.hpp"
+#include "server/event-stream.hpp"
+#include "server/game-master-routes.hpp"
 #include "server/listen.hpp"
 #include "server/log.hpp"
 #include "server/network.hpp"
 #include "server/page-routes.hpp"
+#include "server/session-routes.hpp"
 #include "server/settings.hpp"
 #include "shared/utils/clock.hpp"
 #include "shared/utils/lan-addresses.hpp"
@@ -61,6 +64,8 @@ class Server::Running {
         context_(read_server_settings(lookup), *clock_, log),
         address_(bind_address(context_.settings(), log)) {
     clock_->use_event_loop(io);
+    register_session_routes(router_, context_);
+    register_game_master_routes(router_, context_);
     for (const auto& route : options.extra_routes) {
       router_.route(route.method, route.pattern, route.handler);
     }
@@ -78,6 +83,7 @@ class Server::Running {
                   "Could not accept a connection, trying again: " + error.message());
             },
     });
+    sweep_ = start_sweep(context_);
   }
 
   /**
@@ -119,6 +125,8 @@ class Server::Running {
   std::string address_;
   http::Router router_;
   std::unique_ptr<http::Listener> listener_;
+  /// Marks players inactive or offline, and offers take-overs, every second.
+  Timer sweep_;
   std::string error_;
   bool stopping_ = false;
 };

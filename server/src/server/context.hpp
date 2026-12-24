@@ -2,13 +2,23 @@
 #pragma once
 
 #include <functional>
+#include <list>
+#include <memory>
+#include <optional>
 #include <string>
 
+#include "http/event-stream.hpp"
 #include "http/file-source.hpp"
+#include "plugins/game-master-role.hpp"
+#include "plugins/medal-recorder.hpp"
+#include "plugins/player-colours.hpp"
+#include "plugins/presence.hpp"
 #include "plugins/registry.hpp"
 #include "plugins/types.hpp"
+#include "plugins/waiting-players.hpp"
 #include "server/log.hpp"
 #include "server/settings.hpp"
+#include "shared/countdown.hpp"
 #include "shared/stores/player-store.hpp"
 #include "shared/stores/session-store.hpp"
 #include "shared/utils/clock.hpp"
@@ -17,18 +27,48 @@
 
 namespace lancade {
 
+/// The game being played, and its pre-round countdown.
+struct CurrentGame {
+  /// The chosen game's id.
+  std::string selected_id;
+  /// The chosen game. A running server always has one.
+  std::unique_ptr<Game> instance;
+  /// The pre-round countdown, while one runs.
+  std::optional<StartPending> pending_start;
+  /// Starts the round once the countdown ends.
+  Timer pending_start_timer;
+};
+
+/// An open event stream, and the device and page it belongs to.
+struct EventStreamClient {
+  http::EventStream stream;
+  /// The device's address.
+  std::string ip;
+  /// The Game Master page's id when the Game Master opened it; nullopt for a player's.
+  std::optional<std::string> game_master_page;
+};
+
 /// Everything a running server holds: its settings, clock, keys, files, games, session and word
-/// lists. A route reaches the registry, the players and the session through it.
+/// lists. A route reaches the registry, the players, the current game and the session through it.
 class ServerContext {
  public:
   /**
-   * @brief A fresh session, with new access keys, offering the games its config enables.
+   * @brief A fresh session on the default game, with new access keys, offering the games its
+   * config enables.
    * @param settings The server's settings.
    * @param clock Where the server reads the time and sets timers. It must outlive the context.
    * @param log Where a warning about the config goes.
-   * @throws std::runtime_error When the config is bad.
+   * @throws std::runtime_error When the config is bad, or names no game this build has.
    */
   ServerContext(ServerSettings settings, Clock& clock, const Log& log);
+
+  ~ServerContext() = default;
+
+  // Its parts refer to each other, so it stays where it was built.
+  ServerContext(const ServerContext&) = delete;
+  ServerContext& operator=(const ServerContext&) = delete;
+  ServerContext(ServerContext&&) = delete;
+  ServerContext& operator=(ServerContext&&) = delete;
 
   /**
    * @brief The server's settings.
@@ -49,10 +89,10 @@ class ServerContext {
   [[nodiscard]] const std::string& player_key() const;
 
   /**
-   * @brief The key in the Game Master link.
-   * @return It.
+   * @brief Who holds the Game Master role, and its key.
+   * @return The role.
    */
-  [[nodiscard]] const std::string& game_master_key() const;
+  [[nodiscard]] const GameMasterRole& game_master_role() const;
 
   /**
    * @brief Where every file is read.
@@ -79,6 +119,62 @@ class ServerContext {
   [[nodiscard]] Session& session();
 
   /**
+   * @brief Who is holding the game up, and whose device has gone quiet.
+   * @return The presence.
+   */
+  [[nodiscard]] Presence& presence();
+
+  /**
+   * @brief Where each finished game's medals are added to the session's tally.
+   * @return The recorder.
+   */
+  [[nodiscard]] MedalRecorder& medal_recorder();
+
+  /**
+   * @brief Each player's colour.
+   * @return The colours.
+   */
+  [[nodiscard]] PlayerColours& player_colours();
+
+  /**
+   * @brief Who may join the game, and who is ejected from it.
+   * @return The waiting players.
+   */
+  [[nodiscard]] WaitingPlayers& waiting_players();
+
+  /**
+   * @brief The game being played, and its countdown.
+   * @return It.
+   */
+  [[nodiscard]] CurrentGame& current_game();
+
+  /**
+   * @brief The game being played.
+   * @return It.
+   */
+  [[nodiscard]] Game& game() const;
+
+  /**
+   * @brief The session's id, which changes when the session resets, so a device can tell a
+   * fresh session from being ejected.
+   * @return It.
+   */
+  [[nodiscard]] const std::string& session_id() const;
+
+  /**
+   * @brief Every open event stream.
+   * @return Them.
+   */
+  [[nodiscard]] std::list<EventStreamClient>& event_streams();
+
+  /**
+   * @brief The take-over state last broadcast, as JSON text, so the sweep broadcasts only when
+   * it changes.
+   * @return It.
+   */
+  [[nodiscard]] std::string& last_takeover();
+
+  /**
    * @brief What a game this server creates reaches: its clock, random source, players,
    * session, word lists and `CLIENT_GRACE_MS`.
    * @param on_state_change What the game calls when its state changes.
@@ -90,13 +186,22 @@ class ServerContext {
   ServerSettings settings_;
   Clock* clock_;
   std::string player_key_;
-  std::string game_master_key_;
+  GameMasterRole game_master_role_;
   http::DiskFiles files_;
   GameRegistry registry_;
   RealRandom random_;
   PlayerStore player_store_;
   Session session_;
   WordLists word_lists_;
+  Presence presence_;
+  MedalRecorder medal_recorder_;
+  PlayerColours player_colours_;
+  WaitingPlayers waiting_players_;
+  std::string session_id_;
+  std::list<EventStreamClient> event_streams_;
+  std::string last_takeover_;
+  /// Last, so the game goes before everything it reaches.
+  CurrentGame current_game_;
 };
 
 }  // namespace lancade

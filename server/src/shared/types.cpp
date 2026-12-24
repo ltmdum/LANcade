@@ -23,4 +23,23 @@ void to_json(nlohmann::ordered_json& json, LifecycleStage stage) {
   json = kNames.at(static_cast<std::size_t>(stage));
 }
 
+void to_json(nlohmann::ordered_json& json, const CategorySettings& settings) {
+  json = json_object(
+      {{"categories", settings.categories}, {"selectedCategory", settings.selected_category}});
+}
+
+void to_json(nlohmann::ordered_json& json, const EjectionNotice& notice) {
+  nlohmann::ordered_json ended = nullptr;
+  if (notice.ended) {
+    ended = *notice.ended == EjectionEnded::round ? "round" : "game";
+  }
+  json = json_object({{"name", notice.name}, {"ended", ended}});
+}
+
+void to_json(nlohmann::ordered_json& json, const GameMasterTakeoverState& state) {
+  json = json_object({{"available", state.available},
+                      {"noGameMasterYet", state.no_game_master_yet},
+                      {"request", nullptr}});
+}
+
 }  // namespace lancade
