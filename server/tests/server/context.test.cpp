@@ -1,15 +1,20 @@
 // Everything a running server holds.
 #include "server/context.hpp"
 
+#include <algorithm>
 #include <catch2/catch_test_macros.hpp>
 #include <chrono>
+#include <stdexcept>
+#include <string>
 #include <string_view>
 
 #include "plugins/config.hpp"
 #include "plugins/games-config.hpp"
+#include "plugins/games.hpp"
 #include "plugins/types.hpp"
 #include "server/log.hpp"
 #include "server/settings.hpp"
+#include "temporary-folder.hpp"
 #include "test-host/virtual-clock.hpp"
 
 namespace lancade {
@@ -34,6 +39,22 @@ TEST_CASE("A server's context knows its config's games, and gives a game its clo
   CHECK(&game.session() == &context.session());
   CHECK(game.client_grace() == 1500ms);
   CHECK(changes == 1);
+}
+
+TEST_CASE("A server's context refuses a config naming only games this build doesn't have yet") {
+  // LANcade#89 deletes the games not yet ported, and this case with them.
+  const auto& games = game_list();
+  const auto unported = std::ranges::find(games, nullptr, &GameDefinition::create);
+  REQUIRE(unported != games.end());
+  const testing::TemporaryFolder folder;
+  folder.write("games.config.json", R"({"games":[{"id":")" + unported->id + R"("}]})");
+  VirtualClock clock(kClockStart);
+  ServerSettings settings;
+  settings.games_config_path = folder.path() + "/games.config.json";
+
+  CHECK_THROWS_AS(
+      ServerContext(settings, clock, [](LogLevel /*level*/, std::string_view /*message*/) {}),
+      std::runtime_error);
 }
 
 TEST_CASE("A server's games share its word lists, read from WORDS_DATA_DIR") {

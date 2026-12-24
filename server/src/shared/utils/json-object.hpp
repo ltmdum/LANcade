@@ -1,6 +1,7 @@
 // Typed structs becoming the JSON objects the server sends.
 #pragma once
 
+#include <cstdint>
 #include <initializer_list>
 #include <nlohmann/json.hpp>
 #include <optional>
@@ -8,6 +9,9 @@
 #include <utility>
 
 namespace lancade {
+
+/// The largest whole number JavaScript holds exactly, as `Number.MAX_SAFE_INTEGER`.
+inline constexpr std::int64_t kMaxSafeInteger = (std::int64_t{1} << 53) - 1;
 
 /// One value of a JSON object being built: any value nlohmann converts, or an optional that is
 /// left out when empty, as Node leaves out a key whose value is `undefined`. Its constructors
@@ -47,6 +51,16 @@ class JsonField {
  */
 [[nodiscard]] nlohmann::ordered_json json_object(
     std::initializer_list<std::pair<std::string_view, JsonField>> fields);
+
+/**
+ * @brief A key's value, as JavaScript's `object.key` reads a parsed body: nothing when the value
+ * isn't an object or lacks the key.
+ * @param object The value, such as a request's body.
+ * @param key The key.
+ * @return The key's value, or null for `undefined`.
+ */
+[[nodiscard]] const nlohmann::ordered_json* json_field(const nlohmann::ordered_json& object,
+                                                       std::string_view key);
 
 /**
  * @brief A value that is written as `null` when empty: TypeScript's `T | null`.

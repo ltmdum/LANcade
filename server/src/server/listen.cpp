@@ -32,7 +32,7 @@ InviteLinks invite_links(const http::Listener& listener, const std::string& addr
   // As Node prints it, even for an IPv6 address: no brackets.
   const std::string base = "http://" + address + ":" + std::to_string(port);
   return {address, port, base + "/p/" + context.player_key(),
-          base + "/gm/" + context.game_master_key()};
+          base + "/gm/" + context.game_master_role().key()};
 }
 
 }  // namespace lancade

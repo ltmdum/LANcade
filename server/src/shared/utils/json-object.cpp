@@ -22,4 +22,13 @@ nlohmann::ordered_json json_object(
   return object;
 }
 
+const nlohmann::ordered_json* json_field(const nlohmann::ordered_json& object,
+                                         std::string_view key) {
+  if (!object.is_object()) {
+    return nullptr;
+  }
+  const auto found = object.find(key);
+  return found == object.end() ? nullptr : &*found;
+}
+
 }  // namespace lancade

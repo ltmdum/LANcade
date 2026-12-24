@@ -12,13 +12,11 @@
 #include "http/request.hpp"
 #include "http/response.hpp"
 #include "http/router.hpp"
+#include "shared/utils/json-object.hpp"
 #include "test-host/virtual-clock.hpp"
 
 namespace lancade {
 namespace {
-
-/// The largest whole number JavaScript holds exactly, as `Number.MAX_SAFE_INTEGER`.
-constexpr std::int64_t kMaxSafeInteger = (std::int64_t{1} << 53) - 1;
 
 /**
  * @brief Reads `advanceMs` as Node's route does: a number that `Number.isSafeInteger` accepts,

@@ -45,6 +45,31 @@ struct GameAbout {
 /// game maps its own phases onto one; host code reads only the stage.
 enum class LifecycleStage : std::uint8_t { lobby, playing, between_rounds, complete };
 
+/// `CategorySettings`: the categories a game offers, and the one chosen.
+struct CategorySettings {
+  std::vector<std::string> categories;
+  std::string selected_category;
+};
+
+/// What ejecting someone while the game was underway ended (`EjectionNotice['ended']`).
+enum class EjectionEnded : std::uint8_t { round, game };
+
+/// `EjectionNotice`: who was ejected while the game was underway, for everyone to see.
+struct EjectionNotice {
+  std::string name;
+  /// What ejecting them ended: the round, the whole game (too few players left), or neither.
+  std::optional<EjectionEnded> ended = std::nullopt;
+};
+
+/// `GameMasterTakeoverState`: whether players may take over as Game Master. Its `request`, a
+/// take-over waiting for the Game Master's answer, is always `null` until LANcade#71.
+struct GameMasterTakeoverState {
+  /// Whether a current player may ask to take over now.
+  bool available = false;
+  /// Whether no Game Master has connected yet, so whoever asks becomes Game Master at once.
+  bool no_game_master_yet = true;
+};
+
 /**
  * @brief Writes a player as JSON.
  * @param json Where.
@@ -65,5 +90,26 @@ void to_json(nlohmann::ordered_json& json, const GameInfo& game);
  * @param stage The stage.
  */
 void to_json(nlohmann::ordered_json& json, LifecycleStage stage);
+
+/**
+ * @brief Writes category settings as JSON.
+ * @param json Where.
+ * @param settings The settings.
+ */
+void to_json(nlohmann::ordered_json& json, const CategorySettings& settings);
+
+/**
+ * @brief Writes an ejection notice as JSON, its `ended` as `round`, `game` or `null`.
+ * @param json Where.
+ * @param notice The notice.
+ */
+void to_json(nlohmann::ordered_json& json, const EjectionNotice& notice);
+
+/**
+ * @brief Writes the take-over state as JSON.
+ * @param json Where.
+ * @param state The state.
+ */
+void to_json(nlohmann::ordered_json& json, const GameMasterTakeoverState& state);
 
 }  // namespace lancade

@@ -1,0 +1,73 @@
+// Which requests may use which routes: the access keys, and the refusals.
+#pragma once
+
+#include <optional>
+#include <string>
+
+#include "http/request.hpp"
+#include "http/response.hpp"
+#include "server/context.hpp"
+#include "shared/utils/access-key.hpp"
+
+namespace lancade {
+
+/**
+ * @brief The access a request's key gives: the `key` query value, else the body's `key` when
+ * it is text.
+ * @param ctx The server's context.
+ * @param request The request.
+ * @return The access, or nullopt when the key is missing or unknown.
+ */
+[[nodiscard]] std::optional<AccessLevel> classify_request(const ServerContext& ctx,
+                                                          const http::Request& request);
+
+/**
+ * @brief The page a request comes from, which each page names when it loads, so the Game
+ * Master's own page can always reconnect.
+ * @param request The request.
+ * @return Its `page` query value, or empty.
+ */
+[[nodiscard]] std::string request_page(const http::Request& request);
+
+/**
+ * @brief Refuses a device that has failed the key check too often of late. Nothing is
+ * rate-limited until LANcade#73 adds the limiter.
+ * @param ctx The server's context.
+ * @param request The request.
+ * @return The 429, or nullopt to go on.
+ */
+[[nodiscard]] std::optional<http::Response> is_rate_limited(ServerContext& ctx,
+                                                            const http::Request& request);
+
+/**
+ * @brief Counts a failed key check against the device, for the rate limit (LANcade#73).
+ * @param ctx The server's context.
+ * @param request The request.
+ */
+void record_auth_failure(ServerContext& ctx, const http::Request& request);
+
+/**
+ * @brief Points a request that uses a Game Master key retired by a take-over at the player
+ * link, rather than counting it as a failed key. No key is retired until LANcade#71 adds the
+ * take-over.
+ * @param ctx The server's context.
+ * @param request The request.
+ * @return The 410, or nullopt to go on.
+ */
+[[nodiscard]] std::optional<http::Response> reject_if_handed_over(const ServerContext& ctx,
+                                                                  const http::Request& request);
+
+/**
+ * @brief Refuses a request whose key is missing, or doesn't give the access a route needs,
+ * counting it against the device.
+ * @param ctx The server's context.
+ * @param request The request.
+ * @param required The access needed: `player` lets the Game Master in too.
+ * @return The refusal (401 `unauthorized`, or the rate limit's or a take-over's), or nullopt to
+ * go on.
+ */
+[[nodiscard]] std::optional<http::Response> reject_if_unauthorized(ServerContext& ctx,
+                                                                   const http::Request& request,
+                                                                   AccessLevel required);
+
+}  // namespace lancade

@@ -1,8 +1,16 @@
+games/telepathy/telepathy.test.ts
 harness/tests/compare-only.test.ts
 harness/tests/ported.test.ts
 harness/tests/raw-http.test.ts
 harness/tests/schemas.test.ts
 harness/tests/shapes.test.ts
+plugins/lifecycle.test.ts
+plugins/player-colours.test.ts
+shared/access-key.test.ts
 shared/error-handler.test.ts
+shared/game-base.test.ts
 shared/json-body.test.ts
+shared/player-store.test.ts
 shared/root-static-files.test.ts
+shared/session-store.test.ts
+shared/word-reuse-routes.test.ts
