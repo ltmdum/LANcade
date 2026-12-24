@@ -1,6 +1,7 @@
 #include "plugins/config.hpp"
 
 #include <nlohmann/json.hpp>
+#include <optional>
 #include <stdexcept>
 #include <string>
 #include <string_view>
@@ -47,6 +48,21 @@ std::string joined(const std::vector<std::string>& parts) {
   return text;
 }
 
+/**
+ * @brief Reads the config file, as Node's `loadGamesConfig` does.
+ * @param files Where files are read.
+ * @param path Its path.
+ * @return Its text, or nullopt when nothing is there.
+ * @throws std::runtime_error When something is there that can't be read, such as a folder.
+ */
+std::optional<std::string> read_config(const http::FileSource& files, const std::string& path) {
+  try {
+    return http::read_whole_file(files, path);
+  } catch (const std::runtime_error& error) {
+    throw std::runtime_error(std::string("Failed to read games config: ") + error.what());
+  }
+}
+
 }  // namespace
 
 std::vector<std::string> parse_games_config(std::string_view text) {
@@ -74,7 +90,7 @@ std::vector<std::string> parse_games_config(std::string_view text) {
 std::vector<std::string> load_games_config(const http::FileSource& files, const std::string& path,
                                            const Log& log) {
   if (!path.empty()) {
-    if (const auto text = http::read_whole_file(files, path)) {
+    if (const auto text = read_config(files, path)) {
       return parse_games_config(*text);
     }
     log(LogLevel::warn, "GAMES_CONFIG_PATH set but file not found: " + path);

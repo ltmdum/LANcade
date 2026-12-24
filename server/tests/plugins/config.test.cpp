@@ -9,10 +9,12 @@
 #include <vector>
 
 #include "http/fake-files.hpp"
+#include "http/file-source.hpp"
 #include "plugins/fake-game.hpp"
 #include "plugins/games-config.hpp"
 #include "plugins/types.hpp"
 #include "server/log.hpp"
+#include "temporary-folder.hpp"
 
 namespace lancade {
 namespace {
@@ -37,6 +39,15 @@ TEST_CASE("The config is the file GAMES_CONFIG_PATH names, else the built-in cop
   CHECK(load_games_config(files, "/missing.json", log) == built_in);
   CHECK(logged == std::vector<std::pair<LogLevel, std::string>>{
                       {LogLevel::warn, "GAMES_CONFIG_PATH set but file not found: /missing.json"}});
+}
+
+TEST_CASE("A GAMES_CONFIG_PATH naming a folder is refused, as Node can't read it") {
+  const testing::TemporaryFolder folder;
+  const http::DiskFiles disk;
+  const Log log = [](LogLevel, std::string_view) {};
+
+  CHECK_THROWS_WITH(load_games_config(disk, folder.path(), log),
+                    Equals("Failed to read games config: Could not read " + folder.path()));
 }
 
 TEST_CASE("A config the server can't use is refused, saying why") {

@@ -14,7 +14,6 @@
 #include <utility>
 #include <vector>
 
-#include "http/text.hpp"
 #include "plugins/types.hpp"
 #include "shared/api.hpp"
 #include "shared/olympics.hpp"
@@ -23,6 +22,7 @@
 #include "shared/stores/player-store.hpp"
 #include "shared/stores/session-store.hpp"
 #include "shared/types.hpp"
+#include "shared/utils/js-string.hpp"
 #include "shared/utils/json-object.hpp"
 #include "shared/utils/letters.hpp"
 #include "shared/utils/locale-compare.hpp"
@@ -229,7 +229,7 @@ WordReply CategoryClashEngine::submit_word(const std::string& player_id, const s
     }
     chosen = std::move(*resolved);
   }
-  const std::string raw_word(http::trim(word, http::kWhitespace));
+  const std::string raw_word(js_trim(word));
   if (raw_word.empty()) {
     return {.ok = false, .reason = "empty"};
   }

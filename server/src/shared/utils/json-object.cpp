@@ -9,7 +9,7 @@
 #include <string_view>
 #include <utility>
 
-#include "http/text.hpp"
+#include "shared/utils/js-string.hpp"
 
 namespace lancade {
 namespace {
@@ -21,7 +21,7 @@ namespace {
  * @return The number, or NaN when no digit comes first.
  */
 double parse_int_text(std::string_view text) {
-  text = http::trim(text, http::kWhitespace);
+  text = js_trim(text);
   const bool negative = text.starts_with('-');
   if (negative || text.starts_with('+')) {
     text.remove_prefix(1);

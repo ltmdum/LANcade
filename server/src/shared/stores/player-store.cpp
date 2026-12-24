@@ -6,18 +6,15 @@
 #include <string_view>
 #include <vector>
 
-#include "http/text.hpp"
 #include "shared/types.hpp"
+#include "shared/utils/js-string.hpp"
 #include "shared/utils/locale-compare.hpp"
 #include "shared/utils/secure-random.hpp"
 
 namespace lancade {
 
 bool same_name(std::string_view a, std::string_view b) {
-  const auto lower = [](char c) {
-    return c >= 'A' && c <= 'Z' ? static_cast<char>(c - 'A' + 'a') : c;
-  };
-  return std::ranges::equal(a, b, [&lower](char x, char y) { return lower(x) == lower(y); });
+  return js_to_lower_case(a) == js_to_lower_case(b);
 }
 
 void sort_by_name(std::vector<PlayerInfo>& players) {
@@ -56,7 +53,7 @@ std::vector<std::string> PlayerStore::get_player_ids() const {
 }
 
 JoinPlayerResult PlayerStore::join_player(const JoinPlayerPayload& payload) {
-  const std::string name(http::trim(payload.name, http::kWhitespace));
+  const std::string name(js_trim(payload.name));
   if (name.empty()) {
     return {.ok = false, .player_id = {}, .name = {}, .error = "name_required"};
   }

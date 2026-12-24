@@ -7,16 +7,16 @@
 namespace lancade {
 
 /**
- * @brief A word as games compare it: trimmed and lowercased. Within ASCII, as JavaScript's
- * `trim` and `toLowerCase` are; other characters stay as they are.
+ * @brief A word as games compare it: trimmed and lowercased, as JavaScript's `trim` and
+ * `toLowerCase` do.
  * @param word The word as given.
  * @return It, normalized.
  */
 [[nodiscard]] std::string normalize_word(std::string_view word);
 
 /**
- * @brief A word trimmed and uppercased, within ASCII, as JavaScript's `trim` and `toUpperCase`
- * are; other characters stay as they are.
+ * @brief A word trimmed, as JavaScript's `trim` does, and uppercased within ASCII, as its
+ * `toUpperCase` is; other characters stay as they are.
  * @param word The word as given.
  * @return It, trimmed and uppercased.
  */

@@ -33,8 +33,7 @@ struct JoinPlayerResult {
 };
 
 /**
- * @brief Whether two names are the same in any case, as Node compares them with `toLowerCase`
- * (ASCII letters only are matched across case).
+ * @brief Whether two names are the same in any case, as Node compares them with `toLowerCase`.
  * @param a A name.
  * @param b Another.
  * @return True when they are.
@@ -86,7 +85,7 @@ class PlayerStore {
 
   /**
    * @brief Adds a player, or renames one already here. The name, trimmed, must not be empty,
-   * and no other player may have it in any case (ASCII letters only are matched across case).
+   * and no other player may have it in any case.
    * @param payload The name, and the ID.
    * @return The player, or `name_required` or `name_taken`.
    */

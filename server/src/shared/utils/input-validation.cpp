@@ -5,8 +5,8 @@
 #include <string>
 #include <string_view>
 
-#include "http/text.hpp"
 #include "shared/constants.hpp"
+#include "shared/utils/js-string.hpp"
 
 namespace lancade {
 namespace {
@@ -49,7 +49,7 @@ ValidationResult validate_string(const nlohmann::ordered_json& input, std::size_
   if (!input.is_string()) {
     return {.ok = false, .value = {}, .reason = field + "_invalid_type"};
   }
-  const std::string trimmed(http::trim(input.get_ref<const std::string&>(), http::kWhitespace));
+  const std::string trimmed(js_trim(input.get_ref<const std::string&>()));
   if (trimmed.empty()) {
     return {.ok = false, .value = {}, .reason = field + "_empty"};
   }

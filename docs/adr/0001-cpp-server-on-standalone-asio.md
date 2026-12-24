@@ -19,6 +19,7 @@ The server moves from Express to C++ so that a beacon can be a microcontroller a
   - a hard, tested limit on every resource
 - **Other libraries and tools:**
   - nlohmann/json, used only as `ordered_json`
+  - utf8proc, so names are trimmed, matched and sorted as Node does beyond ASCII
   - Catch2 v3
   - CMake with FetchContent, pinned to archive URLs and SHA-256 hashes, and no package manager
   - clang-format and clang-tidy 18
