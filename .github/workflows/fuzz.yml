@@ -1,7 +1,7 @@
 name: Fuzz
 
 # Each libFuzzer target in server/fuzz/ runs as its own job: 60 s each when CI calls this on
-# every push and PR, and 30 minutes each on Sundays or when started by hand. A crash fails its
+# every push, and 30 minutes each on Sundays or when started by hand. A crash fails its
 # job and uploads the input. The inputs a run adds stay on the runner: corpus growth is never
 # committed.
 on:

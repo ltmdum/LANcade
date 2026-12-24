@@ -1,11 +1,10 @@
 name: CI
 
-# Every check runs on every push to any branch and on every PR, so a branch gets the verdict
-# main would. Only the bundle and publish are limited to main.
+# Every check runs once on every push to any branch, so a branch gets the verdict main would, and
+# a PR shows its branch's run. Only the bundle and publish are limited to main.
 on:
   push:
     branches: ['**']
-  pull_request:
 
 # Jobs get only what they ask for below.
 permissions:
