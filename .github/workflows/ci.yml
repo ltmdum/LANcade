@@ -306,11 +306,10 @@ jobs:
           retention-days: 7
 
   # The macOS download: one universal binary (arm64 and x86_64) for macOS 13.3 and newer, tested
-  # natively, then its x86_64 half under Rosetta. Uploaded, not published. Waiting for a macOS arm64
-  # runner counts toward the timeout and can pass 15 minutes, so it is 30.
+  # natively, then its x86_64 half under Rosetta. Uploaded, not published.
   desktop-macos:
     runs-on: macos-26
-    timeout-minutes: 30
+    timeout-minutes: 15
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.0.1.app/Contents/Developer
       ARCHIVE: lancade-server-macos.tar.gz
