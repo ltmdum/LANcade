@@ -15,8 +15,8 @@ namespace lancade {
 void broadcast_state(ServerContext& ctx);
 
 /**
- * @brief Marks players inactive or offline, and offers take-overs, on time: every second,
- * broadcasting only when something changed.
+ * @brief Marks players inactive or offline, and offers and grants take-overs, on time: every
+ * second, broadcasting only when something changed.
  * @param ctx The server's context. It must outlive the timer.
  * @return The sweep's timer, which stops it when destroyed.
  */
@@ -29,5 +29,12 @@ void broadcast_state(ServerContext& ctx);
  * @param ctx The server's context. It must outlive the router.
  */
 void register_event_stream_route(http::Router& router, ServerContext& ctx);
+
+/**
+ * @brief Tells the Game Master's page, if its stream is open, that another player has taken
+ * over, then closes the stream so the Game Master's slot is free.
+ * @param ctx The server's context.
+ */
+void end_game_master_connection(ServerContext& ctx);
 
 }  // namespace lancade

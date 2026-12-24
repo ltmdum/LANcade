@@ -35,7 +35,9 @@ ServerContext::ServerContext(ServerSettings settings, Clock& clock, const Log& l
       log_(log),
       auth_rate_limiter_(10, std::chrono::minutes(1), clock),
       player_key_(random_key(settings_.key_length)),
-      game_master_role_(random_key(settings_.key_length), settings_.first_player_game_master),
+      game_master_role_(
+          clock, [this] { return random_key(settings_.key_length); },
+          settings_.first_player_game_master, [this] { end_game_master_connection(*this); }),
       registry_(initialize_games(game_list(),
                                  load_games_config(files_, settings_.games_config_path, log))),
       word_lists_(files_, settings_.words_data_dir),
@@ -61,6 +63,8 @@ RateLimiter& ServerContext::auth_rate_limiter() { return auth_rate_limiter_; }
 const std::string& ServerContext::player_key() const { return player_key_; }
 
 const GameMasterRole& ServerContext::game_master_role() const { return game_master_role_; }
+
+GameMasterRole& ServerContext::game_master_role() { return game_master_role_; }
 
 const http::FileSource& ServerContext::files() const { return files_; }
 

@@ -68,10 +68,10 @@ class Pages {
   }
 
   /**
-   * @brief The server's context, for its keys.
+   * @brief The server's context, for its keys and Game Master role.
    * @return It.
    */
-  [[nodiscard]] const ServerContext& context() const { return context_; }
+  [[nodiscard]] ServerContext& context() { return context_; }
 
  private:
   testing::TemporaryFolder frontend_;
@@ -109,6 +109,17 @@ TEST_CASE("An invite link with a wrong key counts against the device, until it i
   CHECK(refused.status == 429);
   CHECK(header(refused, "Retry-After") == "60");
   CHECK(pages.get(game_master_link).status == 429);
+}
+
+TEST_CASE("A Game Master link retired by a reset sends its device to the player link") {
+  Pages pages;
+  const std::string retired = pages.context().game_master_role().key();
+  pages.context().game_master_role().reset();
+
+  const auto answer = pages.get("/gm/" + retired);
+
+  CHECK(answer.status == 302);
+  CHECK(header(answer, "Location") == "/p/" + pages.context().player_key() + "?newGameMaster=");
 }
 
 TEST_CASE("Built files are served from /assets and the root files list, and no others") {

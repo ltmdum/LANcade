@@ -43,8 +43,7 @@ nlohmann::ordered_json build_public_state(ServerContext& ctx) {
       {"ejection", nullable(ctx.waiting_players().ejection(game))},
       {"minPlayers", current != nullptr ? current->min_players : std::size_t{1}},
       {"takeover", ctx.game_master_role().state(game_needs_game_master(ctx))},
-      // No Game Master page says who they play as until LANcade#71.
-      {"gameMasterId", nullptr},
+      {"gameMasterId", nullable(ctx.game_master_role().player_id())},
       {"sessionId", ctx.session_id()},
       {"playerColours", ctx.player_colours().update(session_player_ids(ctx))},
       {"joinPath", "/p/" + ctx.player_key()},

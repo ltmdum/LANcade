@@ -75,6 +75,12 @@ class FakeServer {
    */
   ServerContext& context();
 
+  /**
+   * @brief The server's routes, for a test that holds its own connections.
+   * @return Them.
+   */
+  [[nodiscard]] const http::Router& router() const;
+
  private:
   VirtualClock clock_{kClockStart};
   ServerContext context_;

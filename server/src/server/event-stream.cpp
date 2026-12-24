@@ -1,5 +1,6 @@
 #include "server/event-stream.hpp"
 
+#include <algorithm>
 #include <chrono>
 #include <list>
 #include <nlohmann/json.hpp>
@@ -16,6 +17,7 @@
 #include "server/public-state.hpp"
 #include "shared/utils/access-key.hpp"
 #include "shared/utils/clock.hpp"
+#include "shared/utils/json-object.hpp"
 
 namespace lancade {
 namespace {
@@ -24,11 +26,36 @@ namespace {
 constexpr std::chrono::seconds kSweepInterval{1};
 
 /**
+ * @brief The event stream holding the Game Master's live connection.
+ * @param ctx The server's context.
+ * @return It, or the list's end when none is open.
+ */
+std::list<EventStreamClient>::iterator game_master_stream(ServerContext& ctx) {
+  return std::ranges::find_if(ctx.event_streams(), [](const EventStreamClient& client) {
+    return client.game_master_page.has_value();
+  });
+}
+
+/**
+ * @brief Frees the Game Master's slot from a stream that holds it, which then only waits to be
+ * forgotten.
+ * @param ctx The server's context.
+ * @param client The stream.
+ */
+void release_game_master_stream(ServerContext& ctx, EventStreamClient& client) {
+  if (client.game_master_page) {
+    ctx.game_master_role().disconnect(*client.game_master_page);
+    client.game_master_page.reset();
+  }
+}
+
+/**
  * @brief Forgets an event stream that has ended.
  * @param ctx The server's context.
  * @param client The stream.
  */
 void remove_event_stream(ServerContext& ctx, std::list<EventStreamClient>::iterator client) {
+  release_game_master_stream(ctx, *client);
   ctx.event_streams().erase(client);
 }
 
@@ -40,6 +67,15 @@ void remove_event_stream(ServerContext& ctx, std::list<EventStreamClient>::itera
  */
 http::Response stream_state(ServerContext& ctx, EventStreamClient client) {
   auto& streams = ctx.event_streams();
+  if (client.game_master_page) {
+    // The Game Master's own page reconnecting, or another once the Game Master went quiet: drop
+    // the stale connection.
+    if (const auto stale = game_master_stream(ctx); stale != streams.end()) {
+      stale->stream.close();
+      release_game_master_stream(ctx, *stale);
+    }
+    ctx.game_master_role().connect(*client.game_master_page);
+  }
   const auto added = streams.insert(streams.end(), std::move(client));
   added->stream.on_close([&ctx, added] { remove_event_stream(ctx, added); });
   added->stream.send("state", build_public_state(ctx).dump());
@@ -63,6 +99,12 @@ http::Response open_event_stream(ServerContext& ctx, const http::Request& reques
   if (!level) {
     record_auth_failure(ctx, request);
     return http::Response::text(401, "Unauthorized");
+  }
+  if (auto refused = reject_if_game_master_connected(
+          ctx, request,
+          "Only one Game Master can connect at a time. The current Game Master must disconnect "
+          "first.")) {
+    return *refused;
   }
   const std::string page = request_page(request);
   const std::string& ip = request.client_ip();
@@ -90,10 +132,11 @@ Timer start_sweep(ServerContext& ctx) {
   return ctx.clock().set_interval(
       [&ctx] {
         const bool presence_changed = track_presence(ctx);
+        const bool handed_over = ctx.game_master_role().tick();
         const std::string takeover =
             nlohmann::ordered_json(ctx.game_master_role().state(game_needs_game_master(ctx)))
                 .dump();
-        if (presence_changed || takeover != ctx.last_takeover()) {
+        if (presence_changed || handed_over || takeover != ctx.last_takeover()) {
           broadcast_state(ctx);
         }
       },
@@ -103,6 +146,17 @@ Timer start_sweep(ServerContext& ctx) {
 void register_event_stream_route(http::Router& router, ServerContext& ctx) {
   router.get("/api/events",
              [&ctx](const http::Request& request) { return open_event_stream(ctx, request); });
+}
+
+void end_game_master_connection(ServerContext& ctx) {
+  const auto client = game_master_stream(ctx);
+  if (client == ctx.event_streams().end()) {
+    return;
+  }
+  client->stream.send("handover",
+                      json_object({{"playerUrl", player_url_after_handover(ctx)}}).dump());
+  client->stream.close();
+  release_game_master_stream(ctx, *client);
 }
 
 }  // namespace lancade

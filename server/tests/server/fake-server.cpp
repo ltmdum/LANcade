@@ -5,6 +5,7 @@
 #include <string_view>
 
 #include "http/fake-client.hpp"
+#include "http/router.hpp"
 #include "server/context.hpp"
 #include "server/event-stream.hpp"
 #include "server/game-master-routes.hpp"
@@ -76,5 +77,7 @@ nlohmann::ordered_json FakeServer::state() {
 VirtualClock& FakeServer::clock() { return clock_; }
 
 ServerContext& FakeServer::context() { return context_; }
+
+const http::Router& FakeServer::router() const { return router_; }
 
 }  // namespace lancade::testing

@@ -8,6 +8,7 @@
 #include "http/response.hpp"
 #include "http/router.hpp"
 #include "plugins/round-routes.hpp"
+#include "plugins/takeover-routes.hpp"
 #include "plugins/types.hpp"
 #include "plugins/waiting-players.hpp"
 #include "server/access.hpp"
@@ -64,6 +65,10 @@ void register_session_routes(http::Router& router, ServerContext& ctx) {
     if (auto refused = reject_unless_player(request)) {
       return *refused;
     }
+    if (auto refused = reject_if_game_master_connected(
+            ctx, request, "Only one Game Master can connect at a time.")) {
+      return *refused;
+    }
     return http::Response::json(200, build_public_state(ctx));
   });
   router.get("/api/games", [&ctx, reject_unless_player](const http::Request& request) {
@@ -78,6 +83,15 @@ void register_session_routes(http::Router& router, ServerContext& ctx) {
   register_event_stream_route(router, ctx);
   router.post("/api/players/join",
               [&ctx](const http::Request& request) { return join_player(ctx, request); });
+  register_takeover_routes(router, {.game_master_role = &ctx.game_master_role(),
+                                    .player_store = &ctx.player_store(),
+                                    .on_change = [&ctx] { broadcast_state(ctx); },
+                                    .reject_unless_player = reject_unless_player,
+                                    .reject_unless_game_master =
+                                        [&ctx](const http::Request& request) {
+                                          return reject_if_unauthorized(ctx, request,
+                                                                        AccessLevel::game_master);
+                                        }});
   register_round_routes(router, {.get_game = [&ctx]() -> Game& { return ctx.game(); },
                                  .player_store = &ctx.player_store(),
                                  .reject_unless_player = reject_unless_player,

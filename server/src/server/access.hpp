@@ -3,6 +3,7 @@
 
 #include <optional>
 #include <string>
+#include <string_view>
 
 #include "http/request.hpp"
 #include "http/response.hpp"
@@ -48,15 +49,33 @@ namespace lancade {
 void record_auth_failure(ServerContext& ctx, const http::Request& request);
 
 /**
- * @brief Points a request that uses a Game Master key retired by a take-over at the player
- * link, rather than counting it as a failed key. No key is retired until LANcade#71 adds the
- * take-over.
+ * @brief Where to send someone using a Game Master link that was retired when another player
+ * took over as Game Master.
+ * @param ctx The server's context.
+ * @return The player link, saying who the Game Master is now.
+ */
+[[nodiscard]] std::string player_url_after_handover(const ServerContext& ctx);
+
+/**
+ * @brief Points a request that uses a Game Master key retired by a take-over or a reset at the
+ * player link, rather than counting it as a failed key.
  * @param ctx The server's context.
  * @param request The request.
  * @return The 410, or nullopt to go on.
  */
 [[nodiscard]] std::optional<http::Response> reject_if_handed_over(const ServerContext& ctx,
                                                                   const http::Request& request);
+
+/**
+ * @brief Keeps a second Game Master page out while another holds the Game Master's live
+ * connection.
+ * @param ctx The server's context.
+ * @param request The request.
+ * @param message What the refusal says.
+ * @return The 409 `game_master_already_connected`, or nullopt to go on.
+ */
+[[nodiscard]] std::optional<http::Response> reject_if_game_master_connected(
+    const ServerContext& ctx, const http::Request& request, std::string_view message);
 
 /**
  * @brief Refuses a request whose key is missing, or doesn't give the access a route needs,

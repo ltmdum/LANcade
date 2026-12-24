@@ -1,8 +1,6 @@
 #include "shared/stores/player-store.hpp"
 
 #include <algorithm>
-#include <array>
-#include <cstdint>
 #include <iterator>
 #include <string>
 #include <string_view>
@@ -22,17 +20,7 @@ bool same_name(std::string_view a, std::string_view b) {
   return std::ranges::equal(a, b, [&lower](char x, char y) { return lower(x) == lower(y); });
 }
 
-std::string create_player_id() {
-  constexpr std::string_view kHex = "0123456789abcdef";
-  std::array<std::uint8_t, 8> bytes{};
-  fill_secure_random(bytes);
-  std::string id;
-  for (const std::uint8_t byte : bytes) {
-    id += kHex[byte >> 4U];
-    id += kHex[byte & 0xFU];
-  }
-  return id;
-}
+std::string create_player_id() { return random_hex(8); }
 
 std::vector<PlayerInfo> PlayerStore::list_players() const {
   std::vector<PlayerInfo> players;
