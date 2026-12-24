@@ -15,8 +15,8 @@ namespace lancade {
 void broadcast_state(ServerContext& ctx);
 
 /**
- * @brief Marks players inactive or offline, and offers and grants take-overs, on time: every
- * second, broadcasting only when something changed.
+ * @brief Resets an empty session, marks players inactive or offline, and offers and grants
+ * take-overs, on time: every second, broadcasting only when something changed.
  * @param ctx The server's context. It must outlive the timer.
  * @return The sweep's timer, which stops it when destroyed.
  */

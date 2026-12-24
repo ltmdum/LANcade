@@ -5,6 +5,7 @@
 #include "plugins/types.hpp"
 #include "server/context.hpp"
 #include "server/event-stream.hpp"
+#include "server/log.hpp"
 #include "shared/utils/clock.hpp"
 
 namespace lancade {
@@ -26,6 +27,13 @@ bool ensure_game(ServerContext& ctx, std::string_view game_id) {
   current.selected_id = definition->id;
   current.instance = definition->create(ctx.game_context([&ctx] { broadcast_state(ctx); }));
   return true;
+}
+
+void reset_to_default_game(ServerContext& ctx) {
+  cancel_pending_start(ctx);
+  ensure_game(ctx, ctx.registry().get_default_game_id());
+  ctx.renew_session_id();
+  ctx.log()(LogLevel::info, "Nobody was connected, so the session was reset.");
 }
 
 }  // namespace lancade

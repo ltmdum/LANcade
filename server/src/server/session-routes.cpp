@@ -7,6 +7,7 @@
 #include "http/request.hpp"
 #include "http/response.hpp"
 #include "http/router.hpp"
+#include "plugins/heartbeat-route.hpp"
 #include "plugins/round-routes.hpp"
 #include "plugins/takeover-routes.hpp"
 #include "plugins/types.hpp"
@@ -59,6 +60,9 @@ void register_session_routes(http::Router& router, ServerContext& ctx) {
   const auto reject_unless_player = [&ctx](const http::Request& request) {
     return reject_if_unauthorized(ctx, request, AccessLevel::player);
   };
+  const auto is_game_master = [&ctx](const http::Request& request) {
+    return classify_request(ctx, request) == AccessLevel::game_master;
+  };
   router.get("/health",
              [](const http::Request&) { return http::Response::json(200, {{"ok", true}}); });
   router.get("/api/state", [&ctx, reject_unless_player](const http::Request& request) {
@@ -83,6 +87,12 @@ void register_session_routes(http::Router& router, ServerContext& ctx) {
   register_event_stream_route(router, ctx);
   router.post("/api/players/join",
               [&ctx](const http::Request& request) { return join_player(ctx, request); });
+  register_heartbeat_route(router, {.presence = &ctx.presence(),
+                                    .game_master_role = &ctx.game_master_role(),
+                                    .on_game_master_change = [&ctx] { broadcast_state(ctx); },
+                                    .empty_session_reset = ctx.empty_session_reset(),
+                                    .is_game_master = is_game_master,
+                                    .reject_unless_player = reject_unless_player});
   register_takeover_routes(router, {.game_master_role = &ctx.game_master_role(),
                                     .player_store = &ctx.player_store(),
                                     .on_change = [&ctx] { broadcast_state(ctx); },
@@ -95,11 +105,7 @@ void register_session_routes(http::Router& router, ServerContext& ctx) {
   register_round_routes(router, {.get_game = [&ctx]() -> Game& { return ctx.game(); },
                                  .player_store = &ctx.player_store(),
                                  .reject_unless_player = reject_unless_player,
-                                 .is_game_master =
-                                     [&ctx](const http::Request& request) {
-                                       return classify_request(ctx, request) ==
-                                              AccessLevel::game_master;
-                                     }});
+                                 .is_game_master = is_game_master});
 }
 
 }  // namespace lancade

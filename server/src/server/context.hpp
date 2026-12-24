@@ -9,6 +9,7 @@
 
 #include "http/event-stream.hpp"
 #include "http/file-source.hpp"
+#include "plugins/empty-session-reset.hpp"
 #include "plugins/game-master-role.hpp"
 #include "plugins/medal-recorder.hpp"
 #include "plugins/player-colours.hpp"
@@ -22,6 +23,7 @@
 #include "shared/stores/player-store.hpp"
 #include "shared/stores/session-store.hpp"
 #include "shared/utils/clock.hpp"
+#include "shared/utils/connection-tracker.hpp"
 #include "shared/utils/random.hpp"
 #include "shared/utils/rate-limiter.hpp"
 #include "shared/utils/word-list.hpp"
@@ -59,7 +61,7 @@ class ServerContext {
    * config enables.
    * @param settings The server's settings.
    * @param clock Where the server reads the time and sets timers. It must outlive the context.
-   * @param log Where a warning about the config goes.
+   * @param log Where log messages go.
    * @throws std::runtime_error When the config is bad, or names no game this build has.
    */
   ServerContext(ServerSettings settings, Clock& clock, const Log& log);
@@ -164,6 +166,12 @@ class ServerContext {
   [[nodiscard]] WaitingPlayers& waiting_players();
 
   /**
+   * @brief Resets the session once nobody has been connected for a while.
+   * @return It, or null when sessions don't reset: unless the first player becomes Game Master.
+   */
+  [[nodiscard]] EmptySessionReset* empty_session_reset();
+
+  /**
    * @brief The game being played, and its countdown.
    * @return It.
    */
@@ -182,11 +190,20 @@ class ServerContext {
    */
   [[nodiscard]] const std::string& session_id() const;
 
+  /// @brief Gives the session a new id, as when it resets.
+  void renew_session_id();
+
   /**
    * @brief Every open event stream.
    * @return Them.
    */
   [[nodiscard]] std::list<EventStreamClient>& event_streams();
+
+  /**
+   * @brief Counts the open event streams per device and in all, to cap them.
+   * @return It.
+   */
+  [[nodiscard]] ConnectionTracker& event_stream_tracker();
 
   /**
    * @brief The take-over state last broadcast, as JSON text, so the sweep broadcasts only when
@@ -220,7 +237,9 @@ class ServerContext {
   MedalRecorder medal_recorder_;
   PlayerColours player_colours_;
   WaitingPlayers waiting_players_;
+  std::optional<EmptySessionReset> empty_session_reset_;
   std::string session_id_;
+  ConnectionTracker event_stream_tracker_;
   std::list<EventStreamClient> event_streams_;
   std::string last_takeover_;
   /// Last, so the game goes before everything it reaches.

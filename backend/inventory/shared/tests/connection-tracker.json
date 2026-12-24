@@ -5,18 +5,32 @@
   "connection-tracker > rejects connections at per-IP limit": [
     "shared/connection-tracker.test.ts > event-stream caps > lets a device keep 5 event streams open, and refuses it another until one closes"
   ],
-  "connection-tracker > rejects connections at global limit": "pending",
-  "connection-tracker > tracks IPs independently": "pending",
+  "connection-tracker > rejects connections at global limit": [
+    "catch2: A device may hold 5 event streams and the server 25, the total checked first"
+  ],
+  "connection-tracker > tracks IPs independently": [
+    "catch2: A device may hold 5 event streams and the server 25, the total checked first"
+  ],
   "connection-tracker > frees slots when connections are removed": [
     "shared/connection-tracker.test.ts > event-stream caps > lets a device keep 5 event streams open, and refuses it another until one closes"
   ],
-  "connection-tracker > frees global slots when connections are removed": "pending",
-  "connection-tracker > normalises IPv6-mapped IPv4 addresses": "pending",
+  "connection-tracker > frees global slots when connections are removed": [
+    "catch2: Closing an event stream frees its slot on the device and in the total"
+  ],
+  "connection-tracker > normalises IPv6-mapped IPv4 addresses": [
+    "catch2: A device counts the same whether its IPv4 address comes IPv4-mapped or not"
+  ],
   "connection-tracker > remove handles unknown IPs gracefully": "dropped: unreachable over HTTP: the server only removes streams it counted",
   "connection-tracker > getCount returns current per-IP count": [
     "shared/connection-tracker.test.ts > event-stream caps > lets a device keep 5 event streams open, and refuses it another until one closes"
   ],
-  "connection-tracker > getGlobalCount returns total connections": "pending",
-  "connection-tracker > global limit takes priority over per-IP limit": "pending",
-  "connection-tracker > defaults to 5 connections per IP and 25 in total": "pending"
+  "connection-tracker > getGlobalCount returns total connections": [
+    "catch2: A device may hold 5 event streams and the server 25, the total checked first"
+  ],
+  "connection-tracker > global limit takes priority over per-IP limit": [
+    "catch2: A device may hold 5 event streams and the server 25, the total checked first"
+  ],
+  "connection-tracker > defaults to 5 connections per IP and 25 in total": [
+    "catch2: A device may hold 5 event streams and the server 25, the total checked first"
+  ]
 }

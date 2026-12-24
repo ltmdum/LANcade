@@ -64,8 +64,19 @@ bool Presence::track(const Game& game, const std::vector<std::string>& player_id
   return changed;
 }
 
+void Presence::heartbeat(const std::string& player_id) {
+  last_seen_.insert_or_assign(player_id, clock_->now());
+}
+
 const std::vector<std::string>& Presence::inactive() const { return inactive_; }
 
 const std::vector<std::string>& Presence::offline() const { return offline_; }
+
+void Presence::clear() {
+  waited_on_since_.clear();
+  last_seen_.clear();
+  inactive_.clear();
+  offline_.clear();
+}
 
 }  // namespace lancade

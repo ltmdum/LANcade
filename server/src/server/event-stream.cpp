@@ -12,11 +12,13 @@
 #include "http/request.hpp"
 #include "http/response.hpp"
 #include "http/router.hpp"
+#include "plugins/empty-session-reset.hpp"
 #include "server/access.hpp"
 #include "server/context.hpp"
 #include "server/public-state.hpp"
 #include "shared/utils/access-key.hpp"
 #include "shared/utils/clock.hpp"
+#include "shared/utils/connection-tracker.hpp"
 #include "shared/utils/json-object.hpp"
 
 namespace lancade {
@@ -55,6 +57,7 @@ void release_game_master_stream(ServerContext& ctx, EventStreamClient& client) {
  * @param client The stream.
  */
 void remove_event_stream(ServerContext& ctx, std::list<EventStreamClient>::iterator client) {
+  ctx.event_stream_tracker().remove(client->ip);
   release_game_master_stream(ctx, *client);
   ctx.event_streams().erase(client);
 }
@@ -77,6 +80,7 @@ http::Response stream_state(ServerContext& ctx, EventStreamClient client) {
     ctx.game_master_role().connect(*client.game_master_page);
   }
   const auto added = streams.insert(streams.end(), std::move(client));
+  ctx.event_stream_tracker().add(added->ip);
   added->stream.on_close([&ctx, added] { remove_event_stream(ctx, added); });
   added->stream.send("state", build_public_state(ctx).dump());
   return http::Response::event_stream(added->stream);
@@ -108,6 +112,10 @@ http::Response open_event_stream(ServerContext& ctx, const http::Request& reques
   }
   const std::string page = request_page(request);
   const std::string& ip = request.client_ip();
+  if (const auto refused = ctx.event_stream_tracker().can_connect(ip)) {
+    return http::Response::json(*refused == ConnectionRefusal::server_busy ? 503 : 429,
+                                {{"error", *refused}});
+  }
   return stream_state(
       ctx,
       {.stream = {},
@@ -131,6 +139,9 @@ void broadcast_state(ServerContext& ctx) {
 Timer start_sweep(ServerContext& ctx) {
   return ctx.clock().set_interval(
       [&ctx] {
+        if (EmptySessionReset* reset = ctx.empty_session_reset()) {
+          reset->tick();
+        }
         const bool presence_changed = track_presence(ctx);
         const bool handed_over = ctx.game_master_role().tick();
         const std::string takeover =

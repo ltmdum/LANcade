@@ -76,6 +76,8 @@ std::optional<EjectionNotice> WaitingPlayers::ejection(const Game& game) {
   return last_ejection_->notice;
 }
 
+void WaitingPlayers::clear() { last_ejection_.reset(); }
+
 bool WaitingPlayers::is_name_taken(const std::string& name,
                                    const std::optional<std::string>& player_id) const {
   return std::ranges::any_of(player_store_->list_players(), [&](const PlayerInfo& player) {

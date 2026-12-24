@@ -95,6 +95,9 @@ class WaitingPlayers {
    */
   [[nodiscard]] std::optional<EjectionNotice> ejection(const Game& game);
 
+  /// @brief Forgets the last ejection, as when the session resets.
+  void clear();
+
  private:
   /// The last ejection while the game was underway, and the game and stage it belongs to.
   struct LastEjection {
