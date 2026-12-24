@@ -23,6 +23,7 @@
 #include "shared/stores/session-store.hpp"
 #include "shared/utils/clock.hpp"
 #include "shared/utils/random.hpp"
+#include "shared/utils/rate-limiter.hpp"
 #include "shared/utils/word-list.hpp"
 
 namespace lancade {
@@ -81,6 +82,19 @@ class ServerContext {
    * @return The clock.
    */
   [[nodiscard]] Clock& clock() const;
+
+  /**
+   * @brief Where log messages go.
+   * @return The log.
+   */
+  [[nodiscard]] const Log& log() const;
+
+  /**
+   * @brief Counts each device's failed key checks, and refuses a device for a minute from its
+   * 10th.
+   * @return The limiter.
+   */
+  [[nodiscard]] RateLimiter& auth_rate_limiter();
 
   /**
    * @brief The key in the player link, the same for the life of the server.
@@ -185,6 +199,8 @@ class ServerContext {
  private:
   ServerSettings settings_;
   Clock* clock_;
+  Log log_;
+  RateLimiter auth_rate_limiter_;
   std::string player_key_;
   GameMasterRole game_master_role_;
   http::DiskFiles files_;

@@ -45,6 +45,14 @@ struct ServerOptions {
   std::vector<ExtraRoute> extra_routes;
 };
 
+/**
+ * @brief Adds what every request passes through ahead of the routes: the security headers, and
+ * a 403 for any device off the LAN. A server adds it to its router first.
+ * @param router The router.
+ * @param settings The server's settings.
+ */
+void add_middleware(http::Router& router, const ServerSettings& settings);
+
 /// The LANcade server. Settings are read and checked once `run()` starts it; it then serves on
 /// one Asio event loop, on the thread that called `run()`, until it stops. It holds no global
 /// state and starts no threads: a restart is a new Server, with new links and a fresh session.

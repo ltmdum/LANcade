@@ -30,17 +30,18 @@ namespace lancade {
 [[nodiscard]] std::string request_page(const http::Request& request);
 
 /**
- * @brief Refuses a device that has failed the key check too often of late. Nothing is
- * rate-limited until LANcade#73 adds the limiter.
+ * @brief Refuses a device that has failed the key check too often of late.
  * @param ctx The server's context.
  * @param request The request.
- * @return The 429, or nullopt to go on.
+ * @return The 429 `too_many_attempts`, with the seconds left as `Retry-After`, or nullopt to go
+ * on.
  */
 [[nodiscard]] std::optional<http::Response> is_rate_limited(ServerContext& ctx,
                                                             const http::Request& request);
 
 /**
- * @brief Counts a failed key check against the device, for the rate limit (LANcade#73).
+ * @brief Counts a failed key check against the device, for the rate limit, and logs a warning
+ * when it blocks the device.
  * @param ctx The server's context.
  * @param request The request.
  */

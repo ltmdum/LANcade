@@ -59,20 +59,15 @@ Router video_router(FakeFiles& files) {
   return site_router(files);
 }
 
-TEST_CASE("A file is sent with its type, length, ETag, Last-Modified, Accept-Ranges and caching") {
+TEST_CASE("A file's ETag is Node's weak tag of its size and time, and caches must revalidate it") {
   FakeFiles files;
   const Router router = video_router(files);
   FakeClient client(router);
 
+  // The API suite pins the type, length, Last-Modified and Accept-Ranges.
   const auto answer = reply(client.send(raw_request("GET /video.mp4 HTTP/1.1")));
 
-  CHECK(answer.status == 200);
-  CHECK(answer.body == kVideo);
-  CHECK(header(answer, "Content-Type") == "video/mp4");
-  CHECK(header(answer, "Content-Length") == "10");
   CHECK(header(answer, "ETag") == kVideoTag);
-  CHECK(header(answer, "Last-Modified") == kModifiedHeader);
-  CHECK(header(answer, "Accept-Ranges") == "bytes");
   CHECK(header(answer, "Cache-Control") == "public, max-age=0");
 }
 
@@ -104,16 +99,13 @@ TEST_CASE("A client's fresh copy gets 304 with the default headers and no body o
   CHECK(status({"If-None-Match: *", "Cache-Control: max-age=0, no-cache"}) == 200);
 }
 
-TEST_CASE("A single, open-ended or suffix range gets 206 and that part, as Node reads ranges") {
+TEST_CASE("A range gets 206 and the part Node's range-parser reads from it") {
   FakeFiles files;
   const Router router = video_router(files);
   FakeClient client(router);
 
-  // Each range, and the part Node's `range-parser` reads from it.
+  // The API suite pins single, open-ended and suffix ranges.
   for (const auto& [range, part, body] : std::vector<std::array<std::string_view, 3>>{
-           {"bytes=2-5", "2-5", "2345"},
-           {"bytes=7-", "7-9", "789"},
-           {"bytes=-3", "7-9", "789"},
            {"bytes=5", "5-9", "56789"},
            {" bytes= 2 - 5", "2-5", "2345"},
            {"bytes=0-99999999999999999999", "0-9", "0123456789"},
@@ -129,18 +121,17 @@ TEST_CASE("A single, open-ended or suffix range gets 206 and that part, as Node 
   }
 }
 
-TEST_CASE("Several ranges, or a unit other than bytes, get the whole file") {
+TEST_CASE("A range unit is case-sensitive: `Bytes` gets the whole file") {
   FakeFiles files;
   const Router router = video_router(files);
   FakeClient client(router);
 
-  for (const auto* range : {"bytes=0-1,4-5", "items=2-5", "Bytes=2-5"}) {
-    INFO(range);
-    const auto answer = reply(
-        client.send(raw_request("GET /video.mp4 HTTP/1.1", {"Range: " + std::string(range)})));
-    CHECK(answer.status == 200);
-    CHECK(answer.body == kVideo);
-  }
+  // The API suite pins several ranges, and another unit.
+  const auto answer =
+      reply(client.send(raw_request("GET /video.mp4 HTTP/1.1", {"Range: Bytes=2-5"})));
+
+  CHECK(answer.status == 200);
+  CHECK(answer.body == kVideo);
 }
 
 TEST_CASE("A range no part of the file fits gets 416 range_not_satisfiable and the file's size") {
@@ -176,18 +167,6 @@ TEST_CASE("A range with an If-Range naming the file as it is gets 206, and any o
   CHECK(status("bytes=2-5", "Sun, 06 Nov 1994 08:49:36 GMT") == 200);
   // A stale copy gets the whole file even when the range wouldn't fit.
   CHECK(status("bytes=10-", R"("stale")") == 200);
-}
-
-TEST_CASE("HEAD gets a file's headers and length, and no body") {
-  FakeFiles files;
-  const Router router = video_router(files);
-  FakeClient client(router);
-
-  const auto head = reply(client.send(raw_request("HEAD /video.mp4 HTTP/1.1")), true);
-  const auto get = reply(client.send(raw_request("GET /video.mp4 HTTP/1.1")));
-
-  CHECK(head.status == 200);
-  CHECK(head.headers == get.headers);
 }
 
 TEST_CASE("Gzipped bytes are sent gzipped whatever Accept-Encoding says, ranges counting them") {

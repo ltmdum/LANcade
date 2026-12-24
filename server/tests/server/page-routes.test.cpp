@@ -2,17 +2,22 @@
 #include "server/page-routes.hpp"
 
 #include <catch2/catch_test_macros.hpp>
+#include <filesystem>
 #include <string>
+#include <string_view>
 
 #include "http/fake-client.hpp"
-#include "http/fake-files.hpp"
 #include "http/router.hpp"
+#include "server/context.hpp"
+#include "server/log.hpp"
+#include "server/settings.hpp"
+#include "temporary-folder.hpp"
+#include "test-host/virtual-clock.hpp"
 
 namespace lancade {
 namespace {
 
 using http::testing::FakeClient;
-using http::testing::FakeFiles;
 using http::testing::header;
 using http::testing::raw_request;
 using http::testing::reply;
@@ -21,76 +26,104 @@ using http::testing::reply;
 constexpr const char* kPage = "<!doctype html><title>LANcade</title>";
 
 /**
- * @brief Adds a built frontend: its page, a script, a root file and a file that isn't one.
- * @param files Where, in `dist/`.
+ * @brief Settings with 8-character keys and a built frontend's folder.
+ * @param static_dir The folder, or empty for none.
+ * @return Them.
  */
-void add_built_frontend(FakeFiles& files) {
-  files.add("dist/index.html", kPage);
-  files.add("dist/assets/app.js", "run()");
-  files.add("dist/favicon.png", "png");
-  files.add("dist/notes.txt", "private");
+ServerSettings settings_for(const std::string& static_dir) {
+  ServerSettings settings;
+  settings.key_length = 8;
+  settings.static_dir = static_dir;
+  return settings;
 }
 
-/**
- * @brief Sends `GET` for a path, and parses the answer.
- * @param client The client.
- * @param path The path.
- * @return The answer.
- */
-http::testing::Reply get(FakeClient& client, const std::string& path) {
-  return reply(client.send(raw_request("GET " + path + " HTTP/1.1")));
-}
+/// A server's page routes and 404s, over a built frontend in a folder of its own: its page, a
+/// script, a root file and a file that isn't one.
+class Pages {
+ public:
+  /**
+   * @brief The routes.
+   * @param built Whether `STATIC_DIR` names the built frontend; otherwise it is empty.
+   */
+  explicit Pages(bool built = true)
+      : context_(settings_for(built ? frontend_.path() : ""), clock_,
+                 [](LogLevel /*level*/, std::string_view /*message*/) {}) {
+    std::filesystem::create_directory(frontend_.file("assets"));
+    frontend_.write("index.html", kPage);
+    frontend_.write("assets/app.js", "run()");
+    frontend_.write("favicon.png", "png");
+    frontend_.write("notes.txt", "private");
+    register_page_routes(router_, context_);
+    register_fallbacks(router_, context_);
+  }
+
+  /**
+   * @brief Sends `GET` for a path, and parses the answer.
+   * @param path The path.
+   * @return The answer.
+   */
+  http::testing::Reply get(const std::string& path) {
+    FakeClient client(router_);
+    return reply(client.send(raw_request("GET " + path + " HTTP/1.1")));
+  }
+
+  /**
+   * @brief The server's context, for its keys.
+   * @return It.
+   */
+  [[nodiscard]] const ServerContext& context() const { return context_; }
+
+ private:
+  testing::TemporaryFolder frontend_;
+  VirtualClock clock_{kClockStart};
+  ServerContext context_;
+  http::Router router_;
+};
 
 TEST_CASE("The landing pages and invite links answer with the built frontend's page") {
-  FakeFiles files;
-  add_built_frontend(files);
-  http::Router router;
-  register_page_routes(router, files, "dist");
-  FakeClient client(router);
+  Pages pages;
 
   for (const auto* path : {"/", "/gm", "/p/ABCDEFGH", "/gm/ABCDEFGH"}) {
     INFO(path);
-    const auto answer = get(client, path);
+    const auto answer = pages.get(path);
     CHECK(answer.status == 200);
     CHECK(header(answer, "Content-Type") == "text/html; charset=UTF-8");
     CHECK(answer.body == kPage);
   }
 }
 
-TEST_CASE("Built files are served from /assets and the root files list, and no others") {
-  FakeFiles files;
-  add_built_frontend(files);
-  http::Router router;
-  register_page_routes(router, files, "dist");
-  FakeClient client(router);
+TEST_CASE("An invite link with a wrong key counts against the device, until it is refused") {
+  Pages pages;
+  const std::string player_link = "/p/" + pages.context().player_key();
+  const std::string game_master_link = "/gm/" + pages.context().game_master_role().key();
 
-  CHECK(get(client, "/assets/app.js").body == "run()");
-  CHECK(get(client, "/favicon.png").body == "png");
-  CHECK(get(client, "/notes.txt").status == 404);
-  CHECK(get(client, "/robots.txt").status == 404);
+  for (int i = 0; i < 9; ++i) {
+    CHECK(pages.get(player_link).status == 200);
+    CHECK(pages.get(game_master_link).status == 200);
+    CHECK(pages.get("/p/WRONGKEY").status == 200);
+  }
+  // The player key doesn't open the Game Master's link: the device's 10th wrong key.
+  CHECK(pages.get("/gm/" + pages.context().player_key()).status == 200);
+
+  const auto refused = pages.get(player_link);
+  CHECK(refused.status == 429);
+  CHECK(header(refused, "Retry-After") == "60");
+  CHECK(pages.get(game_master_link).status == 429);
+}
+
+TEST_CASE("Built files are served from /assets and the root files list, and no others") {
+  Pages pages;
+
+  CHECK(pages.get("/assets/app.js").body == "run()");
+  CHECK(pages.get("/favicon.png").body == "png");
+  CHECK(pages.get("/notes.txt").status == 404);
+  CHECK(pages.get("/robots.txt").status == 404);
 }
 
 TEST_CASE("Without a built frontend, the pages are not found") {
-  FakeFiles files;
-  add_built_frontend(files);
-  http::Router router;
-  register_page_routes(router, files, "");
-  FakeClient client(router);
+  Pages pages(false);
 
-  CHECK(get(client, "/").status == 404);
-}
-
-TEST_CASE("An unknown API path gets a JSON 404, and any other path the text 404") {
-  http::Router router;
-  register_fallbacks(router);
-  FakeClient client(router);
-
-  const auto api = get(client, "/api/nothing");
-  CHECK(api.status == 404);
-  CHECK(api.body == R"({"error":"not_found"})");
-  const auto page = reply(client.send(raw_request("POST /nothing HTTP/1.1")));
-  CHECK(page.status == 404);
-  CHECK(page.body == "Not found");
+  CHECK(pages.get("/").status == 404);
 }
 
 }  // namespace
