@@ -120,6 +120,13 @@ TEST_CASE("The interface list holds loopback, marked internal") {
   }));
 }
 
+TEST_CASE("Netmasks are written from prefix lengths as Node writes them") {
+  CHECK(netmask_from_prefix(true, 22) == "255.255.252.0");
+  CHECK(netmask_from_prefix(true, 0) == "0.0.0.0");
+  CHECK(netmask_from_prefix(true, 255) == "255.255.255.255");
+  CHECK(netmask_from_prefix(false, 64) == "ffff:ffff:ffff:ffff::");
+}
+
 TEST_CASE("A private interface on a network larger than /22 gets a warning, others don't") {
   const NetworkInterfaces interfaces = {
       {"eth0", {{"10.20.0.5", "255.255.0.0", true, false}}},

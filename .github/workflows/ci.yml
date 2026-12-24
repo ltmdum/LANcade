@@ -194,14 +194,25 @@ jobs:
       - name: clang-tidy (any warning fails)
         run: npm run lint:tidy -w server
 
-  # The Linux x86_64 download, built in manylinux_2_28 (glibc 2.28, GCC 14) so it runs on
-  # Ubuntu 22.04, Debian 12 and Pi OS bookworm, then tested on the runner. Uploaded, not published.
-  desktop-linux-x86_64:
-    runs-on: ubuntu-24.04
+  # The Linux downloads, built in manylinux_2_28 (glibc 2.28, GCC 14) so they run on Ubuntu 22.04,
+  # Debian 12 and Pi OS bookworm, then tested on the runner. Uploaded, not published.
+  desktop-linux:
+    name: desktop-linux-${{ matrix.arch }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-24.04
+            image: quay.io/pypa/manylinux_2_28_x86_64:2026.12.19-1@sha256:70ef1f19865cfe172f19bc340a8937d119f29a00822803ae3f1880a6e5ae4de7
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+            image: quay.io/pypa/manylinux_2_28_aarch64:2026.12.19-1@sha256:1f465d74b21124b939ef162897c89b92d97d287e3e82480618edd5a9ae5126a6
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 15
     env:
-      MANYLINUX_IMAGE: quay.io/pypa/manylinux_2_28_x86_64:2026.12.19-1@sha256:70ef1f19865cfe172f19bc340a8937d119f29a00822803ae3f1880a6e5ae4de7
-      ARCHIVE: lancade-server-linux-x86_64
+      MANYLINUX_IMAGE: ${{ matrix.image }}
+      ARCHIVE: lancade-server-linux-${{ matrix.arch }}.tar.gz
 
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -234,38 +245,143 @@ jobs:
 
       - run: npm ci
 
-      - name: Build the frontend (and the rest, as npm run build does)
-        run: npm run build
+      - name: Build the frontend, its catalogue and the shared package the API suite reads
+        run: npm run build:js
 
       - name: Package the archive in the download's layout
         run: scripts/package-download.sh server/build/download/desktop/lancade-server "$ARCHIVE" download
 
-      # The test host is the same build on the virtual clock, which the API suite needs. Run from
-      # the archive's folder, it finds the archive's files as lancade-server does.
-      - name: API suite's ported list against the archive
-        run: |
-          mkdir -p "$RUNNER_TEMP/archive"
-          tar -xzf "download/$ARCHIVE.tar.gz" -C "$RUNNER_TEMP/archive"
-          cp server/build/download/test-host/lancade-test-server "$RUNNER_TEMP/archive/lancade/"
-          cd api-tests
-          LANCADE_SERVER="$RUNNER_TEMP/archive/lancade/lancade-test-server" npx vitest run
-
-      - name: Start the archive's lancade-server, and fetch the player page it serves
-        run: |
-          rm "$RUNNER_TEMP/archive/lancade/lancade-test-server"
-          HOST=127.0.0.1 PORT=0 "$RUNNER_TEMP/archive/lancade/lancade-server" > "$RUNNER_TEMP/server.log" 2>&1 &
-          server=$!
-          for _ in $(seq 100); do grep -q '^Game Master URL:' "$RUNNER_TEMP/server.log" && break; sleep 0.1; done
-          cat "$RUNNER_TEMP/server.log"
-          curl -fsS -o "$RUNNER_TEMP/player.html" "$(sed -n 's/^Player URL: //p' "$RUNNER_TEMP/server.log")"
-          grep -q '<div id="root">' "$RUNNER_TEMP/player.html"
-          kill -TERM "$server"
-          wait "$server"
+      - name: Test the archive (the ported list, then lancade-server with no settings)
+        run: node scripts/test-download.js "download/$ARCHIVE" server/build/download/test-host/lancade-test-server
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: ${{ env.ARCHIVE }}
-          path: download/${{ env.ARCHIVE }}.tar.gz
+          path: download/${{ env.ARCHIVE }}
+          if-no-files-found: error
+          retention-days: 7
+
+  # The macOS download: one universal binary (arm64 and x86_64) for macOS 13.3 and newer, tested
+  # natively, then its x86_64 half under Rosetta. Uploaded, not published.
+  desktop-macos:
+    runs-on: macos-26
+    timeout-minutes: 15
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.0.1.app/Contents/Developer
+      ARCHIVE: lancade-server-macos.tar.gz
+
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup
+
+      - name: Show the selected Xcode (DEVELOPER_DIR)
+        run: xcodebuild -version && clang++ --version
+
+      - name: Build lancade-server and the test host for arm64 and x86_64, for macOS 13.3 and newer
+        working-directory: server
+        run: >-
+          cmake --preset release -B build/download -DCMAKE_OSX_ARCHITECTURES='arm64;x86_64'
+          -DCMAKE_OSX_DEPLOYMENT_TARGET=13.3 && cmake --build build/download
+
+      - name: Fail unless both programs hold arm64 and x86_64, each for macOS 13.3
+        run: |
+          for binary in server/build/download/desktop/lancade-server server/build/download/test-host/lancade-test-server; do
+            for arch in arm64 x86_64; do
+              minos=$(otool -arch "$arch" -l "$binary" | awk '$1 == "minos" { print $2; exit }' || true)
+              echo "$binary $arch: minos ${minos:-(no such slice)}"
+              if [ "$minos" != 13.3 ]; then
+                echo "::error::$binary has no $arch slice for macOS 13.3"
+                exit 1
+              fi
+            done
+          done
+
+      - run: npm ci
+
+      - name: Build the frontend, its catalogue and the shared package the API suite reads
+        run: npm run build:js
+
+      - name: Package the archive in the download's layout
+        run: scripts/package-download.sh server/build/download/desktop/lancade-server "$ARCHIVE" download
+
+      - name: Test the archive (the ported list, then lancade-server with no settings)
+        run: node scripts/test-download.js "download/$ARCHIVE" server/build/download/test-host/lancade-test-server
+
+      - name: Install Rosetta if the runner lacks it
+        run: arch -x86_64 /usr/bin/true 2> /dev/null || sudo softwareupdate --install-rosetta --agree-to-license
+
+      - name: Test the archive's x86_64 half under Rosetta, as an Intel Mac runs it
+        run: node scripts/test-download.js "download/$ARCHIVE" server/build/download/test-host/lancade-test-server arch -x86_64
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ${{ env.ARCHIVE }}
+          path: download/${{ env.ARCHIVE }}
+          if-no-files-found: error
+          retention-days: 7
+
+  # The Windows download, built with MSVC 2022 with the C runtime linked in, so it runs on Windows 10
+  # and newer with nothing installed. Uploaded, not published.
+  desktop-windows:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    env:
+      ARCHIVE: lancade-server-windows-x86_64.zip
+
+    steps:
+      # The runner's git checks text out with CRLF line endings, which bash and the ported list
+      # can't read.
+      - name: Check out text with LF line endings
+        run: git config --global core.autocrlf false
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup
+
+      - name: Build lancade-server and the test host with MSVC 2022, the C runtime linked in (/MT)
+        working-directory: server
+        run: >-
+          cmake --preset release -B build/download -G "Visual Studio 17 2022" -A x64
+          -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded && cmake --build build/download --config Release
+
+      - name: Fail if either program needs the Visual C++ runtime's DLLs
+        shell: pwsh
+        run: |
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $dumpbin = & $vswhere -latest -products * -find 'VC\Tools\MSVC\**\bin\Hostx64\x64\dumpbin.exe' | Select-Object -First 1
+          if (-not $dumpbin) { Write-Output "::error::vswhere found no dumpbin.exe"; exit 1 }
+          foreach ($binary in 'server\build\download\desktop\Release\lancade-server.exe', 'server\build\download\test-host\Release\lancade-test-server.exe') {
+            $dlls = & $dumpbin /nologo /dependents $binary | Where-Object { $_ -match '\.dll\s*$' } | ForEach-Object { $_.Trim() }
+            Write-Output "${binary} needs: $($dlls -join ', ')"
+            if ($dlls -match '^(msvcp|vcruntime|ucrtbase|api-ms-win-crt)') {
+              Write-Output "::error::$binary needs the Visual C++ runtime's DLLs"
+              exit 1
+            }
+          }
+
+      - run: npm ci
+
+      - name: Build the frontend, its catalogue and the shared package the API suite reads
+        run: npm run build:js
+
+      - name: Package the archive in the download's layout
+        run: scripts/package-download.sh server/build/download/desktop/Release/lancade-server.exe "$ARCHIVE" download
+
+      - name: Test the archive (the ported list, then lancade-server with no settings)
+        run: node scripts/test-download.js "download/$ARCHIVE" server/build/download/test-host/Release/lancade-test-server.exe
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ${{ env.ARCHIVE }}
+          path: download/${{ env.ARCHIVE }}
           if-no-files-found: error
           retention-days: 7
 
@@ -304,7 +420,7 @@ jobs:
   # Attests and publishes the bundle once every check job passes. Holds the write
   # access, and runs no npm.
   publish:
-    needs: [node, cpp, sanitizers, i386, fuzz, lint, desktop-linux-x86_64, bundle]
+    needs: [node, cpp, sanitizers, i386, fuzz, lint, desktop-linux, desktop-macos, desktop-windows, bundle]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
