@@ -30,6 +30,9 @@ jobs:
 
       - uses: ./.github/actions/setup
 
+      - name: Check every tracked path checks out on Windows
+        run: node scripts/check-file-names.js
+
       - run: npm ci
 
       - name: Check the guides' screenshots and demo videos are shrunk (reads headers, no ffmpeg)
