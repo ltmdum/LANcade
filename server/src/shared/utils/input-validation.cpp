@@ -14,6 +14,9 @@ namespace {
 /// The longest word a player may send.
 constexpr std::size_t kMaxWordLength = 100;
 
+/// The longest custom category the Game Master may add.
+constexpr std::size_t kMaxCategoryLength = 50;
+
 /**
  * @brief How long JavaScript says UTF-8 text is: its UTF-16 code units, so a character outside
  * the Basic Multilingual Plane, such as an emoji, counts twice.
@@ -64,6 +67,10 @@ ValidationResult validate_player_name(const nlohmann::ordered_json& name) {
 
 ValidationResult validate_word(const nlohmann::ordered_json& word) {
   return validate_string(word, kMaxWordLength, "word");
+}
+
+ValidationResult validate_category(const nlohmann::ordered_json& category) {
+  return validate_string(category, kMaxCategoryLength, "category");
 }
 
 }  // namespace lancade

@@ -26,9 +26,9 @@ struct RoundRouteOptions {
 };
 
 /**
- * @brief Adds the routes players act through during a game: submitting words, voting and the
- * game's own actions. Only current players and the Game Master may act; anyone else, such as an
- * ejected player, is refused.
+ * @brief Adds the routes players act through during a game: submitting words, finishing a timed
+ * round, voting and the game's own actions. Only current players and the Game Master may act;
+ * anyone else, such as an ejected player, is refused.
  * @param router The router.
  * @param options The current game, the players and the key checks.
  */

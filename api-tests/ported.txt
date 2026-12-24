@@ -1,3 +1,4 @@
+games/quickFire/quickfire.test.ts
 games/telepathy/telepathy.test.ts
 harness/tests/compare-only.test.ts
 harness/tests/ported.test.ts
@@ -9,8 +10,10 @@ http/requests.test.ts
 plugins/lifecycle.test.ts
 plugins/player-colours.test.ts
 shared/access-key.test.ts
+shared/category-manager.test.ts
 shared/error-handler.test.ts
 shared/game-base.test.ts
+shared/input-validation.test.ts
 shared/json-body.test.ts
 shared/local-guides.test.ts
 shared/player-store.test.ts

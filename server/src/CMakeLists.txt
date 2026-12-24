@@ -6,8 +6,10 @@ target_include_directories(lancade_server PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(lancade_server PUBLIC lancade_options asio nlohmann_json::nlohmann_json
   PRIVATE llhttp::llhttp)
 
+add_subdirectory(categoryclashshared)
 add_subdirectory(http)
 add_subdirectory(plugins)
+add_subdirectory(quickFire)
 add_subdirectory(server)
 add_subdirectory(shared)
 add_subdirectory(telepathy)

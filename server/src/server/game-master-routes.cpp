@@ -2,10 +2,8 @@
 
 #include <algorithm>
 #include <chrono>
-#include <cmath>
 #include <cstddef>
 #include <cstdint>
-#include <limits>
 #include <nlohmann/json.hpp>
 #include <optional>
 #include <string>
@@ -16,7 +14,6 @@
 #include "http/request.hpp"
 #include "http/response.hpp"
 #include "http/router.hpp"
-#include "http/text.hpp"
 #include "plugins/countdown.hpp"
 #include "plugins/lifecycle.hpp"
 #include "plugins/types.hpp"
@@ -29,6 +26,7 @@
 #include "shared/countdown.hpp"
 #include "shared/routes/word-reuse.hpp"
 #include "shared/utils/access-key.hpp"
+#include "shared/utils/input-validation.hpp"
 #include "shared/utils/json-object.hpp"
 
 namespace lancade {
@@ -38,40 +36,12 @@ namespace {
 using GameHandler = http::Response (*)(ServerContext&, Game&, const http::Request&);
 
 /**
- * @brief Reads the digits text starts with, as JavaScript's `parseInt(text, 10)` does: after
- * any whitespace and a sign.
- * @param text The text.
- * @return The number, or NaN when no digit comes first.
- */
-double parse_int(std::string_view text) {
-  text = http::trim(text, http::kWhitespace);
-  const bool negative = text.starts_with('-');
-  if (negative || text.starts_with('+')) {
-    text.remove_prefix(1);
-  }
-  double value = std::numeric_limits<double>::quiet_NaN();
-  for (const char digit : text) {
-    if (digit < '0' || digit > '9') {
-      break;
-    }
-    value = (std::isnan(value) ? 0 : value * 10) + (digit - '0');
-  }
-  return negative ? -value : value;
-}
-
-/**
- * @brief A round's length as Node reads `durationMs` with `parseInt`: a number's whole part, or
- * the digits text starts with.
+ * @brief A round's length as Node reads `durationMs` with `parseInt`.
  * @param value The value sent, or null when missing.
  * @return The length, or nullopt unless it is above zero.
  */
 std::optional<std::chrono::milliseconds> duration_of(const nlohmann::ordered_json* value) {
-  double duration = std::numeric_limits<double>::quiet_NaN();
-  if (value != nullptr && value->is_number()) {
-    duration = std::trunc(value->get<double>());
-  } else if (value != nullptr && value->is_string()) {
-    duration = parse_int(value->get_ref<const std::string&>());
-  }
+  const double duration = parse_int(value);
   if (!(duration > 0)) {
     return std::nullopt;
   }
@@ -140,6 +110,94 @@ http::Response start_round(ServerContext& ctx, Game& game, const http::Request& 
   }
   broadcast_state(ctx);
   return http::Response::json(200, GameReply{});
+}
+
+/**
+ * @brief Whether a body's value counts as true in JavaScript: anything but a missing value,
+ * `null`, `false`, `0` and empty text.
+ * @param value The value, or null for `undefined`.
+ * @return True when it does.
+ */
+bool is_truthy(const nlohmann::ordered_json* value) {
+  if (value == nullptr || value->is_null()) {
+    return false;
+  }
+  if (value->is_boolean()) {
+    return value->get<bool>();
+  }
+  if (value->is_number()) {
+    // JSON has no NaN.
+    return value->get<double>() != 0;
+  }
+  return !value->is_string() || !value->get_ref<const std::string&>().empty();
+}
+
+/**
+ * @brief A game's category reply, as the route sends it: 400 when refused.
+ * @param reply The reply.
+ * @return The response.
+ */
+template <typename Reply>
+http::Response category_reply(const Reply& reply) {
+  return http::Response::json(reply.ok ? 200 : 400, reply);
+}
+
+/**
+ * @brief The text items of a list: Multicat's chosen categories. Anything else can't be a
+ * category, so it is dropped, as the game would drop it.
+ * @param list The list.
+ * @return Its text items, in order.
+ */
+std::vector<std::string> text_items(const nlohmann::ordered_json& list) {
+  std::vector<std::string> items;
+  for (const auto& item : list) {
+    if (item.is_string()) {
+      items.push_back(item.get<std::string>());
+    }
+  }
+  return items;
+}
+
+/**
+ * @brief `POST /api/game-master/category`: chooses several categories, chooses at random, adds a
+ * custom category, or chooses one, whichever the request asks and the game has, in that order.
+ * @param game The current game.
+ * @param request The request.
+ * @return The game's reply, the custom category's check, or `invalid_request` when the game
+ * has none of what was asked.
+ */
+http::Response choose_category(ServerContext& /*ctx*/, Game& game, const http::Request& request) {
+  const nlohmann::ordered_json& body = request.body();
+  if (const auto* chosen = json_field(body, "categories");
+      chosen != nullptr && chosen->is_array()) {
+    const auto result = game.select_categories(text_items(*chosen));
+    return result ? category_reply(*result) : http::Response::error(400, "invalid_request");
+  }
+  if (is_truthy(json_field(body, "random"))) {
+    const auto* count = json_field(body, "count");
+    if (const auto result = game.select_random_categories(count != nullptr && count->is_number()
+                                                              ? std::optional(count->get<double>())
+                                                              : std::nullopt)) {
+      return category_reply(*result);
+    }
+    if (const auto result = game.select_random_category()) {
+      return category_reply(*result);
+    }
+  }
+  if (const auto* custom = json_field(body, "addCustom"); is_truthy(custom)) {
+    const ValidationResult checked = validate_category(*custom);
+    if (!checked.ok) {
+      return http::Response::error(400, checked.reason);
+    }
+    if (const auto result = game.add_category(checked.value)) {
+      return category_reply(*result);
+    }
+  }
+  // No category is empty, so a category that isn't text is refused like an unknown one.
+  const auto* category = json_field(body, "category");
+  const auto result = game.select_category(
+      category != nullptr && category->is_string() ? category->get<std::string>() : "");
+  return result ? category_reply(*result) : http::Response::error(400, "invalid_request");
 }
 
 /**
@@ -226,9 +284,9 @@ http::Response update_settings(ServerContext& /*ctx*/, Game& game, const http::R
 
 void register_game_master_routes(http::Router& router, ServerContext& ctx) {
   const std::vector<std::pair<std::string_view, GameHandler>> routes{
-      {"/api/game-master/start", start_round},        {"/api/game-master/game", choose_game},
-      {"/api/game-master/eject", eject_player},       {"/api/game-master/end", end_game},
-      {"/api/game-master/settings", update_settings},
+      {"/api/game-master/start", start_round}, {"/api/game-master/category", choose_category},
+      {"/api/game-master/game", choose_game},  {"/api/game-master/eject", eject_player},
+      {"/api/game-master/end", end_game},      {"/api/game-master/settings", update_settings},
   };
   for (const auto& [path, handler] : routes) {
     router.post(path, [&ctx, handler](const http::Request& request) {

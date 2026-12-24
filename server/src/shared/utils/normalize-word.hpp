@@ -14,4 +14,12 @@ namespace lancade {
  */
 [[nodiscard]] std::string normalize_word(std::string_view word);
 
+/**
+ * @brief A word trimmed and uppercased, within ASCII, as JavaScript's `trim` and `toUpperCase`
+ * are; other characters stay as they are.
+ * @param word The word as given.
+ * @return It, trimmed and uppercased.
+ */
+[[nodiscard]] std::string uppercase_word(std::string_view word);
+
 }  // namespace lancade

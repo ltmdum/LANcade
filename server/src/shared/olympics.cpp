@@ -1,8 +1,11 @@
 #include "shared/olympics.hpp"
 
+#include <algorithm>
 #include <cstddef>
 #include <nlohmann/json.hpp>
+#include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "shared/utils/json-object.hpp"
@@ -61,6 +64,30 @@ MedalTally award_medals(const std::vector<std::vector<std::string>>& podium,
     }
   }
   return tally;
+}
+
+std::vector<std::vector<std::string>> build_podium_from_scores(PodiumScores scored) {
+  constexpr std::size_t kPlaces = 3;
+  std::ranges::stable_sort(scored,
+                           [](const auto& a, const auto& b) { return a.second > b.second; });
+  std::vector<std::vector<std::string>> podium;
+  std::vector<std::string> group;
+  std::optional<double> group_score;
+  for (auto& [name, score] : scored) {
+    if (group_score && score != *group_score) {
+      podium.push_back(std::move(group));
+      if (podium.size() == kPlaces) {
+        return podium;
+      }
+      group.clear();
+    }
+    group.push_back(std::move(name));
+    group_score = score;
+  }
+  if (!group.empty()) {
+    podium.push_back(std::move(group));
+  }
+  return podium;
 }
 
 }  // namespace lancade
