@@ -1,5 +1,6 @@
 #include "server/fake-server.hpp"
 
+#include <chrono>
 #include <nlohmann/json.hpp>
 #include <string>
 #include <string_view>
@@ -52,17 +53,29 @@ FakeServer::FakeServer(ServerSettings settings)
 }
 
 JsonReply FakeServer::get(const std::string& path) {
-  return send(router_, http::testing::raw_request("GET " + path + " HTTP/1.1"));
+  const JsonReply reply = send(router_, http::testing::raw_request("GET " + path + " HTTP/1.1"));
+  run_follow_up_work();
+  return reply;
 }
 
 std::string FakeServer::open(const std::string& path) {
   http::testing::FakeClient client(router_);
-  return client.send(http::testing::raw_request("GET " + path + " HTTP/1.1"));
+  std::string written = client.send(http::testing::raw_request("GET " + path + " HTTP/1.1"));
+  run_follow_up_work();
+  return written;
 }
 
 JsonReply FakeServer::post(const std::string& path, const nlohmann::ordered_json& body) {
-  return send(router_, http::testing::raw_request("POST " + path + " HTTP/1.1",
-                                                  {"Content-Type: application/json"}, body.dump()));
+  const JsonReply reply =
+      send(router_, http::testing::raw_request("POST " + path + " HTTP/1.1",
+                                               {"Content-Type: application/json"}, body.dump()));
+  run_follow_up_work();
+  return reply;
+}
+
+JsonReply FakeServer::game_master(const std::string& action, nlohmann::ordered_json body) {
+  body["key"] = context_.game_master_role().key();
+  return post("/api/game-master/" + action, body);
 }
 
 std::string FakeServer::join(const std::string& name) {
@@ -79,5 +92,7 @@ VirtualClock& FakeServer::clock() { return clock_; }
 ServerContext& FakeServer::context() { return context_; }
 
 const http::Router& FakeServer::router() const { return router_; }
+
+void FakeServer::run_follow_up_work() { clock_.advance(std::chrono::milliseconds(0)); }
 
 }  // namespace lancade::testing

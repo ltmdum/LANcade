@@ -19,7 +19,8 @@ struct JsonReply {
 };
 
 /// A server's context, API routes and sweep on the virtual clock from kClockStart, answering
-/// requests through a fake connection rather than a listener.
+/// requests through a fake connection rather than a listener. After each request it runs the
+/// follow-up work the request deferred, as the server's event loop would.
 class FakeServer {
  public:
   /**
@@ -49,6 +50,15 @@ class FakeServer {
    * @return The reply.
    */
   JsonReply post(const std::string& path, const nlohmann::ordered_json& body);
+
+  /**
+   * @brief Acts as Game Master: `POST /api/game-master/<action>` with the Game Master key.
+   * @param action The route's last part.
+   * @param body The rest of the body.
+   * @return The reply.
+   */
+  JsonReply game_master(const std::string& action,
+                        nlohmann::ordered_json body = nlohmann::ordered_json::object());
 
   /**
    * @brief Joins a player with the player key.
@@ -82,6 +92,9 @@ class FakeServer {
   [[nodiscard]] const http::Router& router() const;
 
  private:
+  /// Runs the follow-up work deferred so far, without moving the clock.
+  void run_follow_up_work();
+
   VirtualClock clock_{kClockStart};
   ServerContext context_;
   http::Router router_;

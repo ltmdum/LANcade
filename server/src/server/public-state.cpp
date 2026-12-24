@@ -14,12 +14,16 @@ namespace lancade {
 namespace {
 
 /**
- * @brief Everyone in the session.
+ * @brief Everyone in the session: players and waiting players.
  * @param ctx The server's context.
- * @return The players' IDs, in the order they joined.
+ * @return The players' IDs in the order they joined, then the waiting players' by name.
  */
 std::vector<std::string> session_player_ids(ServerContext& ctx) {
-  return ctx.player_store().get_player_ids();
+  std::vector<std::string> ids = ctx.player_store().get_player_ids();
+  for (const PlayerInfo& player : ctx.waiting_players().list()) {
+    ids.push_back(player.id);
+  }
+  return ids;
 }
 
 }  // namespace
@@ -36,8 +40,7 @@ nlohmann::ordered_json build_public_state(ServerContext& ctx) {
       {"olympics", ctx.session().medal_tally},
       {"pendingStart", nullable(ctx.current_game().pending_start)},
       {"lifecycleStage", game.get_lifecycle_stage()},
-      // Nobody waits for a round to end to join until LANcade#72.
-      {"waitingPlayers", std::vector<PlayerInfo>{}},
+      {"waitingPlayers", ctx.waiting_players().list()},
       {"inactivePlayerIds", ctx.presence().inactive()},
       {"offlinePlayerIds", ctx.presence().offline()},
       {"ejection", nullable(ctx.waiting_players().ejection(game))},

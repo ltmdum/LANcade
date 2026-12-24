@@ -42,6 +42,13 @@ struct JoinPlayerResult {
 [[nodiscard]] bool same_name(std::string_view a, std::string_view b);
 
 /**
+ * @brief Sorts players by name as Node's `localeCompare` sorts them, keeping those of equal name
+ * in their order.
+ * @param players The players.
+ */
+void sort_by_name(std::vector<PlayerInfo>& players);
+
+/**
  * @brief Makes a new random player ID, from the operating system's secure random source.
  * @return 16 lower-case hex digits.
  */

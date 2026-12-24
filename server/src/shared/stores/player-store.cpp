@@ -20,6 +20,12 @@ bool same_name(std::string_view a, std::string_view b) {
   return std::ranges::equal(a, b, [&lower](char x, char y) { return lower(x) == lower(y); });
 }
 
+void sort_by_name(std::vector<PlayerInfo>& players) {
+  std::ranges::stable_sort(players, [](const PlayerInfo& a, const PlayerInfo& b) {
+    return locale_compare(a.name, b.name) < 0;
+  });
+}
+
 std::string create_player_id() { return random_hex(8); }
 
 std::vector<PlayerInfo> PlayerStore::list_players() const {
@@ -27,9 +33,7 @@ std::vector<PlayerInfo> PlayerStore::list_players() const {
   std::ranges::transform(players_, std::back_inserter(players), [](const Player& player) {
     return PlayerInfo{.id = player.id, .name = player.name};
   });
-  std::ranges::stable_sort(players, [](const PlayerInfo& a, const PlayerInfo& b) {
-    return locale_compare(a.name, b.name) < 0;
-  });
+  sort_by_name(players);
   return players;
 }
 

@@ -9,7 +9,8 @@ namespace lancade {
 
 /**
  * @brief Sends the latest state to every open event stream, after recording any medals the
- * game has just won and bringing presence up to date.
+ * game has just won and bringing presence up to date, then admits any waiting players once the
+ * round they waited for has ended.
  * @param ctx The server's context.
  */
 void broadcast_state(ServerContext& ctx);
