@@ -63,6 +63,14 @@ class JsonField {
                                                        std::string_view key);
 
 /**
+ * @brief Reads a number from a body's value as JavaScript's `parseInt(value, 10)` does: a
+ * number's whole part, or the digits text starts with, after any whitespace and a sign.
+ * @param value The value, or null for `undefined`.
+ * @return The number, or NaN for anything else, such as text starting with no digit.
+ */
+[[nodiscard]] double parse_int(const nlohmann::ordered_json* value);
+
+/**
  * @brief A value that is written as `null` when empty: TypeScript's `T | null`.
  * @param value The value.
  * @return Its JSON, or `null`.

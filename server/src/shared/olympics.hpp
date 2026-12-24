@@ -4,6 +4,7 @@
 #include <cstddef>
 #include <nlohmann/json.hpp>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace lancade {
@@ -38,5 +39,17 @@ void to_json(nlohmann::ordered_json& json, const MedalCounts& counts);
  */
 [[nodiscard]] MedalTally award_medals(const std::vector<std::vector<std::string>>& podium,
                                       std::size_t player_count);
+
+/// Each player's name and score, as a game ranks them for the podium.
+using PodiumScores = std::vector<std::pair<std::string, double>>;
+
+/**
+ * @brief The podium from each player's score: `buildPodiumFromScores` (its `playerCount` is the
+ * number of scores). Tied scores share a place.
+ * @param scored Each player's name and score.
+ * @return The names in first, second and third place, highest score first, each place a group of
+ * tied players in the order given; fewer places for fewer different scores.
+ */
+[[nodiscard]] std::vector<std::vector<std::string>> build_podium_from_scores(PodiumScores scored);
 
 }  // namespace lancade

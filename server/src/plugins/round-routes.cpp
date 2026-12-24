@@ -1,5 +1,8 @@
 #include "plugins/round-routes.hpp"
 
+#include <algorithm>
+#include <cmath>
+#include <cstdint>
 #include <memory>
 #include <nlohmann/json.hpp>
 #include <optional>
@@ -64,6 +67,27 @@ http::Response submit_word(Game& game, const http::Request& request) {
 }
 
 /**
+ * @brief `POST /api/round/finish`: a player has finished a timed round.
+ * @param game The game.
+ * @param request The request, whose `roundId` is read as JavaScript's `parseInt` reads it.
+ * @return The response.
+ */
+http::Response finish_round(Game& game, const http::Request& request) {
+  const double round_id = parse_int(json_field(request.body(), "roundId"));
+  if (!std::isfinite(round_id)) {
+    return http::Response::error(400, "invalid_round");
+  }
+  // Beyond the numbers JavaScript holds exactly, no round's ID matches.
+  constexpr auto kLimit = static_cast<double>(kMaxSafeInteger + 1);
+  const auto result = game.finish_round(
+      player_of(request), static_cast<std::int64_t>(std::clamp(round_id, -kLimit, kLimit)));
+  if (!result) {
+    return http::Response::error(400, "not_supported");
+  }
+  return reply_of(*result);
+}
+
+/**
  * @brief `POST /api/round/votes`: a player's votes, from `downvotedWordIds`, `votes` or the
  * whole body.
  * @param game The game.
@@ -115,6 +139,7 @@ void register_round_routes(http::Router& router, RoundRouteOptions options) {
     };
   };
   router.post("/api/round/submit", for_player(submit_word));
+  router.post("/api/round/finish", for_player(finish_round));
   router.post("/api/round/votes", for_player(submit_votes));
   router.post("/api/round/action", for_player(handle_action));
 }

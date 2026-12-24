@@ -13,7 +13,9 @@
     "plugins/medal-recorder.test.ts > medal recorder > awards the medals once the game is complete, and only once"
   ],
   "FiveLetterWord olympics > getOlympicsResult returns null before finished": "pending",
-  "QuickFire olympics > getOlympicsResult returns null before results": "pending",
+  "QuickFire olympics > getOlympicsResult returns null before results": [
+    "catch2: Quick Fire has no podium before its results"
+  ],
   "LastWordStanding olympics > getOlympicsResult returns null before finished": "pending",
   "UndercoverAgent olympics > getOlympicsResult returns null before finish": "pending",
   "TradingExchange olympics > getOlympicsResult returns null before finish": "pending"

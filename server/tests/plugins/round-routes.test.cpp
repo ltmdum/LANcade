@@ -63,5 +63,21 @@ TEST_CASE("A word must be text of 1 to 100 characters once trimmed before the ga
         refusal("not_supported"));
 }
 
+TEST_CASE("Finishing a round needs a round ID JavaScript's parseInt reads, and a timed game") {
+  FakeServer server;
+  const std::string ada = server.join("Ada");
+  const auto finish = [&server, &ada](const nlohmann::ordered_json& round_id) {
+    return server
+        .post("/api/round/finish",
+              {{"key", server.context().player_key()}, {"playerId", ada}, {"roundId", round_id}})
+        .body;
+  };
+
+  CHECK(finish("abc") == nlohmann::ordered_json{{"error", "invalid_round"}});
+  CHECK(finish(nullptr) == nlohmann::ordered_json{{"error", "invalid_round"}});
+  // Telepathy has no timed rounds.
+  CHECK(finish("1") == nlohmann::ordered_json{{"error", "not_supported"}});
+}
+
 }  // namespace
 }  // namespace lancade

@@ -1,0 +1,12 @@
+// data/categories.json, as it was when the library was built: CMake writes this header from
+// src/shared/stores/built-in-categories.hpp.in. shared/stores/categories.cpp reads it.
+#pragma once
+
+#include <string_view>
+
+namespace lancade {
+
+/// data/categories.json, built in: a JSON array of the categories every category game offers.
+inline constexpr std::string_view kBuiltInCategoriesJson = R"categories_json(@LANCADE_CATEGORIES@)categories_json";
+
+}  // namespace lancade

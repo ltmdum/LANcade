@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "plugins/types.hpp"
+#include "quickFire/plugin.hpp"
 #include "telepathy/plugin.hpp"
 
 namespace lancade {
@@ -26,7 +27,7 @@ GameDefinition not_yet_ported(std::string id) {
 
 const std::vector<GameDefinition>& game_list() {
   static const std::vector<GameDefinition> games{
-      telepathy_definition(),           not_yet_ported("quickfire"),
+      telepathy_definition(),           quickfire_definition(),
       not_yet_ported("multicat"),       not_yet_ported("lastwordstanding"),
       not_yet_ported("fiveletterword"), not_yet_ported("mindmatch"),
       not_yet_ported("alphabetrace"),   not_yet_ported("undercoveragent"),

@@ -16,4 +16,12 @@ std::string normalize_word(std::string_view word) {
   return normalized;
 }
 
+std::string uppercase_word(std::string_view word) {
+  std::string upper(http::trim(word, http::kWhitespace));
+  std::ranges::transform(upper, upper.begin(), [](char c) {
+    return c >= 'a' && c <= 'z' ? static_cast<char>(c - 'a' + 'A') : c;
+  });
+  return upper;
+}
+
 }  // namespace lancade

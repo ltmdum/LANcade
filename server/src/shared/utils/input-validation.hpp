@@ -1,4 +1,4 @@
-// Checking the text people send before it reaches a game: names and words.
+// Checking the text people send before it reaches a game: names, words and categories.
 #pragma once
 
 #include <nlohmann/json.hpp>
@@ -28,5 +28,13 @@ struct ValidationResult {
  * @return The trimmed word, or `word_invalid_type`, `word_empty` or `input_too_long`.
  */
 [[nodiscard]] ValidationResult validate_word(const nlohmann::ordered_json& word);
+
+/**
+ * @brief Checks a custom category: text of 1 to 50 characters once trimmed.
+ * @param category The category as sent.
+ * @return The trimmed category, or `category_invalid_type`, `category_empty` or
+ * `input_too_long`.
+ */
+[[nodiscard]] ValidationResult validate_category(const nlohmann::ordered_json& category);
 
 }  // namespace lancade

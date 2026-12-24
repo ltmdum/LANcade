@@ -42,5 +42,15 @@ TEST_CASE("Medals are awarded by the Olympic tie rules in shared/medal-cases.jso
   }
 }
 
+TEST_CASE("A podium ranks scores highest first, ties sharing a place, in at most three places") {
+  using Podium = std::vector<std::vector<std::string>>;
+
+  CHECK(build_podium_from_scores(
+            {{"Eve", 5}, {"Bob", 20}, {"Alice", 30}, {"Charlie", 20}, {"Dave", 10}}) ==
+        Podium{{"Alice"}, {"Bob", "Charlie"}, {"Dave"}});
+  CHECK(build_podium_from_scores({{"Alice", 5}, {"Bob", 5}}) == Podium{{"Alice", "Bob"}});
+  CHECK(build_podium_from_scores({}).empty());
+}
+
 }  // namespace
 }  // namespace lancade

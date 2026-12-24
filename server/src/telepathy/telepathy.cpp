@@ -16,6 +16,7 @@
 
 #include "plugins/types.hpp"
 #include "shared/api.hpp"
+#include "shared/stores/game-base.hpp"
 #include "shared/stores/player-store.hpp"
 #include "shared/types.hpp"
 #include "shared/utils/json-object.hpp"
@@ -93,12 +94,10 @@ nlohmann::ordered_json TelepathyGame::get_state() const {
         players.get_player_name(shown.loss_details->blocked_by_player_id);
     shown.loss_details->round = state_.round;
   }
-  return json_object(
-      {{"serverTime", context_.clock().now()},
-       {"players", players.list_players()},
-       {"settings", CategorySettings{.categories = {}, .selected_category = "General"}},
-       {"gameSettings", json_object({{"startingRound", js_number(starting_round())}})},
-       {"telepathy", shown}});
+  nlohmann::ordered_json state = build_base_state(context_);
+  state["gameSettings"] = json_object({{"startingRound", js_number(starting_round())}});
+  state["telepathy"] = shown;
+  return state;
 }
 
 LifecycleStage TelepathyGame::get_lifecycle_stage() const {

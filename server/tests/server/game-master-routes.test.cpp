@@ -116,5 +116,24 @@ TEST_CASE("Between levels, a player may be ejected only once offline, and too fe
   CHECK(server.state()["ejection"] == nlohmann::ordered_json{{"name", "Bo"}, {"ended", "game"}});
 }
 
+TEST_CASE("A category request asks for what it names, refused as invalid if the game lacks it") {
+  FakeServer server;
+  const nlohmann::ordered_json invalid{{"error", "invalid_request"}};
+
+  // Telepathy has no categories, and Quick Fire chooses one.
+  const auto telepathy = game_master(server, "category", {{"category", "Animals"}});
+  game_master(server, "game", {{"gameId", "quickfire"}});
+  const auto several = game_master(server, "category", {{"categories", {"Animals"}}});
+  const auto random = game_master(server, "category", {{"random", 1}});
+  // 0 isn't true, and a category that isn't text is none the game offers.
+  const auto unknown = game_master(server, "category", {{"random", 0}, {"category", 5}});
+
+  CHECK(telepathy.body == invalid);
+  CHECK(several.body == invalid);
+  CHECK(random.status == 200);
+  CHECK(server.state()["settings"]["selectedCategory"] == random.body["category"]);
+  CHECK(unknown.body == nlohmann::ordered_json{{"ok", false}, {"reason", "unknown_category"}});
+}
+
 }  // namespace
 }  // namespace lancade
