@@ -35,7 +35,7 @@ echo "$(git rev-parse --short HEAD) $(git log -1 --format=%cI)" > "$STAGE/VERSIO
 
 rm -f "$OUT/$NAME"
 if [[ "$NAME" == *.zip ]] && command -v cygpath > /dev/null; then
-  # Git Bash on Windows: Windows' own tar (bsdtar), which the README extracts it with.
+  # Git Bash on Windows has no zip; Windows' own tar (bsdtar) writes one.
   "$(cygpath -S)/tar.exe" -a -cf "$OUT/$NAME" -C "$WORK" lancade
 elif [[ "$NAME" == *.zip ]]; then
   (cd "$WORK" && zip -qrX "$OUT/$NAME" lancade)

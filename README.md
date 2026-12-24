@@ -24,7 +24,7 @@ npm start
 The console prints two invite links: players open `/p/<player-key>`, the Game Master opens `/gm/<game-master-key>`.
 
 - `npm run dev`: backend on a random port (3000–3100) and frontend on `http://localhost:5173`, with hot reload.
-- `npm test`: all tests. CI runs them, and the checks in `.github/workflows/ci.yml`, on every push and PR.
+- `npm test`: all tests. CI runs them, and the checks in `.github/workflows/ci.yml`, on every push to any branch.
 - `npm run build` also writes `frontend/dist/catalogue.json` (each game's name, tagline, how-to-play lines, icon and player count), so the mobile app can show the games before the server starts.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the architecture and how to add a game.
