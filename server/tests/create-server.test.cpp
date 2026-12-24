@@ -8,6 +8,7 @@
 #include <asio/read.hpp>
 #include <asio/write.hpp>
 #include <catch2/catch_test_macros.hpp>
+#include <catch2/matchers/catch_matchers_contains.hpp>
 #include <catch2/matchers/catch_matchers_string.hpp>
 #include <chrono>
 #include <cstdint>
@@ -49,6 +50,7 @@
 namespace lancade {
 namespace {
 
+using Catch::Matchers::Contains;
 using Catch::Matchers::Matches;
 using Catch::Matchers::StartsWith;
 using testing::fake_settings;
@@ -154,9 +156,10 @@ TEST_CASE("A server warns, and offers the built-in config's games, when its conf
   server.stop();
   runner.join();
 
-  CHECK(logged == std::vector<std::pair<LogLevel, std::string>>{
-                      {LogLevel::warn,
-                       "GAMES_CONFIG_PATH set but file not found: /no/such/games.config.json"}});
+  // The machine's own networks may add warnings of their own.
+  CHECK_THAT(logged, Contains(std::pair<LogLevel, std::string>{
+                         LogLevel::warn,
+                         "GAMES_CONFIG_PATH set but file not found: /no/such/games.config.json"}));
   CHECK(heard.returned == "");
 }
 
