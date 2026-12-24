@@ -43,4 +43,6 @@ const PlayerColourMap& PlayerColours::update(const std::vector<std::string>& pla
   return colours_;
 }
 
+void PlayerColours::clear() { colours_.clear(); }
+
 }  // namespace lancade

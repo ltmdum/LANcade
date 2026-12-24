@@ -21,4 +21,11 @@ void cancel_pending_start(ServerContext& ctx);
  */
 bool ensure_game(ServerContext& ctx, std::string_view game_id);
 
+/**
+ * @brief Finishes resetting the session, as if the server had just started: back to the
+ * default game, with a new session id. The player link stays the same.
+ * @param ctx The server's context.
+ */
+void reset_to_default_game(ServerContext& ctx);
+
 }  // namespace lancade

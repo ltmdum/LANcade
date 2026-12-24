@@ -40,6 +40,12 @@ class Presence {
   bool track(const Game& game, const std::vector<std::string>& player_ids);
 
   /**
+   * @brief Records that a player's device is still there.
+   * @param player_id The player's ID.
+   */
+  void heartbeat(const std::string& player_id);
+
+  /**
    * @brief The players who were inactive when last tracked.
    * @return Their IDs, sorted.
    */
@@ -50,6 +56,9 @@ class Presence {
    * @return Their IDs, sorted.
    */
   [[nodiscard]] const std::vector<std::string>& offline() const;
+
+  /// @brief Forgets everyone, as when the session resets.
+  void clear();
 
  private:
   /// Times by player ID.

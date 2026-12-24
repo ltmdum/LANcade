@@ -26,6 +26,9 @@ class PlayerColours {
    */
   const PlayerColourMap& update(const std::vector<std::string>& player_ids);
 
+  /// @brief Forgets everyone's colour, as when the session resets.
+  void clear();
+
  private:
   PlayerColourMap colours_;
 };

@@ -9,6 +9,7 @@
 
 #include "http/file-source.hpp"
 #include "plugins/config.hpp"
+#include "plugins/empty-session-reset.hpp"
 #include "plugins/game-master-role.hpp"
 #include "plugins/games.hpp"
 #include "plugins/medal-recorder.hpp"
@@ -25,6 +26,7 @@
 #include "shared/stores/player-store.hpp"
 #include "shared/stores/session-store.hpp"
 #include "shared/utils/clock.hpp"
+#include "shared/utils/connection-tracker.hpp"
 #include "shared/utils/rate-limiter.hpp"
 
 namespace lancade {
@@ -49,6 +51,18 @@ ServerContext::ServerContext(ServerSettings settings, Clock& clock, const Log& l
   // Until every game is ported (LANcade#89), the config may name only games this build lacks.
   if (!ensure_game(*this, registry_.get_default_game_id())) {
     throw std::runtime_error("None of the games in games.config.json is in this build yet.");
+  }
+  // With no fixed Game Master, people come and go, so once everyone has left the next person
+  // starts a fresh session.
+  if (settings_.first_player_game_master) {
+    empty_session_reset_.emplace(clock, settings_.reset_when_empty,
+                                 SessionParts{.player_store = &player_store_,
+                                              .waiting_players = &waiting_players_,
+                                              .presence = &presence_,
+                                              .session = &session_,
+                                              .player_colours = &player_colours_,
+                                              .game_master_role = &game_master_role_},
+                                 [this] { reset_to_default_game(*this); });
   }
 }
 
@@ -82,13 +96,21 @@ PlayerColours& ServerContext::player_colours() { return player_colours_; }
 
 WaitingPlayers& ServerContext::waiting_players() { return waiting_players_; }
 
+EmptySessionReset* ServerContext::empty_session_reset() {
+  return empty_session_reset_ ? &*empty_session_reset_ : nullptr;
+}
+
 CurrentGame& ServerContext::current_game() { return current_game_; }
 
 Game& ServerContext::game() const { return *current_game_.instance; }
 
 const std::string& ServerContext::session_id() const { return session_id_; }
 
+void ServerContext::renew_session_id() { session_id_ = random_key(settings_.key_length); }
+
 std::list<EventStreamClient>& ServerContext::event_streams() { return event_streams_; }
+
+ConnectionTracker& ServerContext::event_stream_tracker() { return event_stream_tracker_; }
 
 std::string& ServerContext::last_takeover() { return last_takeover_; }
 

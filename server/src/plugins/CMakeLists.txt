@@ -1,4 +1,5 @@
-target_sources(lancade_server PRIVATE config.cpp demo-video.cpp game-master-role.cpp games.cpp
+target_sources(lancade_server PRIVATE config.cpp demo-video.cpp empty-session-reset.cpp
+  game-master-role.cpp games.cpp heartbeat-route.cpp
   lifecycle.cpp line-icon.cpp medal-recorder.cpp player-colours.cpp presence.cpp registry.cpp
   round-routes.cpp takeover-routes.cpp types.cpp waiting-players.cpp)
 
