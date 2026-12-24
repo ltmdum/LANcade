@@ -1,7 +1,6 @@
 // A folder of a test's own under the system's temporary folder.
 #pragma once
 
-#include <chrono>
 #include <filesystem>
 #include <format>
 #include <fstream>
@@ -11,6 +10,7 @@
 #include <system_error>
 
 #include "http/fake-files.hpp"
+#include "http/file-time.hpp"
 
 namespace lancade::testing {
 
@@ -41,8 +41,7 @@ class TemporaryFolder {
   void write(std::string_view name, std::string_view bytes) const {
     const std::filesystem::path file = path_ / name;
     std::ofstream(file, std::ios::binary) << bytes;
-    std::filesystem::last_write_time(file,
-                                     std::chrono::file_clock::from_sys(http::testing::kModified));
+    std::filesystem::last_write_time(file, http::sys_to_file_time(http::testing::kModified));
   }
 
   /**

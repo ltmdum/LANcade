@@ -224,14 +224,14 @@ std::string netmask_from_prefix(bool ipv4, unsigned prefix_length) {
 }
 
 void warn_if_untrusted_network(const NetworkInterfaces& interfaces, const Log& log) {
-  for (const auto& interface : interfaces) {
-    for (const auto& entry : interface.addresses) {
+  for (const auto& [name, addresses] : interfaces) {
+    for (const auto& entry : addresses) {
       if (!entry.ipv4 || entry.internal || !is_private_ip(entry.address)) {
         continue;
       }
       const int cidr = netmask_to_cidr(entry.netmask);
       if (cidr > 0 && cidr < kLargestTrustedPrefix) {
-        log(LogLevel::warn, "WARNING: Interface " + interface.name + " (" + entry.address + "/" +
+        log(LogLevel::warn, "WARNING: Interface " + name + " (" + entry.address + "/" +
                                 std::to_string(cidr) + ") is on a large subnet.");
         log(LogLevel::warn,
             "This may indicate a public or shared network. Ensure you trust all devices on this "

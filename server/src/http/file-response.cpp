@@ -91,7 +91,7 @@ std::string_view content_type(std::string_view path) {
     return "application/octet-stream";
   }
   const std::string_view extension = name.substr(dot + 1);
-  const auto* found = std::ranges::find_if(
+  const auto found = std::ranges::find_if(
       kTypes, [extension](const auto& type) { return same_name(type.first, extension); });
   return found == kTypes.end() ? "application/octet-stream" : found->second;
 }

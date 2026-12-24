@@ -14,12 +14,12 @@ namespace {
 
 /// Mobile data and VPN interfaces. Their addresses can be private (a carrier's or a VPN's `10.x`)
 /// while reaching strangers on the same carrier or VPN, so the server never listens on them.
-constexpr std::initializer_list<std::string_view> kOffNetwork = {
+/// `const`, not `constexpr`: MSVC rejects a `constexpr` initializer_list here.
+const std::initializer_list<std::string_view> kOffNetwork = {
     "pdp_ip", "rmnet", "ccmni", "wwan", "ppp", "utun", "ipsec", "tun", "wg", "tailscale", "zt"};
 
 /// Virtual and container networks: allowed (nothing outside the computer reaches them) but last.
-constexpr std::initializer_list<std::string_view> kVirtual = {"docker", "br-", "veth", "virbr",
-                                                              "tap"};
+const std::initializer_list<std::string_view> kVirtual = {"docker", "br-", "veth", "virbr", "tap"};
 
 /// An address the server may listen on, and how likely players can reach it.
 struct Candidate {

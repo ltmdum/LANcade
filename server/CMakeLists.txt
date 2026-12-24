@@ -40,9 +40,10 @@ include(cmake/dependencies.cmake)
 # Flags for LANcade's own code. Exceptions stay on and RTTI is off on every target, so the
 # Linux tests build what the chip runs.
 add_library(lancade_options INTERFACE)
-# MSVC's /MP compiles a target's files in parallel, which Visual Studio's generator doesn't.
+# MSVC's /MP compiles a target's files in parallel, which Visual Studio's generator doesn't;
+# /utf-8 reads the sources, and writes their strings, as UTF-8 rather than the system's code page.
 target_compile_options(lancade_options INTERFACE
-  $<$<CXX_COMPILER_ID:MSVC>:/W4 /permissive- /GR- /MP>
+  $<$<CXX_COMPILER_ID:MSVC>:/W4 /permissive- /GR- /MP /utf-8>
   $<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-Wall -Wextra -Wpedantic -fno-rtti>)
 # windows.h, which Asio's headers include, without its min and max macros or winsock.h.
 target_compile_definitions(lancade_options INTERFACE
