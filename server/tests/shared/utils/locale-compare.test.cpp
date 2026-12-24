@@ -25,5 +25,21 @@ TEST_CASE("Names sort as Node's localeCompare sorts them: case only breaks ties,
                        "ab") == 0);
 }
 
+TEST_CASE("An accented letter sorts with its own letter, its accent breaking ties before case") {
+  std::vector<std::string> names{"Zoe",     "Alex",  "Émile",  "Eve",         "emile", "Emile",
+                                 "émile",   "Oscar", "Straße", "Ẓoe",         "Σοφία", "Bob",
+                                 "Strasse", "éa",    "eá",     "Ana\u00ADis", "Anais"};
+
+  std::ranges::stable_sort(
+      names, [](const std::string& a, const std::string& b) { return locale_compare(a, b) < 0; });
+
+  // The order Node 20 gives: a soft hyphen is ignored, so "Ana\u00ADis" ties with "Anais".
+  CHECK(names == std::vector<std::string>{"Alex", "Ana\u00ADis", "Anais", "Bob", "eá", "éa",
+                                          "emile", "Emile", "émile", "Émile", "Eve", "Oscar",
+                                          "Strasse", "Straße", "Zoe", "Ẓoe", "Σοφία"});
+  // A byte that isn't UTF-8 sorts as the character it would be alone, past ASCII.
+  CHECK(locale_compare("\xFF", "z") > 0);
+}
+
 }  // namespace
 }  // namespace lancade

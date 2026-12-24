@@ -21,6 +21,11 @@ FetchContent_Declare(nlohmann_json
   URL_HASH SHA256=42f6e95cad6ec532fd372391373363b62a14af6d771056dbfc86160e6dfff7aa
   DOWNLOAD_DIR ${LANCADE_DOWNLOAD_DIR}/nlohmann_json
   SYSTEM EXCLUDE_FROM_ALL)
+FetchContent_Declare(utf8proc
+  URL https://github.com/JuliaStrings/utf8proc/archive/refs/tags/v2.12.0.tar.gz
+  URL_HASH SHA256=f564011d38b2888d583d510b08e69ffa15aa117155db1b9b49ef1dfe1fa25111
+  DOWNLOAD_DIR ${LANCADE_DOWNLOAD_DIR}/utf8proc
+  SYSTEM EXCLUDE_FROM_ALL)
 FetchContent_Declare(Catch2
   URL https://github.com/catchorg/Catch2/archive/refs/tags/v3.16.1.tar.gz
   URL_HASH SHA256=d16bd1b8b2364918bd472cb216394acb93bde6784890df0d91bccfb3f28d777d
@@ -29,7 +34,12 @@ FetchContent_Declare(Catch2
 
 set(LLHTTP_BUILD_SHARED_LIBS OFF)
 set(LLHTTP_BUILD_STATIC_LIBS ON)
-FetchContent_MakeAvailable(asio llhttp nlohmann_json)
+# utf8proc asks for CMake 3.10, older than these policies: with them its options take our values
+# and MSVC builds it with our C runtime. It builds static, as UTF8PROC_STATIC tells its header.
+set(CMAKE_POLICY_DEFAULT_CMP0077 NEW)
+set(CMAKE_POLICY_DEFAULT_CMP0091 NEW)
+set(UTF8PROC_INSTALL OFF)
+FetchContent_MakeAvailable(asio llhttp nlohmann_json utf8proc)
 
 # Standalone Asio ships headers only, with no CMake of its own. ASIO_NO_TYPEID: RTTI is off.
 find_package(Threads REQUIRED)

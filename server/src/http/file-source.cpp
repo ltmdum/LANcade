@@ -59,6 +59,13 @@ class DiskFile final : public OpenFile {
 };
 
 /**
+ * @brief A path as the file system takes it.
+ * @param path The path, UTF-8, which Windows doesn't assume of a `char` path.
+ * @return It.
+ */
+fs::path utf8_path(const std::string& path) { return {std::u8string(path.begin(), path.end())}; }
+
+/**
  * @brief Opens a regular file.
  * @param path Its path.
  * @param gzipped Whether its bytes are gzipped.
@@ -88,9 +95,10 @@ OpenFile::OpenFile(FileInfo info) : info_(info) {}
 
 const FileInfo& OpenFile::info() const { return info_; }
 
+bool FileSource::exists(const std::string& path) const { return open(path) != nullptr; }
+
 std::unique_ptr<OpenFile> DiskFiles::open(const std::string& path) const {
-  // As UTF-8, which Windows doesn't assume of a `char` path.
-  const fs::path plain(std::u8string(path.begin(), path.end()));
+  const fs::path plain = utf8_path(path);
   std::error_code error;
   const fs::file_status status = fs::status(plain, error);
   if (fs::is_regular_file(status)) {
@@ -104,10 +112,21 @@ std::unique_ptr<OpenFile> DiskFiles::open(const std::string& path) const {
   return fs::is_regular_file(fs::status(gzipped, error)) ? open_regular(gzipped, true) : nullptr;
 }
 
+bool DiskFiles::exists(const std::string& path) const {
+  std::error_code error;
+  return fs::exists(utf8_path(path), error);
+}
+
 std::optional<std::string> read_whole_file(const FileSource& files, const std::string& path) {
   const auto file = files.open(path);
   if (!file) {
+    if (files.exists(path)) {
+      throw std::runtime_error("Could not read " + path);
+    }
     return std::nullopt;
+  }
+  if (file->info().gzipped) {
+    throw std::runtime_error(path + " is stored only gzipped, so can't be read whole");
   }
   std::string bytes;
   if (!file->read(0, static_cast<std::size_t>(file->info().size), bytes)) {

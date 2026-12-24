@@ -12,10 +12,15 @@ describe('player store', () => {
     const zoeJoins = { key: server.playerKey, name: 'Zoe', playerId: 'abc123' };
     const zoe = await post<JoinPlayerResponse>(server, '/api/players/join', zoeJoins);
     const alex = await join(server, 'Alex');
+    const eve = await join(server, 'Eve');
+    // An accented letter sorts with its own letter.
+    const emile = await join(server, 'Émile');
 
     expect(zoe.body.playerId).toMatch(/^[0-9a-f]{16}$/);
     expect((await getState(server)).players).toEqual([
       { id: alex.playerId, name: 'Alex' },
+      { id: emile.playerId, name: 'Émile' },
+      { id: eve.playerId, name: 'Eve' },
       { id: zoe.body.playerId, name: 'Zoe' },
     ]);
   });
@@ -33,11 +38,14 @@ describe('player store', () => {
 
   it('refuses a name another player has, in any case', async () => {
     const server = await startServer();
-    await join(server, 'Alex');
+    // As JavaScript lowercases them: a final Σ becomes ς, and İ an i with a combining dot.
+    const pairs = [['Alex', 'alex'], ['ÉMILE', 'émile'], ['ΝΊΚΟΣ', 'Νίκος'], ['İLKER', 'i\u0307lker']];
 
-    const reply = await post(server, '/api/players/join', { key: server.playerKey, name: 'alex' });
-
-    expect(reply).toEqual({ status: 409, body: { error: 'name_taken' } });
+    for (const [taken, name] of pairs) {
+      await join(server, taken);
+      const reply = await post(server, '/api/players/join', { key: server.playerKey, name });
+      expect(reply, name).toEqual({ status: 409, body: { error: 'name_taken' } });
+    }
   });
 
   it('removes an ejected player, whose name someone new may then take', async () => {

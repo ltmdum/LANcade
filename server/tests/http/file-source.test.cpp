@@ -66,15 +66,21 @@ TEST_CASE("On disk, a folder, or a missing file with no .gz, is not a file") {
   }
 }
 
-TEST_CASE("A whole file reads through the file module: nothing when missing, an error when short") {
+TEST_CASE(
+    "A whole file reads through the file module: nothing when missing, an error when cut short "
+    "or stored only gzipped") {
   testing::FakeFiles files;
   files.add("/config.json", "{}");
   files.add("/cut.json", "0123456789");
   files.cut("/cut.json", 4);
+  // As DiskFiles opens words.json when only words.json.gz is there.
+  files.add("/words.json", "\x1f\x8b", true);
 
   CHECK(read_whole_file(files, "/config.json") == "{}");
   CHECK(read_whole_file(files, "/missing.json") == std::nullopt);
   CHECK_THROWS_WITH(read_whole_file(files, "/cut.json"), "Could not read /cut.json");
+  CHECK_THROWS_WITH(read_whole_file(files, "/words.json"),
+                    "/words.json is stored only gzipped, so can't be read whole");
 }
 
 }  // namespace

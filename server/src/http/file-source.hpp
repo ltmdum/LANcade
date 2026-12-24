@@ -70,6 +70,13 @@ class FileSource {
    * @return The open file, or null when there is no such file or the path names a folder.
    */
   [[nodiscard]] virtual std::unique_ptr<OpenFile> open(const std::string& path) const = 0;
+
+  /**
+   * @brief Whether anything is at a path, a folder included, as Node's `fs.existsSync` says.
+   * @param path The path, UTF-8.
+   * @return True when something is; by default, when it opens.
+   */
+  [[nodiscard]] virtual bool exists(const std::string& path) const;
 };
 
 /// Files on disk. When `x` is missing and `x.gz` exists, opening `x` opens `x.gz`, marked
@@ -78,14 +85,19 @@ class DiskFiles final : public FileSource {
  public:
   /// @copydoc FileSource::open
   [[nodiscard]] std::unique_ptr<OpenFile> open(const std::string& path) const override;
+
+  /// @copydoc FileSource::exists
+  [[nodiscard]] bool exists(const std::string& path) const override;
 };
 
 /**
  * @brief Reads a whole file, such as the games config or a word list.
  * @param files Where files are read.
  * @param path The file's path, UTF-8.
- * @return Its bytes, or nullopt when there is no such file.
- * @throws std::runtime_error When it can't be read to its end.
+ * @return Its bytes, or nullopt when nothing is there.
+ * @throws std::runtime_error When something is there that can't be read to its end, such as a
+ * folder or a file that can't be opened, or a file stored only gzipped (`x.gz`), which this
+ * doesn't inflate.
  */
 [[nodiscard]] std::optional<std::string> read_whole_file(const FileSource& files,
                                                          const std::string& path);

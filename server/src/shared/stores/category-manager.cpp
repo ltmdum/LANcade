@@ -7,9 +7,9 @@
 #include <utility>
 #include <vector>
 
-#include "http/text.hpp"
 #include "shared/api.hpp"
 #include "shared/types.hpp"
+#include "shared/utils/js-string.hpp"
 #include "shared/utils/random.hpp"
 
 namespace lancade {
@@ -45,7 +45,7 @@ CategoryReply CategoryManager::add_category(const std::string& name) {
   if (!options_.can_change()) {
     return refused("round_active");
   }
-  std::string trimmed(http::trim(name, http::kWhitespace));
+  std::string trimmed(js_trim(name));
   if (trimmed.empty()) {
     return refused("empty_name");
   }

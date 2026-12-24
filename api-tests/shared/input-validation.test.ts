@@ -7,6 +7,10 @@ describe('input validation', () => {
     const joinAs = (name: unknown) => post(server, '/api/players/join', { key: server.playerKey, name });
 
     expect(await join(server, '  Bob  ')).toMatchObject({ name: 'Bob' });
+    // Every character JavaScript's trim drops, and no other.
+    const outer = '\t\n\v\f\r \u00a0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a'
+      + '\u2028\u2029\u202f\u205f\u3000\ufeff';
+    expect(await join(server, `${outer}\u0085Zoë\u180e${outer}`)).toMatchObject({ name: '\u0085Zoë\u180e' });
     expect(await join(server, 'A'.repeat(20))).toMatchObject({ name: 'A'.repeat(20) });
     for (const [name, error] of [
       [123, 'name_invalid_type'], [null, 'name_invalid_type'], [undefined, 'name_invalid_type'],

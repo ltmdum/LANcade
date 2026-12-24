@@ -4,7 +4,7 @@
 add_library(lancade_server STATIC create-server.cpp)
 target_include_directories(lancade_server PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(lancade_server PUBLIC lancade_options asio nlohmann_json::nlohmann_json
-  PRIVATE llhttp::llhttp)
+  PRIVATE llhttp::llhttp utf8proc::utf8proc)
 
 add_subdirectory(categoryclashshared)
 add_subdirectory(http)
