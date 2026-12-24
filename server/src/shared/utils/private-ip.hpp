@@ -19,6 +19,14 @@ using Octets = std::array<std::optional<int>, 4>;
 [[nodiscard]] std::optional<Octets> dotted_quad(std::string_view text);
 
 /**
+ * @brief An address without the prefix of an IPv4-mapped IPv6 address, so a device that
+ * connects both ways is one device.
+ * @param address The address, such as `::ffff:192.168.1.5`.
+ * @return It without the prefix, such as `192.168.1.5`.
+ */
+[[nodiscard]] std::string_view unmapped(std::string_view address);
+
+/**
  * @brief Whether an address is private: RFC 1918 IPv4, loopback, or IPv6 unique-local or
  * link-local. An IPv4-mapped IPv6 address is unwrapped first. Read as text, as Node's
  * `isPrivateIp` reads it.

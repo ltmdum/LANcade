@@ -11,8 +11,12 @@
   "rate-limiter > unblocks after cooldown expires": [
     "shared/rate-limiter.test.ts > rate limiter > refuses a device for 60 s from its 10th wrong key, then counts its wrong keys afresh"
   ],
-  "rate-limiter > tracks IPs independently": "pending",
-  "rate-limiter > normalises IPv6-mapped IPv4 addresses": "pending",
+  "rate-limiter > tracks IPs independently": [
+    "catch2: The rate limiter counts each device's failed keys apart"
+  ],
+  "rate-limiter > normalises IPv6-mapped IPv4 addresses": [
+    "catch2: The rate limiter counts an IPv4-mapped IPv6 address as its IPv4 address"
+  ],
   "rate-limiter > reset clears attempt count": "dropped: unreachable over HTTP: nothing in the server calls reset",
   "rate-limiter > recordFailure returns false when not yet blocked": [
     "shared/rate-limiter.test.ts > rate limiter > refuses a device for 60 s from its 10th wrong key, then counts its wrong keys afresh"

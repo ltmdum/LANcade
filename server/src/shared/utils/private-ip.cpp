@@ -44,10 +44,15 @@ std::optional<Octets> dotted_quad(std::string_view text) {
   return parts;
 }
 
-bool is_private_ip(std::string_view address) {
+std::string_view unmapped(std::string_view address) {
   if (address.starts_with(kMappedPrefix)) {
     address.remove_prefix(kMappedPrefix.size());
   }
+  return address;
+}
+
+bool is_private_ip(std::string_view address) {
+  address = unmapped(address);
   if (address == "127.0.0.1" || address == "::1") {
     return true;
   }

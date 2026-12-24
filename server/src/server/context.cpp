@@ -1,5 +1,6 @@
 #include "server/context.hpp"
 
+#include <chrono>
 #include <functional>
 #include <list>
 #include <stdexcept>
@@ -24,12 +25,15 @@
 #include "shared/stores/player-store.hpp"
 #include "shared/stores/session-store.hpp"
 #include "shared/utils/clock.hpp"
+#include "shared/utils/rate-limiter.hpp"
 
 namespace lancade {
 
 ServerContext::ServerContext(ServerSettings settings, Clock& clock, const Log& log)
     : settings_(std::move(settings)),
       clock_(&clock),
+      log_(log),
+      auth_rate_limiter_(10, std::chrono::minutes(1), clock),
       player_key_(random_key(settings_.key_length)),
       game_master_role_(random_key(settings_.key_length), settings_.first_player_game_master),
       registry_(initialize_games(game_list(),
@@ -49,6 +53,10 @@ ServerContext::ServerContext(ServerSettings settings, Clock& clock, const Log& l
 const ServerSettings& ServerContext::settings() const { return settings_; }
 
 Clock& ServerContext::clock() const { return *clock_; }
+
+const Log& ServerContext::log() const { return log_; }
+
+RateLimiter& ServerContext::auth_rate_limiter() { return auth_rate_limiter_; }
 
 const std::string& ServerContext::player_key() const { return player_key_; }
 

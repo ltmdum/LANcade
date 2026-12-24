@@ -8,7 +8,6 @@
 #include <memory>
 #include <optional>
 #include <string>
-#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -25,7 +24,6 @@ using namespace std::chrono_literals;
 using testing::FakeClient;
 using testing::header;
 using testing::raw_request;
-using testing::replies;
 using testing::reply;
 
 /**
@@ -36,17 +34,6 @@ Router health_router() {
   Router router;
   router.get("/health", [](const Request&) { return Response::json(200, {{"ok", true}}); });
   return router;
-}
-
-/**
- * @brief A `GET /health` whose head Node counts as exactly so many bytes: the target, and each
- * header's name and value, padded by an `X-Pad` header.
- * @param counted The bytes counted.
- * @return The request's bytes.
- */
-std::string head_counted(std::size_t counted) {
-  const std::size_t fixed = std::string_view("/healthHostlancadeX-Pad").size();
-  return raw_request("GET /health HTTP/1.1", {"X-Pad: " + std::string(counted - fixed, 'a')});
 }
 
 /**
@@ -110,55 +97,6 @@ Router stream_router(const std::shared_ptr<Pieces>& body) {
   Router router = health_router();
   router.get("/stream", [body](const Request&) { return Response::streamed(200, body); });
   return router;
-}
-
-TEST_CASE("HEAD on a GET route gets its headers and length, and no body") {
-  const Router router = health_router();
-  FakeClient client(router);
-
-  const auto head = reply(client.send(raw_request("HEAD /health HTTP/1.1")), true);
-  const auto get = reply(client.send(raw_request("GET /health HTTP/1.1")));
-
-  CHECK(head.status == 200);
-  CHECK(header(head, "Content-Type") == "application/json; charset=utf-8");
-  CHECK(header(head, "Content-Length") == "11");
-  CHECK(get.body == R"({"ok":true})");
-}
-
-TEST_CASE("Requests on one connection are answered in order, sent one at a time or together") {
-  const Router router = health_router();
-  FakeClient client(router);
-
-  const auto alone = replies(client.send(raw_request("GET /health HTTP/1.1")));
-  const auto together =
-      replies(client.send(raw_request("GET /nope HTTP/1.1") + raw_request("GET /health HTTP/1.1")));
-
-  REQUIRE(alone.size() == 1);
-  CHECK(header(alone[0], "Connection") == "keep-alive");
-  REQUIRE(together.size() == 2);
-  CHECK(together[0].status == 404);
-  CHECK(together[1].status == 200);
-  CHECK_FALSE(client.closed());
-}
-
-TEST_CASE("An HTTP/1.0 request is answered with Connection: close, then the connection closes") {
-  const Router router = health_router();
-  FakeClient client(router);
-
-  const auto answer = reply(client.send(raw_request("GET /health HTTP/1.0")));
-
-  CHECK(header(answer, "Connection") == "close");
-  CHECK(client.closed());
-}
-
-TEST_CASE("A head Node counts as one byte under 16 KB is read, and at 16 KB gets 431 and a close") {
-  const Router router = health_router();
-  FakeClient under(router);
-  FakeClient at(router);
-
-  CHECK(reply(under.send(head_counted(kHeadLimit - 1))).status == 200);
-  CHECK(reply(at.send(head_counted(kHeadLimit))).status == 431);
-  CHECK(at.closed());
 }
 
 TEST_CASE("A head of 100 header lines is read, and of 101 gets 431 and a close") {

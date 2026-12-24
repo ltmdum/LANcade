@@ -122,6 +122,21 @@ TEST_CASE(
   CHECK(heard.returned == "");
 }
 
+TEST_CASE("A device off the LAN is refused before any route") {
+  http::Router router;
+  add_middleware(router, {});
+  router.get("/health", [](const http::Request&) { return http::Response::json(200, {}); });
+  const auto request = http::testing::raw_request("GET /health HTTP/1.1");
+
+  http::testing::FakeClient outside(router, "8.8.8.8");
+  const auto refused = http::testing::reply(outside.send(request));
+  http::testing::FakeClient inside(router, "::ffff:192.168.1.5");
+
+  CHECK(refused.status == 403);
+  CHECK(refused.body == "LAN access only");
+  CHECK(http::testing::reply(inside.send(request)).status == 200);
+}
+
 TEST_CASE("A host program's extra routes answer ahead of the pages") {
   Heard heard;
   ServerOptions options;

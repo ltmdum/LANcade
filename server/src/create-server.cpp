@@ -10,6 +10,8 @@
 #include <utility>
 
 #include "http/listener.hpp"
+#include "http/request.hpp"
+#include "http/response.hpp"
 #include "http/router.hpp"
 #include "server/context.hpp"
 #include "server/event-stream.hpp"
@@ -22,7 +24,9 @@
 #include "server/settings.hpp"
 #include "shared/utils/clock.hpp"
 #include "shared/utils/lan-addresses.hpp"
+#include "shared/utils/private-ip.hpp"
 #include "shared/utils/resolve-bind-addresses.hpp"
+#include "shared/utils/security-headers.hpp"
 
 namespace lancade {
 namespace {
@@ -44,6 +48,14 @@ std::string bind_address(const ServerSettings& settings, const Log& log) {
 
 }  // namespace
 
+void add_middleware(http::Router& router, const ServerSettings& settings) {
+  use_security_headers(router, settings.offline_host);
+  router.before([](const http::Request& request) {
+    return is_private_ip(request.client_ip()) ? http::Response::next()
+                                              : http::Response::text(403, "LAN access only");
+  });
+}
+
 /// Everything one run of the server holds, from its settings to its listener. Built on the
 /// thread calling `run()`, used only on the event loop.
 class Server::Running {
@@ -64,13 +76,14 @@ class Server::Running {
         context_(read_server_settings(lookup), *clock_, log),
         address_(bind_address(context_.settings(), log)) {
     clock_->use_event_loop(io);
+    add_middleware(router_, context_.settings());
     register_session_routes(router_, context_);
     register_game_master_routes(router_, context_);
     for (const auto& route : options.extra_routes) {
       router_.route(route.method, route.pattern, route.handler);
     }
-    register_page_routes(router_, context_.files(), context_.settings().static_dir);
-    register_fallbacks(router_);
+    register_page_routes(router_, context_);
+    register_fallbacks(router_, context_);
     listener_ = open_listener(io, router_, address_, context_.settings().port);
     listener_->start({
         .failed =

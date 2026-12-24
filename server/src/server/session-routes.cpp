@@ -58,6 +58,8 @@ void register_session_routes(http::Router& router, ServerContext& ctx) {
   const auto reject_unless_player = [&ctx](const http::Request& request) {
     return reject_if_unauthorized(ctx, request, AccessLevel::player);
   };
+  router.get("/health",
+             [](const http::Request&) { return http::Response::json(200, {{"ok", true}}); });
   router.get("/api/state", [&ctx, reject_unless_player](const http::Request& request) {
     if (auto refused = reject_unless_player(request)) {
       return *refused;
