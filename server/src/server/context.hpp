@@ -17,8 +17,8 @@
 
 namespace lancade {
 
-/// Everything a running server holds: its settings, clock, keys, files, games and session. A
-/// route reaches the registry, the players and the session through it.
+/// Everything a running server holds: its settings, clock, keys, files, games, session and word
+/// lists. A route reaches the registry, the players and the session through it.
 class ServerContext {
  public:
   /**

@@ -6,6 +6,9 @@
 
 namespace lancade::http {
 
+/// The whitespace JavaScript's `trim` drops, within ASCII.
+inline constexpr std::string_view kWhitespace = " \t\n\v\f\r";
+
 /**
  * @brief Splits text at each delimiter, as JavaScript's `split` does: empty parts are kept, and
  * empty text is one empty part.

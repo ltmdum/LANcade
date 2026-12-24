@@ -1,0 +1,31 @@
+{
+  "word-list > getWordsOfLength > returns words of the correct length for length 5": [
+    "catch2: The repo's lists have 12578 five-letter words, and five- and nine-letter answers"
+  ],
+  "word-list > getWordsOfLength > returns all uppercase words": [
+    "catch2: The repo's lists have 12578 five-letter words, and five- and nine-letter answers"
+  ],
+  "word-list > getWordsOfLength > caches results across calls": [
+    "catch2: A word list is read from its folder the first time it's needed, then kept"
+  ],
+  "word-list > getWordsOfLength > has the expected number of 5-letter words": [
+    "catch2: The repo's lists have 12578 five-letter words, and five- and nine-letter answers"
+  ],
+  "word-list > getWordsOfLength > reads the word lists from WORDS_DATA_DIR when it is set": [
+    "catch2: A word list is read from its folder the first time it's needed, then kept",
+    "catch2: A server's games share its word lists, read from WORDS_DATA_DIR"
+  ],
+  "word-list > getAnswerWordsOfLength > returns curated 5-letter answer words": [
+    "catch2: The repo's lists have 12578 five-letter words, and five- and nine-letter answers"
+  ],
+  "word-list > getAnswerWordsOfLength > returns curated 9-letter answer words": [
+    "catch2: The repo's lists have 12578 five-letter words, and five- and nine-letter answers"
+  ],
+  "word-list > pickRandomWordOfLength > picks a word of the correct length": [
+    "catch2: The repo's lists have 12578 five-letter words, and five- and nine-letter answers",
+    "catch2: pick_random_word picks the word as far into the list as the random number says"
+  ],
+  "word-list > pickRandomWordOfLength > uses the provided word list when given": [
+    "catch2: pick_random_word picks the word as far into the list as the random number says"
+  ]
+}

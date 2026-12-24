@@ -24,7 +24,8 @@ ServerContext::ServerContext(ServerSettings settings, Clock& clock, const Log& l
       player_key_(random_key(settings_.key_length)),
       game_master_key_(random_key(settings_.key_length)),
       registry_(initialize_games(game_list(),
-                                 load_games_config(files_, settings_.games_config_path, log))) {}
+                                 load_games_config(files_, settings_.games_config_path, log))),
+      word_lists_(files_, settings_.words_data_dir) {}
 
 const ServerSettings& ServerContext::settings() const { return settings_; }
 

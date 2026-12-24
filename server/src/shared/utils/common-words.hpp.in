@@ -1,0 +1,13 @@
+// data/words/common-words.json, as it was when the library was built: CMake writes this header
+// from src/shared/utils/common-words.hpp.in. shared/utils/word-list.cpp reads it.
+#pragma once
+
+#include <string_view>
+
+namespace lancade {
+
+/// data/words/common-words.json, built in: a JSON array of the everyday words Undercover Agent
+/// and Double Bluff draw from.
+inline constexpr std::string_view kCommonWordsJson = R"lancade_words(@LANCADE_COMMON_WORDS@)lancade_words";
+
+}  // namespace lancade

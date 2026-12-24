@@ -36,5 +36,18 @@ TEST_CASE("A server's context knows its config's games, and gives a game its clo
   CHECK(changes == 1);
 }
 
+TEST_CASE("A server's games share its word lists, read from WORDS_DATA_DIR") {
+  VirtualClock clock(kClockStart);
+  ServerSettings settings;
+  settings.key_length = 8;
+  settings.words_data_dir = LANCADE_WORDS_DATA_DIR;
+  ServerContext context(settings, clock, [](LogLevel /*level*/, std::string_view /*message*/) {});
+
+  const GameContext game = context.game_context([] {});
+
+  CHECK(game.word_lists().words_of_length(5).size() == 12578);
+  CHECK(&context.game_context([] {}).word_lists() == &game.word_lists());
+}
+
 }  // namespace
 }  // namespace lancade

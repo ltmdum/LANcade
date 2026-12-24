@@ -1,0 +1,20 @@
+{
+  "canFormWordFromTiles > accepts a word formable from the tiles": [
+    "catch2: can_form_word_from_tiles accepts a word the tiles spell, in any case"
+  ],
+  "canFormWordFromTiles > is case-insensitive": [
+    "catch2: can_form_word_from_tiles accepts a word the tiles spell, in any case"
+  ],
+  "canFormWordFromTiles > allows a repeated letter when enough tiles exist": [
+    "catch2: can_form_word_from_tiles accepts a word the tiles spell, in any case"
+  ],
+  "canFormWordFromTiles > rejects reusing a letter more often than it appears": [
+    "catch2: can_form_word_from_tiles uses each tile at most once"
+  ],
+  "canFormWordFromTiles > rejects words using letters not present": [
+    "catch2: can_form_word_from_tiles refuses letters no tile has, and anything but letters"
+  ],
+  "canFormWordFromTiles > rejects empty and non-letter input": [
+    "catch2: can_form_word_from_tiles refuses letters no tile has, and anything but letters"
+  ]
+}
