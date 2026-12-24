@@ -7,6 +7,6 @@
 namespace lancade {
 
 /// data/categories.json, built in: a JSON array of the categories every category game offers.
-inline constexpr std::string_view kBuiltInCategoriesJson = R"categories_json(@LANCADE_CATEGORIES@)categories_json";
+inline constexpr std::string_view kBuiltInCategoriesJson = R"categories_json(@LANCADE_JSON@)categories_json";
 
 }  // namespace lancade

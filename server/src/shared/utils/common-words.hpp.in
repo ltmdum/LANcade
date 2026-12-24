@@ -8,6 +8,6 @@ namespace lancade {
 
 /// data/words/common-words.json, built in: a JSON array of the everyday words Undercover Agent
 /// and Double Bluff draw from.
-inline constexpr std::string_view kCommonWordsJson = R"lancade_words(@LANCADE_COMMON_WORDS@)lancade_words";
+inline constexpr std::string_view kCommonWordsJson = R"lancade_words(@LANCADE_JSON@)lancade_words";
 
 }  // namespace lancade
