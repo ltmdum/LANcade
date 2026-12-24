@@ -1,8 +1,12 @@
 #include "shared/utils/secure-random.hpp"
 
+#include <cstddef>
 #include <cstdint>
 #include <span>
+#include <string>
+#include <string_view>
 #include <system_error>
+#include <vector>
 
 #if defined(ESP_PLATFORM)
 #include <esp_random.h>
@@ -40,6 +44,19 @@ void fill_secure_random(std::span<std::uint8_t> bytes) {
     bytes = bytes.subspan(got < 0 ? 0 : static_cast<std::size_t>(got));
   }
 #endif
+}
+
+std::string random_hex(std::size_t count) {
+  constexpr std::string_view kHex = "0123456789abcdef";
+  std::vector<std::uint8_t> bytes(count);
+  fill_secure_random(bytes);
+  std::string hex;
+  hex.reserve(count * 2);
+  for (const std::uint8_t byte : bytes) {
+    hex += kHex[byte >> 4U];
+    hex += kHex[byte & 0xFU];
+  }
+  return hex;
 }
 
 }  // namespace lancade

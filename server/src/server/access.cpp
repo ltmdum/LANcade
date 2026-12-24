@@ -2,9 +2,11 @@
 
 #include <optional>
 #include <string>
+#include <string_view>
 
 #include "http/request.hpp"
 #include "http/response.hpp"
+#include "http/uri.hpp"
 #include "server/context.hpp"
 #include "server/log.hpp"
 #include "shared/utils/access-key.hpp"
@@ -56,9 +58,30 @@ void record_auth_failure(ServerContext& ctx, const http::Request& request) {
   }
 }
 
-std::optional<http::Response> reject_if_handed_over(const ServerContext& /*ctx*/,
-                                                    const http::Request& /*request*/) {
-  return std::nullopt;
+std::string player_url_after_handover(const ServerContext& ctx) {
+  return "/p/" + ctx.player_key() + "?newGameMaster=" +
+         http::encode_component(ctx.game_master_role().last_handover().value_or(""));
+}
+
+std::optional<http::Response> reject_if_handed_over(const ServerContext& ctx,
+                                                    const http::Request& request) {
+  const auto key = request_key(request);
+  if (!key || !ctx.game_master_role().is_retired(*key)) {
+    return std::nullopt;
+  }
+  return http::Response::json(410, json_object({{"error", "game_master_handed_over"},
+                                                {"playerUrl", player_url_after_handover(ctx)}}));
+}
+
+std::optional<http::Response> reject_if_game_master_connected(const ServerContext& ctx,
+                                                              const http::Request& request,
+                                                              std::string_view message) {
+  if (classify_request(ctx, request) != AccessLevel::game_master ||
+      ctx.game_master_role().can_connect(request_page(request))) {
+    return std::nullopt;
+  }
+  return http::Response::json(
+      409, json_object({{"error", "game_master_already_connected"}, {"message", message}}));
 }
 
 std::optional<http::Response> reject_if_unauthorized(ServerContext& ctx,

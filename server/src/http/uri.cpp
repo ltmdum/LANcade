@@ -120,4 +120,22 @@ std::optional<std::string> decode_component(std::string_view text) {
   return decoded;
 }
 
+std::string encode_component(std::string_view text) {
+  constexpr std::string_view kKept = "-_.!~*'()";
+  constexpr std::string_view kHex = "0123456789ABCDEF";
+  std::string encoded;
+  for (const char character : text) {
+    const auto byte = static_cast<std::uint8_t>(character);
+    if ((character >= 'A' && character <= 'Z') || (character >= 'a' && character <= 'z') ||
+        (character >= '0' && character <= '9') || kKept.find(character) != std::string_view::npos) {
+      encoded += character;
+    } else {
+      encoded += '%';
+      encoded += kHex[byte >> 4U];
+      encoded += kHex[byte & 0xFU];
+    }
+  }
+  return encoded;
+}
+
 }  // namespace lancade::http

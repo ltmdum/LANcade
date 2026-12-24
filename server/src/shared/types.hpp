@@ -61,13 +61,22 @@ struct EjectionNotice {
   std::optional<EjectionEnded> ended = std::nullopt;
 };
 
-/// `GameMasterTakeoverState`: whether players may take over as Game Master. Its `request`, a
-/// take-over waiting for the Game Master's answer, is always `null` until LANcade#71.
+/// `GameMasterTakeoverState['request']`: a request to take over, waiting for the Game Master's
+/// answer until `ends_at`.
+struct PendingTakeover {
+  std::string player_id;
+  std::string name;
+  std::int64_t ends_at = 0;
+};
+
+/// `GameMasterTakeoverState`: whether players may take over as Game Master.
 struct GameMasterTakeoverState {
   /// Whether a current player may ask to take over now.
   bool available = false;
   /// Whether no Game Master has connected yet, so whoever asks becomes Game Master at once.
   bool no_game_master_yet = true;
+  /// The first request, waiting for the Game Master's answer; written as `null` when none.
+  std::optional<PendingTakeover> request = std::nullopt;
 };
 
 /**
@@ -104,6 +113,13 @@ void to_json(nlohmann::ordered_json& json, const CategorySettings& settings);
  * @param notice The notice.
  */
 void to_json(nlohmann::ordered_json& json, const EjectionNotice& notice);
+
+/**
+ * @brief Writes a request to take over as JSON.
+ * @param json Where.
+ * @param request The request.
+ */
+void to_json(nlohmann::ordered_json& json, const PendingTakeover& request);
 
 /**
  * @brief Writes the take-over state as JSON.

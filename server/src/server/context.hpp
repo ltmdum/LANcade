@@ -45,7 +45,8 @@ struct EventStreamClient {
   http::EventStream stream;
   /// The device's address.
   std::string ip;
-  /// The Game Master page's id when the Game Master opened it; nullopt for a player's.
+  /// The Game Master page's id while the stream holds the Game Master's live connection (only
+  /// one does); nullopt for a player's, or once another took the connection over.
   std::optional<std::string> game_master_page;
 };
 
@@ -107,6 +108,12 @@ class ServerContext {
    * @return The role.
    */
   [[nodiscard]] const GameMasterRole& game_master_role() const;
+
+  /**
+   * @brief Who holds the Game Master role, to change it.
+   * @return The role.
+   */
+  [[nodiscard]] GameMasterRole& game_master_role();
 
   /**
    * @brief Where every file is read.

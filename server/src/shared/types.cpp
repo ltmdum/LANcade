@@ -36,10 +36,15 @@ void to_json(nlohmann::ordered_json& json, const EjectionNotice& notice) {
   json = json_object({{"name", notice.name}, {"ended", ended}});
 }
 
+void to_json(nlohmann::ordered_json& json, const PendingTakeover& request) {
+  json = json_object(
+      {{"playerId", request.player_id}, {"name", request.name}, {"endsAt", request.ends_at}});
+}
+
 void to_json(nlohmann::ordered_json& json, const GameMasterTakeoverState& state) {
   json = json_object({{"available", state.available},
                       {"noGameMasterYet", state.no_game_master_yet},
-                      {"request", nullptr}});
+                      {"request", nullable(state.request)}});
 }
 
 }  // namespace lancade

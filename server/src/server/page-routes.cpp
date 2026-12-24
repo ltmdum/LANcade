@@ -39,10 +39,15 @@ void register_frontend(http::Router& router, ServerContext& ctx, const std::stri
   router.get("/", page);
   router.get("/gm", page);
   // An invite link shows the page whatever its key, but a wrong key counts against the device.
+  // A Game Master link retired by a take-over or a reset goes to the player link instead.
   const auto invite_link = [&ctx, page](AccessLevel needed) {
     return [&ctx, page, needed](const http::Request& request) {
       if (auto refused = is_rate_limited(ctx, request)) {
         return *refused;
+      }
+      if (needed == AccessLevel::game_master &&
+          ctx.game_master_role().is_retired(request.param("key"))) {
+        return http::Response::redirect(player_url_after_handover(ctx));
       }
       const auto level = classify_access_key(std::string(request.param("key")),
                                              ctx.game_master_role().key(), ctx.player_key());
