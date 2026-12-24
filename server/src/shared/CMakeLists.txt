@@ -10,4 +10,7 @@ endforeach()
 configure_file(constants.hpp.in ${PROJECT_BINARY_DIR}/generated/shared/constants.hpp @ONLY)
 target_include_directories(lancade_server PUBLIC ${PROJECT_BINARY_DIR}/generated)
 
+target_sources(lancade_server PRIVATE api.cpp olympics.cpp types.cpp)
+
+add_subdirectory(stores)
 add_subdirectory(utils)

@@ -33,6 +33,8 @@
 #include "server/fake-settings.hpp"
 #include "server/listen.hpp"
 #include "server/settings.hpp"
+#include "temporary-folder.hpp"
+#include "test-host/virtual-clock.hpp"
 
 #ifdef __linux__
 #include <netinet/in.h>
@@ -51,6 +53,7 @@ using Catch::Matchers::Matches;
 using Catch::Matchers::StartsWith;
 using testing::fake_settings;
 using testing::SettingTable;
+using testing::TemporaryFolder;
 
 /// What a server told its host program, and what `run()` returned.
 struct Heard {
@@ -89,42 +92,14 @@ http::testing::Reply ask(std::uint16_t port, std::string_view request) {
   return http::testing::reply(bytes);
 }
 
-/// A built frontend in a temporary folder, removed when this is destroyed.
-class BuiltFrontend {
- public:
-  BuiltFrontend()
-      : dir_(std::filesystem::temp_directory_path() /
-             ("lancade-frontend-" +
-              std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()))) {
-    std::filesystem::create_directories(dir_);
-    std::ofstream(dir_ / "index.html") << "<!doctype html>";
-  }
-  BuiltFrontend(const BuiltFrontend&) = delete;
-  BuiltFrontend& operator=(const BuiltFrontend&) = delete;
-  BuiltFrontend(BuiltFrontend&&) = delete;
-  BuiltFrontend& operator=(BuiltFrontend&&) = delete;
-  ~BuiltFrontend() {
-    std::error_code ignored;
-    std::filesystem::remove_all(dir_, ignored);
-  }
-
-  /**
-   * @brief The folder.
-   * @return Its path.
-   */
-  [[nodiscard]] std::string dir() const { return dir_.string(); }
-
- private:
-  std::filesystem::path dir_;
-};
-
 TEST_CASE(
     "A server listens where its settings say, serves the frontend but no clock route, and stops on "
     "request") {
-  const BuiltFrontend frontend;
+  const TemporaryFolder frontend;
+  frontend.write("index.html", "<!doctype html>");
   Heard heard;
   Server server(
-      fake_settings({{"HOST", "127.0.0.1"}, {"PORT", "0"}, {"STATIC_DIR", frontend.dir()}}),
+      fake_settings({{"HOST", "127.0.0.1"}, {"PORT", "0"}, {"STATIC_DIR", frontend.path()}}),
       recorder(heard));
   std::thread runner([&] { heard.returned = server.run(); });
   const InviteLinks links = heard.started.get_future().get();
@@ -163,13 +138,62 @@ TEST_CASE("A host program's extra routes answer ahead of the pages") {
   CHECK(answer.body == R"({"extra":true})");
 }
 
-TEST_CASE("A bad setting or a port in use stops the server starting, without a callback") {
+TEST_CASE("A server warns, and offers the built-in config's games, when its config is missing") {
+  Heard heard;
+  std::vector<std::pair<LogLevel, std::string>> logged;
+  ServerCallbacks callbacks = recorder(heard);
+  callbacks.log = [&logged](LogLevel level, std::string_view message) {
+    logged.emplace_back(level, message);
+  };
+  Server server(fake_settings({{"HOST", "127.0.0.1"},
+                               {"PORT", "0"},
+                               {"GAMES_CONFIG_PATH", "/no/such/games.config.json"}}),
+                std::move(callbacks));
+  std::thread runner([&] { heard.returned = server.run(); });
+  heard.started.get_future().get();
+  server.stop();
+  runner.join();
+
+  CHECK(logged == std::vector<std::pair<LogLevel, std::string>>{
+                      {LogLevel::warn,
+                       "GAMES_CONFIG_PATH set but file not found: /no/such/games.config.json"}});
+  CHECK(heard.returned == "");
+}
+
+TEST_CASE("A replacement clock runs follow-up work on the server's event loop") {
+  Heard heard;
+  std::promise<void> ran;
+  ServerOptions options{.clock = std::make_shared<VirtualClock>(kClockStart), .extra_routes = {}};
+  options.extra_routes.push_back(
+      {http::Method::post, "/defer", [&ran, clock = options.clock](const http::Request&) {
+         clock->defer([&ran] { ran.set_value(); });
+         return http::Response::empty(204);
+       }});
+  Server server(fake_settings({{"HOST", "127.0.0.1"}, {"PORT", "0"}}), recorder(heard),
+                std::move(options));
+  std::thread runner([&] { heard.returned = server.run(); });
+  const auto port = heard.started.get_future().get().port;
+
+  const auto answer = ask(port, "POST /defer HTTP/1.1");
+  const auto follow_up = ran.get_future().wait_for(std::chrono::seconds(5));
+  server.stop();
+  runner.join();
+
+  CHECK(answer.status == 204);
+  CHECK(follow_up == std::future_status::ready);
+}
+
+TEST_CASE("A bad setting, a bad config or a port in use stops the server starting, uncalled") {
   asio::io_context io;
   const asio::ip::tcp::acceptor taken(io, {asio::ip::make_address("127.0.0.1"), 0});
   const std::string port = std::to_string(taken.local_endpoint().port());
+  const TemporaryFolder folder;
+  folder.write("games.config.json", R"({"games":[]})");
+  const std::string config = folder.file("games.config.json");
   for (const auto& [settings, error] : std::vector<std::pair<SettingTable, std::string>>{
            {{{"HOST", "0.0.0.0"}}, "HOST must be"},
            {{{"HOST", "127.0.0.1"}, {"PORT", "x"}}, "PORT must be"},
+           {{{"HOST", "127.0.0.1"}, {"GAMES_CONFIG_PATH", config}}, "No games enabled"},
            {{{"HOST", "127.0.0.1"}, {"PORT", port}}, "Could not listen on 127.0.0.1:" + port},
        }) {
     Heard heard;

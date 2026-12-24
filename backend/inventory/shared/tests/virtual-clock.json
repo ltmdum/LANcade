@@ -5,5 +5,7 @@
   "virtual clock > repeats intervals until they are cancelled, and never fires a cancelled timeout": [
     "catch2: The virtual clock repeats intervals until cancelled, and never fires a cancelled timeout"
   ],
-  "virtual clock > finishes each timer's follow-up work before running the next timer": "pending"
+  "virtual clock > finishes each timer's follow-up work before running the next timer": [
+    "catch2: The virtual clock finishes each timer's follow-up work before running the next timer"
+  ]
 }

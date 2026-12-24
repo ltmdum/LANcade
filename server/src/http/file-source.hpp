@@ -6,6 +6,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <memory>
+#include <optional>
 #include <string>
 
 namespace lancade::http {
@@ -78,5 +79,15 @@ class DiskFiles final : public FileSource {
   /// @copydoc FileSource::open
   [[nodiscard]] std::unique_ptr<OpenFile> open(const std::string& path) const override;
 };
+
+/**
+ * @brief Reads a whole file, such as the games config or a word list.
+ * @param files Where files are read.
+ * @param path The file's path, UTF-8.
+ * @return Its bytes, or nullopt when there is no such file.
+ * @throws std::runtime_error When it can't be read to its end.
+ */
+[[nodiscard]] std::optional<std::string> read_whole_file(const FileSource& files,
+                                                         const std::string& path);
 
 }  // namespace lancade::http

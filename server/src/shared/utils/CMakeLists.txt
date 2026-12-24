@@ -1,2 +1,3 @@
-target_sources(lancade_server PRIVATE clock.cpp lan-addresses.cpp private-ip.cpp
-  resolve-bind-addresses.cpp secure-random.cpp)
+target_sources(lancade_server PRIVATE access-key.cpp clock.cpp json-object.cpp lan-addresses.cpp
+  locale-compare.cpp private-ip.cpp random.cpp resolve-bind-addresses.cpp safe-compare.cpp
+  secure-random.cpp)

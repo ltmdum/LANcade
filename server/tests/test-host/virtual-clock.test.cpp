@@ -1,6 +1,7 @@
 // The test host's virtual clock, which moves only when told.
 #include "test-host/virtual-clock.hpp"
 
+#include <asio/io_context.hpp>
 #include <catch2/catch_test_macros.hpp>
 #include <chrono>
 #include <cstdint>
@@ -51,6 +52,32 @@ TEST_CASE(
   clock.advance(5000ms);
 
   CHECK(ticks == std::vector<std::int64_t>{1000, 2000, 3000});
+}
+
+TEST_CASE("The virtual clock finishes each timer's follow-up work before running the next timer") {
+  VirtualClock clock(kClockStart);
+  std::vector<std::string> order;
+  const Timer first = clock.set_timeout(
+      [&] { clock.defer([&] { order.emplace_back("first follow-up"); }); }, 100ms);
+  const Timer second = clock.set_timeout([&] { order.emplace_back("second"); }, 200ms);
+
+  clock.advance(200ms);
+
+  CHECK(order == std::vector<std::string>{"first follow-up", "second"});
+}
+
+TEST_CASE("Follow-up work deferred between advances runs on the server's event loop") {
+  asio::io_context io;
+  VirtualClock clock(kClockStart);
+  clock.use_event_loop(io);
+  bool ran = false;
+
+  clock.defer([&] { ran = true; });
+  const bool ran_at_once = ran;
+  io.run();
+
+  CHECK_FALSE(ran_at_once);
+  CHECK(ran);
 }
 
 }  // namespace

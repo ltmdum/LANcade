@@ -83,6 +83,22 @@ class Clock {
   [[nodiscard]] Timer set_interval(std::function<void()> callback,
                                    std::chrono::milliseconds interval);
 
+  /**
+   * @brief Runs follow-up work once the callback or request handler running now has returned,
+   * before the next timer, as Node's `queueMicrotask` does: for work that mustn't run in the
+   * middle of a game's own change.
+   * @param work What to run.
+   */
+  virtual void defer(std::function<void()> work) = 0;
+
+  /**
+   * @brief Tells a clock the host program passed in which event loop the server runs, as a run
+   * starts, for follow-up work deferred outside the clock's own timers. The real clock is built
+   * on its loop, so ignores this.
+   * @param io The event loop. It must outlive the clock's use.
+   */
+  virtual void use_event_loop([[maybe_unused]] asio::io_context& io) {}
+
  protected:
   /**
    * @brief Sets a timer, as `set_timeout` and `set_interval` do.
@@ -132,8 +148,11 @@ class RealClock final : public Clock {
   /// @copydoc Clock::now
   [[nodiscard]] std::int64_t now() const override;
 
-  /// Cancels every timer, and runs none set later, so the event loop can run out of work as the
-  /// server stops.
+  /// @copydoc Clock::defer
+  void defer(std::function<void()> work) override;
+
+  /// Cancels every timer, and runs none set later and no follow-up work deferred later, so the
+  /// event loop can run out of work as the server stops.
   void stop() noexcept;
 
  private:
