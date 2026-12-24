@@ -8,6 +8,6 @@ namespace lancade {
 
 /// The repo's games.config.json, built in: the config a server uses when `GAMES_CONFIG_PATH`
 /// names no file.
-inline constexpr std::string_view kBuiltInGamesConfig = R"lancade_config(@LANCADE_GAMES_CONFIG@)lancade_config";
+inline constexpr std::string_view kBuiltInGamesConfig = R"lancade_config(@LANCADE_JSON@)lancade_config";
 
 }  // namespace lancade
