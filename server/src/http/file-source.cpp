@@ -1,7 +1,6 @@
 #include "http/file-source.hpp"
 
 #include <algorithm>
-#include <chrono>
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
@@ -14,6 +13,8 @@
 #include <string>
 #include <system_error>
 #include <utility>
+
+#include "http/file-time.hpp"
 
 namespace lancade::http {
 namespace {
@@ -75,8 +76,7 @@ std::unique_ptr<OpenFile> open_regular(const fs::path& path, bool gzipped) {
   }
   auto file = std::make_unique<DiskFile>(FileInfo{
       .size = size,
-      .modified =
-          std::chrono::floor<std::chrono::milliseconds>(std::chrono::file_clock::to_sys(written)),
+      .modified = file_time_to_sys(written),
       .gzipped = gzipped,
   });
   return file->open(path) ? std::move(file) : nullptr;

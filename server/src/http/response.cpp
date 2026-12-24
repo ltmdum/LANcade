@@ -37,7 +37,7 @@ constexpr std::array<std::pair<int, std::string_view>, 19> kReasons{{
 }  // namespace
 
 std::string_view reason_phrase(int status) {
-  const auto* found = std::ranges::find(kReasons, status, &std::pair<int, std::string_view>::first);
+  const auto found = std::ranges::find(kReasons, status, &std::pair<int, std::string_view>::first);
   if (found == kReasons.end()) {
     throw std::invalid_argument("No reason phrase for status " + std::to_string(status));
   }

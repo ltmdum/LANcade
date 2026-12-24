@@ -1,4 +1,6 @@
-# Any warning fails `npm run lint -w server`.
+# Any warning fails `npm run lint -w server`. readability-qualified-auto is off: it asks for
+# `auto*` where an iterator, such as std::array's or std::string_view's, is a pointer only in
+# libstdc++ and libc++, and MSVC's iterators are classes.
 Checks: >
   -*,
   bugprone-*,
@@ -16,7 +18,8 @@ Checks: >
   -readability-magic-numbers,
   -misc-include-cleaner,
   -modernize-use-trailing-return-type,
-  -readability-identifier-length
+  -readability-identifier-length,
+  -readability-qualified-auto
 WarningsAsErrors: '*'
 HeaderFilterRegex: '/server/(src|tests|desktop|test-host|capi|fuzz)/'
 CheckOptions:
