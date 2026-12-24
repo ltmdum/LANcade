@@ -6,11 +6,15 @@
 #include <asio/io_context.hpp>
 #include <asio/ip/address.hpp>
 #include <asio/ip/tcp.hpp>
+#include <asio/socket_base.hpp>
 #include <asio/write.hpp>
 #include <catch2/catch_test_macros.hpp>
 #include <chrono>
 #include <cstddef>
+#include <cstdint>
 #include <functional>
+#include <memory>
+#include <optional>
 #include <string>
 #include <system_error>
 #include <vector>
@@ -102,6 +106,17 @@ Router health_router() {
   return router;
 }
 
+/// A body that never ends, so the server is always still writing it.
+class EndlessBody final : public BodySource {
+ public:
+  [[nodiscard]] std::optional<std::uint64_t> length() const override { return std::nullopt; }
+
+  bool pull(std::string& out) override {
+    out.append(std::size_t{64} * 1024, 'x');
+    return true;
+  }
+};
+
 TEST_CASE(
     "The listener stops accepting at 64 open connections, and accepts again once one closes") {
   asio::io_context io;
@@ -128,6 +143,28 @@ TEST_CASE("The listener closes a 17th connection from one device, and keeps the 
 
   CHECK(run_until(io, [&extra] { return ended(extra); }));
   CHECK(ask_health(io, sockets[kDeviceConnectionLimit - 1]).starts_with("HTTP/1.1 200 OK"));
+}
+
+TEST_CASE("The listener frees a connection's place once its client resets it mid-response") {
+  asio::io_context io;
+  Router router = health_router();
+  router.get("/endless", [](const Request&) {
+    return Response::streamed(200, std::make_shared<EndlessBody>());
+  });
+  Listener listener(io, router, kLoopback, {.total = 1, .per_device = 1});
+  listener.start();
+  tcp::socket reader(io);
+  reader.connect(listener.endpoint());
+  asio::write(reader, asio::buffer(testing::raw_request("GET /endless HTTP/1.1")));
+  REQUIRE(run_until(io, [&reader] { return reader.available() > 0; }));
+
+  // Closing with no linger resets the connection while the server writes to it.
+  reader.set_option(asio::socket_base::linger(true, 0));
+  reader.close();
+  tcp::socket next(io);
+  next.connect(listener.endpoint());
+
+  CHECK(ask_health(io, next).starts_with("HTTP/1.1 200 OK"));
 }
 
 }  // namespace
