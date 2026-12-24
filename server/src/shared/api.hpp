@@ -1,5 +1,5 @@
-// The C++ copies of shared/src/api.ts that games answer with: a game's replies, as the routes
-// send them. A game's own extra fields (such as Last Word Standing's `matchId`) are optional
+// The C++ copies of shared/src/api.ts that games answer with: a game's replies, and how the
+// routes send them. A game's own extra fields (such as Last Word Standing's `matchId`) are optional
 // members, added by the port of the game that sends them.
 #pragma once
 
@@ -7,6 +7,8 @@
 #include <optional>
 #include <string>
 #include <vector>
+
+#include "http/response.hpp"
 
 namespace lancade {
 
@@ -66,5 +68,15 @@ void to_json(nlohmann::ordered_json& json, const CategoryReply& reply);
 
 /// @copydoc to_json(nlohmann::ordered_json&, const GameReply&)
 void to_json(nlohmann::ordered_json& json, const CategoriesReply& reply);
+
+/**
+ * @brief A game's reply as the routes send it: 200, or 400 when it refuses.
+ * @param reply The reply, any of the above.
+ * @return The response.
+ */
+template <typename Reply>
+[[nodiscard]] http::Response reply_of(const Reply& reply) {
+  return http::Response::json(reply.ok ? 200 : 400, reply);
+}
 
 }  // namespace lancade

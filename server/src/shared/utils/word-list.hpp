@@ -31,7 +31,7 @@ class WordLists {
    * @param length How many letters.
    * @return The words, uppercase. They last as long as these lists.
    * @throws std::runtime_error When the file isn't there or can't be read.
-   * @throws nlohmann::json::exception When it isn't a JSON array of text.
+   * @throws nlohmann::ordered_json::exception When it isn't a JSON array of text.
    */
   [[nodiscard]] const std::vector<std::string>& words_of_length(std::size_t length);
 
@@ -41,7 +41,7 @@ class WordLists {
    * @param length How many letters.
    * @return The words, uppercase. They last as long as these lists.
    * @throws std::runtime_error When the file isn't there or can't be read.
-   * @throws nlohmann::json::exception When it isn't a JSON array of text.
+   * @throws nlohmann::ordered_json::exception When it isn't a JSON array of text.
    */
   [[nodiscard]] const std::vector<std::string>& answer_words_of_length(std::size_t length);
 

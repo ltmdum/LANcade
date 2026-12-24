@@ -184,6 +184,12 @@ class ServerContext {
   [[nodiscard]] Game& game() const;
 
   /**
+   * @brief The definition of the game being played.
+   * @return It, or null when the registry doesn't know the game.
+   */
+  [[nodiscard]] const GameDefinition* selected_game() const;
+
+  /**
    * @brief The session's id, which changes when the session resets, so a device can tell a
    * fresh session from being ejected.
    * @return It.

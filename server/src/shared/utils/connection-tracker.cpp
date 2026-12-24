@@ -1,7 +1,6 @@
 #include "shared/utils/connection-tracker.hpp"
 
 #include <cstddef>
-#include <nlohmann/json.hpp>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -20,10 +19,6 @@ std::string_view normalise_ip(std::string_view ip) {
 }
 
 }  // namespace
-
-void to_json(nlohmann::ordered_json& json, ConnectionRefusal refusal) {
-  json = refusal == ConnectionRefusal::server_busy ? "server_busy" : "too_many_connections";
-}
 
 std::optional<ConnectionRefusal> ConnectionTracker::can_connect(std::string_view ip) const {
   if (global_count_ >= kSseMaxGlobal) {

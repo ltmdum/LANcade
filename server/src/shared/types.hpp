@@ -54,6 +54,10 @@ struct CategorySettings {
 /// What ejecting someone while the game was underway ended (`EjectionNotice['ended']`).
 enum class EjectionEnded : std::uint8_t { round, game };
 
+// What an ejection ended, as JSON: `round` or `game`.
+NLOHMANN_JSON_SERIALIZE_ENUM(EjectionEnded,
+                             {{EjectionEnded::round, "round"}, {EjectionEnded::game, "game"}})
+
 /// `EjectionNotice`: who was ejected while the game was underway, for everyone to see.
 struct EjectionNotice {
   std::string name;
@@ -93,12 +97,11 @@ void to_json(nlohmann::ordered_json& json, const PlayerInfo& player);
  */
 void to_json(nlohmann::ordered_json& json, const GameInfo& game);
 
-/**
- * @brief Writes a lifecycle stage as JSON: `lobby`, `playing`, `between-rounds` or `complete`.
- * @param json Where.
- * @param stage The stage.
- */
-void to_json(nlohmann::ordered_json& json, LifecycleStage stage);
+// A lifecycle stage as JSON: `lobby`, `playing`, `between-rounds` or `complete`.
+NLOHMANN_JSON_SERIALIZE_ENUM(LifecycleStage, {{LifecycleStage::lobby, "lobby"},
+                                              {LifecycleStage::playing, "playing"},
+                                              {LifecycleStage::between_rounds, "between-rounds"},
+                                              {LifecycleStage::complete, "complete"}})
 
 /**
  * @brief Writes category settings as JSON.

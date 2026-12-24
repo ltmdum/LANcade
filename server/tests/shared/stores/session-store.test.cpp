@@ -20,7 +20,7 @@ TEST_CASE(
   CHECK_FALSE(session.medal_tally.has_value());
   CHECK(session.used_words.empty());
   CHECK(session.remembered.empty());
-  CHECK(session.categories == nlohmann::json::parse(file).get<std::vector<std::string>>());
+  CHECK(session.categories == nlohmann::ordered_json::parse(file).get<std::vector<std::string>>());
 }
 
 }  // namespace

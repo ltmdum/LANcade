@@ -66,7 +66,8 @@ TEST_CASE("The common words are data/words/common-words.json, built in") {
   const http::testing::FakeFiles files;
   WordLists lists(files, "words");
 
-  CHECK(lists.common_words() == nlohmann::json::parse(file).get<std::vector<std::string>>());
+  CHECK(lists.common_words() ==
+        nlohmann::ordered_json::parse(file).get<std::vector<std::string>>());
 }
 
 TEST_CASE("pick_random_word picks the word as far into the list as the random number says") {

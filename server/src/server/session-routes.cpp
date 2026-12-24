@@ -38,15 +38,10 @@ http::Response join_player(ServerContext& ctx, const http::Request& request) {
   if (!checked.ok) {
     return http::Response::error(400, checked.reason);
   }
-  const auto* player_id = json_field(request.body(), "playerId");
-  const GameDefinition* definition = ctx.registry().get_game(ctx.current_game().selected_id);
-  const JoinOutcome result =
-      ctx.waiting_players().join(ctx.game(),
-                                 {.name = checked.value,
-                                  .player_id = player_id != nullptr && player_id->is_string()
-                                                   ? std::optional(player_id->get<std::string>())
-                                                   : std::nullopt},
-                                 definition != nullptr ? definition->max_players : std::nullopt);
+  const GameDefinition* definition = ctx.selected_game();
+  const JoinOutcome result = ctx.waiting_players().join(
+      ctx.game(), {.name = checked.value, .player_id = json_text(request.body(), "playerId")},
+      definition != nullptr ? definition->max_players : std::nullopt);
   if (!result.ok) {
     return http::Response::error(result.error == "name_taken" ? 409 : 400, result.error);
   }

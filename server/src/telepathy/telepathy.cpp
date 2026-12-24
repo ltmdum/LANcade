@@ -56,6 +56,12 @@ GameReply refused(std::string reason) { return {.ok = false, .reason = std::move
 
 }  // namespace
 
+NLOHMANN_JSON_SERIALIZE_ENUM(TelepathyPhase, {{TelepathyPhase::idle, "idle"},
+                                              {TelepathyPhase::playing, "playing"},
+                                              {TelepathyPhase::round_complete, "round_complete"},
+                                              {TelepathyPhase::lost, "lost"},
+                                              {TelepathyPhase::won, "won"}})
+
 void to_json(nlohmann::ordered_json& json, const TelepathyLossDetails& details) {
   json = json_object({{"placedByPlayerId", details.placed_by_player_id},
                       {"placedCard", details.placed_card},
@@ -67,9 +73,7 @@ void to_json(nlohmann::ordered_json& json, const TelepathyLossDetails& details) 
 }
 
 void to_json(nlohmann::ordered_json& json, const TelepathyGameState& state) {
-  static constexpr std::array<const char*, 5> kPhases{"idle", "playing", "round_complete", "lost",
-                                                      "won"};
-  json = json_object({{"phase", kPhases.at(static_cast<std::size_t>(state.phase))},
+  json = json_object({{"phase", state.phase},
                       {"round", state.round},
                       {"targetRound", state.target_round},
                       {"lastPlaced", nullable(state.last_placed)},

@@ -8,6 +8,7 @@
 #include <string>
 #include <string_view>
 #include <utility>
+#include <vector>
 
 #include "shared/utils/js-string.hpp"
 
@@ -60,6 +61,14 @@ const nlohmann::ordered_json* json_field(const nlohmann::ordered_json& object,
   return found == object.end() ? nullptr : &*found;
 }
 
+std::optional<std::string> json_text(const nlohmann::ordered_json& object, std::string_view key) {
+  const nlohmann::ordered_json* value = json_field(object, key);
+  if (value == nullptr || !value->is_string()) {
+    return std::nullopt;
+  }
+  return value->get<std::string>();
+}
+
 double parse_int(const nlohmann::ordered_json* value) {
   if (value != nullptr && value->is_number()) {
     return std::trunc(value->get<double>());
@@ -68,6 +77,10 @@ double parse_int(const nlohmann::ordered_json* value) {
     return parse_int_text(value->get_ref<const std::string&>());
   }
   return std::numeric_limits<double>::quiet_NaN();
+}
+
+std::vector<std::string> parse_text_list(std::string_view json) {
+  return nlohmann::ordered_json::parse(json).get<std::vector<std::string>>();
 }
 
 }  // namespace lancade
