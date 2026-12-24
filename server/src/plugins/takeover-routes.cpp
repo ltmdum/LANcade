@@ -25,12 +25,11 @@ http::Response ask(const TakeoverRouteOptions& options, const http::Request& req
   if (auto refused = options.reject_unless_player(request)) {
     return *refused;
   }
-  const auto* player_id = json_field(request.body(), "playerId");
-  if (player_id == nullptr || !player_id->is_string() ||
-      !options.player_store->has_player(player_id->get_ref<const std::string&>())) {
+  const auto player_id = json_text(request.body(), "playerId");
+  if (!player_id || !options.player_store->has_player(*player_id)) {
     return http::Response::error(403, "not_a_player");
   }
-  const auto& id = player_id->get_ref<const std::string&>();
+  const std::string& id = *player_id;
   const TakeoverRequestOutcome outcome = options.game_master_role->request(
       {.id = id, .name = options.player_store->get_player_name(id)});
   if (!outcome.ok) {
@@ -69,10 +68,8 @@ http::Response claim(const TakeoverRouteOptions& options, const http::Request& r
   if (auto refused = options.reject_unless_player(request)) {
     return *refused;
   }
-  const auto* token = json_field(request.body(), "token");
-  const auto key = token != nullptr && token->is_string()
-                       ? options.game_master_role->claim(token->get_ref<const std::string&>())
-                       : std::nullopt;
+  const auto token = json_text(request.body(), "token");
+  const auto key = token ? options.game_master_role->claim(*token) : std::nullopt;
   if (!key) {
     return http::Response::error(403, "not_granted");
   }

@@ -54,9 +54,18 @@ std::optional<std::chrono::milliseconds> duration_of(const nlohmann::ordered_jso
  * @param ctx The server's context.
  * @return Its definition's minimum, or 1.
  */
-std::size_t min_players(ServerContext& ctx) {
-  const GameDefinition* definition = ctx.registry().get_game(ctx.current_game().selected_id);
+std::size_t min_players(const ServerContext& ctx) {
+  const GameDefinition* definition = ctx.selected_game();
   return definition != nullptr ? definition->min_players : 1;
+}
+
+/**
+ * @brief Whether the current game has the players it needs.
+ * @param ctx The server's context.
+ * @return True when it does.
+ */
+bool enough_players(ServerContext& ctx) {
+  return has_enough_players(ctx.player_store().get_player_ids().size(), min_players(ctx));
 }
 
 /**
@@ -76,7 +85,7 @@ void start_after_countdown(ServerContext& ctx, std::chrono::milliseconds duratio
         due.pending_start_timer = Timer();
         due.pending_start.reset();
         // Someone may have been ejected during the countdown.
-        if (has_enough_players(ctx.player_store().get_player_ids().size(), min_players(ctx))) {
+        if (enough_players(ctx)) {
           ctx.game().start_round(duration);
         } else {
           broadcast_state(ctx);
@@ -98,10 +107,10 @@ http::Response start_round(ServerContext& ctx, Game& game, const http::Request& 
   if (!duration) {
     return http::Response::error(400, "invalid_duration");
   }
-  if (!has_enough_players(ctx.player_store().get_player_ids().size(), min_players(ctx))) {
+  if (!enough_players(ctx)) {
     return http::Response::error(409, "not_enough_players");
   }
-  const GameDefinition* definition = ctx.registry().get_game(ctx.current_game().selected_id);
+  const GameDefinition* definition = ctx.selected_game();
   cancel_pending_start(ctx);
   if (definition != nullptr && definition->start_countdown.count() > 0) {
     start_after_countdown(ctx, *duration, definition->start_countdown + kStartCountdownTail);
@@ -133,16 +142,6 @@ bool is_truthy(const nlohmann::ordered_json* value) {
 }
 
 /**
- * @brief A game's category reply, as the route sends it: 400 when refused.
- * @param reply The reply.
- * @return The response.
- */
-template <typename Reply>
-http::Response category_reply(const Reply& reply) {
-  return http::Response::json(reply.ok ? 200 : 400, reply);
-}
-
-/**
  * @brief The text items of a list: Multicat's chosen categories. Anything else can't be a
  * category, so it is dropped, as the game would drop it.
  * @param list The list.
@@ -171,17 +170,17 @@ http::Response choose_category(ServerContext& /*ctx*/, Game& game, const http::R
   if (const auto* chosen = json_field(body, "categories");
       chosen != nullptr && chosen->is_array()) {
     const auto result = game.select_categories(text_items(*chosen));
-    return result ? category_reply(*result) : http::Response::error(400, "invalid_request");
+    return result ? reply_of(*result) : http::Response::error(400, "invalid_request");
   }
   if (is_truthy(json_field(body, "random"))) {
     const auto* count = json_field(body, "count");
     if (const auto result = game.select_random_categories(count != nullptr && count->is_number()
                                                               ? std::optional(count->get<double>())
                                                               : std::nullopt)) {
-      return category_reply(*result);
+      return reply_of(*result);
     }
     if (const auto result = game.select_random_category()) {
-      return category_reply(*result);
+      return reply_of(*result);
     }
   }
   if (const auto* custom = json_field(body, "addCustom"); is_truthy(custom)) {
@@ -190,14 +189,12 @@ http::Response choose_category(ServerContext& /*ctx*/, Game& game, const http::R
       return http::Response::error(400, checked.reason);
     }
     if (const auto result = game.add_category(checked.value)) {
-      return category_reply(*result);
+      return reply_of(*result);
     }
   }
   // No category is empty, so a category that isn't text is refused like an unknown one.
-  const auto* category = json_field(body, "category");
-  const auto result = game.select_category(
-      category != nullptr && category->is_string() ? category->get<std::string>() : "");
-  return result ? category_reply(*result) : http::Response::error(400, "invalid_request");
+  const auto result = game.select_category(json_text(body, "category").value_or(""));
+  return result ? reply_of(*result) : http::Response::error(400, "invalid_request");
 }
 
 /**
@@ -208,8 +205,7 @@ http::Response choose_category(ServerContext& /*ctx*/, Game& game, const http::R
  * @return The response.
  */
 http::Response choose_game(ServerContext& ctx, Game& game, const http::Request& request) {
-  const auto* id = json_field(request.body(), "gameId");
-  const std::string game_id = id != nullptr && id->is_string() ? id->get<std::string>() : "";
+  const std::string game_id = json_text(request.body(), "gameId").value_or("");
   if (!ctx.registry().is_enabled(game_id)) {
     return http::Response::error(400, "unknown_game");
   }
@@ -230,13 +226,11 @@ http::Response choose_game(ServerContext& ctx, Game& game, const http::Request& 
  * @return The response.
  */
 http::Response eject_player(ServerContext& ctx, Game& game, const http::Request& request) {
-  const auto* player_id = json_field(request.body(), "playerId");
-  if (player_id == nullptr || !player_id->is_string() ||
-      player_id->get_ref<const std::string&>().empty()) {
+  const std::string player_id = json_text(request.body(), "playerId").value_or("");
+  if (player_id.empty()) {
     return http::Response::error(400, "invalid_player");
   }
-  const EjectOutcome outcome =
-      ctx.waiting_players().eject(game, player_id->get<std::string>(), min_players(ctx));
+  const EjectOutcome outcome = ctx.waiting_players().eject(game, player_id, min_players(ctx));
   if (!outcome.ok) {
     return http::Response::error(outcome.error == "player_not_found" ? 404 : 409, outcome.error);
   }
@@ -249,10 +243,7 @@ http::Response eject_player(ServerContext& ctx, Game& game, const http::Request&
  * @return 400 `not_supported`, the game's refusal, or `{ok: true}`.
  */
 http::Response game_reply(const std::optional<GameReply>& reply) {
-  if (!reply) {
-    return http::Response::error(400, "not_supported");
-  }
-  return http::Response::json(reply->ok ? 200 : 400, *reply);
+  return reply ? reply_of(*reply) : http::Response::error(400, "not_supported");
 }
 
 /**

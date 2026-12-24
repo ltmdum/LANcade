@@ -26,12 +26,10 @@ enum class ConnectionRefusal : std::uint8_t {
   server_busy,
 };
 
-/**
- * @brief Writes a refusal as its error code, such as `server_busy`.
- * @param json Where to.
- * @param refusal The refusal.
- */
-void to_json(nlohmann::ordered_json& json, ConnectionRefusal refusal);
+// A refusal as JSON: its error code, such as `server_busy`.
+NLOHMANN_JSON_SERIALIZE_ENUM(ConnectionRefusal,
+                             {{ConnectionRefusal::too_many_connections, "too_many_connections"},
+                              {ConnectionRefusal::server_busy, "server_busy"}})
 
 /// Counts the open event streams per device and in all, and refuses a new one past
 /// kSseMaxPerIp on its device or kSseMaxGlobal in all. A device's IPv4-mapped IPv6 address

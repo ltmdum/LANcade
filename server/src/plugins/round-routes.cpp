@@ -29,18 +29,7 @@ using GameHandler = std::function<http::Response(Game&, const http::Request&)>;
  * @return The body's `playerId`, or empty when it isn't text.
  */
 std::string player_of(const http::Request& request) {
-  const auto* player_id = json_field(request.body(), "playerId");
-  return player_id != nullptr && player_id->is_string() ? player_id->get<std::string>() : "";
-}
-
-/**
- * @brief A game's refusal or reply, as the routes send it: 400 when refused.
- * @param reply The reply.
- * @return The response.
- */
-template <typename Reply>
-http::Response reply_of(const Reply& reply) {
-  return http::Response::json(reply.ok ? 200 : 400, reply);
+  return json_text(request.body(), "playerId").value_or("");
 }
 
 /**
@@ -57,11 +46,8 @@ http::Response submit_word(Game& game, const http::Request& request) {
   if (!checked.ok) {
     return http::Response::error(400, checked.reason);
   }
-  const auto* category = json_field(request.body(), "category");
-  WordReply result = game.submit_word(player_of(request), checked.value,
-                                      category != nullptr && category->is_string()
-                                          ? std::optional(category->get<std::string>())
-                                          : std::nullopt);
+  WordReply result =
+      game.submit_word(player_of(request), checked.value, json_text(request.body(), "category"));
   result.accepted = result.ok;
   return reply_of(result);
 }

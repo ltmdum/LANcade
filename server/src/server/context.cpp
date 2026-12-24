@@ -104,6 +104,10 @@ CurrentGame& ServerContext::current_game() { return current_game_; }
 
 Game& ServerContext::game() const { return *current_game_.instance; }
 
+const GameDefinition* ServerContext::selected_game() const {
+  return registry_.get_game(current_game_.selected_id);
+}
+
 const std::string& ServerContext::session_id() const { return session_id_; }
 
 void ServerContext::renew_session_id() { session_id_ = random_key(settings_.key_length); }

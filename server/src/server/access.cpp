@@ -24,11 +24,7 @@ std::optional<std::string> request_key(const http::Request& request) {
   if (auto key = request.query("key")) {
     return key;
   }
-  const auto* key = json_field(request.body(), "key");
-  if (key == nullptr || !key->is_string()) {
-    return std::nullopt;
-  }
-  return key->get<std::string>();
+  return json_text(request.body(), "key");
 }
 
 }  // namespace

@@ -75,6 +75,15 @@ bool contains(const std::vector<std::string>& list, std::string_view value) {
 
 }  // namespace
 
+NLOHMANN_JSON_SERIALIZE_ENUM(PlayerWordStatus, {{PlayerWordStatus::accepted, "accepted"},
+                                                {PlayerWordStatus::voted_out, "voted_out"},
+                                                {PlayerWordStatus::rejected, "rejected"}})
+
+NLOHMANN_JSON_SERIALIZE_ENUM(CategoryClashPhase, {{CategoryClashPhase::idle, "idle"},
+                                                  {CategoryClashPhase::active, "active"},
+                                                  {CategoryClashPhase::voting, "voting"},
+                                                  {CategoryClashPhase::results, "results"}})
+
 void to_json(nlohmann::ordered_json& json, const WordEntry& word) {
   json = json_object({{"id", word.id}, {"word", word.word}, {"category", word.category}});
 }
@@ -85,10 +94,9 @@ void to_json(nlohmann::ordered_json& json, const WordsByPlayerEntry& entry) {
 }
 
 void to_json(nlohmann::ordered_json& json, const PlayerWordResult& result) {
-  static constexpr std::array<const char*, 3> kStatuses{"accepted", "voted_out", "rejected"};
   json = json_object({{"word", result.word},
                       {"category", nullable(result.category)},
-                      {"status", kStatuses.at(static_cast<std::size_t>(result.status))},
+                      {"status", result.status},
                       {"blockedByName", nullable(result.blocked_by_name)},
                       {"downvotedByNames", result.downvoted_by_names}});
 }
@@ -103,9 +111,8 @@ void to_json(nlohmann::ordered_json& json, const PlayerResult& result) {
 }
 
 void to_json(nlohmann::ordered_json& json, const CategoryClashRoundState& round) {
-  static constexpr std::array<const char*, 4> kStates{"idle", "active", "voting", "results"};
   json = json_object({{"id", round.id},
-                      {"state", kStates.at(static_cast<std::size_t>(round.state))},
+                      {"state", round.state},
                       {"letter", nullable(round.letter)},
                       {"letters", nullable(round.letters)},
                       {"category", nullable(round.category)},

@@ -1,31 +1,17 @@
 #include "shared/utils/word-list.hpp"
 
 #include <cstddef>
-#include <nlohmann/json.hpp>
 #include <stdexcept>
 #include <string>
-#include <string_view>
 #include <utility>
 #include <vector>
 
 #include "http/file-source.hpp"
 #include "shared/utils/common-words.hpp"
+#include "shared/utils/json-object.hpp"
 #include "shared/utils/random.hpp"
 
 namespace lancade {
-namespace {
-
-/**
- * @brief Reads a word list's JSON.
- * @param json A JSON array of words.
- * @return The words.
- * @throws nlohmann::json::exception When it isn't a JSON array of text.
- */
-std::vector<std::string> parse_words(std::string_view json) {
-  return nlohmann::json::parse(json).get<std::vector<std::string>>();
-}
-
-}  // namespace
 
 WordLists::WordLists(const http::FileSource& files, std::string folder)
     : files_(&files), folder_(std::move(folder)) {}
@@ -40,7 +26,7 @@ const std::vector<std::string>& WordLists::answer_words_of_length(std::size_t le
 
 const std::vector<std::string>& WordLists::common_words() {
   if (!common_words_) {
-    common_words_ = parse_words(kCommonWordsJson);
+    common_words_ = parse_text_list(kCommonWordsJson);
   }
   return *common_words_;
 }
@@ -54,7 +40,7 @@ const std::vector<std::string>& WordLists::read(const std::string& name) {
   if (!json) {
     throw std::runtime_error("Word list not found: " + path);
   }
-  return lists_.emplace(name, parse_words(*json)).first->second;
+  return lists_.emplace(name, parse_text_list(*json)).first->second;
 }
 
 std::string pick_random_word(const std::vector<std::string>& words, Random& random) {

@@ -5,8 +5,10 @@
 #include <initializer_list>
 #include <nlohmann/json.hpp>
 #include <optional>
+#include <string>
 #include <string_view>
 #include <utility>
+#include <vector>
 
 namespace lancade {
 
@@ -63,12 +65,30 @@ class JsonField {
                                                        std::string_view key);
 
 /**
+ * @brief A key's value when it is text, as a route reads `typeof body.key === 'string'`.
+ * @param object The value, such as a request's body.
+ * @param key The key.
+ * @return The text, or nullopt when the value isn't an object, lacks the key, or the key's value
+ * isn't text.
+ */
+[[nodiscard]] std::optional<std::string> json_text(const nlohmann::ordered_json& object,
+                                                   std::string_view key);
+
+/**
  * @brief Reads a number from a body's value as JavaScript's `parseInt(value, 10)` does: a
  * number's whole part, or the digits text starts with, after any whitespace and a sign.
  * @param value The value, or null for `undefined`.
  * @return The number, or NaN for anything else, such as text starting with no digit.
  */
 [[nodiscard]] double parse_int(const nlohmann::ordered_json* value);
+
+/**
+ * @brief Reads a JSON array of text, such as a word list or the categories.
+ * @param json The JSON.
+ * @return The text, in order.
+ * @throws nlohmann::ordered_json::exception When it isn't a JSON array of text.
+ */
+[[nodiscard]] std::vector<std::string> parse_text_list(std::string_view json);
 
 /**
  * @brief A value that is written as `null` when empty: TypeScript's `T | null`.
