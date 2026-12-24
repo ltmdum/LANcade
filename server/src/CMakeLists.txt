@@ -10,7 +10,8 @@ add_subdirectory(http)
 add_subdirectory(server)
 add_subdirectory(shared)
 
-# BCryptGenRandom, Windows' secure random source.
+# Windows' secure random source (BCryptGenRandom), sockets and network interfaces
+# (GetAdaptersAddresses).
 if(WIN32)
-  target_link_libraries(lancade_server PRIVATE bcrypt)
+  target_link_libraries(lancade_server PRIVATE bcrypt ws2_32 iphlpapi)
 endif()

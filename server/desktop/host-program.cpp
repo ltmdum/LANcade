@@ -62,7 +62,9 @@ SettingLookup with_root_defaults(SettingLookup settings,
       return value;
     }
     if (const auto below = root_default(name)) {
-      return (*root / *below).string();
+      // UTF-8, as the file module reads paths; string() is the ANSI code page on Windows.
+      const auto path = (*root / *below).u8string();
+      return std::string(path.begin(), path.end());
     }
     return value;
   };
@@ -90,6 +92,7 @@ int run_host_program(const char* argv0, ServerOptions options) {
   Server server(with_root_defaults(environment_variable, root),
                 console_callbacks(std::cout, std::cerr), std::move(options));
   asio::io_context signals_io;
+  // On Windows, Ctrl+C reaches it as SIGINT through the C runtime, and SIGTERM never comes.
   asio::signal_set signals(signals_io, SIGINT, SIGTERM);
   signals.async_wait([&server](std::error_code error, int /*signal*/) {
     if (!error) {
