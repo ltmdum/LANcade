@@ -13,6 +13,7 @@
 #include "http/response.hpp"
 #include "http/router.hpp"
 #include "plugins/empty-session-reset.hpp"
+#include "plugins/waiting-players.hpp"
 #include "server/access.hpp"
 #include "server/context.hpp"
 #include "server/public-state.hpp"
@@ -134,6 +135,8 @@ void broadcast_state(ServerContext& ctx) {
   for (const EventStreamClient& client : ctx.event_streams()) {
     client.stream.send("state", payload);
   }
+  // Admitted only once the change being broadcast is over, never in the middle of a game's own.
+  ctx.clock().defer([&ctx] { ctx.waiting_players().admit(ctx.game()); });
 }
 
 Timer start_sweep(ServerContext& ctx) {

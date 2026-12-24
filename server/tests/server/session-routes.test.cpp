@@ -2,6 +2,7 @@
 #include "server/session-routes.hpp"
 
 #include <catch2/catch_test_macros.hpp>
+#include <chrono>
 #include <nlohmann/json.hpp>
 #include <string>
 
@@ -10,6 +11,7 @@
 namespace lancade {
 namespace {
 
+using namespace std::chrono_literals;
 using testing::FakeServer;
 
 TEST_CASE("Joining takes a name of 1 to 20 characters once trimmed, counted as JavaScript does") {
@@ -35,16 +37,21 @@ TEST_CASE("Joining takes a name of 1 to 20 characters once trimmed, counted as J
   CHECK(join({{"name", "  " + twenty_units + " "}})["name"] == twenty_units);
 }
 
-TEST_CASE("A game takes no more players than its most") {
+TEST_CASE("A game takes no more players than its most, counting those waiting for a round") {
   FakeServer server;
+  server.join("Ada");
+  server.join("Bo");
+  server.game_master("start", {{"durationMs", 60000}});
+  server.clock().advance(4s);
   // Telepathy takes 20.
-  for (int i = 0; i < 20; ++i) {
+  for (int i = 3; i <= 20; ++i) {
     server.join("Player " + std::to_string(i));
   }
 
   const auto reply =
       server.post("/api/players/join", {{"key", server.context().player_key()}, {"name", "Last"}});
 
+  CHECK(server.state()["waitingPlayers"].size() == 18);
   CHECK(reply.status == 400);
   CHECK(reply.body == nlohmann::ordered_json{{"error", "game_full"}});
 }
