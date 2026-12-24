@@ -287,23 +287,11 @@ jobs:
             fi
           done
 
-      - run: npm ci
-
-      - name: Build the frontend, its catalogue and the shared package the API suite reads
-        run: npm run build:js
-
-      - name: Package the archive in the download's layout
-        run: scripts/package-download.sh server/build/download/desktop/lancade-server "$ARCHIVE" download
-
-      - name: Test the archive (the ported list, then lancade-server with no settings)
-        run: node scripts/test-download.js "download/$ARCHIVE" server/build/download/test-host/lancade-test-server
-
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+      - uses: ./.github/actions/download
         with:
-          name: ${{ env.ARCHIVE }}
-          path: download/${{ env.ARCHIVE }}
-          if-no-files-found: error
-          retention-days: 7
+          program: server/build/download/desktop/lancade-server
+          test-host: server/build/download/test-host/lancade-test-server
+          archive: ${{ env.ARCHIVE }}
 
   # The macOS download: one universal binary (arm64 and x86_64) for macOS 13.3 and newer, tested
   # natively, then its x86_64 half under Rosetta. Uploaded, not published.
@@ -343,29 +331,16 @@ jobs:
             done
           done
 
-      - run: npm ci
-
-      - name: Build the frontend, its catalogue and the shared package the API suite reads
-        run: npm run build:js
-
-      - name: Package the archive in the download's layout
-        run: scripts/package-download.sh server/build/download/desktop/lancade-server "$ARCHIVE" download
-
-      - name: Test the archive (the ported list, then lancade-server with no settings)
-        run: node scripts/test-download.js "download/$ARCHIVE" server/build/download/test-host/lancade-test-server
-
       - name: Install Rosetta if the runner lacks it
         run: arch -x86_64 /usr/bin/true 2> /dev/null || sudo softwareupdate --install-rosetta --agree-to-license
 
-      - name: Test the archive's x86_64 half under Rosetta, as an Intel Mac runs it
-        run: node scripts/test-download.js "download/$ARCHIVE" server/build/download/test-host/lancade-test-server arch -x86_64
-
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+      # The archive is tested natively, then its x86_64 half under Rosetta, as an Intel Mac runs it.
+      - uses: ./.github/actions/download
         with:
-          name: ${{ env.ARCHIVE }}
-          path: download/${{ env.ARCHIVE }}
-          if-no-files-found: error
-          retention-days: 7
+          program: server/build/download/desktop/lancade-server
+          test-host: server/build/download/test-host/lancade-test-server
+          archive: ${{ env.ARCHIVE }}
+          launcher: arch -x86_64
 
   # The Windows download, built with MSVC 2022 with the C runtime linked in, so it runs on Windows 10
   # and newer with nothing installed. Uploaded, not published.
@@ -411,23 +386,11 @@ jobs:
             }
           }
 
-      - run: npm ci
-
-      - name: Build the frontend, its catalogue and the shared package the API suite reads
-        run: npm run build:js
-
-      - name: Package the archive in the download's layout
-        run: scripts/package-download.sh server/build/download/desktop/Release/lancade-server.exe "$ARCHIVE" download
-
-      - name: Test the archive (the ported list, then lancade-server with no settings)
-        run: node scripts/test-download.js "download/$ARCHIVE" server/build/download/test-host/Release/lancade-test-server.exe
-
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+      - uses: ./.github/actions/download
         with:
-          name: ${{ env.ARCHIVE }}
-          path: download/${{ env.ARCHIVE }}
-          if-no-files-found: error
-          retention-days: 7
+          program: server/build/download/desktop/Release/lancade-server.exe
+          test-host: server/build/download/test-host/Release/lancade-test-server.exe
+          archive: ${{ env.ARCHIVE }}
 
   # Every change to main that passes CI becomes the newest beacon bundle, at
   # https://github.com/ltmdum/LANcade/releases/latest/download/lancade-bundle.tar.gz
