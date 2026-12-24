@@ -11,6 +11,7 @@ target_include_directories(lancade_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 
 add_subdirectory(desktop)
 add_subdirectory(http)
+add_subdirectory(plugins)
 add_subdirectory(server)
 add_subdirectory(shared)
 add_subdirectory(test-host)

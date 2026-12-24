@@ -7,6 +7,7 @@ target_link_libraries(lancade_server PUBLIC lancade_options asio nlohmann_json::
   PRIVATE llhttp::llhttp)
 
 add_subdirectory(http)
+add_subdirectory(plugins)
 add_subdirectory(server)
 add_subdirectory(shared)
 

@@ -46,19 +46,21 @@ std::string bind_address(const ServerSettings& settings, const Log& log) {
 class Server::Running {
  public:
   /**
-   * @brief Reads the settings, builds a fresh session and its routes, and starts listening.
+   * @brief Reads the settings and the games config, builds a fresh session and its routes, and
+   * starts listening.
    * @param io The event loop.
    * @param lookup Where the settings are looked up.
    * @param options The replacement clock and extra routes, if any.
    * @param log Where log messages go.
-   * @throws std::exception When a setting is bad, or it can't listen.
+   * @throws std::exception When a setting or the config is bad, or it can't listen.
    */
   Running(asio::io_context& io, const SettingLookup& lookup, const ServerOptions& options,
           const Log& log)
       : real_clock_(options.clock ? nullptr : std::make_shared<RealClock>(io)),
         clock_(options.clock ? options.clock : real_clock_),
-        context_(read_server_settings(lookup), *clock_),
+        context_(read_server_settings(lookup), *clock_, log),
         address_(bind_address(context_.settings(), log)) {
+    clock_->use_event_loop(io);
     for (const auto& route : options.extra_routes) {
       router_.route(route.method, route.pattern, route.handler);
     }

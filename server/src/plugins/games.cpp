@@ -1,0 +1,38 @@
+#include "plugins/games.hpp"
+
+#include <string>
+#include <utility>
+#include <vector>
+
+#include "plugins/types.hpp"
+
+namespace lancade {
+namespace {
+
+/**
+ * @brief A game whose port hasn't landed yet: the config may name it, but no server offers it.
+ * A game's port replaces its entry with the game's definition, and LANcade#89 deletes this.
+ * @param id The game's id.
+ * @return Its definition, with no `create`.
+ */
+GameDefinition not_yet_ported(std::string id) {
+  GameDefinition definition;
+  definition.id = std::move(id);
+  return definition;
+}
+
+}  // namespace
+
+const std::vector<GameDefinition>& game_list() {
+  static const std::vector<GameDefinition> games{
+      not_yet_ported("telepathy"),      not_yet_ported("quickfire"),
+      not_yet_ported("multicat"),       not_yet_ported("lastwordstanding"),
+      not_yet_ported("fiveletterword"), not_yet_ported("mindmatch"),
+      not_yet_ported("alphabetrace"),   not_yet_ported("undercoveragent"),
+      not_yet_ported("doublebluff"),    not_yet_ported("tradingexchange"),
+      not_yet_ported("ninedash"),
+  };
+  return games;
+}
+
+}  // namespace lancade

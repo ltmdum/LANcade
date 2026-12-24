@@ -8,7 +8,9 @@
 #include <fstream>
 #include <ios>
 #include <memory>
+#include <optional>
 #include <span>
+#include <stdexcept>
 #include <string>
 #include <system_error>
 #include <utility>
@@ -100,6 +102,18 @@ std::unique_ptr<OpenFile> DiskFiles::open(const std::string& path) const {
   fs::path gzipped = plain;
   gzipped += ".gz";
   return fs::is_regular_file(fs::status(gzipped, error)) ? open_regular(gzipped, true) : nullptr;
+}
+
+std::optional<std::string> read_whole_file(const FileSource& files, const std::string& path) {
+  const auto file = files.open(path);
+  if (!file) {
+    return std::nullopt;
+  }
+  std::string bytes;
+  if (!file->read(0, static_cast<std::size_t>(file->info().size), bytes)) {
+    throw std::runtime_error("Could not read " + path);
+  }
+  return bytes;
 }
 
 }  // namespace lancade::http

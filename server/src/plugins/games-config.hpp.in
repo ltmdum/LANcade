@@ -1,0 +1,13 @@
+// The repo's games.config.json, as it was when the library was built: CMake writes this header
+// from src/plugins/games-config.hpp.in. plugins/config.cpp says when a server uses it.
+#pragma once
+
+#include <string_view>
+
+namespace lancade {
+
+/// The repo's games.config.json, built in: the config a server uses when `GAMES_CONFIG_PATH`
+/// names no file.
+inline constexpr std::string_view kBuiltInGamesConfig = R"lancade_config(@LANCADE_GAMES_CONFIG@)lancade_config";
+
+}  // namespace lancade

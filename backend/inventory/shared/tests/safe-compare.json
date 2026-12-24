@@ -1,0 +1,17 @@
+{
+  "safeCompare > returns true for identical strings": [
+    "catch2: safe_compare matches only identical text, the empty text included"
+  ],
+  "safeCompare > returns false for different strings of same length": [
+    "catch2: safe_compare matches only identical text, the empty text included"
+  ],
+  "safeCompare > returns false for different lengths": [
+    "catch2: safe_compare never matches text of another length"
+  ],
+  "safeCompare > returns true for empty strings": [
+    "catch2: safe_compare matches only identical text, the empty text included"
+  ],
+  "safeCompare > returns false when one is empty": [
+    "catch2: safe_compare never matches text of another length"
+  ]
+}

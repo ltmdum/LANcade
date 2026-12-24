@@ -5,6 +5,7 @@
 #include <catch2/catch_test_macros.hpp>
 #include <chrono>
 #include <cstdint>
+#include <string>
 #include <vector>
 
 namespace lancade {
@@ -58,7 +59,8 @@ TEST_CASE("The real clock runs a timeout once and repeats an interval until it i
   CHECK(fired == std::vector<char>{'t', 'i', 'i', 'i'});
 }
 
-TEST_CASE("Stopping the real clock cancels its timers, so the event loop can end") {
+TEST_CASE(
+    "Stopping the real clock cancels its timers and follow-up work, so the event loop can end") {
   asio::io_context io;
   RealClock clock(io);
   bool fired = false;
@@ -66,9 +68,26 @@ TEST_CASE("Stopping the real clock cancels its timers, so the event loop can end
   const Timer timeout = clock.set_timeout([&fired] { fired = true; }, 1h);
 
   clock.stop();
+  clock.defer([&fired] { fired = true; });
   io.run();
 
   CHECK_FALSE(fired);
+}
+
+TEST_CASE("The real clock runs follow-up work once the callback that deferred it returns") {
+  asio::io_context io;
+  RealClock clock(io);
+  std::vector<std::string> order;
+  const Timer timeout = clock.set_timeout(
+      [&] {
+        clock.defer([&] { order.emplace_back("follow-up"); });
+        order.emplace_back("callback");
+      },
+      1ms);
+
+  io.run();
+
+  CHECK(order == std::vector<std::string>{"callback", "follow-up"});
 }
 
 }  // namespace

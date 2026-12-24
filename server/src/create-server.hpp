@@ -67,9 +67,10 @@ class Server {
   Server& operator=(Server&&) = delete;
 
   /**
-   * @brief Starts the server and serves until it stops. Call it once. A bad setting or a port
-   * in use returns the error at once, calling neither `started` nor `stopped`. An exception
-   * thrown on the event loop, by a handler, timer or callback, stops the server with its message.
+   * @brief Starts the server and serves until it stops. Call it once. A bad setting, a bad
+   * games config or a port in use returns the error at once, calling neither `started` nor
+   * `stopped`. An exception thrown on the event loop, by a handler, timer or callback, stops the
+   * server with its message.
    * @return Empty when `stop()` stopped it, otherwise the error that did, as `stopped` gets it.
    */
   std::string run();

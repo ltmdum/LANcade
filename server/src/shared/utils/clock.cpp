@@ -1,6 +1,7 @@
 #include "shared/utils/clock.hpp"
 
 #include <asio/io_context.hpp>
+#include <asio/post.hpp>
 #include <asio/steady_timer.hpp>
 #include <chrono>
 #include <cstdint>
@@ -80,6 +81,12 @@ std::int64_t RealClock::now() const {
   return std::chrono::duration_cast<std::chrono::milliseconds>(
              std::chrono::system_clock::now().time_since_epoch())
       .count();
+}
+
+void RealClock::defer(std::function<void()> work) {
+  if (!stopped_) {
+    asio::post(io_, std::move(work));
+  }
 }
 
 void RealClock::stop() noexcept {
