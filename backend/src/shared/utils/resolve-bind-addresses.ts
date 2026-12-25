@@ -21,7 +21,7 @@ export function resolveBindAddress(
   if (explicitHost) {
     if (net.isIP(explicitHost) === 0 || !isPrivateIp(explicitHost)) {
       throw new Error(
-        `HOST must be a private network or loopback IP address (got "${explicitHost}"). ` +
+        `HOST must be a private network, loopback or 192.0.2.x IP address (got "${explicitHost}"). ` +
         'LANcade never listens on every network or on public addresses.'
       );
     }

@@ -66,7 +66,7 @@ Each name links to the game's full guide. `games.config.json` chooses which game
 
 | Variable | Default | |
 |---|---|---|
-| `HOST` | best local network: the phone's hotspot first, never mobile data or a VPN | Bind address. Must be a private or loopback IP; anything else (including `0.0.0.0`) stops the server starting. |
+| `HOST` | best local network: the phone's hotspot first, never mobile data or a VPN | Bind address. Must be a private, loopback or 192.0.2.x (a beacon's hotspot) IP; anything else (including `0.0.0.0`) stops the server starting. |
 | `PORT` | random 3000–3100 | Listening port, e.g. `PORT=3000 npm start`. Set one your firewall allows. |
 | `KEY_LENGTH` | `8` (min `6`) | Length of the access keys. |
 | `CLIENT_GRACE_MS` | `5000` | Wait after the timer ends for a client that never reports in. |
@@ -81,7 +81,7 @@ For HTTPS without browser warnings, use [mkcert](https://github.com/FiloSottile/
 
 ## Security
 
-- **LAN only.** The server listens on one private or loopback address and rejects requests from anything else. With no private network it refuses to start (`NO_LAN_NETWORK`).
+- **LAN only.** The server listens on one private, loopback or 192.0.2.x (a beacon's hotspot) address and rejects requests from anything else. With no private network it refuses to start (`NO_LAN_NETWORK`).
 - **Rate limiting.** 10 failed attempts (wrong invite links, unknown paths, API calls with a bad key) from one IP within 60 seconds block it for 60 seconds (HTTP 429).
 - **Connection limits.** Live connections are capped at 5 per IP and 25 in total, with a heartbeat every 30 seconds to clear dead ones.
 - **Headers.** The Content-Security-Policy allows scripts, styles, fonts and requests only from the server itself (plus inline `data:` images, and game videos and their stills from `https://ltmdum.github.io`), with no plugins or framing. Also `Referrer-Policy: no-referrer` (links contain keys), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, and HSTS with HTTPS.

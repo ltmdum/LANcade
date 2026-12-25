@@ -66,7 +66,8 @@ bool is_private_ip(std::string_view address) {
   const auto first = (*parts)[0];
   const auto second = (*parts)[1];
   return first == 10 || (first == 192 && second == 168) ||
-         (first == 172 && second >= 16 && second <= 31);
+         (first == 172 && second >= 16 && second <= 31) ||
+         (first == 192 && second == 0 && (*parts)[2] == 2);
 }
 
 }  // namespace lancade
