@@ -1,5 +1,5 @@
 import net from 'net';
-import { isPrivateIp } from './private-ip.js';
+import { isLanAddress } from './lan-address.js';
 
 /** Code at the start of the error thrown when no LAN is available. */
 export const NO_LAN_NETWORK = 'NO_LAN_NETWORK';
@@ -19,7 +19,7 @@ export function resolveBindAddress(
   lanAddresses: string[]
 ): string {
   if (explicitHost) {
-    if (net.isIP(explicitHost) === 0 || !isPrivateIp(explicitHost)) {
+    if (net.isIP(explicitHost) === 0 || !isLanAddress(explicitHost)) {
       throw new Error(
         `HOST must be a private network, loopback or 192.0.2.x IP address (got "${explicitHost}"). ` +
         'LANcade never listens on every network or on public addresses.'

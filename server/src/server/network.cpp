@@ -11,8 +11,8 @@
 #include <utility>
 
 #include "server/log.hpp"
+#include "shared/utils/lan-address.hpp"
 #include "shared/utils/lan-addresses.hpp"
-#include "shared/utils/private-ip.hpp"
 
 #if defined(_WIN32)
 // clang-format off: iphlpapi.h needs winsock2.h first.
@@ -226,7 +226,7 @@ std::string netmask_from_prefix(bool ipv4, unsigned prefix_length) {
 void warn_if_untrusted_network(const NetworkInterfaces& interfaces, const Log& log) {
   for (const auto& [name, addresses] : interfaces) {
     for (const auto& entry : addresses) {
-      if (!entry.ipv4 || entry.internal || !is_private_ip(entry.address)) {
+      if (!entry.ipv4 || entry.internal || !is_lan_address(entry.address)) {
         continue;
       }
       const int cidr = netmask_to_cidr(entry.netmask);

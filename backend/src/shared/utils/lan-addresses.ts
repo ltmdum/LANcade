@@ -1,5 +1,5 @@
 import type { NetworkInterfaceInfo } from 'os';
-import { isPrivateIp } from './private-ip.js';
+import { isLanAddress } from './lan-address.js';
 
 /**
  * Mobile data and VPN interfaces. Their addresses can be private (a carrier's or a VPN's `10.x`)
@@ -44,7 +44,7 @@ export function chooseLanAddresses(interfaces: NodeJS.Dict<NetworkInterfaceInfo[
   for (const [name, ifaceEntries] of Object.entries(interfaces)) {
     if (OFF_NETWORK.test(name.toLowerCase())) continue;
     for (const entry of ifaceEntries || []) {
-      if (entry.family !== 'IPv4' || entry.internal || !isPrivateIp(entry.address)) continue;
+      if (entry.family !== 'IPv4' || entry.internal || !isLanAddress(entry.address)) continue;
       entries.push({ address: entry.address, score: scoreLanInterface(name, entry.address) });
     }
   }

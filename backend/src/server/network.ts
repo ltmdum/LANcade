@@ -1,5 +1,5 @@
 import os from 'os';
-import { isPrivateIp } from '../shared/utils/private-ip.js';
+import { isLanAddress } from '../shared/utils/lan-address.js';
 
 /**
  * Count the number of leading 1-bits in a dotted-decimal netmask.
@@ -27,7 +27,7 @@ export function warnIfUntrustedNetwork(): void {
   for (const [name, ifaceEntries] of Object.entries(interfaces)) {
     for (const entry of ifaceEntries || []) {
       if (entry.family !== 'IPv4' || entry.internal) continue;
-      if (!isPrivateIp(entry.address)) continue;
+      if (!isLanAddress(entry.address)) continue;
 
       const cidr = netmaskToCidr(entry.netmask);
       if (cidr > 0 && cidr < 22) {

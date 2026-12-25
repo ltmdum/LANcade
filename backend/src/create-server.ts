@@ -7,7 +7,7 @@ import { fileURLToPath } from 'url';
 import { gameRegistry, initializeGames } from './plugins/index.js';
 import { resolveBindAddress } from './shared/utils/resolve-bind-addresses.js';
 import { chooseLanAddresses } from './shared/utils/lan-addresses.js';
-import { isPrivateIp } from './shared/utils/private-ip.js';
+import { isLanAddress } from './shared/utils/lan-address.js';
 import { securityHeaders } from './shared/utils/security-headers.js';
 import { jsonBody } from './shared/utils/json-body.js';
 import type { Clock } from './shared/utils/clock.js';
@@ -79,9 +79,9 @@ function createApp(settings: ServerSettings): Express {
   app.use(securityHeaders(settings.httpsRequired, settings.offlineHost));
   app.use(jsonBody());
 
-  // Reject requests from non-private IPs
+  // Reject requests from outside the LAN
   app.use((req: Request, res: Response, next: NextFunction) => {
-    if (!isPrivateIp(req.socket.remoteAddress)) {
+    if (!isLanAddress(req.socket.remoteAddress)) {
       res.status(403).send('LAN access only');
       return;
     }

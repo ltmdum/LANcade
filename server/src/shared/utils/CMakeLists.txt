@@ -1,6 +1,6 @@
 target_sources(lancade_server PRIVATE access-key.cpp clock.cpp connection-tracker.cpp
-  input-validation.cpp js-string.cpp json-object.cpp lan-addresses.cpp letters.cpp
-  locale-compare.cpp normalize-word.cpp private-ip.cpp random.cpp rate-limiter.cpp
+  input-validation.cpp js-string.cpp json-object.cpp lan-address.cpp lan-addresses.cpp
+  letters.cpp locale-compare.cpp normalize-word.cpp random.cpp rate-limiter.cpp
   resolve-bind-addresses.cpp safe-compare.cpp secure-random.cpp security-headers.cpp
   word-letters.cpp word-list.cpp word-similarity.cpp)
 

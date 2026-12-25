@@ -7,7 +7,7 @@
 #include <string_view>
 
 #include "shared/utils/clock.hpp"
-#include "shared/utils/private-ip.hpp"
+#include "shared/utils/lan-address.hpp"
 
 namespace lancade {
 
