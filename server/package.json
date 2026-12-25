@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "nodemon",
     "build": "cmake --workflow --preset release",
+    "export": "cmake --workflow --preset export",
     "test": "cmake --workflow --preset dev",
     "test:coverage": "cmake -E rm -rf build/coverage/profiles && cmake --workflow --preset coverage && cd ../api-tests && LANCADE_SERVER=server/build/coverage/test-host/lancade-test-server vitest run && node ../scripts/check-cpp-coverage.js",
     "lint": "npm run lint:format && npm run lint:tidy",

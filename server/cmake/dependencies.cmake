@@ -6,6 +6,17 @@ include(FetchContent)
 # matches is never fetched again.
 set(LANCADE_DOWNLOAD_DIR ${PROJECT_SOURCE_DIR}/build/downloads)
 
+# The libraries lancade_server builds from, which the source export carries (cmake/export.cmake).
+# The export sets LANCADE_THIRD_PARTY_DIR to its copies, so FetchContent uses them and downloads
+# nothing.
+set(LANCADE_LIBRARY_DEPENDENCIES asio llhttp nlohmann_json utf8proc)
+if(DEFINED LANCADE_THIRD_PARTY_DIR)
+  foreach(name IN LISTS LANCADE_LIBRARY_DEPENDENCIES)
+    string(TOUPPER ${name} upper)
+    set(FETCHCONTENT_SOURCE_DIR_${upper} ${LANCADE_THIRD_PARTY_DIR}/${name})
+  endforeach()
+endif()
+
 FetchContent_Declare(asio
   URL https://github.com/chriskohlhoff/asio/archive/refs/tags/asio-1-32-0.tar.gz
   URL_HASH SHA256=f1b94b80eeb00bb63a3c8cef5047d4e409df4d8a3fe502305976965827d95672
@@ -39,7 +50,7 @@ set(LLHTTP_BUILD_STATIC_LIBS ON)
 set(CMAKE_POLICY_DEFAULT_CMP0077 NEW)
 set(CMAKE_POLICY_DEFAULT_CMP0091 NEW)
 set(UTF8PROC_INSTALL OFF)
-FetchContent_MakeAvailable(asio llhttp nlohmann_json utf8proc)
+FetchContent_MakeAvailable(${LANCADE_LIBRARY_DEPENDENCIES})
 
 # Standalone Asio ships headers only, with no CMake of its own. ASIO_NO_TYPEID: RTTI is off.
 find_package(Threads REQUIRED)
