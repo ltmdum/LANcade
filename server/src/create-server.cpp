@@ -23,8 +23,8 @@
 #include "server/session-routes.hpp"
 #include "server/settings.hpp"
 #include "shared/utils/clock.hpp"
+#include "shared/utils/lan-address.hpp"
 #include "shared/utils/lan-addresses.hpp"
-#include "shared/utils/private-ip.hpp"
 #include "shared/utils/resolve-bind-addresses.hpp"
 #include "shared/utils/security-headers.hpp"
 
@@ -51,8 +51,8 @@ std::string bind_address(const ServerSettings& settings, const Log& log) {
 void add_middleware(http::Router& router, const ServerSettings& settings) {
   use_security_headers(router, settings.offline_host);
   router.before([](const http::Request& request) {
-    return is_private_ip(request.client_ip()) ? http::Response::next()
-                                              : http::Response::text(403, "LAN access only");
+    return is_lan_address(request.client_ip()) ? http::Response::next()
+                                               : http::Response::text(403, "LAN access only");
   });
 }
 

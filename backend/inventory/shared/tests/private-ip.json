@@ -1,53 +1,53 @@
 {
   "isPrivateIp > treats 10.1.2.3 as private": [
-    "catch2: Private IPv4 ranges, loopback and private IPv6 addresses are private"
+    "catch2: Private IPv4 ranges, loopback and private IPv6 addresses are on the LAN"
   ],
   "isPrivateIp > treats 172.16.0.1 as private": [
-    "catch2: Private IPv4 ranges, loopback and private IPv6 addresses are private"
+    "catch2: Private IPv4 ranges, loopback and private IPv6 addresses are on the LAN"
   ],
   "isPrivateIp > treats 172.31.255.255 as private": [
-    "catch2: Private IPv4 ranges, loopback and private IPv6 addresses are private"
+    "catch2: Private IPv4 ranges, loopback and private IPv6 addresses are on the LAN"
   ],
   "isPrivateIp > treats 192.168.0.10 as private": [
-    "catch2: Private IPv4 ranges, loopback and private IPv6 addresses are private"
+    "catch2: Private IPv4 ranges, loopback and private IPv6 addresses are on the LAN"
   ],
   "isPrivateIp > treats 127.0.0.1 as private": [
-    "catch2: Private IPv4 ranges, loopback and private IPv6 addresses are private"
+    "catch2: Private IPv4 ranges, loopback and private IPv6 addresses are on the LAN"
   ],
   "isPrivateIp > treats ::1 as private": [
-    "catch2: Private IPv4 ranges, loopback and private IPv6 addresses are private"
+    "catch2: Private IPv4 ranges, loopback and private IPv6 addresses are on the LAN"
   ],
   "isPrivateIp > treats ::ffff:192.168.1.5 as private": [
-    "catch2: Private IPv4 ranges, loopback and private IPv6 addresses are private"
+    "catch2: Private IPv4 ranges, loopback and private IPv6 addresses are on the LAN"
   ],
   "isPrivateIp > treats fd12:3456::1 as private": [
-    "catch2: Private IPv4 ranges, loopback and private IPv6 addresses are private"
+    "catch2: Private IPv4 ranges, loopback and private IPv6 addresses are on the LAN"
   ],
   "isPrivateIp > treats fe80::1 as private": [
-    "catch2: Private IPv4 ranges, loopback and private IPv6 addresses are private"
+    "catch2: Private IPv4 ranges, loopback and private IPv6 addresses are on the LAN"
   ],
   "isPrivateIp > treats undefined as not private": [
-    "catch2: Public, carrier-grade NAT, unspecified and empty addresses are not private"
+    "catch2: Public, carrier-grade NAT, unspecified and empty addresses are not on the LAN"
   ],
   "isPrivateIp > treats  as not private": [
-    "catch2: Public, carrier-grade NAT, unspecified and empty addresses are not private"
+    "catch2: Public, carrier-grade NAT, unspecified and empty addresses are not on the LAN"
   ],
   "isPrivateIp > treats 8.8.8.8 as not private": [
-    "catch2: Public, carrier-grade NAT, unspecified and empty addresses are not private"
+    "catch2: Public, carrier-grade NAT, unspecified and empty addresses are not on the LAN"
   ],
   "isPrivateIp > treats 172.15.0.1 as not private": [
-    "catch2: Public, carrier-grade NAT, unspecified and empty addresses are not private"
+    "catch2: Public, carrier-grade NAT, unspecified and empty addresses are not on the LAN"
   ],
   "isPrivateIp > treats 172.32.0.1 as not private": [
-    "catch2: Public, carrier-grade NAT, unspecified and empty addresses are not private"
+    "catch2: Public, carrier-grade NAT, unspecified and empty addresses are not on the LAN"
   ],
   "isPrivateIp > treats 100.64.0.1 as not private": [
-    "catch2: Public, carrier-grade NAT, unspecified and empty addresses are not private"
+    "catch2: Public, carrier-grade NAT, unspecified and empty addresses are not on the LAN"
   ],
   "isPrivateIp > treats 0.0.0.0 as not private": [
-    "catch2: Public, carrier-grade NAT, unspecified and empty addresses are not private"
+    "catch2: Public, carrier-grade NAT, unspecified and empty addresses are not on the LAN"
   ],
   "isPrivateIp > treats :: as not private": [
-    "catch2: Public, carrier-grade NAT, unspecified and empty addresses are not private"
+    "catch2: Public, carrier-grade NAT, unspecified and empty addresses are not on the LAN"
   ]
 }

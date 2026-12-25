@@ -7,7 +7,7 @@
 #include <string_view>
 #include <vector>
 
-#include "shared/utils/private-ip.hpp"
+#include "shared/utils/lan-address.hpp"
 
 namespace lancade {
 namespace {
@@ -124,7 +124,7 @@ std::vector<std::string> choose_lan_addresses(const NetworkInterfaces& interface
       continue;
     }
     for (const auto& entry : interface.addresses) {
-      if (entry.ipv4 && !entry.internal && is_private_ip(entry.address)) {
+      if (entry.ipv4 && !entry.internal && is_lan_address(entry.address)) {
         candidates.push_back({entry.address, score_lan_interface(name, entry.address)});
       }
     }

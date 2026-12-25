@@ -1,12 +1,12 @@
 /**
- * Check if an IP address is private/LAN (RFC 1918 IPv4, loopback, IPv6
+ * Check if an IP address is on the LAN: private (RFC 1918 IPv4, loopback, IPv6
  * unique-local or link-local), or in 192.0.2.0/24: a beacon's hotspot uses this
  * documentation range, never on the internet, so Android runs its connectivity
  * check there. IPv6-mapped IPv4 addresses are unwrapped first.
  * @param address IP address string.
- * @returns True if the address is private.
+ * @returns True if the address is on the LAN.
  */
-export function isPrivateIp(address: string | undefined): boolean {
+export function isLanAddress(address: string | undefined): boolean {
   if (!address) {
     return false;
   }

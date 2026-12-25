@@ -1,4 +1,4 @@
-#include "shared/utils/private-ip.hpp"
+#include "shared/utils/lan-address.hpp"
 
 #include <array>
 #include <charconv>
@@ -51,7 +51,7 @@ std::string_view unmapped(std::string_view address) {
   return address;
 }
 
-bool is_private_ip(std::string_view address) {
+bool is_lan_address(std::string_view address) {
   address = unmapped(address);
   if (address == "127.0.0.1" || address == "::1") {
     return true;
