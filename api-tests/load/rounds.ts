@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { expect } from 'vitest';
 import type { CategoryClashRoundState } from '@lancade/shared';
-import { gameMaster, waitForGame, type EventStream, type TestServer } from '../harness/index.js';
+import { gameMaster, waitForGame, type EventStream, type GameId, type TestServer } from '../harness/index.js';
 import { ROOT_DIR } from '../harness/server.js';
 import { takeLetter } from '../games/alphabetRace/helpers.js';
 import { CATEGORY_CLASH_GAMES, playRound as playClash, type PlayerWord } from '../games/categoryclashshared/helpers.js';
@@ -72,7 +72,7 @@ function sixGuesses(): string[] {
 }
 
 /** Each game's round, by game ID. */
-export const ROUNDS: Record<string, Round> = {
+export const ROUNDS: Record<GameId, Round> = {
   telepathy: async ({ server, events }) => {
     await start(server);
     await winLevel(server, events, (await waitForLevel(events)).telepathy);
@@ -106,3 +106,12 @@ export const ROUNDS: Record<string, Round> = {
     await sendAuctionOrders(server, events, ids.map((id) => [id, 10, 20]));
   },
 };
+
+/**
+ * Whether the scripted players have a round of a game.
+ * @param gameId The game's ID, as the server names it.
+ * @returns True for every game the API suite knows.
+ */
+export function hasRound(gameId: string): gameId is GameId {
+  return Object.hasOwn(ROUNDS, gameId);
+}

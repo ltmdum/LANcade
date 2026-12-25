@@ -64,6 +64,15 @@ export class Results {
   }
 
   /**
+   * Write an error's row, and count it.
+   * @param error The error, or what went wrong.
+   * @param where The pass, game and player it happened in, where there are any.
+   */
+  addError(error: unknown, where: Pick<Row, 'pass' | 'game' | 'player'> = {}): void {
+    this.add({ measure: 'error', ...where, detail: String(error) });
+  }
+
+  /**
    * Note that a measure wasn't taken, and why: its summary line says so, and passes, if it has no samples.
    * @param measure The measure.
    * @param why Why.
