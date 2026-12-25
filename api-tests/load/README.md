@@ -1,6 +1,6 @@
 # Scripted players
 
-The scripted players of the 10-phone test ([LANcade-beacon#4](https://github.com/ltmdum/LANcade-beacon/issues/4)) play LANcade against any running server (the Pi, the chip or the desktop program) on real time, and time how fast it answers. Each laptop runs up to 5 players, the event streams the server allows one device.
+The scripted players of the 10-phone test ([LANcade-beacon#4](https://github.com/ltmdum/LANcade-beacon/issues/4)) play LANcade against any running server (the Pi, the chip or the desktop program) on real time, and time how fast it answers. Each laptop runs up to 5 players, the event streams the server allows one device, over one pool of 11 connections: the C++ server keeps 16 open from a device.
 
 ## Running
 
