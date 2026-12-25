@@ -17,6 +17,8 @@ if(DEFINED LANCADE_THIRD_PARTY_DIR)
   endforeach()
 endif()
 
+# On ESP-IDF, the asio target below is Espressif's component of this Asio, pinned in
+# esp-idf/lancade_server/idf_component.yml: change both pins in one commit.
 FetchContent_Declare(asio
   URL https://github.com/chriskohlhoff/asio/archive/refs/tags/asio-1-32-0.tar.gz
   URL_HASH SHA256=f1b94b80eeb00bb63a3c8cef5047d4e409df4d8a3fe502305976965827d95672
@@ -53,9 +55,15 @@ set(UTF8PROC_INSTALL OFF)
 FetchContent_MakeAvailable(${LANCADE_LIBRARY_DEPENDENCIES})
 
 # Standalone Asio ships headers only, with no CMake of its own. ASIO_NO_TYPEID: RTTI is off.
-find_package(Threads REQUIRED)
+# On ESP-IDF it's Espressif's component, which builds Asio for lwIP with ASIO_NO_TYPEID.
 add_library(asio INTERFACE)
-target_include_directories(asio SYSTEM INTERFACE ${asio_SOURCE_DIR}/asio/include)
-target_compile_definitions(asio INTERFACE ASIO_STANDALONE ASIO_NO_DEPRECATED ASIO_NO_TYPEID
-  $<$<PLATFORM_ID:Windows>:_WIN32_WINNT=0x0A00>)
-target_link_libraries(asio INTERFACE Threads::Threads)
+target_compile_definitions(asio INTERFACE ASIO_NO_DEPRECATED)
+if(ESP_PLATFORM)
+  target_link_libraries(asio INTERFACE idf::espressif__asio)
+else()
+  find_package(Threads REQUIRED)
+  target_include_directories(asio SYSTEM INTERFACE ${asio_SOURCE_DIR}/asio/include)
+  target_compile_definitions(asio INTERFACE ASIO_STANDALONE ASIO_NO_TYPEID
+    $<$<PLATFORM_ID:Windows>:_WIN32_WINNT=0x0A00>)
+  target_link_libraries(asio INTERFACE Threads::Threads)
+endif()

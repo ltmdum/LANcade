@@ -249,6 +249,71 @@ jobs:
           path: ${{ runner.temp }}/clang-tidy-results
           key: ${{ steps.ctcache.outputs.key }}-${{ github.run_id }}-${{ github.run_attempt }}
 
+  # The server for the ESP32-S3: server/chip/, a bare ESP-IDF project whose program creates a
+  # lancade::Server and runs it, built from the source export's ESP-IDF component as the firmware
+  # builds it, so the whole library links for the chip. A compile or link error, or an image too
+  # big for its app partition, fails the build. It's never flashed.
+  chip:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      # The cache's key. Bumped with Espressif's Asio component, in one commit
+      # (server/esp-idf/lancade_server/idf_component.yml).
+      IDF_VERSION: v6.1.1
+      # Only the S3's compiler is installed, so export.sh mustn't refuse without the other tools.
+      IDF_SKIP_TOOLS_CHECK: 1
+
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup
+        with:
+          node: false
+
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        id: esp-idf
+        with:
+          path: |
+            ~/esp/esp-idf
+            ~/.espressif
+          key: esp-idf-${{ env.IDF_VERSION }}
+
+      # The Xtensa compiler is about 220 MB; the RISC-V compiler for the S3's low-power
+      # coprocessor (394 MB), gdb and the other tools are left out.
+      - name: On a miss, install ESP-IDF, a shallow clone with only the S3's Xtensa compiler
+        if: steps.esp-idf.outputs.cache-hit != 'true'
+        run: |
+          git clone --depth 1 --branch "$IDF_VERSION" --recurse-submodules --shallow-submodules \
+            https://github.com/espressif/esp-idf.git ~/esp/esp-idf
+          python3 ~/esp/esp-idf/tools/idf_tools.py --non-interactive install --targets=esp32s3 xtensa-esp-elf
+          python3 ~/esp/esp-idf/tools/idf_tools.py --non-interactive install-python-env
+          rm -rf ~/.espressif/dist
+
+      # Saved straight away, so a failing build doesn't install it again next time.
+      - uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        if: steps.esp-idf.outputs.cache-hit != 'true'
+        with:
+          path: |
+            ~/esp/esp-idf
+            ~/.espressif
+          key: esp-idf-${{ env.IDF_VERSION }}
+
+      - name: Write the source export (npm run export -w server)
+        working-directory: server
+        run: cmake --workflow --preset export
+
+      - name: Build server/chip for the ESP32-S3 with the export's component
+        run: |
+          set -o pipefail
+          . ~/esp/esp-idf/export.sh
+          idf.py -C server/chip -B server/build/chip build | tee "$RUNNER_TEMP/chip-build.log"
+
+      # The image's size beside its app partition's, as the build checked them.
+      - name: Write the image's size to the job summary
+        run: grep 'lancade-chip.bin binary size' "$RUNNER_TEMP/chip-build.log" >> "$GITHUB_STEP_SUMMARY"
+
   # The Linux downloads, built in manylinux_2_28 (glibc 2.28, GCC 14) so they run on Ubuntu 22.04,
   # Debian 12 and Pi OS bookworm, then tested on the runner. Uploaded, not published.
   desktop-linux:
@@ -438,7 +503,7 @@ jobs:
   # Attests and publishes the bundle once every check job passes. Holds the write
   # access, and runs no npm.
   publish:
-    needs: [node, cpp, sanitizers, i386, fuzz, lint, desktop-linux, desktop-macos, desktop-windows, bundle]
+    needs: [node, cpp, sanitizers, i386, fuzz, lint, chip, desktop-linux, desktop-macos, desktop-windows, bundle]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:

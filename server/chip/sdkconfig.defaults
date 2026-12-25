@@ -1,0 +1,11 @@
+CONFIG_IDF_TARGET="esp32s3"
+# What the library needs: C++ exceptions on (RTTI stays off), and IPv6, without which Espressif's
+# Asio component builds nothing.
+CONFIG_COMPILER_CXX_EXCEPTIONS=y
+CONFIG_LWIP_IPV6=y
+# -O2, where GCC's flow warnings, such as -Wmaybe-uninitialized, see the most.
+CONFIG_COMPILER_OPTIMIZATION_PERF=y
+# One 3 MB app partition, the size of each of the firmware's two app slots.
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
