@@ -14,15 +14,7 @@
 #include "shared/utils/json-object.hpp"
 
 namespace lancade {
-namespace {
 
-/**
- * @brief Everything a screen can show about a game (`GameCatalogueEntry`), from its definition,
- * with its demo video's still.
- * @param definition The game's definition.
- * @param local_videos Whether its video and still are the server's own copies.
- * @return Its catalogue entry.
- */
 nlohmann::ordered_json catalogue_entry(const GameDefinition& definition, bool local_videos) {
   const GameAbout& about = definition.about;
   std::optional<std::string> video_url = about.video_url;
@@ -44,8 +36,6 @@ nlohmann::ordered_json catalogue_entry(const GameDefinition& definition, bool lo
                       {"maxPlayers", definition.max_players},
                       {"posterUrl", poster_url}});
 }
-
-}  // namespace
 
 void register_catalogue_route(http::Router& router, CatalogueRouteOptions options) {
   router.get("/api/catalogue", [options = std::move(options)](const http::Request& request) {

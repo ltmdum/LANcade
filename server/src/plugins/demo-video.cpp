@@ -9,8 +9,8 @@
 namespace lancade {
 namespace {
 
-/// Where the docs folder, and so each game's demo video, is published.
-constexpr std::string_view kVideos = "https://ltmdum.github.io/LANcade/videos";
+/// Where the docs folder's videos, and so each game's demo video, are published.
+constexpr std::string_view kVideos = "https://ltmdum.github.io/LANcade/videos/";
 
 /**
  * @brief The file a demo video's address names in the published folder, such as `quickfire.mp4`.
@@ -18,16 +18,16 @@ constexpr std::string_view kVideos = "https://ltmdum.github.io/LANcade/videos";
  * @return The file, or nullopt for an address outside the folder.
  */
 std::optional<std::string_view> published_file(std::string_view url) {
-  if (!url.starts_with(kVideos) || !url.substr(kVideos.size()).starts_with('/')) {
+  if (!url.starts_with(kVideos)) {
     return std::nullopt;
   }
-  return url.substr(kVideos.size() + 1);
+  return url.substr(kVideos.size());
 }
 
 }  // namespace
 
 std::string demo_video(std::string_view name) {
-  return std::string(kVideos) + "/" + std::string(name) + ".mp4";
+  return std::string(kVideos) + std::string(name) + ".mp4";
 }
 
 std::optional<std::string> demo_poster(std::string_view url) {

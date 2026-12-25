@@ -5,7 +5,9 @@
   "demo videos > come from the server's own copy on an offline host": [
     "plugins/demo-video.test.ts > demo videos > come from the server's own copies on an offline host"
   ],
-  "demo videos > leaves any other video where it is": "pending",
+  "demo videos > leaves any other video where it is": [
+    "catch2: On an offline host, a video from elsewhere stays where it is with no still"
+  ],
   "demo videos > each have a still beside them, for a tile to show until someone taps to watch": [
     "plugins/demo-video.test.ts > demo videos > are published from docs/videos on the LANcade website, each with the still the tiles show"
   ]
