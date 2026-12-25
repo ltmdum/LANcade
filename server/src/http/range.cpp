@@ -51,10 +51,10 @@ std::optional<std::uint64_t> js_int(std::string_view text) {
 std::optional<Span> one_range(std::string_view spec, std::uint64_t size) {
   const std::size_t dash = spec.find('-');
   const auto start = js_int(spec.substr(0, dash));
-  // As JavaScript's `split('-')[1]`: what lies between the first dash and any second one.
-  const auto end = dash == std::string_view::npos
-                       ? std::nullopt
-                       : js_int(spec.substr(dash + 1, spec.find('-', dash + 1) - dash - 1));
+  // As JavaScript's `split('-')[1]`: what lies between the first dash and any second one, which
+  // reads as no number when there's no dash.
+  const std::string_view after = dash == std::string_view::npos ? "" : spec.substr(dash + 1);
+  const auto end = js_int(after.substr(0, after.find('-')));
   if (size == 0) {
     return std::nullopt;
   }
