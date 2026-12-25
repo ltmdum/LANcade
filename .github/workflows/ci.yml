@@ -84,6 +84,17 @@ jobs:
           server/build/coverage/tests/lancade_tests --list-tests --verbosity quiet > "$RUNNER_TEMP/catch2-tests.txt"
           node scripts/check-inventory.js --catch2 "$RUNNER_TEMP/catch2-tests.txt"
 
+      # The export the app and the firmware compile, built from a copy outside the checkout in a
+      # network namespace, so it can only use what it carries. Ubuntu's AppArmor keeps
+      # unprivileged users out of new namespaces until the sysctl lets them in.
+      - name: Build the source export on its own, with no network (npm run export -w server)
+        run: |
+          npm run export -w server
+          cp -R server/build/release/export "$RUNNER_TEMP/export"
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          unshare --map-root-user --net cmake -S "$RUNNER_TEMP/export" -B "$RUNNER_TEMP/export-build"
+          unshare --map-root-user --net cmake --build "$RUNNER_TEMP/export-build"
+
   sanitizers:
     runs-on: ubuntu-24.04
     timeout-minutes: 15

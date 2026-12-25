@@ -50,6 +50,12 @@
     { "name": "release", "configurePreset": "release", "configuration": "Release" },
     { "name": "coverage", "configurePreset": "coverage", "configuration": "Debug" },
     {
+      "name": "export",
+      "configurePreset": "release",
+      "configuration": "Release",
+      "targets": ["lancade_export"]
+    },
+    {
       "name": "fuzz",
       "configurePreset": "fuzz",
       "configuration": "RelWithDebInfo",
@@ -85,6 +91,13 @@
       "steps": [
         { "type": "configure", "name": "release" },
         { "type": "build", "name": "release" }
+      ]
+    },
+    {
+      "name": "export",
+      "steps": [
+        { "type": "configure", "name": "release" },
+        { "type": "build", "name": "export" }
       ]
     },
     {

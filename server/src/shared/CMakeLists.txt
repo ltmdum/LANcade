@@ -8,7 +8,6 @@ foreach(name MAX_PLAYER_NAME_LENGTH ANSWER_WITHIN_MS LOCAL_DOCS_PATH)
   string(JSON ${name} GET ${constants} ${name})
 endforeach()
 configure_file(constants.hpp.in ${PROJECT_BINARY_DIR}/generated/shared/constants.hpp @ONLY)
-target_include_directories(lancade_server PUBLIC ${PROJECT_BINARY_DIR}/generated)
 
 target_sources(lancade_server PRIVATE api.cpp countdown.cpp olympics.cpp types.cpp)
 
