@@ -18,7 +18,6 @@ server/build/
 # What idf.py writes into the chip build's project.
 server/chip/build/
 server/chip/managed_components/
-server/chip/dependencies.lock
 
 # IDE
 .vscode/

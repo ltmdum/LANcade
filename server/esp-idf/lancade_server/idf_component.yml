@@ -1,4 +1,5 @@
 # What lancade_server needs from Espressif's component registry. Its Asio is the Asio of the
-# upstream pin in ../../cmake/dependencies.cmake: change both in one commit.
+# upstream pin in ../../cmake/dependencies.cmake: change both in one commit, with the
+# components' hashes in LANcade's server/chip/dependencies.lock, which idf.py then rewrites.
 dependencies:
   espressif/asio: "==1.32.0~2"
