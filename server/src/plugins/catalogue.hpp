@@ -3,14 +3,26 @@
 #pragma once
 
 #include <functional>
+#include <nlohmann/json.hpp>
 #include <optional>
 
 #include "http/request.hpp"
 #include "http/response.hpp"
 #include "http/router.hpp"
 #include "plugins/registry.hpp"
+#include "plugins/types.hpp"
 
 namespace lancade {
+
+/**
+ * @brief Everything a screen can show about a game (`GameCatalogueEntry`), from its definition,
+ * with its demo video's still.
+ * @param definition The game's definition.
+ * @param local_videos Whether its video and still are the server's own copies.
+ * @return Its catalogue entry.
+ */
+[[nodiscard]] nlohmann::ordered_json catalogue_entry(const GameDefinition& definition,
+                                                     bool local_videos);
 
 /// Where the catalogue route's games come from, and its key check.
 struct CatalogueRouteOptions {
