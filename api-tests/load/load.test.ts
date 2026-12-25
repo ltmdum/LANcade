@@ -1,12 +1,15 @@
 import fs from 'node:fs';
-import { describe, it, expect } from 'vitest';
+import net from 'node:net';
+import { afterEach, describe, it, expect } from 'vitest';
 import { fixtureDir, startServer } from '../harness/index.js';
 import { EVERY_GAME } from '../plugins/games-config.js';
 import { runLoad } from './run.js';
 
-/** A player page linking a script and a style sheet, as the built frontend's does. */
+/** A player page linking an icon, a script and a style sheet, as the built frontend's does. */
 const STATIC_FILES = {
-  'index.html': '<!doctype html><script type="module" src="/assets/app.js"></script><link rel="stylesheet" href="/assets/app.css">',
+  'index.html': '<!doctype html><link rel="icon" href="/favicon.png"><script type="module" src="/assets/app.js"></script>'
+    + '<link rel="stylesheet" href="/assets/app.css">',
+  'favicon.png': 'PNG',
   'assets/app.js': 'console.log("LANcade");',
   'assets/app.css': 'body { margin: 0; }',
 };
@@ -26,17 +29,54 @@ function rowsOf(csvPath: string): { measure: string; game: string; detail: strin
   });
 }
 
+/** The most connections the C++ server keeps open from one device (`kDeviceConnectionLimit`). */
+const DEVICE_CONNECTION_LIMIT = 16;
+
+/** The proxies the test started, closed after it. */
+const proxies = new Set<net.Server>();
+
+afterEach(() => {
+  for (const proxy of proxies) proxy.close();
+  proxies.clear();
+});
+
+/**
+ * A loopback proxy to a server that counts the connections open through it, as the C++ server
+ * counts a device's.
+ * @param base The server's address.
+ * @returns The proxy's address, and the most connections it has had open at once.
+ */
+async function countingProxy(base: string): Promise<{ base: string; most: () => number }> {
+  const { hostname, port } = new URL(base);
+  let open = 0;
+  let most = 0;
+  const proxy = net.createServer((client) => {
+    most = Math.max(most, ++open);
+    const server = net.connect(Number(port), hostname);
+    client.pipe(server).pipe(client);
+    client.once('close', () => { open--; server.destroy(); });
+    server.once('close', () => client.destroy());
+    client.on('error', () => {});
+    server.on('error', () => {});
+  });
+  proxies.add(proxy);
+  await new Promise<void>((resolve) => proxy.listen(0, '127.0.0.1', resolve));
+  return { base: `http://127.0.0.1:${(proxy.address() as net.AddressInfo).port}`, most: () => most };
+}
+
 describe('the scripted players', () => {
   it('play every game the server offers, timing moves, page loads and video starts, into a CSV and its summary', async () => {
     // The test server's clock moves only when a case moves it: the scripted players play on real time.
     const server = await startServer({ OFFLINE_HOST: 'true', STATIC_DIR: fixtureDir(STATIC_FILES) }, 'node backend/dist/server.js');
-    const playerUrl = `${server.base}/p/${server.playerKey}`;
+    // Both runs share this process, and so its connections, as one laptop's 5 players do.
+    const proxy = await countingProxy(server.base);
+    const playerUrl = `${proxy.base}/p/${server.playerKey}`;
     const outDir = fixtureDir({});
 
     const [players, gameMaster] = await Promise.all([
       runLoad({ playerUrl, players: 2, waitFor: 0, durationMs: 0, outDir, tag: 'P' }),
       runLoad({
-        playerUrl, gameMasterUrl: `${server.base}/gm/${server.gameMasterKey}`, players: 3, waitFor: 5, durationMs: 0, outDir, tag: 'G',
+        playerUrl, gameMasterUrl: `${proxy.base}/gm/${server.gameMasterKey}`, players: 3, waitFor: 5, durationMs: 0, outDir, tag: 'G',
       }),
     ]);
 
@@ -47,8 +87,9 @@ describe('the scripted players', () => {
     for (const { csvPath } of [players, gameMaster]) {
       expect(rowsOf(csvPath).map(({ measure }) => measure)).toEqual(expect.arrayContaining(['page', 'video']));
     }
-    expect(rows.find(({ measure }) => measure === 'page')?.detail).toBe(`/p/${server.playerKey} (3 files)`);
+    expect(rows.find(({ measure }) => measure === 'page')?.detail).toBe(`/p/${server.playerKey} (4 files)`);
     expect(gameMaster.summary).toMatch(/^Moves reaching another player: \d+, 95th percentile [\d.]+ ms \(at most 250\), maximum [\d.]+ ms \(at most 1000\)/m);
     expect(fs.readFileSync(gameMaster.summaryPath, 'utf-8')).toBe(gameMaster.summary);
+    expect(proxy.most()).toBeLessThanOrEqual(DEVICE_CONNECTION_LIMIT);
   }, 180_000);
 });

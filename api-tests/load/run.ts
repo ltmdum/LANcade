@@ -5,6 +5,7 @@
 import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import type { GamesResponse, WordReuseSetResponse } from '@lancade/shared';
+import { Agent, setGlobalDispatcher } from 'undici';
 import { expect } from 'vitest';
 import { gameMaster, get, getState, put, runningServer, type TestServer } from '../harness/index.js';
 import { takeShapes } from '../harness/payloads.js';
@@ -15,6 +16,13 @@ import { MoveLog, STATE_WAIT_MS, timedEvents, type Page } from './timing.js';
 
 /** How long to wait for the other laptops' players, or for the Game Master to move on to the next game. */
 const LONG_WAIT_MS = 30 * 60_000;
+
+/**
+ * The connections to the server that every request of this process shares, as a phone's browser
+ * shares one pool: the 16 the C++ server keeps open from a device, less the 5 event streams a
+ * reload closes at once, which the server may not have seen close yet.
+ */
+const POOL = new Agent({ connections: 16 - 5 });
 
 /** How a run is set up. */
 export interface LoadOptions {
@@ -56,6 +64,7 @@ interface Run {
  * @returns Where the CSV and summary are, and the summary.
  */
 export async function runLoad(options: LoadOptions): Promise<LoadResult> {
+  setGlobalDispatcher(POOL);
   const moves = new MoveLog();
   const server: TestServer = {
     ...runningServer(options.playerUrl, options.gameMasterUrl),
