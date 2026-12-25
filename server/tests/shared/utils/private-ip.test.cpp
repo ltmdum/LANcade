@@ -15,6 +15,13 @@ TEST_CASE("Private IPv4 ranges, loopback and private IPv6 addresses are private"
   }
 }
 
+TEST_CASE("192.0.2.0/24, the documentation range a beacon hotspot uses, is private") {
+  CHECK(is_private_ip("192.0.2.1"));
+  CHECK(is_private_ip("::ffff:192.0.2.254"));
+  CHECK(!is_private_ip("192.0.3.1"));
+  CHECK(!is_private_ip("192.1.2.1"));
+}
+
 TEST_CASE("Public, carrier-grade NAT, unspecified and empty addresses are not private") {
   for (const auto* address :
        {"", "8.8.8.8", "172.15.0.1", "172.32.0.1", "100.64.0.1", "0.0.0.0", "::"}) {

@@ -27,9 +27,10 @@ using Octets = std::array<std::optional<int>, 4>;
 [[nodiscard]] std::string_view unmapped(std::string_view address);
 
 /**
- * @brief Whether an address is private: RFC 1918 IPv4, loopback, or IPv6 unique-local or
- * link-local. An IPv4-mapped IPv6 address is unwrapped first. Read as text, as Node's
- * `isPrivateIp` reads it.
+ * @brief Whether an address is private: RFC 1918 IPv4, loopback, IPv6 unique-local or
+ * link-local, or 192.0.2.0/24 (a beacon's hotspot uses this documentation range, never on the
+ * internet, so Android runs its connectivity check there). An IPv4-mapped IPv6 address is
+ * unwrapped first. Read as text, as Node's `isPrivateIp` reads it.
  * @param address The address, such as a socket's remote address; empty when unknown.
  * @return True when it is private.
  */

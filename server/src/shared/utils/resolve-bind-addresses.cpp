@@ -18,8 +18,8 @@ std::string resolve_bind_address(const std::optional<std::string>& explicit_host
     (void)asio::ip::make_address(*explicit_host, not_an_address);
     if (not_an_address || !is_private_ip(*explicit_host)) {
       throw std::runtime_error(
-          "HOST must be a private network or loopback IP address (got \"" + *explicit_host +
-          "\"). LANcade never listens on every network or on public addresses.");
+          "HOST must be a private network, loopback or 192.0.2.x IP address (got \"" +
+          *explicit_host + "\"). LANcade never listens on every network or on public addresses.");
     }
     return *explicit_host;
   }
