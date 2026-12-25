@@ -2,16 +2,7 @@
 // Game Master's process, whose own players watch on their pages, so one clock times both ends.
 import type { ServerState } from '@lancade/shared';
 import type { EventStream } from '../harness/index.js';
-
-/** How long a scripted player waits for a state: long enough for a game's pre-round countdown. */
-export const STATE_WAIT_MS = 10_000;
-
-/** A scripted player's page: who they are, and its event stream. */
-export interface Page {
-  playerId: string;
-  name: string;
-  events: EventStream;
-}
+import { STATE_WAIT_MS, type Page } from './pages.js';
 
 /** A player's move as it was sent: when, and by whom. */
 interface Move {
@@ -25,7 +16,7 @@ export type ArrivalListener = (page: Page, actorId: string, ms: number | null) =
 /**
  * The last request sent that could change the state, if it was a player's move.
  */
-export class MoveLog {
+export class LastMove {
   private last: Move | null = null;
 
   /**
@@ -56,15 +47,15 @@ export class MoveLog {
  * An event stream to hand the game helpers: it waits on the first page's stream, and when the
  * wait follows a move, times the state it waits for reaching every page but the mover's.
  * @param pages This process's pages. The first is the one the helpers follow.
- * @param moves The moves sent.
+ * @param lastMove The last move sent.
  * @param onArrival Hears each page's time.
  * @returns The stream.
  */
-export function timedEvents(pages: Page[], moves: MoveLog, onArrival: ArrivalListener): EventStream {
+export function timedEvents(pages: Page[], lastMove: LastMove, onArrival: ArrivalListener): EventStream {
   const lead = pages[0].events;
   return {
     async waitForState(match, timeoutMs = STATE_WAIT_MS) {
-      const move = moves.take();
+      const move = lastMove.take();
       const state = await lead.waitForState(match, timeoutMs);
       if (move) await timeArrivals(pages, move, state, match, timeoutMs, onArrival);
       return state;

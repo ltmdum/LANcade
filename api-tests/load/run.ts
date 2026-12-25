@@ -9,10 +9,10 @@ import { Agent, setGlobalDispatcher } from 'undici';
 import { expect } from 'vitest';
 import { gameMaster, get, getState, put, runningServer, type TestServer } from '../harness/index.js';
 import { takeShapes } from '../harness/payloads.js';
-import { joinPlayers, keepPresent, reloadPages, type Player } from './pages.js';
+import { joinPlayers, keepPresent, reloadPages, STATE_WAIT_MS, type Page, type Player } from './pages.js';
 import { Results } from './results.js';
-import { ROUNDS } from './rounds.js';
-import { MoveLog, STATE_WAIT_MS, timedEvents, type Page } from './timing.js';
+import { hasRound, ROUNDS } from './rounds.js';
+import { LastMove, timedEvents } from './timing.js';
 
 /** How long to wait for the other laptops' players, or for the Game Master to move on to the next game. */
 const LONG_WAIT_MS = 30 * 60_000;
@@ -52,7 +52,7 @@ export interface LoadResult {
 /** A run under way: its server, its pages, what it records, and when it stops. */
 interface Run {
   server: TestServer;
-  moves: MoveLog;
+  lastMove: LastMove;
   pages: Page[];
   results: Results;
   deadline: number;
@@ -65,21 +65,21 @@ interface Run {
  */
 export async function runLoad(options: LoadOptions): Promise<LoadResult> {
   setGlobalDispatcher(POOL);
-  const moves = new MoveLog();
+  const lastMove = new LastMove();
   const server: TestServer = {
     ...runningServer(options.playerUrl, options.gameMasterUrl),
-    onRequest: (method, requestPath, body) => moves.sent(method, requestPath, body),
+    onRequest: (method, requestPath, body) => lastMove.sent(method, requestPath, body),
   };
   const file = path.join(options.outDir, `${new Date().toISOString().replaceAll(':', '-')}-${options.tag}`);
   const results = new Results(`${file}.csv`, options.gameMasterUrl ? ['move', 'page', 'video'] : ['page', 'video']);
   const players = await joinPlayers(server, Array.from({ length: options.players }, (_, i) => `${options.tag}-${i + 1}`));
   const stopHeartbeats = keepPresent(server, players);
-  const run: Run = { server, moves, pages: [], results, deadline: performance.now() + options.durationMs };
+  const run: Run = { server, lastMove, pages: [], results, deadline: performance.now() + options.durationMs };
   try {
     // With no page loaded, the run can only report why.
     if (await reload(run, players)) await (options.gameMasterUrl ? playGames(run, options.waitFor) : followGames(run));
   } catch (error) {
-    results.add({ measure: 'error', detail: String(error) });
+    results.addError(error);
   } finally {
     for (const { events } of run.pages) events.close();
     await stopHeartbeats();
@@ -115,7 +115,7 @@ async function reload(run: Run, pages: (Player | Page)[], pass?: number): Promis
     if (reloaded.videoHost) run.results.skip('video', `the videos are on ${reloaded.videoHost}; start the server with OFFLINE_HOST=true`);
     return true;
   } catch (error) {
-    run.results.add({ measure: 'error', pass, detail: String(error) });
+    run.results.addError(error, { pass });
     return false;
   }
 }
@@ -156,15 +156,16 @@ async function playGame(run: Run, gameId: string, pass: number): Promise<boolean
     await reload(run, run.pages, pass);
     const { players } = await getState(server);
     const names = new Map(players.map(({ id, name }) => [id, name]));
-    const events = timedEvents(run.pages, run.moves, (page, actorId, ms) => results.add(ms === null
-      ? { measure: 'error', pass, game: gameId, player: page.name, detail: `${names.get(actorId)}'s move never arrived` }
-      : { measure: 'move', pass, game: gameId, player: page.name, ms, detail: `from ${names.get(actorId)}` }));
-    const round = ROUNDS[gameId];
-    if (!round) throw new Error(`The scripted players have no round of ${gameId}.`);
-    await round({ server, events, ids: [...names.keys()] });
+    const events = timedEvents(run.pages, run.lastMove, (page, actorId, ms) => {
+      const where = { pass, game: gameId, player: page.name };
+      if (ms === null) results.addError(`${names.get(actorId)}'s move never arrived`, where);
+      else results.add({ measure: 'move', ...where, ms, detail: `from ${names.get(actorId)}` });
+    });
+    if (!hasRound(gameId)) throw new Error(`The scripted players have no round of ${gameId}.`);
+    await ROUNDS[gameId]({ server, events, ids: [...names.keys()] });
     return true;
   } catch (error) {
-    results.add({ measure: 'error', pass, game: gameId, detail: String(error) });
+    results.addError(error, { pass, game: gameId });
     return false;
   } finally {
     takeShapes();
@@ -196,7 +197,7 @@ async function followGames(run: Run): Promise<void> {
     try {
       await nextGame(run.pages[0].events);
     } catch (error) {
-      run.results.add({ measure: 'error', detail: String(error) });
+      run.results.addError(error);
       await sleep(STATE_WAIT_MS);
     }
     await reload(run, run.pages);

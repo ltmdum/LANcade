@@ -2,8 +2,10 @@
 // game's demo video, each player at once, as every phone does in the 10-phone test (LANcade-beacon#4).
 import { expect } from 'vitest';
 import type { CatalogueResponse } from '@lancade/shared';
-import { get, getState, join, openEvents, post, type TestServer } from '../harness/index.js';
-import { STATE_WAIT_MS, type Page } from './timing.js';
+import { get, getState, join, openEvents, post, type EventStream, type TestServer } from '../harness/index.js';
+
+/** How long a scripted player waits for a state: long enough for a game's pre-round countdown. */
+export const STATE_WAIT_MS = 10_000;
 
 /** How often a page says it's still there, as the frontend's heartbeat does. */
 const HEARTBEAT_MS = 5000;
@@ -21,7 +23,15 @@ export interface Load {
 }
 
 /** A scripted player, before their page is first loaded. */
-export type Player = Omit<Page, 'events'>;
+export interface Player {
+  playerId: string;
+  name: string;
+}
+
+/** A scripted player's page: who they are, and its event stream. */
+export interface Page extends Player {
+  events: EventStream;
+}
 
 /**
  * Join players, one after another.
