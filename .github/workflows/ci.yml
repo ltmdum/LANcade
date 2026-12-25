@@ -260,6 +260,8 @@ jobs:
       # The cache's key. Bumped with Espressif's Asio component, in one commit
       # (server/esp-idf/lancade_server/idf_component.yml).
       IDF_VERSION: v6.1.1
+      # The commit IDF_VERSION's tag names, checked after the clone, as every action is pinned.
+      IDF_COMMIT: 051e4c4eb20346e043cdd47bc388fde75ff8af63
       # Only the S3's compiler is installed, so export.sh mustn't refuse without the other tools.
       IDF_SKIP_TOOLS_CHECK: 1
 
@@ -287,6 +289,10 @@ jobs:
         run: |
           git clone --depth 1 --branch "$IDF_VERSION" --recurse-submodules --shallow-submodules \
             https://github.com/espressif/esp-idf.git ~/esp/esp-idf
+          if [ "$(git -C ~/esp/esp-idf rev-parse HEAD)" != "$IDF_COMMIT" ]; then
+            echo "::error::$IDF_VERSION is no longer $IDF_COMMIT"
+            exit 1
+          fi
           python3 ~/esp/esp-idf/tools/idf_tools.py --non-interactive install --targets=esp32s3 xtensa-esp-elf
           python3 ~/esp/esp-idf/tools/idf_tools.py --non-interactive install-python-env
           rm -rf ~/.espressif/dist
@@ -309,6 +315,11 @@ jobs:
           set -o pipefail
           . ~/esp/esp-idf/export.sh
           idf.py -C server/chip -B server/build/chip build | tee "$RUNNER_TEMP/chip-build.log"
+
+      # The Component Manager checks each download against the lock's hashes; it rewrites a lock
+      # that no longer matches idf_component.yml, and then nothing pinned them.
+      - name: Check the build kept server/chip/dependencies.lock as committed
+        run: git diff --exit-code -- server/chip/dependencies.lock
 
       # The image's size beside its app partition's, as the build checked them.
       - name: Write the image's size to the job summary
