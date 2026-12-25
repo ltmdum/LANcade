@@ -97,7 +97,7 @@ export async function reloadPages(server: TestServer, pages: (Player | Page)[]):
   const url = video === undefined ? undefined : new URL(video, server.base);
   const served = url?.origin === new URL(server.base).origin;
   const videoStarts = served ? await Promise.all(pages.map(async ({ name }): Promise<Load> => (
-    { measure: 'video', player: name, ms: await startVideo(url), detail: video! }
+    { measure: 'video', player: name, ms: await startVideo(url), detail: url.pathname }
   ))) : [];
   const loads = [...pageLoads.map(([, load]) => load), ...videoStarts];
   return { pages: pageLoads.map(([page]) => page), loads, gameId, videoHost: served ? undefined : url?.origin };
