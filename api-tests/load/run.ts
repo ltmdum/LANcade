@@ -112,6 +112,7 @@ async function reload(run: Run, pages: (Player | Page)[], pass?: number): Promis
     const reloaded = await reloadPages(run.server, pages);
     run.pages = reloaded.pages;
     for (const load of reloaded.loads) run.results.add({ ...load, pass, game: reloaded.gameId });
+    if (reloaded.videoHost) run.results.skip('video', `the videos are on ${reloaded.videoHost}; start the server with OFFLINE_HOST=true`);
     return true;
   } catch (error) {
     run.results.add({ measure: 'error', pass, detail: String(error) });

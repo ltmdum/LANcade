@@ -28,7 +28,7 @@ Each row of the CSV is one of these measures:
 
 - `move`: how long a move takes to reach each of the Game Master laptop's players, from sending it to the state arriving on that player's event stream. The Game Master laptop sends every move, so one clock times both ends, and only its CSV has moves.
 - `page`: a full page load: the player page and every file it links, with every player on the laptop reloading at once.
-- `video`: a video start: the first 256 KB of the game's demo video, with every player on the laptop starting it at once.
+- `video`: a video start: the first 256 KB of the game's demo video, with every player on the laptop starting it at once. Only a video the server serves is timed: without `OFFLINE_HOST` the videos are on GitHub Pages, and the summary says video starts were skipped.
 - `pass`: the start of a pass through the games, on the Game Master laptop: where to read the beacon's free memory.
 - `error`: a round, page or video that failed, or a move that never arrived. Any error fails the run.
 

@@ -58,26 +58,39 @@ export function keepPresent(server: TestServer, players: Player[]): () => Promis
   };
 }
 
+/** What a reload did. */
+export interface Reload {
+  /** The reloaded pages. */
+  pages: Page[];
+  /** Each page load and video start, as it was timed. */
+  loads: Load[];
+  /** The game whose video played. */
+  gameId: string;
+  /** Where the game's video is when the server doesn't serve it, which isn't timed. */
+  videoHost?: string;
+}
+
 /**
  * Reload every page at once and time each load, then start the chosen game's demo video on every
- * page at once and time each start. A reloaded page opens a new event stream.
+ * page at once and time each start, if the server serves it. A reloaded page opens a new event stream.
  * @param server The server.
  * @param pages The pages, or the players before their first load.
- * @returns The reloaded pages, the timings, and the game whose video played.
+ * @returns What the reload did.
  */
-export async function reloadPages(
-  server: TestServer, pages: (Player | Page)[],
-): Promise<{ pages: Page[]; loads: Load[]; gameId: string }> {
+export async function reloadPages(server: TestServer, pages: (Player | Page)[]): Promise<Reload> {
   const pageLoads = await Promise.all(pages.map(async ({ playerId, name, ...page }): Promise<[Page, Load]> => {
     if ('events' in page) page.events.close();
     const load = await loadPage(server);
     return [{ playerId, name, events: await reopenStream(server) }, { measure: 'page', player: name, ...load }];
   }));
   const { gameId, video } = await videoOf(server);
-  const videoStarts = video ? await Promise.all(pages.map(async ({ name }): Promise<Load> => (
-    { measure: 'video', player: name, ms: await startVideo(new URL(video, server.base)), detail: video }
+  const url = video === undefined ? undefined : new URL(video, server.base);
+  const served = url?.origin === new URL(server.base).origin;
+  const videoStarts = served ? await Promise.all(pages.map(async ({ name }): Promise<Load> => (
+    { measure: 'video', player: name, ms: await startVideo(url), detail: video! }
   ))) : [];
-  return { pages: pageLoads.map(([page]) => page), loads: [...pageLoads.map(([, load]) => load), ...videoStarts], gameId };
+  const loads = [...pageLoads.map(([, load]) => load), ...videoStarts];
+  return { pages: pageLoads.map(([page]) => page), loads, gameId, videoHost: served ? undefined : url?.origin };
 }
 
 /**

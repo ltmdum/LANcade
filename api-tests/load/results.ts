@@ -39,6 +39,7 @@ const COLUMNS = ['time', 'pass', 'game', 'measure', 'player', 'ms', 'detail'] as
 export class Results {
   private readonly csv: fs.WriteStream;
   private readonly samples: Record<Timed, number[]> = { move: [], page: [], video: [] };
+  private readonly skipped = new Map<Timed, string>();
   private errors = 0;
 
   /**
@@ -63,13 +64,26 @@ export class Results {
   }
 
   /**
+   * Note that a measure wasn't taken, and why: its summary line says so, and passes, if it has no samples.
+   * @param measure The measure.
+   * @param why Why.
+   */
+  skip(measure: Timed, why: string): void {
+    this.skipped.set(measure, why);
+  }
+
+  /**
    * Finish the CSV and write the summary beside it.
    * @param summaryPath Where to write the summary.
    * @returns The summary.
    */
   async close(summaryPath: string): Promise<string> {
     await new Promise<void>((resolve, reject) => this.csv.end((error?: Error | null) => (error ? reject(error) : resolve())));
-    const lines = this.judged.map((measure) => judge(measure, this.samples[measure]));
+    const lines = this.judged.map((measure) => {
+      const why = this.skipped.get(measure);
+      const samples = this.samples[measure];
+      return why && samples.length === 0 ? { text: `${LIMITS[measure].label}: skipped: ${why}`, passed: true } : judge(measure, samples);
+    });
     lines.push({ text: `Errors: ${this.errors}`, passed: this.errors === 0 });
     const summary = [...lines.map(({ text }) => text), `Verdict: ${lines.every(({ passed }) => passed) ? 'pass' : 'fail'}`, '']
       .join('\n');
