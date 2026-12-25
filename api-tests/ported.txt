@@ -8,6 +8,7 @@ harness/tests/shapes.test.ts
 http/event-stream.test.ts
 http/files.test.ts
 http/requests.test.ts
+plugins/demo-video.test.ts
 plugins/empty-session-reset.test.ts
 plugins/game-master-role.test.ts
 plugins/heartbeat-route.test.ts

@@ -7,6 +7,7 @@
 #include "http/request.hpp"
 #include "http/response.hpp"
 #include "http/router.hpp"
+#include "plugins/catalogue.hpp"
 #include "plugins/heartbeat-route.hpp"
 #include "plugins/round-routes.hpp"
 #include "plugins/takeover-routes.hpp"
@@ -82,6 +83,9 @@ void register_session_routes(http::Router& router, ServerContext& ctx) {
   register_event_stream_route(router, ctx);
   router.post("/api/players/join",
               [&ctx](const http::Request& request) { return join_player(ctx, request); });
+  register_catalogue_route(router, {.registry = &ctx.registry(),
+                                    .reject_unless_player = reject_unless_player,
+                                    .local_videos = ctx.settings().offline_host});
   register_heartbeat_route(router, {.presence = &ctx.presence(),
                                     .game_master_role = &ctx.game_master_role(),
                                     .on_game_master_change = [&ctx] { broadcast_state(ctx); },

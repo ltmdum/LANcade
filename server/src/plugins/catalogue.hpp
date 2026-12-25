@@ -1,0 +1,35 @@
+// The game catalogue: what each game players can play here is, for the lobby's game cards and the
+// How to play sheet.
+#pragma once
+
+#include <functional>
+#include <optional>
+
+#include "http/request.hpp"
+#include "http/response.hpp"
+#include "http/router.hpp"
+#include "plugins/registry.hpp"
+
+namespace lancade {
+
+/// Where the catalogue route's games come from, and its key check.
+struct CatalogueRouteOptions {
+  /// The games players can play here: the catalogue lists the enabled ones. It must outlive the
+  /// router.
+  const GameRegistry* registry = nullptr;
+  /// Refuses a request unless it carries a valid key: the refusal, or nullopt to go on.
+  std::function<std::optional<http::Response>(const http::Request&)> reject_unless_player;
+  /// Whether the videos and their stills are the server's own copies, as on an offline host.
+  bool local_videos = false;
+};
+
+/**
+ * @brief Adds `GET /api/catalogue` (`CatalogueResponse`), which describes each game players can
+ * play here, in the config's order. It doesn't change while the server runs, so pages fetch it
+ * once.
+ * @param router The router.
+ * @param options Where the games come from, and the key check.
+ */
+void register_catalogue_route(http::Router& router, CatalogueRouteOptions options);
+
+}  // namespace lancade
