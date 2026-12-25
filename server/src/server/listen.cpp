@@ -1,5 +1,6 @@
 #include "server/listen.hpp"
 
+#include <array>
 #include <asio/io_context.hpp>
 #include <asio/ip/address.hpp>
 #include <asio/ip/tcp.hpp>
@@ -33,6 +34,11 @@ InviteLinks invite_links(const http::Listener& listener, const std::string& addr
   const std::string base = "http://" + address + ":" + std::to_string(port);
   return {address, port, base + "/p/" + context.player_key(),
           base + "/gm/" + context.game_master_role().key()};
+}
+
+std::array<std::string, 3> startup_lines(const InviteLinks& links) {
+  return {"Listening on http://" + links.address + ":" + std::to_string(links.port),
+          "Player URL: " + links.player_url, "Game Master URL: " + links.game_master_url};
 }
 
 }  // namespace lancade
