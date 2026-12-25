@@ -74,10 +74,10 @@ ServerCallbacks console_callbacks(std::ostream& out, std::ostream& err) {
   return {
       .started =
           [&out](const InviteLinks& links) {
-            out << "Listening on http://" << links.address << ":" << links.port << "\n"
-                << "Player URL: " << links.player_url << "\n"
-                << "Game Master URL: " << links.game_master_url << "\n"
-                << std::flush;
+            for (const std::string& line : startup_lines(links)) {
+              out << line << "\n";
+            }
+            out << std::flush;
           },
       .log =
           [&out, &err](LogLevel level, std::string_view message) {

@@ -1,6 +1,7 @@
 // Opening the listener, and the invite links the startup lines print.
 #pragma once
 
+#include <array>
 #include <asio/io_context.hpp>
 #include <cstdint>
 #include <memory>
@@ -47,5 +48,14 @@ struct InviteLinks {
  */
 [[nodiscard]] InviteLinks invite_links(const http::Listener& listener, const std::string& address,
                                        const ServerContext& context);
+
+/**
+ * @brief The three lines a host program prints once the server listens, as Node's server prints
+ * them: `Listening on http://<address>:<port>`, `Player URL: <link>` and
+ * `Game Master URL: <link>`. The API suite and the scripted players read the links from them.
+ * @param links Where it listens, and the invite links.
+ * @return The lines, without line ends.
+ */
+[[nodiscard]] std::array<std::string, 3> startup_lines(const InviteLinks& links);
 
 }  // namespace lancade
