@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import net from 'node:net';
 import { afterEach, describe, it, expect } from 'vitest';
 import { fixtureDir, startServer } from '../harness/index.js';
-import { EVERY_GAME } from '../plugins/games-config.js';
+import { EVERY_GAME, gamesConfig } from '../plugins/games-config.js';
 import { runLoad } from './run.js';
 
 /** A player page linking an icon, a script and a style sheet, as the built frontend's does. */
@@ -92,4 +92,19 @@ describe('the scripted players', () => {
     expect(fs.readFileSync(gameMaster.summaryPath, 'utf-8')).toBe(gameMaster.summary);
     expect(proxy.most()).toBeLessThanOrEqual(DEVICE_CONNECTION_LIMIT);
   }, 180_000);
+
+  it('time no video the server under test does not serve, and say so in the summary', async () => {
+    // Without OFFLINE_HOST, the catalogue's videos are on GitHub Pages.
+    const config = gamesConfig({ games: [{ id: 'telepathy' }] });
+    const server = await startServer({ STATIC_DIR: fixtureDir(STATIC_FILES), GAMES_CONFIG_PATH: config }, 'node backend/dist/server.js');
+
+    const { csvPath, summary } = await runLoad({
+      playerUrl: `${server.base}/p/${server.playerKey}`, gameMasterUrl: `${server.base}/gm/${server.gameMasterKey}`,
+      players: 2, waitFor: 2, durationMs: 0, outDir: fixtureDir({}), tag: 'G',
+    });
+
+    expect(rowsOf(csvPath).filter(({ measure }) => measure === 'video')).toEqual([]);
+    expect(summary).toMatch(/^Video starts \(first 256 KB\): skipped: .*OFFLINE_HOST/m);
+    expect(summary).toMatch(/^Verdict: pass$/m);
+  }, 60_000);
 });
