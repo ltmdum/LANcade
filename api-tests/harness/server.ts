@@ -36,6 +36,13 @@ export interface TestServer {
    * @returns The text.
    */
   stderr(): string;
+  /**
+   * Called as each request is sent, if set: the scripted players time moves from it.
+   * @param method The request's method.
+   * @param path Its path and query.
+   * @param body Its JSON body, if any.
+   */
+  onRequest?(method: string, path: string, body?: object): void;
 }
 
 /** How a server that stopped by itself ended: its exit code and everything it printed. */
@@ -52,10 +59,19 @@ const running = new Set<ChildProcess>();
  * Start a fresh server on a free loopback port, and read its address and keys
  * from its three startup lines. It stops after the test.
  * @param env The test's own settings, such as `WORDS_DATA_DIR` or `FIRST_PLAYER_GAME_MASTER`.
+ * @param command Its start command, when it isn't the server under test: Node's real-time server is `node backend/dist/server.js`.
  * @returns The running server.
  */
-export async function startServer(env: Record<string, string> = {}): Promise<TestServer> {
-  return readStartupLines(spawnServer(env));
+export async function startServer(env: Record<string, string> = {}, command = serverCommand()): Promise<TestServer> {
+  return readStartupLines(spawnServer(env, command));
+}
+
+/**
+ * The server under test's start command.
+ * @returns `LANCADE_SERVER`, or Node's test server.
+ */
+function serverCommand(): string {
+  return process.env.LANCADE_SERVER || DEFAULT_SERVER;
 }
 
 /**
@@ -65,7 +81,7 @@ export async function startServer(env: Record<string, string> = {}): Promise<Tes
  * @returns Its exit code and everything it printed.
  */
 export function runServerToExit(env: Record<string, string> = {}): Promise<ServerExit> {
-  const child = spawnServer(env);
+  const child = spawnServer(env, serverCommand());
   let stdout = '';
   let stderr = '';
   child.stdout!.on('data', (chunk: Buffer) => { stdout += chunk.toString(); });
@@ -81,13 +97,29 @@ export function runServerToExit(env: Record<string, string> = {}): Promise<Serve
 }
 
 /**
- * Spawn the server under test on a free loopback port with the test's settings,
- * to be stopped after the test.
+ * A server already running, such as the Pi, the chip or the desktop program, named by the
+ * links its startup lines print.
+ * @param playerUrl The Player URL.
+ * @param gameMasterUrl The Game Master URL, for a client that acts as Game Master.
+ * @returns The server. It has no stderr to read.
+ */
+export function runningServer(playerUrl: string, gameMasterUrl?: string): TestServer {
+  return {
+    base: new URL(playerUrl).origin,
+    playerKey: lastPathPart(playerUrl),
+    gameMasterKey: gameMasterUrl ? lastPathPart(gameMasterUrl) : '',
+    stderr: () => '',
+  };
+}
+
+/**
+ * Spawn a server on a free loopback port with the test's settings, to be stopped after the test.
  * @param env The test's own settings.
+ * @param startCommand Its start command, split on spaces and run from LANcade's root folder.
  * @returns The server's process.
  */
-function spawnServer(env: Record<string, string>): ChildProcess {
-  const [command, ...args] = (process.env.LANCADE_SERVER || DEFAULT_SERVER).split(/\s+/);
+function spawnServer(env: Record<string, string>, startCommand: string): ChildProcess {
+  const [command, ...args] = startCommand.split(/\s+/);
   const inherited = Object.fromEntries(Object.entries(process.env).filter(([name]) => !SERVER_SETTINGS.includes(name)));
   const child = spawn(command, args, {
     cwd: ROOT_DIR,

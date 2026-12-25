@@ -1,4 +1,4 @@
-export { startServer, runServerToExit, type TestServer, type ServerExit } from './server.js';
+export { startServer, runServerToExit, runningServer, type TestServer, type ServerExit } from './server.js';
 export {
   get, post, put, getState, join, joinAs, joinAll, gameMaster, submitWord, vote, startRound, startGame, moveClock, type Reply,
 } from './http.js';

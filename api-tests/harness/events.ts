@@ -28,6 +28,12 @@ export interface EventStream {
    * @returns The handover.
    */
   waitForHandover(timeoutMs?: number): Promise<HandoverEvent>;
+  /**
+   * When a state from this stream arrived, as `performance.now()` read it then.
+   * @param state A state the stream sent, waited for or not.
+   * @returns The time.
+   */
+  arrivedAt(state: ServerState): number;
   /** Close the stream, as a page does when it leaves. */
   close(): void;
 }
@@ -57,6 +63,7 @@ export async function openEvents(server: TestServer, options: { key?: string; pa
   return {
     waitForState: (match, timeoutMs = WAIT_MS) => events.waitFor('state', match, timeoutMs),
     waitForHandover: (timeoutMs = WAIT_MS) => events.waitFor('handover', () => true, timeoutMs),
+    arrivedAt: (state) => events.arrivedAt(state),
     close: () => {
       controller.abort();
       open.delete(controller);
@@ -73,12 +80,13 @@ export function closeEvents(): void {
 }
 
 /**
- * Keep every event a stream sends, and wait for ones that match.
+ * Keep every event a stream sends, with when it arrived, and wait for ones that match.
  * @param body The stream's body.
- * @returns A wait for the next matching event of a name.
+ * @returns A wait for the next matching event of a name, and when an event arrived.
  */
 function readEvents(body: ReadableStream<Uint8Array>) {
   const events: ServerEvent[] = [];
+  const arrivals = new WeakMap<object, number>();
   let cursor = 0;
   let ended = false;
   let wake: (() => void) | null = null;
@@ -94,7 +102,10 @@ function readEvents(body: ReadableStream<Uint8Array>) {
         buffer += decoder.decode(chunk, { stream: true });
         const blocks = buffer.split('\n\n');
         buffer = blocks.pop()!;
-        events.push(...blocks.flatMap(parseEvent));
+        const arrived = blocks.flatMap(parseEvent);
+        const now = performance.now();
+        for (const { data } of arrived) if (typeof data === 'object' && data) arrivals.set(data, now);
+        events.push(...arrived);
         wake?.();
       }
     } catch {
@@ -125,6 +136,11 @@ function readEvents(body: ReadableStream<Uint8Array>) {
   }
 
   return {
+    arrivedAt(data: object): number {
+      const time = arrivals.get(data);
+      if (time === undefined) throw new Error('The state did not come from this event stream.');
+      return time;
+    },
     async waitFor<T>(name: string, match: (data: T) => boolean, timeoutMs: number): Promise<T> {
       const deadline = Date.now() + timeoutMs;
       let last: unknown = null;

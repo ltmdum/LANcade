@@ -28,3 +28,6 @@ Thumbs.db
 coverage/
 /bundle/
 /download/
+
+# Scripted players' CSVs and summaries
+api-tests/load/results/
