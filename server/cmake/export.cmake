@@ -7,6 +7,7 @@ set(CMAKE_INSTALL_MESSAGE NEVER)
 install(FILES cmake/export/CMakeLists.txt DESTINATION . COMPONENT export EXCLUDE_FROM_ALL)
 install(FILES cmake/dependencies.cmake cmake/library.cmake DESTINATION cmake
   COMPONENT export EXCLUDE_FROM_ALL)
+install(DIRECTORY esp-idf/ DESTINATION esp-idf COMPONENT export EXCLUDE_FROM_ALL)
 # server/capi/, the C interface, joins the export here once it exists.
 install(DIRECTORY src/ DESTINATION src COMPONENT export EXCLUDE_FROM_ALL
   FILES_MATCHING PATTERN *.cpp PATTERN *.hpp)

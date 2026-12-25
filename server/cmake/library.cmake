@@ -7,9 +7,11 @@ add_library(lancade_options INTERFACE)
 target_compile_features(lancade_options INTERFACE cxx_std_20)
 # MSVC's /MP compiles a target's files in parallel, which Visual Studio's generator doesn't;
 # /utf-8 reads the sources, and writes their strings, as UTF-8 rather than the system's code page.
+# GCC's and Clang's go to C++ sources only: an ESP-IDF program's C files link the library too.
 target_compile_options(lancade_options INTERFACE
   $<$<CXX_COMPILER_ID:MSVC>:/W4 /permissive- /GR- /MP /utf-8>
-  $<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-Wall -Wextra -Wpedantic -fno-rtti>)
+  $<$<AND:$<COMPILE_LANGUAGE:CXX>,$<NOT:$<CXX_COMPILER_ID:MSVC>>>:-Wall -Wextra -Wpedantic
+    -fno-rtti>)
 # windows.h, which Asio's headers include, without its min and max macros or winsock.h.
 target_compile_definitions(lancade_options INTERFACE
   $<$<PLATFORM_ID:Windows>:NOMINMAX WIN32_LEAN_AND_MEAN>)

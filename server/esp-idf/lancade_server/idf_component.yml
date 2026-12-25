@@ -1,0 +1,4 @@
+# What lancade_server needs from Espressif's component registry. Its Asio is the Asio of the
+# upstream pin in ../../cmake/dependencies.cmake: change both in one commit.
+dependencies:
+  espressif/asio: "==1.32.0~2"
