@@ -1,6 +1,6 @@
 # Contributing to LANcade
 
-Use `npm` (not yarn) and the README's Quick Start tools. `npm run dev` hot-reloads the backend (C++: `dev:cpp`) and frontend; `npm test` runs the tests, including the API suite (`api-tests/`); `npm run test:coverage` adds coverage.
+Use `npm` (not yarn) and the README's Quick Start tools. `npm run dev` hot-reloads the backend (C++: `dev:cpp`) and frontend; `npm test` runs the tests, including the API suite (`api-tests/`); `npm run test:coverage` adds coverage. `npm run load -w api-tests` runs the 10-phone test's scripted players against a server (`api-tests/load/README.md`).
 
 ## Architecture
 
@@ -64,7 +64,7 @@ export const plugin: GamePlugin = {
 
 Optional `definition` fields: `minPlayers` (default 1; Start needs this many), `maxPlayers` (counting waiting players; extra joins get `game_full`), `startCountdownMs` (3-2-1-GO before the round clock).
 
-Register it in `backend/src/plugins/games.ts`; add the ID to `KNOWN_GAMES` in `scripts/validate-games-config.js` and `EVERY_GAME` in `api-tests/plugins/games-config.ts`, with a `HOLD_UPS` entry beside it in `waiting-players-helpers.ts` (else no case ejects mid-game); enable it in `games.config.json` (`{ "id": "yourgame", "displayName": "Your Game Name" }`; the build fails on unknown IDs or an empty list).
+Register it in `backend/src/plugins/games.ts`; add the ID to `KNOWN_GAMES` in `scripts/validate-games-config.js` and `EVERY_GAME` in `api-tests/plugins/games-config.ts`, with a `HOLD_UPS` entry beside it in `waiting-players-helpers.ts` (else no case ejects mid-game) and a round in `api-tests/load/rounds.ts` for the scripted players; enable it in `games.config.json` (`{ "id": "yourgame", "displayName": "Your Game Name" }`; the build fails on unknown IDs or an empty list).
 
 ### 3. Frontend
 

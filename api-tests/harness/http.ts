@@ -21,6 +21,7 @@ export interface Reply<T = unknown> {
  * @returns The status and body.
  */
 async function send<T>(server: TestServer, method: string, path: string, body?: object): Promise<Reply<T>> {
+  server.onRequest?.(method, path, body);
   const response = await fetch(`${server.base}${path}`, {
     method,
     headers: body ? { 'Content-Type': 'application/json' } : {},

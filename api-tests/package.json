@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "build": "tsc",
-    "test": "npm run build -w @lancade/backend && vitest run"
+    "test": "npm run build -w @lancade/backend && vitest run",
+    "load": "npm run build -w @lancade/shared && vitest run --config load/vitest.config.ts"
   },
   "dependencies": {
     "@lancade/shared": "*"
