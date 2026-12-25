@@ -8,7 +8,7 @@ namespace lancade {
 
 /**
  * @brief Adds the routes every page uses: the health check, the state, the games, the event
- * stream, joining and acting in a round.
+ * stream, joining, the catalogue, heartbeats, taking over as Game Master and acting in a round.
  * @param router The router.
  * @param ctx The server's context. It must outlive the router.
  */
