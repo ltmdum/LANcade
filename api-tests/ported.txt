@@ -1,5 +1,8 @@
+games/lastWordStanding/lastwordstanding.test.ts
+games/mindMatch/mindmatch.test.ts
 games/quickFire/quickfire.test.ts
 games/telepathy/telepathy.test.ts
+games/undercoverAgent/undercoveragent.test.ts
 harness/tests/compare-only.test.ts
 harness/tests/ported.test.ts
 harness/tests/raw-http.test.ts
@@ -13,7 +16,11 @@ plugins/empty-session-reset.test.ts
 plugins/game-master-role.test.ts
 plugins/heartbeat-route.test.ts
 plugins/lifecycle.test.ts
+plugins/medal-recorder.test.ts
+plugins/olympics.test.ts
 plugins/player-colours.test.ts
+plugins/presence.test.ts
+plugins/round-routes.test.ts
 plugins/takeover-routes.test.ts
 shared/access-key.test.ts
 shared/category-manager.test.ts

@@ -5,7 +5,9 @@
   "awardMedals edge cases > accumulates across multiple games for the same player": [
     "plugins/olympics.test.ts > olympics > adds each game's medals to the session's tally"
   ],
-  "MindMatch olympics > getOlympicsResult returns null before finish": "pending",
+  "MindMatch olympics > getOlympicsResult returns null before finish": [
+    "catch2: Mind Match has no podium before anyone has won"
+  ],
   "MindMatch olympics > getOlympicsResult returns podium with gold for top scorers": [
     "plugins/medal-recorder.test.ts > medal recorder > awards the medals once the game is complete, and only once"
   ],
@@ -16,7 +18,11 @@
   "QuickFire olympics > getOlympicsResult returns null before results": [
     "catch2: Quick Fire has no podium before its results"
   ],
-  "LastWordStanding olympics > getOlympicsResult returns null before finished": "pending",
-  "UndercoverAgent olympics > getOlympicsResult returns null before finish": "pending",
+  "LastWordStanding olympics > getOlympicsResult returns null before finished": [
+    "catch2: Last Word Standing has no podium before its match is finished"
+  ],
+  "UndercoverAgent olympics > getOlympicsResult returns null before finish": [
+    "catch2: Undercover Agent has no podium before anyone has won"
+  ],
   "TradingExchange olympics > getOlympicsResult returns null before finish": "pending"
 }
