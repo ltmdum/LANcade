@@ -113,12 +113,18 @@
   "doubleBluff > clue wave 2 > avoids displaying duplicate words when two civilians share a first clue": [
     "games/doubleBluff/doublebluff.test.ts > doubleBluff > clue wave 2 > shows no word twice when showing a civilian's other clue avoids it"
   ],
-  "doubleBluff > clue wave 2 > avoids any civilian displayed clue duplicating the agent second clue": "pending",
+  "doubleBluff > clue wave 2 > avoids any civilian displayed clue duplicating the agent second clue": [
+    "catch2: A civilian shows their other clue rather than repeat the agent's"
+  ],
   "doubleBluff > clue wave 2 > avoids displaying duplicate words when one civilian's second clue duplicates another's first": [
     "games/doubleBluff/doublebluff.test.ts > doubleBluff > clue wave 2 > shows no word twice when showing a civilian's other clue avoids it"
   ],
-  "doubleBluff > clue wave 2 > keeps the random baseline when it is already duplicate-free": "pending",
-  "doubleBluff > clue wave 2 > flips the fewest civilians needed to clear a duplicate": "pending",
+  "doubleBluff > clue wave 2 > keeps the random baseline when it is already duplicate-free": [
+    "catch2: The clues picked at random are shown when they show no word twice"
+  ],
+  "doubleBluff > clue wave 2 > flips the fewest civilians needed to clear a duplicate": [
+    "catch2: Only as many civilians as needed show their other clue to clear a repeat"
+  ],
   "doubleBluff > voting phase > records votes from players": [
     "games/doubleBluff/doublebluff.test.ts > doubleBluff > voting phase > takes one vote from each player for another player, only during the vote"
   ],
