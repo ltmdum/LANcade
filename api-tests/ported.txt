@@ -1,3 +1,4 @@
+games/lastWordStanding/lastwordstanding.test.ts
 games/quickFire/quickfire.test.ts
 games/telepathy/telepathy.test.ts
 harness/tests/compare-only.test.ts

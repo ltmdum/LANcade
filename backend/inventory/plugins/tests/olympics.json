@@ -16,7 +16,9 @@
   "QuickFire olympics > getOlympicsResult returns null before results": [
     "catch2: Quick Fire has no podium before its results"
   ],
-  "LastWordStanding olympics > getOlympicsResult returns null before finished": "pending",
+  "LastWordStanding olympics > getOlympicsResult returns null before finished": [
+    "catch2: Last Word Standing has no podium before its match is finished"
+  ],
   "UndercoverAgent olympics > getOlympicsResult returns null before finish": "pending",
   "TradingExchange olympics > getOlympicsResult returns null before finish": "pending"
 }

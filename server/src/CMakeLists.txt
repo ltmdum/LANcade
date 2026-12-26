@@ -13,6 +13,7 @@ endfunction()
 
 add_subdirectory(categoryclashshared)
 add_subdirectory(http)
+add_subdirectory(lastWordStanding)
 add_subdirectory(plugins)
 add_subdirectory(quickFire)
 add_subdirectory(server)
