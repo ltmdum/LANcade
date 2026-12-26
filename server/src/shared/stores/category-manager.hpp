@@ -96,8 +96,8 @@ std::optional<CategoryReply> add_custom_category(std::vector<std::string>& categ
                                                  const CategoryManagerOptions& options,
                                                  const std::string& name);
 
-/// Chooses one category from a list it shares: `createCategoryManager`. It starts on the list's
-/// first, or `General` for an empty list.
+/// Chooses one category from a list it shares, or one of its own: `createCategoryManager`. It
+/// starts on the list's first, or `General` for an empty list.
 class CategoryManager final : public AnyCategoryManager {
  public:
   /**
@@ -109,6 +109,15 @@ class CategoryManager final : public AnyCategoryManager {
    */
   CategoryManager(std::vector<std::string>& categories, Random& random,
                   CategoryManagerOptions options);
+
+  /**
+   * @brief A manager on a list of its own, which starts empty, choosing `General`: Node's
+   * `createCategoryManager({ categories: [] })`, for a game offering no categories. A custom
+   * category added to it stays in its list.
+   * @param random Where random choices come from. It must outlive the manager.
+   * @param options What to call on a change, and whether one is allowed.
+   */
+  CategoryManager(Random& random, CategoryManagerOptions options);
 
   /// @copydoc AnyCategoryManager::get_settings
   [[nodiscard]] CategorySettings get_settings() const override;
@@ -145,6 +154,8 @@ class CategoryManager final : public AnyCategoryManager {
    */
   CategoryReply set_selected(std::string next);
 
+  /// The list of a manager on a list of its own; empty and unused otherwise.
+  std::vector<std::string> own_categories_;
   std::vector<std::string>* categories_;
   Random* random_;
   CategoryManagerOptions options_;

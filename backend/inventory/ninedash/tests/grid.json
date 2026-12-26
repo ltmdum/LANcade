@@ -1,0 +1,19 @@
+{
+  "Nine Dash grid > produces nine tiles that are a permutation of the source word": [
+    "catch2: A Nine Dash grid's tiles are its word's letters, uppercased and jumbled"
+  ],
+  "Nine Dash grid > jumbles the tiles so they do not match the source word order": [
+    "catch2: A Nine Dash grid's tiles are its word's letters, uppercased and jumbled",
+    "catch2: A Nine Dash grid is shuffled again while its tiles spell the word, ten times at most"
+  ],
+  "Nine Dash grid > uppercases a lowercase seed word": [
+    "catch2: A Nine Dash grid's tiles are its word's letters, uppercased and jumbled"
+  ],
+  "Nine Dash grid > picks a random nine-letter word from the bundled source": [
+    "catch2: The repo's lists have 12578 five-letter words, and five- and nine-letter answers",
+    "catch2: pick_random_word picks the word as far into the list as the random number says"
+  ],
+  "Nine Dash grid > loads a non-empty curated word list": [
+    "catch2: The repo's lists have 12578 five-letter words, and five- and nine-letter answers"
+  ]
+}

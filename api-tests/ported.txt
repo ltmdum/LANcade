@@ -5,6 +5,7 @@ games/fiveLetterWord/fiveletterword.test.ts
 games/lastWordStanding/lastwordstanding.test.ts
 games/mindMatch/mindmatch.test.ts
 games/multicat/multicat.test.ts
+games/ninedash/ninedash.test.ts
 games/quickFire/quickfire.test.ts
 games/telepathy/telepathy.test.ts
 games/tradingExchange/plugin.test.ts
