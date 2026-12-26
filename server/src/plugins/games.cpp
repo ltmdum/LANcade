@@ -9,6 +9,7 @@
 #include "plugins/types.hpp"
 #include "quickFire/plugin.hpp"
 #include "telepathy/plugin.hpp"
+#include "tradingExchange/plugin.hpp"
 #include "undercoverAgent/plugin.hpp"
 
 namespace lancade {
@@ -34,7 +35,7 @@ const std::vector<GameDefinition>& game_list() {
       not_yet_ported("multicat"),       lastwordstanding_definition(),
       not_yet_ported("fiveletterword"), mindmatch_definition(),
       not_yet_ported("alphabetrace"),   undercoveragent_definition(),
-      not_yet_ported("doublebluff"),    not_yet_ported("tradingexchange"),
+      not_yet_ported("doublebluff"),    tradingexchange_definition(),
       not_yet_ported("ninedash"),
   };
   return games;

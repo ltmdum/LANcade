@@ -24,5 +24,7 @@
   "UndercoverAgent olympics > getOlympicsResult returns null before finish": [
     "catch2: Undercover Agent has no podium before anyone has won"
   ],
-  "TradingExchange olympics > getOlympicsResult returns null before finish": "pending"
+  "TradingExchange olympics > getOlympicsResult returns null before finish": [
+    "catch2: Trading Exchange has no podium before it finishes"
+  ]
 }

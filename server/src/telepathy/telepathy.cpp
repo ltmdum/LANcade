@@ -5,7 +5,6 @@
 #include <chrono>
 #include <cmath>
 #include <cstddef>
-#include <cstdint>
 #include <limits>
 #include <nlohmann/json.hpp>
 #include <numeric>
@@ -19,6 +18,7 @@
 #include "shared/stores/game-base.hpp"
 #include "shared/stores/player-store.hpp"
 #include "shared/types.hpp"
+#include "shared/utils/js-number.hpp"
 #include "shared/utils/json-object.hpp"
 
 namespace lancade {
@@ -34,18 +34,6 @@ constexpr std::size_t kMinPlayers = 2;
 constexpr std::array<LifecycleStage, 5> kStageByPhase{
     LifecycleStage::lobby, LifecycleStage::playing, LifecycleStage::between_rounds,
     LifecycleStage::between_rounds, LifecycleStage::complete};
-
-/**
- * @brief A number as JavaScript writes it: a whole number without a decimal point.
- * @param value The number.
- * @return Its JSON.
- */
-nlohmann::ordered_json js_number(double value) {
-  if (std::trunc(value) == value && std::abs(value) <= static_cast<double>(kMaxSafeInteger)) {
-    return static_cast<std::int64_t>(value);
-  }
-  return value;
-}
 
 /**
  * @brief A refusal.
