@@ -1,0 +1,16 @@
+// backend/src/mindMatch/prompts.json, as it was when the library was built: CMake writes this
+// header from src/mindMatch/prompts.hpp.in. mindMatch/mindmatch.cpp reads it.
+#pragma once
+
+#include <array>
+
+#include "mindMatch/mindmatch.hpp"
+
+namespace lancade {
+
+/// backend/src/mindMatch/prompts.json, built in: every prompt Mind Match picks from, in the file's
+/// order.
+inline constexpr std::array<MindMatchPrompt, @LANCADE_PROMPT_COUNT@> kMindMatchPrompts{{
+@LANCADE_PROMPTS@}};
+
+}  // namespace lancade

@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "lastWordStanding/plugin.hpp"
+#include "mindMatch/plugin.hpp"
 #include "plugins/types.hpp"
 #include "quickFire/plugin.hpp"
 #include "telepathy/plugin.hpp"
@@ -31,7 +32,7 @@ const std::vector<GameDefinition>& game_list() {
   static const std::vector<GameDefinition> games{
       telepathy_definition(),           quickfire_definition(),
       not_yet_ported("multicat"),       lastwordstanding_definition(),
-      not_yet_ported("fiveletterword"), not_yet_ported("mindmatch"),
+      not_yet_ported("fiveletterword"), mindmatch_definition(),
       not_yet_ported("alphabetrace"),   undercoveragent_definition(),
       not_yet_ported("doublebluff"),    not_yet_ported("tradingexchange"),
       not_yet_ported("ninedash"),
