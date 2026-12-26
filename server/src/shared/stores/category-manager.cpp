@@ -26,6 +26,23 @@ CategoryReply refused(std::string reason) {
 
 }  // namespace
 
+std::optional<CategoryReply> add_custom_category(std::vector<std::string>& categories,
+                                                 const CategoryManagerOptions& options,
+                                                 const std::string& name) {
+  if (!options.can_change()) {
+    return refused("round_active");
+  }
+  std::string trimmed(js_trim(name));
+  if (trimmed.empty()) {
+    return refused("empty_name");
+  }
+  if (std::ranges::find(categories, trimmed) != categories.end()) {
+    return refused("duplicate");
+  }
+  categories.push_back(std::move(trimmed));
+  return std::nullopt;
+}
+
 CategoryManager::CategoryManager(std::vector<std::string>& categories, Random& random,
                                  CategoryManagerOptions options)
     : categories_(&categories),
@@ -42,18 +59,10 @@ std::vector<std::string> CategoryManager::get_selected_categories() const {
 }
 
 CategoryReply CategoryManager::add_category(const std::string& name) {
-  if (!options_.can_change()) {
-    return refused("round_active");
+  if (auto refusal = add_custom_category(*categories_, options_, name)) {
+    return *refusal;
   }
-  std::string trimmed(js_trim(name));
-  if (trimmed.empty()) {
-    return refused("empty_name");
-  }
-  if (std::ranges::find(*categories_, trimmed) != categories_->end()) {
-    return refused("duplicate");
-  }
-  categories_->push_back(trimmed);
-  return set_selected(std::move(trimmed));
+  return set_selected(categories_->back());
 }
 
 std::optional<CategoryReply> CategoryManager::select_category(const std::string& category) {

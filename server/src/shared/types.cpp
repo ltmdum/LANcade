@@ -15,8 +15,10 @@ void to_json(nlohmann::ordered_json& json, const GameInfo& game) {
 }
 
 void to_json(nlohmann::ordered_json& json, const CategorySettings& settings) {
-  json = json_object(
-      {{"categories", settings.categories}, {"selectedCategory", settings.selected_category}});
+  json = json_object({{"categories", settings.categories},
+                      {"selectedCategories", settings.selected_categories},
+                      {"selectedCategory", settings.selected_category},
+                      {"categoryMode", settings.category_mode}});
 }
 
 void to_json(nlohmann::ordered_json& json, const EjectionNotice& notice) {

@@ -194,6 +194,13 @@ void to_json(nlohmann::ordered_json& json, const CategoryClashRoundState& round)
  */
 void remember_used_word(Session& session, std::string_view word);
 
+/**
+ * @brief No repeat words: forgets a word remembered this game, such as one a player replaced.
+ * @param session The session.
+ * @param word The word, in any case.
+ */
+void forget_used_word(Session& session, std::string_view word);
+
 /// The Category Clash engine (`createCategoryClashEngine`): a timed round in which players give
 /// words starting with the round's letter, then everyone who gave a word votes; a word half the
 /// voters vote out scores nothing, and the highest score wins. A game derives from it, giving

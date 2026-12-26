@@ -83,6 +83,19 @@ class AnyCategoryManager {
   virtual std::optional<CategoriesReply> select_random_categories(std::optional<double> count) = 0;
 };
 
+/**
+ * @brief Adds a custom category to the list every category game offers, for a manager to choose:
+ * the part of `addCategory` both kinds of manager share.
+ * @param categories The categories offered.
+ * @param options Whether the game lets the choice change now.
+ * @param name The category.
+ * @return `round_active`, `empty_name` or `duplicate`, or nullopt once the category, trimmed, is
+ * the list's last.
+ */
+std::optional<CategoryReply> add_custom_category(std::vector<std::string>& categories,
+                                                 const CategoryManagerOptions& options,
+                                                 const std::string& name);
+
 /// Chooses one category from a list it shares: `createCategoryManager`. It starts on the list's
 /// first, or `General` for an empty list.
 class CategoryManager final : public AnyCategoryManager {

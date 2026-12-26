@@ -45,10 +45,21 @@ struct GameAbout {
 /// game maps its own phases onto one; host code reads only the stage.
 enum class LifecycleStage : std::uint8_t { lobby, playing, between_rounds, complete };
 
+/// `CategorySettings['categoryMode']`: whether a game plays one category a round or several.
+enum class CategoryMode : std::uint8_t { single, multi };
+
+// How a game chooses categories, as JSON: `single` or `multi`.
+NLOHMANN_JSON_SERIALIZE_ENUM(CategoryMode,
+                             {{CategoryMode::single, "single"}, {CategoryMode::multi, "multi"}})
+
 /// `CategorySettings`: the categories a game offers, and the one chosen.
 struct CategorySettings {
   std::vector<std::string> categories;
   std::string selected_category;
+  /// The categories chosen, for a game that plays several a round.
+  std::optional<std::vector<std::string>> selected_categories = std::nullopt;
+  /// How the game chooses; nullopt for a game that chooses one.
+  std::optional<CategoryMode> category_mode = std::nullopt;
 };
 
 /// What ejecting someone while the game was underway ended (`EjectionNotice['ended']`).
