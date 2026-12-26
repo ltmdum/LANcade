@@ -1,0 +1,44 @@
+{
+  "matchAuction > matches highest bid with lowest offer": [
+    "catch2: match_auction pairs the highest bids with the lowest offers at their midpoint"
+  ],
+  "matchAuction > matches multiple crossed pairs": [
+    "catch2: match_auction pairs the highest bids with the lowest offers at their midpoint"
+  ],
+  "matchAuction > produces no trades when no crosses exist": [
+    "catch2: match_auction trades nothing without a bid at or above an offer"
+  ],
+  "matchAuction > breaks ties by earliest timestamp": [
+    "catch2: match_auction pairs equal prices earliest first"
+  ],
+  "matchAuction > leaves equal remaining bids and offers": [
+    "catch2: match_auction pairs the highest bids with the lowest offers at their midpoint"
+  ],
+  "matchAuction > handles empty inputs": [
+    "catch2: match_auction trades nothing without a bid at or above an offer"
+  ],
+  "matchBidAgainstOffers > matches bid with lowest crossing offer": [
+    "catch2: match_bid_against_offers trades at the lowest offer it reaches, the earliest of equals"
+  ],
+  "matchBidAgainstOffers > returns null when no offers cross": [
+    "catch2: match_bid_against_offers finds no trade below every offer, nor with the bidder's own"
+  ],
+  "matchBidAgainstOffers > excludes self from matching": [
+    "catch2: match_bid_against_offers finds no trade below every offer, nor with the bidder's own"
+  ],
+  "matchBidAgainstOffers > breaks ties by timestamp": [
+    "catch2: match_bid_against_offers trades at the lowest offer it reaches, the earliest of equals"
+  ],
+  "matchOfferAgainstBids > matches offer with highest crossing bid": [
+    "catch2: match_offer_against_bids trades at the highest bid it reaches, the earliest of equals"
+  ],
+  "matchOfferAgainstBids > returns null when no bids cross": [
+    "catch2: match_offer_against_bids finds no trade above every bid, nor with the offerer's own"
+  ],
+  "matchOfferAgainstBids > excludes self from matching": [
+    "catch2: match_offer_against_bids finds no trade above every bid, nor with the offerer's own"
+  ],
+  "matchOfferAgainstBids > breaks ties by timestamp": [
+    "catch2: match_offer_against_bids trades at the highest bid it reaches, the earliest of equals"
+  ]
+}

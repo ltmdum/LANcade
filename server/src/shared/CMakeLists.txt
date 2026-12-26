@@ -9,8 +9,9 @@ foreach(name MAX_PLAYER_NAME_LENGTH ANSWER_WITHIN_MS LOCAL_DOCS_PATH)
 endforeach()
 configure_file(constants.hpp.in ${PROJECT_BINARY_DIR}/generated/shared/constants.hpp @ONLY)
 
-target_sources(lancade_server PRIVATE api.cpp countdown.cpp olympics.cpp types.cpp)
+target_sources(lancade_server PRIVATE api.cpp cards.cpp countdown.cpp olympics.cpp types.cpp)
 
+add_subdirectory(cards)
 add_subdirectory(routes)
 add_subdirectory(stores)
 add_subdirectory(utils)
