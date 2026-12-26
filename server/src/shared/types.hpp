@@ -131,4 +131,28 @@ void to_json(nlohmann::ordered_json& json, const PendingTakeover& request);
  */
 void to_json(nlohmann::ordered_json& json, const GameMasterTakeoverState& state);
 
+/// `LetterStatus`: how a letter of a 5 Letter Word guess scored: in its place, elsewhere in the
+/// secret word, or not in it.
+enum class LetterStatus : std::uint8_t { correct, present, absent };
+
+// A letter's status as JSON: `correct`, `present` or `absent`.
+NLOHMANN_JSON_SERIALIZE_ENUM(LetterStatus, {{LetterStatus::correct, "correct"},
+                                            {LetterStatus::present, "present"},
+                                            {LetterStatus::absent, "absent"}})
+
+/// `GuessResult`: how a 5 Letter Word guess scored against the secret word.
+struct GuessResult {
+  /// Each letter's status, in the guess's order.
+  std::vector<LetterStatus> letters;
+  int correct_count = 0;
+  int present_count = 0;
+};
+
+/**
+ * @brief Writes a guess's score as JSON.
+ * @param json Where.
+ * @param result The score.
+ */
+void to_json(nlohmann::ordered_json& json, const GuessResult& result);
+
 }  // namespace lancade

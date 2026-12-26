@@ -6,6 +6,7 @@
 
 #include "alphabetRace/plugin.hpp"
 #include "doubleBluff/plugin.hpp"
+#include "fiveLetterWord/plugin.hpp"
 #include "lastWordStanding/plugin.hpp"
 #include "mindMatch/plugin.hpp"
 #include "plugins/types.hpp"
@@ -33,9 +34,9 @@ GameDefinition not_yet_ported(std::string id) {
 
 const std::vector<GameDefinition>& game_list() {
   static const std::vector<GameDefinition> games{
-      telepathy_definition(),        quickfire_definition(),           not_yet_ported("multicat"),
-      lastwordstanding_definition(), not_yet_ported("fiveletterword"), mindmatch_definition(),
-      alphabetrace_definition(),     undercoveragent_definition(),     doublebluff_definition(),
+      telepathy_definition(),        quickfire_definition(),       not_yet_ported("multicat"),
+      lastwordstanding_definition(), fiveletterword_definition(),  mindmatch_definition(),
+      alphabetrace_definition(),     undercoveragent_definition(), doublebluff_definition(),
       tradingexchange_definition(),  not_yet_ported("ninedash"),
   };
   return games;

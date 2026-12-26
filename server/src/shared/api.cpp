@@ -3,6 +3,7 @@
 #include <nlohmann/json.hpp>
 #include <optional>
 
+#include "shared/types.hpp"
 #include "shared/utils/json-object.hpp"
 
 namespace lancade {
@@ -18,6 +19,7 @@ void to_json(nlohmann::ordered_json& json, const WordReply& reply) {
   json = json_object({{"ok", reply.ok},
                       {"reason", reply.reason},
                       {"role", reply.role},
+                      {"result", reply.result},
                       {"accepted", reply.accepted ? std::optional(true) : std::nullopt},
                       {"blockedByName", reply.blocked_by_name},
                       {"blockedWord", reply.blocked_word},

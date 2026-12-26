@@ -18,26 +18,6 @@ constexpr std::size_t kMaxWordLength = 100;
 constexpr std::size_t kMaxCategoryLength = 50;
 
 /**
- * @brief How long JavaScript says UTF-8 text is: its UTF-16 code units, so a character outside
- * the Basic Multilingual Plane, such as an emoji, counts twice.
- * @param text The text, valid UTF-8.
- * @return Its length.
- */
-std::size_t js_length(std::string_view text) {
-  std::size_t length = 0;
-  for (const char c : text) {
-    const auto byte = static_cast<unsigned char>(c);
-    if ((byte & 0xC0U) != 0x80U) {
-      ++length;
-    }
-    if (byte >= 0xF0U) {
-      ++length;
-    }
-  }
-  return length;
-}
-
-/**
  * @brief Checks that a value is text, not empty once trimmed, and within a length.
  * @param input The value.
  * @param max_length The most characters it may have once trimmed.
