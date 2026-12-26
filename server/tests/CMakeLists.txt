@@ -11,6 +11,7 @@ target_include_directories(lancade_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 
 add_subdirectory(categoryclashshared)
 add_subdirectory(desktop)
+add_subdirectory(doubleBluff)
 add_subdirectory(http)
 add_subdirectory(lastWordStanding)
 add_subdirectory(mindMatch)

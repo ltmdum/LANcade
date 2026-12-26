@@ -12,6 +12,7 @@ function(lancade_embed_json json template header)
 endfunction()
 
 add_subdirectory(categoryclashshared)
+add_subdirectory(doubleBluff)
 add_subdirectory(http)
 add_subdirectory(lastWordStanding)
 add_subdirectory(mindMatch)
