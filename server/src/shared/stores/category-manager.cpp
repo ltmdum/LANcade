@@ -50,6 +50,12 @@ CategoryManager::CategoryManager(std::vector<std::string>& categories, Random& r
       options_(std::move(options)),
       selected_category_(categories.empty() ? "General" : categories.front()) {}
 
+CategoryManager::CategoryManager(Random& random, CategoryManagerOptions options)
+    : categories_(&own_categories_),
+      random_(&random),
+      options_(std::move(options)),
+      selected_category_("General") {}
+
 CategorySettings CategoryManager::get_settings() const {
   return {.categories = *categories_, .selected_category = selected_category_};
 }

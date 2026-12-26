@@ -38,7 +38,7 @@ TEST_CASE("The repo's lists have 12578 five-letter words, and five- and nine-let
   CHECK(uppercase_of_length(lists.words_of_length(5), 5));
   CHECK(lists.answer_words_of_length(5).size() > 1000);
   CHECK(uppercase_of_length(lists.answer_words_of_length(5), 5));
-  CHECK(lists.answer_words_of_length(9).size() > 100);
+  CHECK(lists.answer_words_of_length(9).size() > 1000);
   CHECK(uppercase_of_length(lists.answer_words_of_length(9), 9));
 }
 
