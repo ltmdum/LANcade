@@ -3,6 +3,7 @@
 // members, added by the port of the game that sends them.
 #pragma once
 
+#include <cstdint>
 #include <nlohmann/json.hpp>
 #include <optional>
 #include <string>
@@ -20,11 +21,16 @@ struct GameReply {
   std::optional<std::string> reason = std::nullopt;
 };
 
+/// `WordAccepted['role']`: an Undercover game's role for a player.
+enum class UndercoverRole : std::uint8_t { undercover, civilian };
+
 /// `WordReply` (`WordAccepted | WordRefusal`): a game's answer to a word or command word.
 struct WordReply {
   bool ok = true;
   /// Why the word was refused; set only when `ok` is false.
   std::optional<std::string> reason = std::nullopt;
+  /// Undercover Agent and Double Bluff, on `REVEAL`: the player's role.
+  std::optional<UndercoverRole> role = std::nullopt;
   /// Whether to send `accepted: true`, which the route adds to every word it accepts.
   bool accepted = false;
   /// `duplicate`: who already has the word.

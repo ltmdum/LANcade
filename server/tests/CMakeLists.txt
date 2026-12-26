@@ -18,6 +18,8 @@ add_subdirectory(quickFire)
 add_subdirectory(server)
 add_subdirectory(shared)
 add_subdirectory(telepathy)
+add_subdirectory(undercoverAgent)
+add_subdirectory(undercovershared)
 add_subdirectory(test-host)
 
 catch_discover_tests(lancade_tests DISCOVERY_MODE PRE_TEST)
