@@ -1,6 +1,7 @@
 games/lastWordStanding/lastwordstanding.test.ts
 games/quickFire/quickfire.test.ts
 games/telepathy/telepathy.test.ts
+games/undercoverAgent/undercoveragent.test.ts
 harness/tests/compare-only.test.ts
 harness/tests/ported.test.ts
 harness/tests/raw-http.test.ts

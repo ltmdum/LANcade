@@ -19,6 +19,8 @@
   "LastWordStanding olympics > getOlympicsResult returns null before finished": [
     "catch2: Last Word Standing has no podium before its match is finished"
   ],
-  "UndercoverAgent olympics > getOlympicsResult returns null before finish": "pending",
+  "UndercoverAgent olympics > getOlympicsResult returns null before finish": [
+    "catch2: Undercover Agent has no podium before anyone has won"
+  ],
   "TradingExchange olympics > getOlympicsResult returns null before finish": "pending"
 }
