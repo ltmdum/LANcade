@@ -1,8 +1,10 @@
 games/alphabetRace/alphabetrace.test.ts
+games/categoryclashshared/multi-category-manager.test.ts
 games/doubleBluff/doublebluff.test.ts
 games/fiveLetterWord/fiveletterword.test.ts
 games/lastWordStanding/lastwordstanding.test.ts
 games/mindMatch/mindmatch.test.ts
+games/multicat/multicat.test.ts
 games/quickFire/quickfire.test.ts
 games/telepathy/telepathy.test.ts
 games/tradingExchange/plugin.test.ts
@@ -30,6 +32,7 @@ plugins/takeover-routes.test.ts
 shared/access-key.test.ts
 shared/category-manager.test.ts
 shared/connection-tracker.test.ts
+shared/custom-categories.test.ts
 shared/error-handler.test.ts
 shared/game-base.test.ts
 shared/input-validation.test.ts

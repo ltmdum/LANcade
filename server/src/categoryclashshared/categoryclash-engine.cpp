@@ -142,6 +142,10 @@ void remember_used_word(Session& session, std::string_view word) {
   session.used_words.insert(normalize_word(word));
 }
 
+void forget_used_word(Session& session, std::string_view word) {
+  session.used_words.erase(normalize_word(word));
+}
+
 CategoryClashEngine::CategoryClashEngine(GameContext context,
                                          CategoryManagerFactory make_category_manager,
                                          bool categoryless)
