@@ -22,6 +22,7 @@
 #include "shared/utils/json-object.hpp"
 #include "shared/utils/letters.hpp"
 #include "shared/utils/normalize-word.hpp"
+#include "shared/utils/random.hpp"
 
 namespace lancade {
 namespace {
@@ -199,11 +200,7 @@ StartRoundResult LastWordStandingGame::start_round(std::chrono::milliseconds dur
     return {.ok = false};
   }
   std::vector<std::string> order = context_.player_store().get_player_ids();
-  for (std::size_t left = order.size(); left > 1; --left) {
-    const auto pick =
-        static_cast<std::size_t>(context_.random().next() * static_cast<double>(left));
-    std::swap(order[left - 1], order[pick]);
-  }
+  shuffle(order, context_.random());
   const int id = match_.id + 1;
   match_ = LastWordStandingMatch{};
   match_.id = id;

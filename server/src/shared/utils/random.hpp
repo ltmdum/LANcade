@@ -1,8 +1,11 @@
 // Where games get their random numbers: the real source, or a test's stub.
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 #include <random>
+#include <utility>
+#include <vector>
 
 namespace lancade {
 
@@ -38,5 +41,19 @@ class RealRandom final : public Random {
  private:
   std::mt19937_64 engine_;
 };
+
+/**
+ * @brief Shuffles a list in place, as Node's Fisher–Yates loops do: from the last item down, each
+ * swaps with one at or before it, picked by `random`, so a stub gives the same order as in Node.
+ * @param items The list.
+ * @param random Where the random numbers come from.
+ */
+template <typename T>
+void shuffle(std::vector<T>& items, Random& random) {
+  for (std::size_t left = items.size(); left > 1; --left) {
+    const auto pick = static_cast<std::size_t>(random.next() * static_cast<double>(left));
+    std::swap(items[left - 1], items[pick]);
+  }
+}
 
 }  // namespace lancade

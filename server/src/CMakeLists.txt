@@ -11,6 +11,7 @@ function(lancade_embed_json json template header)
   configure_file(${template} ${PROJECT_BINARY_DIR}/generated/${header} @ONLY)
 endfunction()
 
+add_subdirectory(alphabetRace)
 add_subdirectory(categoryclashshared)
 add_subdirectory(doubleBluff)
 add_subdirectory(http)

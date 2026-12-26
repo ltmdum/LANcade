@@ -150,7 +150,9 @@
   "alphabetrace > getState snapshot > exposes vote counts and submitter name in state": [
     "games/alphabetRace/alphabetrace.test.ts > alphabetrace > scores the word and moves on to the next letter once the voters accept it"
   ],
-  "alphabetrace > getState snapshot > letter sequence is a random permutation controlled by stub": "pending",
+  "alphabetrace > getState snapshot > letter sequence is a random permutation controlled by stub": [
+    "catch2: Alphabet Race deals the letters in Node's order for the same random numbers"
+  ],
   "alphabetrace > getState snapshot > increments match id on each start": [
     "games/alphabetRace/alphabetrace.test.ts > alphabetrace > lets the Game Master end a race early, back to the lobby, where the cut-short vote changes nothing"
   ],
