@@ -156,4 +156,18 @@ std::string js_to_lower_case(std::string_view text) {
   return lower;
 }
 
+std::size_t js_length(std::string_view text) {
+  std::size_t length = 0;
+  for (const char c : text) {
+    const auto byte = static_cast<unsigned char>(c);
+    if ((byte & 0xC0U) != 0x80U) {
+      ++length;
+    }
+    if (byte >= 0xF0U) {
+      ++length;
+    }
+  }
+  return length;
+}
+
 }  // namespace lancade

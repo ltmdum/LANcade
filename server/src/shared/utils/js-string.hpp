@@ -1,6 +1,7 @@
-// JavaScript's `trim` and `toLowerCase` on UTF-8 text, for what players type.
+// JavaScript's `trim`, `toLowerCase` and `length` on UTF-8 text, for what players type.
 #pragma once
 
+#include <cstddef>
 #include <string>
 #include <string_view>
 
@@ -22,5 +23,13 @@ namespace lancade {
  * @return It, lowercased.
  */
 [[nodiscard]] std::string js_to_lower_case(std::string_view text);
+
+/**
+ * @brief How long JavaScript says UTF-8 text is: its UTF-16 code units, so a character outside
+ * the Basic Multilingual Plane, such as an emoji, counts twice.
+ * @param text The text, valid UTF-8.
+ * @return Its length.
+ */
+[[nodiscard]] std::size_t js_length(std::string_view text);
 
 }  // namespace lancade

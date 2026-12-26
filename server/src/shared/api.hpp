@@ -10,6 +10,7 @@
 #include <vector>
 
 #include "http/response.hpp"
+#include "shared/types.hpp"
 
 namespace lancade {
 
@@ -31,6 +32,8 @@ struct WordReply {
   std::optional<std::string> reason = std::nullopt;
   /// Undercover Agent and Double Bluff, on `REVEAL`: the player's role.
   std::optional<UndercoverRole> role = std::nullopt;
+  /// 5 Letter Word: how the guess scored.
+  std::optional<GuessResult> result = std::nullopt;
   /// Whether to send `accepted: true`, which the route adds to every word it accepts.
   bool accepted = false;
   /// `duplicate`: who already has the word.

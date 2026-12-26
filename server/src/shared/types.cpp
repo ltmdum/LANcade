@@ -34,4 +34,10 @@ void to_json(nlohmann::ordered_json& json, const GameMasterTakeoverState& state)
                       {"request", nullable(state.request)}});
 }
 
+void to_json(nlohmann::ordered_json& json, const GuessResult& result) {
+  json = json_object({{"letters", result.letters},
+                      {"correctCount", result.correct_count},
+                      {"presentCount", result.present_count}});
+}
+
 }  // namespace lancade
