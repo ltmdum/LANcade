@@ -2,10 +2,14 @@
 #pragma once
 
 #include <string>
+#include <string_view>
 
 #include "shared/utils/random.hpp"
 
 namespace lancade {
+
+/// The letters games deal, A to Z.
+inline constexpr std::string_view kAlphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
 /**
  * @brief A letter from A to Z, each as likely: `randomLetter`.

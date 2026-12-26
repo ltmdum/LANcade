@@ -20,6 +20,7 @@
 #include "shared/types.hpp"
 #include "shared/utils/js-number.hpp"
 #include "shared/utils/json-object.hpp"
+#include "shared/utils/random.hpp"
 
 namespace lancade {
 namespace {
@@ -166,10 +167,7 @@ int TelepathyGame::compute_target_round() const {
 void TelepathyGame::deal(int round) {
   std::vector<int> deck(kTotalCards);
   std::iota(deck.begin(), deck.end(), 1);
-  for (std::size_t i = deck.size() - 1; i > 0; --i) {
-    const auto j = static_cast<std::size_t>(context_.random().next() * static_cast<double>(i + 1));
-    std::swap(deck[i], deck[j]);
-  }
+  shuffle(deck, context_.random());
   hands_.clear();
   std::size_t dealt = 0;
   for (const PlayerInfo& player : context_.player_store().list_players()) {
