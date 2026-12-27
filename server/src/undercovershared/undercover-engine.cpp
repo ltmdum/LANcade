@@ -18,12 +18,12 @@
 #include "shared/types.hpp"
 #include "shared/utils/json-object.hpp"
 #include "shared/utils/normalize-word.hpp"
+#include "shared/utils/random.hpp"
+#include "shared/utils/word-list.hpp"
 #include "undercovershared/match.hpp"
 #include "undercovershared/phases.hpp"
-#include "undercovershared/random.hpp"
 #include "undercovershared/scoring.hpp"
 #include "undercovershared/voting.hpp"
-#include "undercovershared/words.hpp"
 
 namespace lancade {
 namespace {

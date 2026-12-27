@@ -23,7 +23,7 @@
 #include "shared/utils/js-string.hpp"
 #include "shared/utils/json-object.hpp"
 #include "shared/utils/normalize-word.hpp"
-#include "undercovershared/words.hpp"
+#include "shared/utils/word-list.hpp"
 
 namespace lancade {
 namespace {
