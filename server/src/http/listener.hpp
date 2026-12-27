@@ -39,6 +39,14 @@ struct ListenerCallbacks {
 
 class SocketConnection;
 
+/**
+ * @brief Turns Nagle's algorithm off on a connection, as Node's HTTP server does on each one, so
+ * a small write such as a game's next state goes out at once rather than waiting for the
+ * previous one's acknowledgement. The listener does this to every connection it admits.
+ * @param socket The connection.
+ */
+void send_at_once(asio::ip::tcp::socket& socket);
+
 /// Accepts connections on one address and serves a Router on each, on one Asio event loop. Its
 /// timers read Asio's steady clock.
 class Listener {

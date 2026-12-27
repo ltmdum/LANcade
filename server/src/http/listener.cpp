@@ -248,6 +248,12 @@ void Listener::accept_failed(std::error_code error) {
   });
 }
 
+void send_at_once(asio::ip::tcp::socket& socket) {
+  // A socket that has already closed has no option to set, and closes on its own.
+  std::error_code ignored;
+  socket.set_option(asio::ip::tcp::no_delay(true), ignored);
+}
+
 void Listener::admit(asio::ip::tcp::socket socket) {
   std::error_code error;
   const auto remote = socket.remote_endpoint(error);
@@ -260,6 +266,7 @@ void Listener::admit(asio::ip::tcp::socket socket) {
     return;
   }
   ++per_device_[device];
+  send_at_once(socket);
   auto served = std::make_shared<SocketConnection>(
       std::move(socket), router_, device,
       [this, device](const SocketConnection* closed) { release(closed, device); });

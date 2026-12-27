@@ -132,6 +132,20 @@ TEST_CASE(
   CHECK(ask_health(io, sockets.back()).starts_with("HTTP/1.1 200 OK"));
 }
 
+TEST_CASE("send_at_once turns Nagle's algorithm off on a connection, as Node's HTTP server does") {
+  asio::io_context io;
+  tcp::acceptor acceptor(io, kLoopback);
+  tcp::socket client(io);
+  client.connect(acceptor.local_endpoint());
+  tcp::socket served = acceptor.accept();
+
+  send_at_once(served);
+
+  tcp::no_delay option;
+  served.get_option(option);
+  CHECK(option.value());
+}
+
 TEST_CASE("The listener closes a 17th connection from one device, and keeps the 16 open") {
   asio::io_context io;
   const Router router = health_router();
