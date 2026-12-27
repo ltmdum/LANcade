@@ -66,7 +66,11 @@ Optional `definition` fields: `minPlayers` (default 1; Start needs this many), `
 
 Register it in `backend/src/plugins/games.ts`; add the ID to `KNOWN_GAMES` in `scripts/validate-games-config.js` and `EVERY_GAME` in `api-tests/plugins/games-config.ts`, with a `HOLD_UPS` entry beside it in `waiting-players-helpers.ts` (else no case ejects mid-game) and a round in `api-tests/load/rounds.ts` for the scripted players; enable it in `games.config.json` (`{ "id": "yourgame", "displayName": "Your Game Name" }`; the build fails on unknown IDs or an empty list).
 
-### 3. Frontend
+### 3. C++ server
+
+Port the game to C++ in the same change: `server/src/yourgame/` mirrors `backend/src/yourgame/` (a `.cpp`/`.hpp` per `.ts`), registered in `server/src/plugins/games.cpp`. Its API-suite file (`api-tests/games/yourgame/`) runs against both servers, so CI fails until the port passes it. CI's inventory check is strict: each case in `backend/inventory/` must name a test that exists, so a renamed or removed test needs its entry updated.
+
+### 4. Frontend
 
 ```tsx
 // frontend/src/yourgame/plugin.tsx
@@ -87,7 +91,7 @@ Optional `config` fields:
 
 Register it in `frontend/src/plugins/games.ts`. Wherever your game lists players, use `<PlayerAvatar name={name} playerId={id} />` so each shows in their party colour (grey once they've left); `usePlayerTextClass()` colours a name itself. The shared `ScoreBoard` already does this. Spread `{...NO_AUTOFILL}` into every box players type in, so Chrome's autofill strip doesn't cover it (a test checks).
 
-### 4. Full guide
+### 5. Full guide
 
 Add `docs/games/<gameid>.html` (the How to play sheet's **Full guide ›**), following an existing page: title and slogan, player count, captioned screenshots (in `docs/games/screenshots/<gameid>/`) and a rules list. Before committing screenshots or a demo video, run `node scripts/shrink-media.js` (needs ffmpeg): it shrinks new ones to the sizes CI enforces (WebP screenshots 270 px wide, videos and stills 360 px) and relinks the guides.
 
