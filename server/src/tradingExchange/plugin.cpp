@@ -1,6 +1,5 @@
 #include "tradingExchange/plugin.hpp"
 
-#include <memory>
 #include <optional>
 
 #include "plugins/demo-video.hpp"
@@ -27,9 +26,7 @@ GameDefinition tradingexchange_definition() {
       .min_players = 2,
       .max_players = std::nullopt,
       .start_countdown = {},
-      .create = [](const GameContext& context) -> std::unique_ptr<Game> {
-        return std::make_unique<TradingExchangeGame>(context);
-      },
+      .create = create_game<TradingExchangeGame>,
   };
 }
 

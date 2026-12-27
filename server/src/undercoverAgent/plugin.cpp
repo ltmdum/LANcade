@@ -1,6 +1,5 @@
 #include "undercoverAgent/plugin.hpp"
 
-#include <memory>
 #include <optional>
 
 #include "plugins/demo-video.hpp"
@@ -26,9 +25,7 @@ GameDefinition undercoveragent_definition() {
                 .video_url = demo_video("undercoveragent"),
                 .medals = true},
       .min_players = 3,
-      .create = [](const GameContext& context) -> std::unique_ptr<Game> {
-        return std::make_unique<UndercoverAgentGame>(context);
-      },
+      .create = create_game<UndercoverAgentGame>,
   };
 }
 

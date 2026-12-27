@@ -1,6 +1,5 @@
 #include "ninedash/plugin.hpp"
 
-#include <memory>
 #include <optional>
 
 #include "ninedash/ninedash.hpp"
@@ -28,9 +27,7 @@ GameDefinition ninedash_definition() {
            .video_url = demo_video("ninedash"),
            .medals = true},
       .start_countdown = kStartCountdown,
-      .create = [](const GameContext& context) -> std::unique_ptr<Game> {
-        return std::make_unique<NineDashGame>(context);
-      },
+      .create = create_game<NineDashGame>,
   };
 }
 

@@ -1,7 +1,5 @@
 #include "multicat/plugin.hpp"
 
-#include <memory>
-
 #include "multicat/multicat.hpp"
 #include "plugins/countdown.hpp"
 #include "plugins/demo-video.hpp"
@@ -27,9 +25,7 @@ GameDefinition multicat_definition() {
            .video_url = demo_video("multicat"),
            .medals = true},
       .start_countdown = kStartCountdown,
-      .create = [](const GameContext& context) -> std::unique_ptr<Game> {
-        return std::make_unique<MulticatGame>(context);
-      },
+      .create = create_game<MulticatGame>,
   };
 }
 

@@ -281,8 +281,20 @@ struct GameDefinition {
   std::optional<std::size_t> max_players = std::nullopt;
   /// The pre-round 3-2-1-GO countdown before the round clock starts; 0 starts at once.
   std::chrono::milliseconds start_countdown{};
-  /// Creates the game, when a session starts on it and whenever the Game Master chooses it.
+  /// Creates the game, when a session starts on it and whenever the Game Master chooses it:
+  /// `create_game<TheGame>`.
   std::unique_ptr<Game> (*create)(const GameContext& context) = nullptr;
 };
+
+/**
+ * @brief A game's `GameDefinition::create`: makes one, given its context.
+ * @tparam TheGame The game's class, built from a `GameContext`.
+ * @param context What the game reaches.
+ * @return The game.
+ */
+template <typename TheGame>
+[[nodiscard]] std::unique_ptr<Game> create_game(const GameContext& context) {
+  return std::make_unique<TheGame>(context);
+}
 
 }  // namespace lancade
