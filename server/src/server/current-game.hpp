@@ -14,12 +14,12 @@ namespace lancade {
 void cancel_pending_start(ServerContext& ctx);
 
 /**
- * @brief Makes a game the current one: a fresh instance, replacing the current game.
+ * @brief Makes a game the current one: a fresh instance, replacing the current game. Node also
+ * answers false for an id no enabled game has; every caller here passes an enabled game's.
  * @param ctx The server's context.
- * @param game_id The game's id.
- * @return False, changing nothing, when no enabled game has the id.
+ * @param game_id An enabled game's id.
  */
-bool ensure_game(ServerContext& ctx, std::string_view game_id);
+void ensure_game(ServerContext& ctx, std::string_view game_id);
 
 /**
  * @brief Finishes resetting the session, as if the server had just started: back to the

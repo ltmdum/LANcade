@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 
 /**
- * Tests a download as a person runs it. Extracts the archive, runs the API suite's ported list
- * against the same build's test host placed beside lancade-server (the suite needs its virtual
- * clock), then starts the archive's lancade-server with no settings but PORT=0, so it finds its
- * files from its own folder and listens on the LAN address it picks, and fetches the player page.
+ * Tests a download as a person runs it. Extracts the archive, runs the API suite against the
+ * same build's test host placed beside lancade-server (the suite needs its virtual clock), then
+ * starts the archive's lancade-server with no settings but PORT=0, so it finds its files from its
+ * own folder and listens on the LAN address it picks, and fetches the player page.
  *
  *   node scripts/test-download.js <archive> <test host> [launcher...]
  *

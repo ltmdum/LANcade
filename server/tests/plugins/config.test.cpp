@@ -10,9 +10,7 @@
 
 #include "http/fake-files.hpp"
 #include "http/file-source.hpp"
-#include "plugins/fake-game.hpp"
 #include "plugins/games-config.hpp"
-#include "plugins/types.hpp"
 #include "server/log.hpp"
 #include "temporary-folder.hpp"
 
@@ -72,19 +70,6 @@ TEST_CASE("A config the server can't use is refused, saying why") {
     INFO(text);
     CHECK_THROWS_WITH(parse_games_config(text), ContainsSubstring(error));
   }
-}
-
-TEST_CASE("A config naming a game there isn't, or no game, is refused; one not yet ported isn't") {
-  GameDefinition unported;
-  unported.id = "later";
-  const std::vector<GameDefinition> games{testing::fake_definition("first", "First"), unported};
-
-  CHECK_THROWS_WITH(initialize_games(games, {"first", "chess", "go"}),
-                    Equals("Unknown game(s) in games.config.json: chess, go. Available games: "
-                           "first, later"));
-  CHECK_THROWS_WITH(initialize_games(games, {}),
-                    Equals("No games enabled in games.config.json. Add at least one game."));
-  CHECK(initialize_games(games, {"later", "first"}).get_default_game_id() == "first");
 }
 
 }  // namespace

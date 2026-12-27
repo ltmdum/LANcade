@@ -21,21 +21,20 @@ class GameRegistry {
   explicit GameRegistry(const std::vector<GameDefinition>& games);
 
   /**
-   * @brief Enables the games the config names, in its order, each once. A game not yet ported
-   * is known but not enabled.
+   * @brief Enables the games the config names, in its order, each once.
    * @param ids The config's game ids.
    * @return The ids that are no game's, in the config's order.
    */
   std::vector<std::string> set_enabled_games(const std::vector<std::string>& ids);
 
   /**
-   * @brief Every game id the server knows, ported or not, for the config's error message.
+   * @brief Every game id the server knows, for the config's error message.
    * @return The ids, in the game list's order.
    */
   [[nodiscard]] std::vector<std::string> get_all_registered_ids() const;
 
   /**
-   * @brief Every game that can be played, enabled or not: the catalogue.
+   * @brief Every game, enabled or not: the catalogue host apps show.
    * @return Their definitions, in the game list's order.
    */
   [[nodiscard]] std::vector<const GameDefinition*> list_all_games() const;
@@ -73,7 +72,7 @@ class GameRegistry {
   [[nodiscard]] bool is_enabled(std::string_view id) const;
 
  private:
-  /// Every game in the list, ported or not.
+  /// Every game in the list.
   const std::vector<GameDefinition>* games_;
   /// The enabled games, in the config's order.
   std::vector<const GameDefinition*> enabled_;

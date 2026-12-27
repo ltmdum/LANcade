@@ -3,7 +3,6 @@
 #include <chrono>
 #include <functional>
 #include <list>
-#include <stdexcept>
 #include <string>
 #include <utility>
 
@@ -48,10 +47,7 @@ ServerContext::ServerContext(ServerSettings settings, Clock& clock, const Log& l
       waiting_players_(player_store_, presence_, medal_recorder_,
                        [this] { broadcast_state(*this); }),
       session_id_(random_key(settings_.key_length)) {
-  // Until every game is ported (LANcade#89), the config may name only games this build lacks.
-  if (!ensure_game(*this, registry_.get_default_game_id())) {
-    throw std::runtime_error("None of the games in games.config.json is in this build yet.");
-  }
+  ensure_game(*this, registry_.get_default_game_id());
   // With no fixed Game Master, people come and go, so once everyone has left the next person
   // starts a fresh session.
   if (settings_.first_player_game_master) {

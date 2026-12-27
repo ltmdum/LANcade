@@ -173,14 +173,16 @@
   "game catalogue > keeps the games in the order given": [
     "plugins/catalogue.test.ts > game catalogue > lists only the configured games, in the config's order"
   ],
-  "game catalogue > writes every game to a file for host apps": "pending",
+  "game catalogue > writes every game to a file for host apps": [
+    "catch2: Host apps' catalogue describes every game the server is built with, in its order"
+  ],
   "game catalogue > route > describes the games players can play": [
     "plugins/catalogue.test.ts > game catalogue > describes each game in a short name, one line, three short how-to-play lines and a line icon"
   ],
   "game catalogue > route > needs a valid key": [
-    "plugins/catalogue.test.ts > game catalogue > describes each game in a short name, one line, three short how-to-play lines and a line icon"
+    "plugins/catalogue.test.ts > game catalogue > needs a valid key"
   ],
   "game catalogue > route > points the videos at the server's own copies on an offline host": [
-    "plugins/catalogue.test.ts > game catalogue > describes each game in a short name, one line, three short how-to-play lines and a line icon"
+    "plugins/demo-video.test.ts > demo videos > come from the server's own copies on an offline host"
   ]
 }
