@@ -275,7 +275,7 @@ std::string js_to_upper_case(std::string_view text) {
   std::string upper;
   upper.reserve(text.size());
   for (const Character& character : characters(text)) {
-    const auto* special =
+    const auto special =
         std::ranges::lower_bound(kSpecialUpper, character.code, {}, &SpecialUpper::code);
     if (character.code < 0) {
       upper += text.substr(character.at, character.size);
