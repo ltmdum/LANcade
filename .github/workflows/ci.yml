@@ -325,6 +325,115 @@ jobs:
       - name: Write the image's size to the job summary
         run: grep 'lancade-chip.bin binary size' "$RUNNER_TEMP/chip-build.log" >> "$GITHUB_STEP_SUMMARY"
 
+  # The library and its C interface as one shared library for each of the app's Android ABIs, from
+  # the source export, as the app's module builds them: the NDK's r27, Ninja, API 24 (the app's
+  # minimum), React Native's libc++ (c++_shared) and 16 KB pages. Compiled and linked, never run.
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      # The runner's r27, the NDK major version of the app's Expo SDK (54: 27.1.12297006). Moves
+      # with the app's Expo SDK, in one commit.
+      ANDROID_NDK_VERSION: 27.3.13750724
+      ABIS: arm64-v8a x86_64
+
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup
+        with:
+          node: false
+
+      - name: Write the source export (npm run export -w server)
+        working-directory: server
+        run: cmake --workflow --preset export
+
+      - name: Build lancade_capi as a shared library for arm64-v8a and x86_64, for 16 KB pages
+        run: |
+          ndk="$ANDROID_HOME/ndk/$ANDROID_NDK_VERSION"
+          for abi in $ABIS; do
+            cmake -S server/build/release/export -B "$RUNNER_TEMP/android-$abi" -G Ninja \
+              -DCMAKE_BUILD_TYPE=Release -DCMAKE_TOOLCHAIN_FILE="$ndk/build/cmake/android.toolchain.cmake" \
+              -DANDROID_ABI="$abi" -DANDROID_PLATFORM=android-24 -DANDROID_STL=c++_shared \
+              -DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON -DLANCADE_CAPI_SHARED=ON
+            cmake --build "$RUNNER_TEMP/android-$abi"
+          done
+
+      # r27 aligns load segments to 4 KB unless told otherwise; Google Play needs 16 KB.
+      - name: Fail unless every load segment of both libraries is aligned to 16 KB or more
+        run: |
+          readelf="$ANDROID_HOME/ndk/$ANDROID_NDK_VERSION/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf"
+          for abi in $ABIS; do
+            library="$RUNNER_TEMP/android-$abi/capi/liblancade_capi.so"
+            aligns=$("$readelf" --program-headers --wide "$library" | awk '$1 == "LOAD" { print $NF }')
+            echo "$library: load segments aligned to" $aligns
+            if [ -z "$aligns" ]; then
+              echo "::error::llvm-readelf found no load segments in $library"
+              exit 1
+            fi
+            for align in $aligns; do
+              if (( align < 0x4000 )); then
+                echo "::error::$library has a load segment aligned to $align, under 16 KB"
+                exit 1
+              fi
+            done
+          done
+
+  # The library and its C interface as static libraries for iOS devices and the simulator (arm64),
+  # for iOS 16.4 (the app's minimum) and newer, from the source export with Xcode 26.0.1, the
+  # nearest to EAS's. Compiled and archived, never run.
+  ios:
+    runs-on: macos-26
+    timeout-minutes: 15
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.0.1.app/Contents/Developer
+      SDKS: iphoneos iphonesimulator
+
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup
+        with:
+          node: false
+
+      - name: Show the selected Xcode (DEVELOPER_DIR) and its iOS SDKs
+        run: xcodebuild -version && xcrun --sdk iphoneos --show-sdk-path && xcrun --sdk iphonesimulator --show-sdk-path
+
+      - name: Write the source export (npm run export -w server)
+        working-directory: server
+        run: cmake --workflow --preset export
+
+      - name: Build lancade_server and lancade_capi for iOS devices and the simulator, for iOS 16.4
+        run: |
+          for sdk in $SDKS; do
+            cmake -S server/build/release/export -B "$RUNNER_TEMP/$sdk" -DCMAKE_BUILD_TYPE=Release \
+              -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_SYSROOT="$sdk" -DCMAKE_OSX_ARCHITECTURES=arm64 \
+              -DCMAKE_OSX_DEPLOYMENT_TARGET=16.4
+            cmake --build "$RUNNER_TEMP/$sdk"
+          done
+
+      # otool prints a platform as its number or its name: 2 or IOS for devices, 7 or IOSSIMULATOR
+      # for the simulator.
+      - name: Fail unless every object in both libraries is for its SDK's platform and iOS 16.4
+        run: |
+          for sdk in $SDKS; do
+            expected="$([ "$sdk" = iphoneos ] && echo ios || echo iossimulator) 16.4"
+            for library in "$RUNNER_TEMP/$sdk/liblancade_server.a" "$RUNNER_TEMP/$sdk/capi/liblancade_capi.a"; do
+              builds=$(otool -l "$library" | awk '
+                $1 == "platform" { platform = ($2 == 2) ? "ios" : ($2 == 7) ? "iossimulator" : tolower($2) }
+                $1 == "minos" { print platform, $2 }' | sort -u)
+              echo "$library: $builds"
+              if [ "$builds" != "$expected" ]; then
+                echo "::error::$library holds objects for something other than $expected"
+                exit 1
+              fi
+            done
+          done
+
   # The Linux downloads, built in manylinux_2_28 (glibc 2.28, GCC 14) so they run on Ubuntu 22.04,
   # Debian 12 and Pi OS bookworm, then tested on the runner. Uploaded, not published.
   desktop-linux:
@@ -513,7 +622,7 @@ jobs:
   # Attests and publishes the bundle once every check job passes. Holds the write
   # access, and runs no npm.
   publish:
-    needs: [node, cpp, sanitizers, i386, fuzz, lint, chip, desktop-linux, desktop-macos, desktop-windows, bundle]
+    needs: [node, cpp, sanitizers, i386, fuzz, lint, chip, android, ios, desktop-linux, desktop-macos, desktop-windows, bundle]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:

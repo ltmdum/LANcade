@@ -12,11 +12,11 @@ endif()
 
 # The export's own CMakeLists.txt, so the chip compiles the library as every other build does:
 # with nothing installed (llhttp's install rules can't export the ESP-IDF libraries it links), and
-# no C++20 modules to scan for.
+# no C++20 modules to scan for. Only what the program links is built, so not the C interface.
 set(CMAKE_SKIP_INSTALL_RULES ON)
 set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
 set(build_type "${CMAKE_BUILD_TYPE}")
-add_subdirectory(${COMPONENT_DIR}/../.. lancade_server)
+add_subdirectory(${COMPONENT_DIR}/../.. lancade_server EXCLUDE_FROM_ALL)
 # llhttp's CMake sets a build type when there's none, whose flags (-O2 -DNDEBUG) would reach every
 # source of the project; ESP-IDF sets those from sdkconfig.
 if(build_type STREQUAL "")
