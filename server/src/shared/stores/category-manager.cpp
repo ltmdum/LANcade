@@ -1,7 +1,6 @@
 #include "shared/stores/category-manager.hpp"
 
 #include <algorithm>
-#include <cstddef>
 #include <optional>
 #include <string>
 #include <utility>
@@ -88,9 +87,7 @@ std::optional<CategoryReply> CategoryManager::select_random_category() {
   if (categories_->empty()) {
     return CategoryReply{};
   }
-  const auto index =
-      static_cast<std::size_t>(random_->next() * static_cast<double>(categories_->size()));
-  return set_selected(categories_->at(index));
+  return set_selected(pick_random(*categories_, *random_));
 }
 
 std::optional<CategoriesReply> CategoryManager::select_categories(

@@ -47,7 +47,7 @@ const std::vector<std::string>& WordLists::read(const std::string& name) {
 }
 
 std::string pick_random_word(const std::vector<std::string>& words, Random& random) {
-  return words.at(static_cast<std::size_t>(random.next() * static_cast<double>(words.size())));
+  return pick_random(words, random);
 }
 
 std::string select_random_word(const std::vector<std::string>& words,

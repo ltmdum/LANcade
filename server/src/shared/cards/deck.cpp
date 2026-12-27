@@ -3,11 +3,9 @@
 #include <array>
 #include <cstddef>
 #include <string>
-#include <utility>
 #include <vector>
 
 #include "shared/cards.hpp"
-#include "shared/utils/random.hpp"
 
 namespace lancade {
 namespace {
@@ -36,13 +34,6 @@ std::vector<Card> create_deck() {
     }
   }
   return deck;
-}
-
-void shuffle(std::vector<Card>& deck, Random& random) {
-  for (std::size_t i = deck.size(); i > 1; --i) {
-    const auto j = static_cast<std::size_t>(random.next() * static_cast<double>(i));
-    std::swap(deck[i - 1], deck[j]);
-  }
 }
 
 Hands deal_cards(std::vector<Card>& deck, const std::vector<std::string>& player_ids,
