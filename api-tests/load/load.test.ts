@@ -44,15 +44,23 @@ afterEach(() => {
  * A loopback proxy to a server that counts the connections open through it, as the C++ server
  * counts a device's.
  * @param base The server's address.
+ * @param dropPage The player page request, counted from 1, whose connection it drops, as a flaky
+ *   Wi-Fi link does.
  * @returns The proxy's address, and the most connections it has had open at once.
  */
-async function countingProxy(base: string): Promise<{ base: string; most: () => number }> {
+async function countingProxy(base: string, dropPage?: number): Promise<{ base: string; most: () => number }> {
   const { hostname, port } = new URL(base);
   let open = 0;
   let most = 0;
+  let pages = 0;
   const proxy = net.createServer((client) => {
     most = Math.max(most, ++open);
     const server = net.connect(Number(port), hostname);
+    client.on('data', (data: Buffer) => {
+      const before = pages;
+      pages += data.toString().match(/GET \/p\//g)?.length ?? 0;
+      if (dropPage !== undefined && before < dropPage && pages >= dropPage) client.destroy();
+    });
     client.pipe(server).pipe(client);
     client.once('close', () => { open--; server.destroy(); });
     server.once('close', () => client.destroy());
@@ -91,6 +99,24 @@ describe('the scripted players', () => {
     expect(gameMaster.summary).toMatch(/^Moves reaching another player: \d+, 95th percentile [\d.]+ ms \(at most 250\), maximum [\d.]+ ms \(at most 1000\)/m);
     expect(fs.readFileSync(gameMaster.summaryPath, 'utf-8')).toBe(gameMaster.summary);
     expect(proxy.most()).toBeLessThanOrEqual(DEVICE_CONNECTION_LIMIT);
+  }, 180_000);
+
+  it('carry on after a page load fails, leaving no event stream open, and say why it failed', async () => {
+    const server = await startServer({ OFFLINE_HOST: 'true', STATIC_DIR: fixtureDir(STATIC_FILES) }, 'node backend/dist/server.js');
+    // The first game's reload is pages 5 to 8: the 6th fails while the other 3 open new streams, which
+    // with the 4 the next reload opens would pass the 5 the server allows a device.
+    const proxy = await countingProxy(server.base, 6);
+
+    const { csvPath } = await runLoad({
+      playerUrl: `${proxy.base}/p/${server.playerKey}`, gameMasterUrl: `${proxy.base}/gm/${server.gameMasterKey}`,
+      players: 4, waitFor: 4, durationMs: 0, outDir: fixtureDir({}), tag: 'G',
+    });
+
+    const rows = rowsOf(csvPath);
+    const errors = rows.filter(({ measure }) => measure === 'error').map(({ detail }) => detail);
+    expect(errors[0]).toMatch(/^"?TypeError: fetch failed \(.+\)/);
+    expect(errors.filter((detail) => detail.includes('429'))).toEqual([]);
+    expect(rows.some(({ measure, game }) => measure === 'move' && game === EVERY_GAME.at(-1)?.id)).toBe(true);
   }, 180_000);
 
   it('time no video the server under test does not serve, and say so in the summary', async () => {

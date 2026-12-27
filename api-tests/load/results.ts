@@ -69,7 +69,7 @@ export class Results {
    * @param where The pass, game and player it happened in, where there are any.
    */
   addError(error: unknown, where: Pick<Row, 'pass' | 'game' | 'player'> = {}): void {
-    this.add({ measure: 'error', ...where, detail: String(error) });
+    this.add({ measure: 'error', ...where, detail: withCauses(error) });
   }
 
   /**
@@ -116,6 +116,17 @@ function judge(measure: Timed, samples: number[]): { text: string; passed: boole
   const passed = (p95Limit === undefined || p95 <= p95Limit) && max <= maxLimit;
   const p95Text = `95th percentile ${p95.toFixed(1)} ms${p95Limit === undefined ? '' : ` (at most ${p95Limit})`}`;
   return { text: `${label}: ${samples.length}, ${p95Text}, maximum ${max.toFixed(1)} ms (at most ${maxLimit}): ${passed ? 'pass' : 'fail'}`, passed };
+}
+
+/**
+ * An error as text, with what caused it in brackets, as a failed `fetch` keeps the socket's own
+ * error, such as `read ECONNRESET`, in its cause.
+ * @param error The error, or what went wrong.
+ * @returns Its text.
+ */
+function withCauses(error: unknown): string {
+  const { cause } = error instanceof Error ? error : {};
+  return cause === undefined ? String(error) : `${String(error)} (${withCauses(cause)})`;
 }
 
 /**

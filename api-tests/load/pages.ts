@@ -88,7 +88,7 @@ export interface Reload {
  * @returns What the reload did.
  */
 export async function reloadPages(server: TestServer, pages: (Player | Page)[]): Promise<Reload> {
-  const pageLoads = await Promise.all(pages.map(async ({ playerId, name, ...page }): Promise<[Page, Load]> => {
+  const pageLoads = await allOrClose(pages.map(async ({ playerId, name, ...page }): Promise<[Page, Load]> => {
     if ('events' in page) page.events.close();
     const load = await loadPage(server);
     return [{ playerId, name, events: await reopenStream(server) }, { measure: 'page', player: name, ...load }];
@@ -101,6 +101,24 @@ export async function reloadPages(server: TestServer, pages: (Player | Page)[]):
   ))) : [];
   const loads = [...pageLoads.map(([, load]) => load), ...videoStarts];
   return { pages: pageLoads.map(([page]) => page), loads, gameId, videoHost: served ? undefined : url?.origin };
+}
+
+/**
+ * Wait for every page's reload. If any fails, close the event streams the others opened before
+ * failing with its error: left open, they would count against the device's limit, and refuse
+ * every later reload.
+ * @param reloads Each page's reload.
+ * @returns Each reloaded page, with its load's timing.
+ */
+async function allOrClose(reloads: Promise<[Page, Load]>[]): Promise<[Page, Load][]> {
+  const settled = await Promise.allSettled(reloads);
+  const failed = settled.find((outcome) => outcome.status === 'rejected');
+  const done = settled.flatMap((outcome) => (outcome.status === 'fulfilled' ? [outcome.value] : []));
+  if (failed) {
+    for (const [page] of done) page.events.close();
+    throw failed.reason;
+  }
+  return done;
 }
 
 /**
