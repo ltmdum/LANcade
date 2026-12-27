@@ -10,6 +10,7 @@ install(FILES cmake/dependencies.cmake cmake/library.cmake DESTINATION cmake
 install(DIRECTORY esp-idf/ DESTINATION esp-idf COMPONENT export EXCLUDE_FROM_ALL)
 install(DIRECTORY src/ DESTINATION src COMPONENT export EXCLUDE_FROM_ALL
   FILES_MATCHING PATTERN *.cpp PATTERN *.hpp)
+install(DIRECTORY capi/ DESTINATION capi COMPONENT export EXCLUDE_FROM_ALL)
 install(DIRECTORY ${PROJECT_BINARY_DIR}/generated/ DESTINATION generated
   COMPONENT export EXCLUDE_FROM_ALL)
 
