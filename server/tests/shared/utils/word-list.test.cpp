@@ -79,5 +79,14 @@ TEST_CASE("pick_random_word picks the word as far into the list as the random nu
   CHECK(pick_random_word(words, random) == "GAMMA");
 }
 
+TEST_CASE("Once every secret word has been used, the list starts afresh") {
+  testing::FakeRandom random({0.75});
+  const std::vector<std::string> words{"apple", "pear"};
+  std::vector<std::string> used{"pear", "apple"};
+
+  CHECK(select_random_word(words, used, random) == "pear");
+  CHECK(used.empty());
+}
+
 }  // namespace
 }  // namespace lancade

@@ -17,7 +17,7 @@
 #include "shared/utils/json-object.hpp"
 #include "shared/utils/normalize-word.hpp"
 #include "shared/utils/word-letters.hpp"
-#include "undercovershared/words.hpp"
+#include "shared/utils/word-list.hpp"
 
 namespace lancade {
 namespace {

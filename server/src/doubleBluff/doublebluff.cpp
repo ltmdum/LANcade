@@ -16,6 +16,7 @@
 #include "shared/api.hpp"
 #include "shared/utils/json-object.hpp"
 #include "shared/utils/normalize-word.hpp"
+#include "shared/utils/random.hpp"
 #include "undercovershared/match.hpp"
 #include "undercovershared/random.hpp"
 #include "undercovershared/undercover-engine.hpp"

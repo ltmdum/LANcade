@@ -25,15 +25,4 @@ template <typename T>
   return items;
 }
 
-/**
- * @brief Picks an item at random, as far into the list as the random number is from 0 to 1.
- * @param items The list, which is never empty.
- * @param random Where the random number comes from.
- * @return The item.
- */
-template <typename T>
-[[nodiscard]] const T& pick_random(const std::vector<T>& items, Random& random) {
-  return items.at(static_cast<std::size_t>(random.next() * static_cast<double>(items.size())));
-}
-
 }  // namespace lancade
