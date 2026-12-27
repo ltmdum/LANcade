@@ -1,4 +1,4 @@
-// A standard 52-card deck: building it, shuffling it and dealing from it.
+// A standard 52-card deck: building it and dealing from it.
 #pragma once
 
 #include <cstddef>
@@ -7,7 +7,6 @@
 #include <vector>
 
 #include "shared/cards.hpp"
-#include "shared/utils/random.hpp"
 
 namespace lancade {
 
@@ -19,13 +18,6 @@ using Hands = nlohmann::ordered_map<std::string, std::vector<Card>>;
  * @return The deck.
  */
 [[nodiscard]] std::vector<Card> create_deck();
-
-/**
- * @brief Shuffles a deck in place (`shuffle`), by Fisher-Yates from the last card down.
- * @param deck The deck.
- * @param random Where each pick comes from.
- */
-void shuffle(std::vector<Card>& deck, Random& random);
 
 /**
  * @brief Deals each player in turn the same number of cards from the top of a deck

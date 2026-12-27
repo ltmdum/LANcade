@@ -22,6 +22,7 @@
 #include "shared/types.hpp"
 #include "shared/utils/json-object.hpp"
 #include "shared/utils/normalize-word.hpp"
+#include "shared/utils/random.hpp"
 #include "shared/utils/word-similarity.hpp"
 
 namespace lancade {
@@ -390,9 +391,7 @@ MindMatchPrompt MindMatchGame::pick_prompt() {
   if (available.empty()) {
     available.assign(kMindMatchPrompts.begin(), kMindMatchPrompts.end());
   }
-  const auto index =
-      static_cast<std::size_t>(context_.random().next() * static_cast<double>(available.size()));
-  const MindMatchPrompt prompt = available.at(index);
+  const MindMatchPrompt prompt = pick_random(available, context_.random());
   if (used_prompt_ids_.size() >= kMindMatchPrompts.size()) {
     used_prompt_ids_.clear();
   }

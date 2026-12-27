@@ -100,12 +100,8 @@ std::optional<CategoriesReply> MultiCategoryManager::select_random_categories(
       selected_categories_.empty() ? default_count_ : selected_categories_.size();
   // JSON has no infinities, so a count is finite.
   const double target = count && *count > 0 ? *count : static_cast<double>(chosen);
-  // Fisher-Yates, drawing as Node's `shuffle` does.
   std::vector<std::string> shuffled = *categories_;
-  for (std::size_t i = shuffled.size(); i > 1; --i) {
-    const auto j = static_cast<std::size_t>(random_->next() * static_cast<double>(i));
-    std::swap(shuffled[i - 1], shuffled[j]);
-  }
+  shuffle(shuffled, *random_);
   shuffled.resize(static_cast<std::size_t>(std::min(target, static_cast<double>(shuffled.size()))));
   return set_selected(std::move(shuffled));
 }

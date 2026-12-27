@@ -18,7 +18,6 @@
 #include "shared/utils/normalize-word.hpp"
 #include "shared/utils/random.hpp"
 #include "undercovershared/match.hpp"
-#include "undercovershared/random.hpp"
 #include "undercovershared/undercover-engine.hpp"
 
 namespace lancade {
@@ -150,7 +149,8 @@ WordReply DoubleBluffGame::submit_first_clue(const std::string& player_id,
       civilian_clues.push_back(first_submissions_.at(id));
     }
   }
-  first_clues_ = shuffle(std::move(civilian_clues), context().random());
+  shuffle(civilian_clues, context().random());
+  first_clues_ = std::move(civilian_clues);
   context().on_state_change();
   return {};
 }

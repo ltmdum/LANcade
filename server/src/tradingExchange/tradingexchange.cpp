@@ -27,6 +27,7 @@
 #include "shared/types.hpp"
 #include "shared/utils/js-number.hpp"
 #include "shared/utils/json-object.hpp"
+#include "shared/utils/random.hpp"
 #include "tradingExchange/matching.hpp"
 
 namespace lancade {

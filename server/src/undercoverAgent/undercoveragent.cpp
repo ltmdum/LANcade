@@ -11,8 +11,8 @@
 #include "shared/api.hpp"
 #include "shared/utils/json-object.hpp"
 #include "shared/utils/normalize-word.hpp"
+#include "shared/utils/random.hpp"
 #include "undercovershared/match.hpp"
-#include "undercovershared/random.hpp"
 #include "undercovershared/undercover-engine.hpp"
 
 namespace lancade {
@@ -36,7 +36,8 @@ UndercoverAgentGame::UndercoverAgentGame(GameContext context)
     : UndercoverEngine(std::move(context), "undercoveragent:used-words") {}
 
 void UndercoverAgentGame::begin_clues() {
-  turn_order_ = shuffle(match().participants, context().random());
+  turn_order_ = match().participants;
+  shuffle(turn_order_, context().random());
   current_turn_index_ = 0;
   current_turn_player_id_ = turn_order_.front();
   round_submitted_player_ids_.clear();

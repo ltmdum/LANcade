@@ -58,12 +58,12 @@ void shuffle(std::vector<T>& items, Random& random) {
 
 /**
  * @brief Picks an item at random, as far into the list as the random number is from 0 to 1.
- * @param items The list, which is never empty.
+ * @param items The list, such as a vector or text, which is never empty.
  * @param random Where the random number comes from.
  * @return The item.
  */
-template <typename T>
-[[nodiscard]] const T& pick_random(const std::vector<T>& items, Random& random) {
+template <typename List>
+[[nodiscard]] const auto& pick_random(const List& items, Random& random) {
   return items.at(static_cast<std::size_t>(random.next() * static_cast<double>(items.size())));
 }
 
