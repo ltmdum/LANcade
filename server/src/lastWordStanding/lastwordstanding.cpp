@@ -19,6 +19,7 @@
 #include "shared/stores/player-store.hpp"
 #include "shared/types.hpp"
 #include "shared/utils/contains.hpp"
+#include "shared/utils/js-string.hpp"
 #include "shared/utils/json-object.hpp"
 #include "shared/utils/letters.hpp"
 #include "shared/utils/normalize-word.hpp"
@@ -213,15 +214,15 @@ WordReply LastWordStandingGame::submit_word(const std::string& player_id, const 
     return refused<WordReply>("time_up");
   }
   // The route has trimmed the word, and refused an empty one.
-  const std::string key = uppercase_word(word);
-  if (key.substr(0, 1) != match_.current_letter.value_or("")) {
+  if (js_first_to_upper_case(word) != match_.current_letter.value_or("")) {
     return refused<WordReply>("invalid_letter");
   }
+  const std::string key = uppercase_word(word);
   if (match_.used_word_keys.contains(key)) {
     return refused<WordReply>("duplicate");
   }
   const Session& session = context_.session();
-  if (session.word_reuse && session.used_words.contains(normalize_word(word))) {
+  if (session.word_reuse && session.used_words.contains(js_to_lower_case(key))) {
     return refused<WordReply>("used_in_previous_game");
   }
   match_.used_word_keys.insert(key);
@@ -459,7 +460,7 @@ void LastWordStandingGame::settle_vote(std::size_t out_of) {
 
 void LastWordStandingGame::accept_word(const UsedWord& word) {
   vote_timer_.cancel();
-  context_.session().used_words.insert(normalize_word(word.word));
+  context_.session().used_words.insert(js_to_lower_case(uppercase_word(word.word)));
   match_.used_words.push_back(word);
   ++match_.scores[word.player_id];
   match_.last_outcome = LastOutcome{.player_id = word.player_id,

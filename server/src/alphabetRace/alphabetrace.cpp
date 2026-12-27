@@ -17,6 +17,7 @@
 #include "shared/stores/game-base.hpp"
 #include "shared/stores/player-store.hpp"
 #include "shared/types.hpp"
+#include "shared/utils/js-string.hpp"
 #include "shared/utils/json-object.hpp"
 #include "shared/utils/letters.hpp"
 #include "shared/utils/normalize-word.hpp"
@@ -145,7 +146,7 @@ WordReply AlphabetRaceGame::submit_word(const std::string& player_id, const std:
     return {.ok = false, .reason = "ineligible"};
   }
   // The route has trimmed the word, and refused an empty one.
-  if (uppercase_word(word.substr(0, 1)) != match_.letter_sequence.at(match_.current_letter_index)) {
+  if (js_first_to_upper_case(word) != match_.letter_sequence.at(match_.current_letter_index)) {
     return {.ok = false, .reason = "invalid_letter"};
   }
   const Session& session = context_.session();
