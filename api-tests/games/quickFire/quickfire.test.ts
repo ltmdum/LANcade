@@ -31,6 +31,8 @@ describe('quickfire', () => {
     expect(await submitWord(server, ada, word.toUpperCase()))
       .toEqual(refusal('already_used_by_self', { blockedWord: word.toLowerCase() }));
     expect(await submitWord(server, bo, word.toLowerCase())).toEqual(refusal('duplicate', { blockedByName: 'Ada' }));
+    expect(await submitWord(server, ada, `${letter}afé`)).toEqual({ status: 200, body: { ok: true, accepted: true } });
+    expect(await submitWord(server, bo, `${letter}AFÉ`)).toEqual(refusal('duplicate', { blockedByName: 'Ada' }));
     expect(await submitWord(server, bo, `${otherLetter(letter!)}og`)).toEqual(refusal('invalid_letter'));
   });
 
