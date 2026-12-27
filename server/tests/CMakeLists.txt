@@ -10,6 +10,7 @@ target_link_libraries(lancade_tests PRIVATE lancade_server Catch2::Catch2WithMai
 target_include_directories(lancade_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 
 add_subdirectory(alphabetRace)
+add_subdirectory(capi)
 add_subdirectory(categoryclashshared)
 add_subdirectory(desktop)
 add_subdirectory(doubleBluff)

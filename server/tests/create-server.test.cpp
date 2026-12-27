@@ -31,7 +31,6 @@
 #include "http/request.hpp"
 #include "http/response.hpp"
 #include "http/router.hpp"
-#include "server/fake-settings.hpp"
 #include "server/listen.hpp"
 #include "server/settings.hpp"
 #include "temporary-folder.hpp"
@@ -53,8 +52,6 @@ namespace {
 using Catch::Matchers::Contains;
 using Catch::Matchers::Matches;
 using Catch::Matchers::StartsWith;
-using testing::fake_settings;
-using testing::SettingTable;
 using testing::TemporaryFolder;
 
 /// What a server told its host program, and what `run()` returned.
@@ -101,7 +98,7 @@ TEST_CASE(
   frontend.write("index.html", "<!doctype html>");
   Heard heard;
   Server server(
-      fake_settings({{"HOST", "127.0.0.1"}, {"PORT", "0"}, {"STATIC_DIR", frontend.path()}}),
+      table_lookup({{"HOST", "127.0.0.1"}, {"PORT", "0"}, {"STATIC_DIR", frontend.path()}}),
       recorder(heard));
   std::thread runner([&] { heard.returned = server.run(); });
   const InviteLinks links = heard.started.get_future().get();
@@ -143,7 +140,7 @@ TEST_CASE("A host program's extra routes answer ahead of the pages") {
   options.extra_routes.push_back({http::Method::post, "/extra", [](const http::Request&) {
                                     return http::Response::json(200, {{"extra", true}});
                                   }});
-  Server server(fake_settings({{"HOST", "127.0.0.1"}, {"PORT", "0"}}), recorder(heard),
+  Server server(table_lookup({{"HOST", "127.0.0.1"}, {"PORT", "0"}}), recorder(heard),
                 std::move(options));
   std::thread runner([&] { heard.returned = server.run(); });
   const auto port = heard.started.get_future().get().port;
@@ -162,9 +159,9 @@ TEST_CASE("A server warns, and offers the built-in config's games, when its conf
   callbacks.log = [&logged](LogLevel level, std::string_view message) {
     logged.emplace_back(level, message);
   };
-  Server server(fake_settings({{"HOST", "127.0.0.1"},
-                               {"PORT", "0"},
-                               {"GAMES_CONFIG_PATH", "/no/such/games.config.json"}}),
+  Server server(table_lookup({{"HOST", "127.0.0.1"},
+                              {"PORT", "0"},
+                              {"GAMES_CONFIG_PATH", "/no/such/games.config.json"}}),
                 std::move(callbacks));
   std::thread runner([&] { heard.returned = server.run(); });
   heard.started.get_future().get();
@@ -187,7 +184,7 @@ TEST_CASE("A replacement clock runs follow-up work on the server's event loop") 
          clock->defer([&ran] { ran.set_value(); });
          return http::Response::empty(204);
        }});
-  Server server(fake_settings({{"HOST", "127.0.0.1"}, {"PORT", "0"}}), recorder(heard),
+  Server server(table_lookup({{"HOST", "127.0.0.1"}, {"PORT", "0"}}), recorder(heard),
                 std::move(options));
   std::thread runner([&] { heard.returned = server.run(); });
   const auto port = heard.started.get_future().get().port;
@@ -215,7 +212,7 @@ TEST_CASE("A bad setting, a bad config or a port in use stops the server startin
            {{{"HOST", "127.0.0.1"}, {"PORT", port}}, "Could not listen on 127.0.0.1:" + port},
        }) {
     Heard heard;
-    Server server(fake_settings(settings), recorder(heard));
+    Server server(table_lookup(settings), recorder(heard));
 
     CHECK_THAT(server.run(), StartsWith(error));
     CHECK(heard.started.get_future().wait_for(std::chrono::seconds(0)) ==
@@ -257,7 +254,7 @@ TEST_CASE("An exception thrown on the event loop stops the server, with the erro
                                       return http::Response::streamed(
                                           200, std::make_shared<ThrowingBody>(fail));
                                     }});
-    Server server(fake_settings({{"HOST", "127.0.0.1"}, {"PORT", "0"}}), recorder(heard),
+    Server server(table_lookup({{"HOST", "127.0.0.1"}, {"PORT", "0"}}), recorder(heard),
                   std::move(options));
     std::thread runner([&] { heard.returned = server.run(); });
     const auto port = heard.started.get_future().get().port;
@@ -308,7 +305,7 @@ TEST_CASE("A failed accept, such as with no descriptors left, is logged and trie
       retried.set_value(std::string(message));
     }
   };
-  Server server(fake_settings({{"HOST", "127.0.0.1"}, {"PORT", "0"}}), std::move(callbacks));
+  Server server(table_lookup({{"HOST", "127.0.0.1"}, {"PORT", "0"}}), std::move(callbacks));
   std::thread runner([&] { heard.returned = server.run(); });
   const auto port = heard.started.get_future().get().port;
   asio::io_context io;
@@ -361,7 +358,7 @@ void break_listening_socket(std::uint16_t port) {
 
 TEST_CASE("A listening socket that fails later stops the server, with the error") {
   Heard heard;
-  Server server(fake_settings({{"HOST", "127.0.0.1"}, {"PORT", "0"}}), recorder(heard));
+  Server server(table_lookup({{"HOST", "127.0.0.1"}, {"PORT", "0"}}), recorder(heard));
   std::thread runner([&] { heard.returned = server.run(); });
 
   break_listening_socket(heard.started.get_future().get().port);

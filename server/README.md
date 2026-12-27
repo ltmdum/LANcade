@@ -1,6 +1,6 @@
 # LANcade's C++ server
 
-`lancade_server` (`src/`), the library every host program embeds, with the desktop program (`desktop/`), the test host (`test-host/`), the chip build (`chip/`), the Catch2 tests (`tests/`) and the fuzz targets (`fuzz/`).
+`lancade_server` (`src/`), the library every host program embeds, with its C interface for programs that can't call C++ (`capi/`), the desktop program (`desktop/`), the test host (`test-host/`), the chip build (`chip/`), the Catch2 tests (`tests/`) and the fuzz targets (`fuzz/`).
 
 ## Source export
 

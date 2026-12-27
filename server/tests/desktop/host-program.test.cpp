@@ -11,7 +11,6 @@
 #include <string>
 #include <string_view>
 
-#include "server/fake-settings.hpp"
 #include "server/listen.hpp"
 #include "server/log.hpp"
 #include "server/settings.hpp"
@@ -32,11 +31,10 @@
 namespace lancade {
 namespace {
 
-using testing::fake_settings;
 TEST_CASE("Path settings left unset come from the root folder, and the rest pass through") {
   const std::filesystem::path root = std::filesystem::path("/") / "lancade";
   const auto settings = with_root_defaults(
-      fake_settings({{"STATIC_DIR", "/elsewhere"}, {"WORDS_DATA_DIR", ""}, {"PORT", "0"}}), root);
+      table_lookup({{"STATIC_DIR", "/elsewhere"}, {"WORDS_DATA_DIR", ""}, {"PORT", "0"}}), root);
 
   CHECK(settings("STATIC_DIR") == "/elsewhere");
   CHECK(settings("WORDS_DATA_DIR") == (root / "data" / "words").string());
@@ -44,7 +42,7 @@ TEST_CASE("Path settings left unset come from the root folder, and the rest pass
   CHECK(settings("GAMES_CONFIG_PATH") == (root / "games.config.json").string());
   CHECK(settings("PORT") == "0");
   CHECK_FALSE(settings("HOST"));
-  CHECK_FALSE(with_root_defaults(fake_settings({}), std::nullopt)("STATIC_DIR"));
+  CHECK_FALSE(with_root_defaults(table_lookup({}), std::nullopt)("STATIC_DIR"));
 }
 
 TEST_CASE("The startup lines and info go to stdout, and warnings and errors to stderr") {

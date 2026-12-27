@@ -7,16 +7,13 @@
 #include <stdexcept>
 #include <string>
 
-#include "server/fake-settings.hpp"
-
 namespace lancade {
 namespace {
 
-using testing::fake_settings;
 using namespace std::chrono_literals;
 
 TEST_CASE("Unset or empty settings take Node's defaults, and paths stay unset") {
-  const auto settings = read_server_settings(fake_settings({{"HOST", ""}, {"STATIC_DIR", ""}}));
+  const auto settings = read_server_settings(table_lookup({{"HOST", ""}, {"STATIC_DIR", ""}}));
 
   CHECK_FALSE(settings.explicit_host);
   CHECK(settings.port >= 3000);
@@ -33,7 +30,7 @@ TEST_CASE("Unset or empty settings take Node's defaults, and paths stay unset") 
 }
 
 TEST_CASE("Settings are read by their environment variable names, with keys at least 6 long") {
-  const auto settings = read_server_settings(fake_settings({
+  const auto settings = read_server_settings(table_lookup({
       {"HOST", "127.0.0.1"},
       {"PORT", "0"},
       {"CLIENT_GRACE_MS", "250"},
@@ -78,8 +75,8 @@ TEST_CASE("A number setting that isn't a whole number in range is refused, namin
                    R"(RESET_WHEN_EMPTY_MS must be a whole number from 0 to 2147483647 (got "x").)"},
        }) {
     INFO(name);
-    CHECK_THROWS_MATCHES(read_server_settings(fake_settings({{name, value}})),
-                         std::invalid_argument, Catch::Matchers::Message(error));
+    CHECK_THROWS_MATCHES(read_server_settings(table_lookup({{name, value}})), std::invalid_argument,
+                         Catch::Matchers::Message(error));
   }
 }
 
