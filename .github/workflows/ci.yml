@@ -75,14 +75,14 @@ jobs:
         run: npm run build -w shared
 
       # In order: configure, build and Catch2 (cmake --workflow --preset coverage), the API
-      # suite's ported list against the coverage build's test host, then the merged minimums.
-      - name: Catch2, the ported list and the coverage minimums (npm run test:coverage -w server)
+      # suite against the coverage build's test host, then the merged minimums.
+      - name: Catch2, the API suite and the coverage minimums (npm run test:coverage -w server)
         run: npm run test:coverage -w server
 
-      - name: Check every backend test case maps to API-suite or Catch2 tests, or is pending or dropped
+      - name: Check every backend test file has an inventory, and each case maps to API-suite or Catch2 tests or is dropped
         run: |
           server/build/coverage/tests/lancade_tests --list-tests --verbosity quiet > "$RUNNER_TEMP/catch2-tests.txt"
-          node scripts/check-inventory.js --catch2 "$RUNNER_TEMP/catch2-tests.txt"
+          node scripts/check-inventory.js --strict --catch2 "$RUNNER_TEMP/catch2-tests.txt"
 
       # The export the app and the firmware compile, built from a copy outside the checkout in a
       # network namespace, so it can only use what it carries. Ubuntu's AppArmor keeps
@@ -125,7 +125,7 @@ jobs:
         run: npm run build -w shared
 
       # The harness doesn't read a server's exit code, so reports go to files, checked below.
-      - name: API suite's ported list against the sanitized test host
+      - name: API suite against the sanitized test host
         working-directory: api-tests
         env:
           LANCADE_SERVER: server/build/dev/test-host/lancade-test-server
@@ -441,8 +441,7 @@ jobs:
       ARCHIVE: lancade-server-windows-x86_64.zip
 
     steps:
-      # The runner's git checks text out with CRLF line endings, which bash and the ported list
-      # can't read.
+      # The runner's git checks text out with CRLF line endings, which bash can't read.
       - name: Check out text with LF line endings
         run: git config --global core.autocrlf false
 

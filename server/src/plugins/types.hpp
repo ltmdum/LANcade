@@ -282,7 +282,6 @@ struct GameDefinition {
   /// The pre-round 3-2-1-GO countdown before the round clock starts; 0 starts at once.
   std::chrono::milliseconds start_countdown{};
   /// Creates the game, when a session starts on it and whenever the Game Master chooses it.
-  /// Null for a game not yet ported (LANcade#89 removes the case).
   std::unique_ptr<Game> (*create)(const GameContext& context) = nullptr;
 };
 

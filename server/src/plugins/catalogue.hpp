@@ -24,6 +24,14 @@ namespace lancade {
 [[nodiscard]] nlohmann::ordered_json catalogue_entry(const GameDefinition& definition,
                                                      bool local_videos);
 
+/**
+ * @brief The catalogue of every game the server is built with, whatever the config says
+ * (`CatalogueResponse`), in the game list's order, so a host app can show the games before its
+ * server starts.
+ * @return It.
+ */
+[[nodiscard]] nlohmann::ordered_json catalogue();
+
 /// Where the catalogue route's games come from, and its key check.
 struct CatalogueRouteOptions {
   /// The games players can play here: the catalogue lists the enabled ones. It must outlive the

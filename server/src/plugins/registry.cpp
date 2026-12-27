@@ -20,7 +20,7 @@ std::vector<std::string> GameRegistry::set_enabled_games(const std::vector<std::
     const auto game = std::ranges::find(*games_, id, &GameDefinition::id);
     if (game == games_->end()) {
       unknown.push_back(id);
-    } else if (game->create != nullptr && !is_enabled(id)) {
+    } else if (!is_enabled(id)) {
       enabled_.push_back(&*game);
     }
   }
@@ -35,11 +35,8 @@ std::vector<std::string> GameRegistry::get_all_registered_ids() const {
 
 std::vector<const GameDefinition*> GameRegistry::list_all_games() const {
   std::vector<const GameDefinition*> games;
-  for (const GameDefinition& game : *games_) {
-    if (game.create != nullptr) {
-      games.push_back(&game);
-    }
-  }
+  std::ranges::transform(*games_, std::back_inserter(games),
+                         [](const GameDefinition& game) { return &game; });
   return games;
 }
 

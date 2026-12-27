@@ -1,17 +1,10 @@
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { defineConfig } from 'vitest/config';
-import { testFiles } from './harness/ported.js';
-
-const suiteDir = path.dirname(fileURLToPath(import.meta.url));
-const portedList = fs.readFileSync(path.join(suiteDir, 'ported.txt'), 'utf-8');
+import { configDefaults, defineConfig } from 'vitest/config';
 
 export default defineConfig({
   test: {
-    include: testFiles(process.env.LANCADE_SERVER, portedList, suiteDir),
-    // The ported list may be empty.
-    passWithNoTests: true,
+    include: ['**/*.test.ts'],
+    // The scripted players' own test plays on Node's real-time server, whichever server LANCADE_SERVER names.
+    exclude: process.env.LANCADE_SERVER ? [...configDefaults.exclude, 'load/**'] : configDefaults.exclude,
     // Each case starts its own server, which under load takes seconds.
     testTimeout: 30_000,
     globalSetup: ['harness/global-setup.ts'],

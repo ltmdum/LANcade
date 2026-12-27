@@ -1,3 +1,5 @@
 {
-  "writing the game catalogue at build time > writes every registered game to the file named on the command line": "pending"
+  "writing the game catalogue at build time > writes every registered game to the file named on the command line": [
+    "catch2: Host apps' catalogue describes every game the server is built with, in its order"
+  ]
 }

@@ -2,10 +2,12 @@
 #include "plugins/catalogue.hpp"
 
 #include <catch2/catch_test_macros.hpp>
+#include <cstddef>
+#include <nlohmann/json.hpp>
 
 #include "plugins/fake-game.hpp"
+#include "plugins/games.hpp"
 #include "plugins/types.hpp"
-#include "server/fake-server.hpp"
 
 namespace lancade {
 namespace {
@@ -23,11 +25,13 @@ TEST_CASE("On an offline host, a video from elsewhere stays where it is with no 
   CHECK_FALSE(catalogue_entry(none, false).contains("posterUrl"));
 }
 
-// The API suite's catalogue file checks this too, once every game is ported (LANcade#89).
-TEST_CASE("The catalogue needs a valid key") {
-  testing::FakeServer server;
+TEST_CASE("Host apps' catalogue describes every game the server is built with, in its order") {
+  const nlohmann::ordered_json games = catalogue()["games"];
 
-  CHECK(server.get("/api/catalogue?key=WRONGKEY").status == 401);
+  REQUIRE(games.size() == game_list().size());
+  for (std::size_t i = 0; i < games.size(); ++i) {
+    CHECK(games[i] == catalogue_entry(game_list()[i], false));
+  }
 }
 
 }  // namespace
