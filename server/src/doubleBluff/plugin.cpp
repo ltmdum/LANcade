@@ -1,7 +1,5 @@
 #include "doubleBluff/plugin.hpp"
 
-#include <memory>
-
 #include "doubleBluff/doublebluff.hpp"
 #include "plugins/demo-video.hpp"
 #include "plugins/line-icon.hpp"
@@ -26,9 +24,7 @@ GameDefinition doublebluff_definition() {
                 .video_url = demo_video("doublebluff"),
                 .medals = true},
       .min_players = 3,
-      .create = [](const GameContext& context) -> std::unique_ptr<Game> {
-        return std::make_unique<DoubleBluffGame>(context);
-      },
+      .create = create_game<DoubleBluffGame>,
   };
 }
 

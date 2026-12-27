@@ -146,12 +146,24 @@ class TradingExchangeGame final : public Game {
   [[nodiscard]] std::optional<OlympicsResult> get_olympics_result() const override;
 
  private:
-  /// A player's order as the game holds it: a side is nullopt once it trades.
+  /// A bid and an offer, as a player sends them.
+  struct Quote {
+    double bid = 0;
+    double offer = 0;
+  };
+
+  /// One side of a player's order as the game holds it.
+  struct Side {
+    /// Its price; nullopt once it trades.
+    std::optional<double> price = std::nullopt;
+    /// When it was sent: milliseconds since the Unix epoch.
+    std::int64_t sent_at = 0;
+  };
+
+  /// A player's order as the game holds it.
   struct Order {
-    std::optional<double> bid = std::nullopt;
-    std::optional<double> offer = std::nullopt;
-    std::int64_t bid_ts = 0;
-    std::int64_t offer_ts = 0;
+    Side bid;
+    Side offer;
   };
 
   /// A trade as the game holds it, without names.
@@ -190,21 +202,26 @@ class TradingExchangeGame final : public Game {
    * @brief Takes a player's auction orders, and ends the auction once everyone has sent theirs.
    * Called only in the auction.
    * @param player_id The player.
-   * @param bid Their bid.
-   * @param offer Their offer.
+   * @param quote Their bid and offer.
    * @return Done, or `not_participant`.
    */
-  GameReply submit_auction_orders(const std::string& player_id, double bid, double offer);
+  GameReply submit_auction_orders(const std::string& player_id, const Quote& quote);
 
   /**
    * @brief Takes a player's orders during trading, and trades each side with the best resting
    * order it reaches.
    * @param player_id The player.
-   * @param bid Their bid.
-   * @param offer Their offer.
+   * @param quote Their bid and offer.
    * @return Done, or `not_trading` or `not_participant`.
    */
-  GameReply submit_trading_orders(const std::string& player_id, double bid, double offer);
+  GameReply submit_trading_orders(const std::string& player_id, const Quote& quote);
+
+  /**
+   * @brief Sets a player's order, sent now, in place of any they had.
+   * @param player_id The player.
+   * @param quote Their bid and offer.
+   */
+  void place_order(const std::string& player_id, const Quote& quote);
 
   /// Ends the auction: crossed orders trade, and the first trading round opens.
   void end_auction();
@@ -218,10 +235,10 @@ class TradingExchangeGame final : public Game {
 
   /**
    * @brief One side of every order still open, earliest sent first.
-   * @param bids True for the bids, false for the offers.
+   * @param side Which: `&Order::bid` or `&Order::offer`.
    * @return Them, for matching.
    */
-  [[nodiscard]] std::vector<OrderEntry> open_orders(bool bids) const;
+  [[nodiscard]] std::vector<OrderEntry> open_orders(Side Order::*side) const;
 
   /// Opens the next trading round, revealing another card after the first.
   void start_trading_round();
@@ -273,14 +290,14 @@ class TradingExchangeGame final : public Game {
   void handle_auto_submit(const std::string& player_id);
 
   /**
-   * @brief A player's last trade price on one side, rounded to a price they would trade at
-   * again: down for a purchase, up for a sale. They have traded on that side, since only a trade
+   * @brief A player's last trade on one side. They have traded on that side, since only a trade
    * empties a side of an order.
    * @param player_id The player.
-   * @param buying True for their last purchase, false for their last sale.
-   * @return The price.
+   * @param role Which side they were on: `&Trade::buyer_id` or `&Trade::seller_id`.
+   * @return The trade.
    */
-  [[nodiscard]] double last_trade_price(const std::string& player_id, bool buying) const;
+  [[nodiscard]] const Trade& last_trade(const std::string& player_id,
+                                        std::string Trade::*role) const;
 
   /**
    * @brief The game as everyone sees it.

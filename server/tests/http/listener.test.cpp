@@ -132,8 +132,11 @@ class LateBody final : public BodySource {
    */
   explicit LateBody(SteadyClock::duration delay) : delay_(delay) {}
 
+  /// @copydoc BodySource::length
   [[nodiscard]] std::optional<std::uint64_t> length() const override { return kText.size(); }
 
+  /// @copydoc BodySource::pull
+  /// Nothing until it is due, then `kText`, which ends it.
   bool pull(std::string& out) override {
     ++pulls_;
     if (!due_) {
@@ -143,15 +146,21 @@ class LateBody final : public BodySource {
     return false;
   }
 
+  /// @copydoc BodySource::start
+  /// It is due `delay` after `now`.
   void start(TimePoint now, const std::function<void()>& wake) override {
     due_at_ = now + delay_;
     wake_ = wake;
   }
 
+  /// @copydoc BodySource::deadline
+  /// When it is due, until a tick finds it due.
   [[nodiscard]] std::optional<TimePoint> deadline() const override {
     return due_ ? std::nullopt : std::optional(due_at_);
   }
 
+  /// @copydoc BodySource::tick
+  /// It is due from its deadline on.
   void tick(TimePoint now) override { due_ = due_ || now >= due_at_; }
 
   /// What it sends once due.

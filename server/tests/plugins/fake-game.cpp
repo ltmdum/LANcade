@@ -1,7 +1,6 @@
 #include "plugins/fake-game.hpp"
 
 #include <chrono>
-#include <memory>
 #include <nlohmann/json.hpp>
 #include <string>
 #include <utility>
@@ -59,9 +58,7 @@ GameDefinition fake_definition(std::string id, std::string name) {
   GameDefinition definition;
   definition.id = std::move(id);
   definition.name = std::move(name);
-  definition.create = [](const GameContext& context) -> std::unique_ptr<Game> {
-    return std::make_unique<FakeGame>(context);
-  };
+  definition.create = create_game<FakeGame>;
   return definition;
 }
 

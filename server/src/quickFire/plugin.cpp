@@ -1,7 +1,5 @@
 #include "quickFire/plugin.hpp"
 
-#include <memory>
-
 #include "plugins/countdown.hpp"
 #include "plugins/demo-video.hpp"
 #include "plugins/line-icon.hpp"
@@ -25,9 +23,7 @@ GameDefinition quickfire_definition() {
                 .video_url = demo_video("quickfire"),
                 .medals = true},
       .start_countdown = kStartCountdown,
-      .create = [](const GameContext& context) -> std::unique_ptr<Game> {
-        return std::make_unique<QuickFireGame>(context);
-      },
+      .create = create_game<QuickFireGame>,
   };
 }
 

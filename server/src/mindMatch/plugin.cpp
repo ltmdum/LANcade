@@ -1,7 +1,5 @@
 #include "mindMatch/plugin.hpp"
 
-#include <memory>
-
 #include "mindMatch/mindmatch.hpp"
 #include "plugins/demo-video.hpp"
 #include "plugins/line-icon.hpp"
@@ -25,9 +23,7 @@ GameDefinition mindmatch_definition() {
                 .video_url = demo_video("mindmatch"),
                 .medals = true},
       .min_players = 3,
-      .create = [](const GameContext& context) -> std::unique_ptr<Game> {
-        return std::make_unique<MindMatchGame>(context);
-      },
+      .create = create_game<MindMatchGame>,
   };
 }
 

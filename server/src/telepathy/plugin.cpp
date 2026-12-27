@@ -1,7 +1,5 @@
 #include "telepathy/plugin.hpp"
 
-#include <memory>
-
 #include "plugins/countdown.hpp"
 #include "plugins/demo-video.hpp"
 #include "plugins/line-icon.hpp"
@@ -29,9 +27,7 @@ GameDefinition telepathy_definition() {
       .min_players = 2,
       .max_players = 20,
       .start_countdown = kStartCountdown,
-      .create = [](const GameContext& context) -> std::unique_ptr<Game> {
-        return std::make_unique<TelepathyGame>(context);
-      },
+      .create = create_game<TelepathyGame>,
   };
 }
 

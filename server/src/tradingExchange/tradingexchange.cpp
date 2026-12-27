@@ -216,18 +216,17 @@ std::optional<GameReply> TradingExchangeGame::handle_action(const std::string& p
   if (!bid || !offer) {
     return refused("invalid_payload");
   }
-  const double whole_bid = std::floor(*bid);
-  const double whole_offer = std::floor(*offer);
-  if (whole_bid < 0 || whole_offer < 0) {
+  const Quote quote{.bid = std::floor(*bid), .offer = std::floor(*offer)};
+  if (quote.bid < 0 || quote.offer < 0) {
     return refused("negative_value");
   }
-  if (whole_bid >= whole_offer) {
+  if (quote.bid >= quote.offer) {
     return refused("bid_must_be_less_than_offer");
   }
   if (match_.state == TradingExchangePhase::auction) {
-    return submit_auction_orders(player_id, whole_bid, whole_offer);
+    return submit_auction_orders(player_id, quote);
   }
-  return submit_trading_orders(player_id, whole_bid, whole_offer);
+  return submit_trading_orders(player_id, quote);
 }
 
 std::optional<GameReply> TradingExchangeGame::update_settings(
@@ -288,13 +287,12 @@ std::optional<OlympicsResult> TradingExchangeGame::get_olympics_result() const {
                         .player_count = player_count};
 }
 
-GameReply TradingExchangeGame::submit_auction_orders(const std::string& player_id, double bid,
-                                                     double offer) {
+GameReply TradingExchangeGame::submit_auction_orders(const std::string& player_id,
+                                                     const Quote& quote) {
   if (std::ranges::find(match_.participants, player_id) == match_.participants.end()) {
     return refused("not_participant");
   }
-  const std::int64_t now = context_.clock().now();
-  match_.orders[player_id] = {.bid = bid, .offer = offer, .bid_ts = now, .offer_ts = now};
+  place_order(player_id, quote);
   if (std::ranges::find(match_.auction_submitted_ids, player_id) ==
       match_.auction_submitted_ids.end()) {
     match_.auction_submitted_ids.push_back(player_id);
@@ -306,8 +304,8 @@ GameReply TradingExchangeGame::submit_auction_orders(const std::string& player_i
   return {};
 }
 
-GameReply TradingExchangeGame::submit_trading_orders(const std::string& player_id, double bid,
-                                                     double offer) {
+GameReply TradingExchangeGame::submit_trading_orders(const std::string& player_id,
+                                                     const Quote& quote) {
   if (match_.state != TradingExchangePhase::trading) {
     return refused("not_trading");
   }
@@ -315,14 +313,15 @@ GameReply TradingExchangeGame::submit_trading_orders(const std::string& player_i
     return refused("not_participant");
   }
   clear_auto_submit_timer(player_id);
-  const std::int64_t now = context_.clock().now();
-  match_.orders[player_id] = {.bid = bid, .offer = offer, .bid_ts = now, .offer_ts = now};
+  place_order(player_id, quote);
   bool traded = false;
-  if (const auto trade = match_bid_against_offers(bid, player_id, open_orders(false))) {
+  if (const auto trade =
+          match_bid_against_offers(quote.bid, player_id, open_orders(&Order::offer))) {
     record_trade(*trade);
     traded = true;
   }
-  if (const auto trade = match_offer_against_bids(offer, player_id, open_orders(true))) {
+  if (const auto trade =
+          match_offer_against_bids(quote.offer, player_id, open_orders(&Order::bid))) {
     record_trade(*trade);
     traded = true;
   }
@@ -333,13 +332,20 @@ GameReply TradingExchangeGame::submit_trading_orders(const std::string& player_i
   return {};
 }
 
+void TradingExchangeGame::place_order(const std::string& player_id, const Quote& quote) {
+  const std::int64_t now = context_.clock().now();
+  match_.orders[player_id] = {.bid = {.price = quote.bid, .sent_at = now},
+                              .offer = {.price = quote.offer, .sent_at = now}};
+}
+
 void TradingExchangeGame::end_auction() {
-  for (const MatchResult& trade : match_auction(open_orders(true), open_orders(false))) {
+  for (const MatchResult& trade :
+       match_auction(open_orders(&Order::bid), open_orders(&Order::offer))) {
     record_trade(trade);
   }
   start_trading_round();
   for (const auto& [player_id, order] : match_.orders) {
-    if (!order.bid || !order.offer) {
+    if (!order.bid.price || !order.offer.price) {
       start_auto_submit_timer(player_id);
     }
   }
@@ -350,20 +356,17 @@ void TradingExchangeGame::record_trade(const MatchResult& trade) {
                            .seller_id = trade.seller_id,
                            .price = trade.price,
                            .timestamp = context_.clock().now()});
-  match_.orders.at(trade.buyer_id).bid.reset();
+  match_.orders.at(trade.buyer_id).bid.price.reset();
   start_auto_submit_timer(trade.buyer_id);
-  match_.orders.at(trade.seller_id).offer.reset();
+  match_.orders.at(trade.seller_id).offer.price.reset();
   start_auto_submit_timer(trade.seller_id);
 }
 
-std::vector<OrderEntry> TradingExchangeGame::open_orders(bool bids) const {
+std::vector<OrderEntry> TradingExchangeGame::open_orders(Side Order::*side) const {
   std::vector<OrderEntry> entries;
   for (const auto& [player_id, order] : match_.orders) {
-    const std::optional<double>& price = bids ? order.bid : order.offer;
-    if (price) {
-      entries.push_back({.player_id = player_id,
-                         .price = *price,
-                         .timestamp = bids ? order.bid_ts : order.offer_ts});
+    if (const Side& open = order.*side; open.price) {
+      entries.push_back({.player_id = player_id, .price = *open.price, .timestamp = open.sent_at});
     }
   }
   return entries;
@@ -483,17 +486,20 @@ void TradingExchangeGame::clear_timers() {
 void TradingExchangeGame::handle_auto_submit(const std::string& player_id) {
   clear_auto_submit_timer(player_id);
   const Order& order = match_.orders.at(player_id);
-  const double bid = order.bid ? *order.bid : last_trade_price(player_id, true);
-  const double offer = order.offer ? *order.offer : last_trade_price(player_id, false);
-  submit_trading_orders(player_id, bid, offer);
+  // A traded side goes back at a price the player would trade at again: down for a purchase, up
+  // for a sale.
+  const double bid = order.bid.price ? *order.bid.price
+                                     : std::floor(last_trade(player_id, &Trade::buyer_id).price);
+  const double offer = order.offer.price
+                           ? *order.offer.price
+                           : std::ceil(last_trade(player_id, &Trade::seller_id).price);
+  submit_trading_orders(player_id, {.bid = bid, .offer = offer});
 }
 
-double TradingExchangeGame::last_trade_price(const std::string& player_id, bool buying) const {
-  const auto trade =
-      std::ranges::find_if(match_.trades | std::views::reverse, [&](const Trade& candidate) {
-        return (buying ? candidate.buyer_id : candidate.seller_id) == player_id;
-      });
-  return buying ? std::floor(trade->price) : std::ceil(trade->price);
+const TradingExchangeGame::Trade& TradingExchangeGame::last_trade(const std::string& player_id,
+                                                                  std::string Trade::*role) const {
+  return *std::ranges::find_if(match_.trades | std::views::reverse,
+                               [&](const Trade& trade) { return trade.*role == player_id; });
 }
 
 TradingExchangeMatchState TradingExchangeGame::match_state() const {
@@ -524,8 +530,8 @@ TradingExchangeMatchState TradingExchangeGame::match_state() const {
     const bool sent = order != match_.orders.end();
     shown.orders.push_back({.player_id = id,
                             .player_name = players.get_player_name(id),
-                            .bid = sent ? order->second.bid : std::nullopt,
-                            .offer = sent ? order->second.offer : std::nullopt});
+                            .bid = sent ? order->second.bid.price : std::nullopt,
+                            .offer = sent ? order->second.offer.price : std::nullopt});
   }
   for (const Trade& trade : match_.trades) {
     shown.trades.push_back({.buyer_id = trade.buyer_id,

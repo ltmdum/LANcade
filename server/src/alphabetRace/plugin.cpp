@@ -1,7 +1,5 @@
 #include "alphabetRace/plugin.hpp"
 
-#include <memory>
-
 #include "alphabetRace/alphabetrace.hpp"
 #include "plugins/countdown.hpp"
 #include "plugins/demo-video.hpp"
@@ -27,9 +25,7 @@ GameDefinition alphabetrace_definition() {
                 .medals = true},
       .min_players = 2,
       .start_countdown = kStartCountdown,
-      .create = [](const GameContext& context) -> std::unique_ptr<Game> {
-        return std::make_unique<AlphabetRaceGame>(context);
-      },
+      .create = create_game<AlphabetRaceGame>,
   };
 }
 
