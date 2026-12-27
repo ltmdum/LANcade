@@ -16,6 +16,7 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <system_error>
 #include <vector>
 
@@ -106,6 +107,84 @@ Router health_router() {
   return router;
 }
 
+/**
+ * @brief Opens a connection to a listener and sends a request on it, without running the event
+ * loop.
+ * @param io The event loop the socket uses.
+ * @param listener The listener.
+ * @param line The request line, e.g. `GET /health HTTP/1.1`.
+ * @return The socket.
+ */
+tcp::socket send_request(asio::io_context& io, const Listener& listener, std::string_view line) {
+  tcp::socket socket(io);
+  socket.connect(listener.endpoint());
+  asio::write(socket, asio::buffer(testing::raw_request(line)));
+  return socket;
+}
+
+/// A body with nothing to send until a while after it starts, when it is due: only a tick at its
+/// deadline can let it end. It keeps the wake it is given, and counts its pulls.
+class LateBody final : public BodySource {
+ public:
+  /**
+   * @brief A body due some time after it starts.
+   * @param delay How long after.
+   */
+  explicit LateBody(SteadyClock::duration delay) : delay_(delay) {}
+
+  [[nodiscard]] std::optional<std::uint64_t> length() const override { return kText.size(); }
+
+  bool pull(std::string& out) override {
+    ++pulls_;
+    if (!due_) {
+      return true;
+    }
+    out += kText;
+    return false;
+  }
+
+  void start(TimePoint now, const std::function<void()>& wake) override {
+    due_at_ = now + delay_;
+    wake_ = wake;
+  }
+
+  [[nodiscard]] std::optional<TimePoint> deadline() const override {
+    return due_ ? std::nullopt : std::optional(due_at_);
+  }
+
+  void tick(TimePoint now) override { due_ = due_ || now >= due_at_; }
+
+  /// What it sends once due.
+  static constexpr std::string_view kText = "due";
+
+  /**
+   * @brief How many times it was pulled.
+   * @return The count.
+   */
+  [[nodiscard]] int pulls() const { return pulls_; }
+
+  /// Calls the wake it was given at its start.
+  void wake() const { wake_(); }
+
+ private:
+  SteadyClock::duration delay_;
+  TimePoint due_at_;
+  bool due_ = false;
+  int pulls_ = 0;
+  std::function<void()> wake_;
+};
+
+/**
+ * @brief A router with one route, `GET /late`, that answers with a body.
+ * @param body The body.
+ * @return The router.
+ */
+Router late_router(const std::shared_ptr<LateBody>& body) {
+  Router router;
+  router.get("/late", [body](const Request&) { return Response::streamed(200, body); });
+  return router;
+}
+
 /// A body that never ends, so the server is always still writing it.
 class EndlessBody final : public BodySource {
  public:
@@ -167,9 +246,7 @@ TEST_CASE("The listener frees a connection's place once its client resets it mid
   });
   Listener listener(io, router, kLoopback, {.total = 1, .per_device = 1});
   listener.start();
-  tcp::socket reader(io);
-  reader.connect(listener.endpoint());
-  asio::write(reader, asio::buffer(testing::raw_request("GET /endless HTTP/1.1")));
+  tcp::socket reader = send_request(io, listener, "GET /endless HTTP/1.1");
   REQUIRE(run_until(io, [&reader] { return reader.available() > 0; }));
 
   // Closing with no linger resets the connection while the server writes to it.
@@ -179,6 +256,45 @@ TEST_CASE("The listener frees a connection's place once its client resets it mid
   next.connect(listener.endpoint());
 
   CHECK(ask_health(io, next).starts_with("HTTP/1.1 200 OK"));
+}
+
+TEST_CASE("The listener ticks a connection at its deadline, so a body due then is sent") {
+  asio::io_context io;
+  const Router router = late_router(std::make_shared<LateBody>(10ms));
+  Listener listener(io, router, kLoopback);
+  listener.start();
+  tcp::socket client = send_request(io, listener, "GET /late HTTP/1.1");
+
+  const std::string tail = std::string("\r\n\r\n").append(LateBody::kText);
+  std::string received;
+  CHECK(run_until(io, [&client, &received, &tail] {
+    std::array<char, 1024> buffer{};
+    if (client.available() > 0) {
+      received.append(buffer.data(), client.read_some(asio::buffer(buffer)));
+    }
+    return received.ends_with(tail);
+  }));
+}
+
+TEST_CASE("A body that wakes its connection after the listener stopped is pulled no more") {
+  asio::io_context io;
+  const auto body = std::make_shared<LateBody>(1h);
+  const Router router = late_router(body);
+  Listener listener(io, router, kLoopback);
+  listener.start();
+  const tcp::socket client = send_request(io, listener, "GET /late HTTP/1.1");
+  REQUIRE(run_until(io, [&body] { return body->pulls() > 0; }));
+  const int pulls = body->pulls();
+
+  // The first wake's step runs before the stop's aborted read lets the connection go, so it finds
+  // the socket closed; the second's runs after, so it finds the connection gone.
+  body->wake();
+  listener.stop();
+  body->wake();
+  io.restart();
+  io.poll();
+
+  CHECK(body->pulls() == pulls);
 }
 
 }  // namespace
