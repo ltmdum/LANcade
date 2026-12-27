@@ -66,4 +66,11 @@ std::string select_random_word(const std::vector<std::string>& words,
   return pick_random_word(available, random);
 }
 
+std::string draw_unused_word(const std::vector<std::string>& words,
+                             std::vector<std::string>& used_words, Random& random) {
+  std::string word = select_random_word(words, used_words, random);
+  used_words.push_back(word);
+  return word;
+}
+
 }  // namespace lancade

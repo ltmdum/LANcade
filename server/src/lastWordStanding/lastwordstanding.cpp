@@ -9,7 +9,6 @@
 #include <nlohmann/json.hpp>
 #include <optional>
 #include <string>
-#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -19,6 +18,7 @@
 #include "shared/stores/game-base.hpp"
 #include "shared/stores/player-store.hpp"
 #include "shared/types.hpp"
+#include "shared/utils/contains.hpp"
 #include "shared/utils/json-object.hpp"
 #include "shared/utils/letters.hpp"
 #include "shared/utils/normalize-word.hpp"
@@ -34,30 +34,6 @@ constexpr std::array<LifecycleStage, 5> kStageByPhase{
 
 /// The shortest last chance.
 constexpr std::chrono::milliseconds kShortestLastChance{1000};
-
-/**
- * @brief A refusal.
- * @param reason Why.
- * @return It.
- */
-GameReply refused(std::string reason) { return {.ok = false, .reason = std::move(reason)}; }
-
-/**
- * @brief A word's refusal.
- * @param reason Why.
- * @return It.
- */
-WordReply word_refused(std::string reason) { return {.ok = false, .reason = std::move(reason)}; }
-
-/**
- * @brief Whether a list of players has one.
- * @param ids The players' IDs.
- * @param id The player's ID.
- * @return True when it has.
- */
-bool contains(const std::vector<std::string>& ids, std::string_view id) {
-  return std::ranges::find(ids, id) != ids.end();
-}
 
 }  // namespace
 
@@ -222,31 +198,31 @@ WordReply LastWordStandingGame::submit_word(const std::string& player_id, const 
                                             const std::optional<std::string>& /*category*/) {
   if (match_.state == LastWordStandingPhase::revival_ready) {
     return uppercase_word(word) == "READY" ? ready_for_revival(player_id)
-                                           : word_refused("invalid_command");
+                                           : refused<WordReply>("invalid_command");
   }
   if (match_.state != LastWordStandingPhase::active) {
-    return word_refused("round_not_active");
+    return refused<WordReply>("round_not_active");
   }
   if (player_id != match_.current_player_id) {
-    return word_refused("not_turn");
+    return refused<WordReply>("not_turn");
   }
   const std::int64_t now = context_.clock().now();
   // The turn's timer can fall due after its end, on a busy server.
   if (now > match_.turn_ends_at.value_or(now)) {
     time_out();
-    return word_refused("time_up");
+    return refused<WordReply>("time_up");
   }
   // The route has trimmed the word, and refused an empty one.
   const std::string key = uppercase_word(word);
   if (key.substr(0, 1) != match_.current_letter.value_or("")) {
-    return word_refused("invalid_letter");
+    return refused<WordReply>("invalid_letter");
   }
   if (match_.used_word_keys.contains(key)) {
-    return word_refused("duplicate");
+    return refused<WordReply>("duplicate");
   }
   const Session& session = context_.session();
   if (session.word_reuse && session.used_words.contains(normalize_word(word))) {
-    return word_refused("used_in_previous_game");
+    return refused<WordReply>("used_in_previous_game");
   }
   match_.used_word_keys.insert(key);
   match_.pending_word = UsedWord{.word = word, .player_id = player_id};
@@ -373,10 +349,10 @@ bool LastWordStandingGame::finish_if_strictly_ahead() {
 
 WordReply LastWordStandingGame::ready_for_revival(const std::string& player_id) {
   if (!match_.last_revival || !contains(match_.last_revival->revived_player_ids, player_id)) {
-    return word_refused("not_revived");
+    return refused<WordReply>("not_revived");
   }
   if (contains(match_.revival_ready_player_ids, player_id)) {
-    return word_refused("already_ready");
+    return refused<WordReply>("already_ready");
   }
   const std::size_t revived = match_.last_revival->revived_player_ids.size();
   match_.revival_ready_player_ids.push_back(player_id);

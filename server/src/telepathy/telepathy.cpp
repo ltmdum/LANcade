@@ -36,13 +36,6 @@ constexpr std::array<LifecycleStage, 5> kStageByPhase{
     LifecycleStage::lobby, LifecycleStage::playing, LifecycleStage::between_rounds,
     LifecycleStage::between_rounds, LifecycleStage::complete};
 
-/**
- * @brief A refusal.
- * @param reason Why.
- * @return It.
- */
-GameReply refused(std::string reason) { return {.ok = false, .reason = std::move(reason)}; }
-
 }  // namespace
 
 NLOHMANN_JSON_SERIALIZE_ENUM(TelepathyPhase, {{TelepathyPhase::idle, "idle"},

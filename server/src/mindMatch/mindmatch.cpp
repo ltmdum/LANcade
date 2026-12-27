@@ -3,7 +3,6 @@
 #include <algorithm>
 #include <array>
 #include <chrono>
-#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <iterator>
@@ -20,6 +19,7 @@
 #include "shared/stores/game-base.hpp"
 #include "shared/stores/player-store.hpp"
 #include "shared/types.hpp"
+#include "shared/utils/contains.hpp"
 #include "shared/utils/json-object.hpp"
 #include "shared/utils/normalize-word.hpp"
 #include "shared/utils/random.hpp"
@@ -52,37 +52,6 @@ constexpr std::string_view kUsedPromptsKey = "mindmatch:used-prompts";
 constexpr std::array<LifecycleStage, 6> kStageByStep{
     LifecycleStage::lobby,   LifecycleStage::playing, LifecycleStage::playing,
     LifecycleStage::playing, LifecycleStage::playing, LifecycleStage::between_rounds};
-
-/**
- * @brief A refusal.
- * @param reason Why.
- * @return It.
- */
-GameReply refused(std::string reason) { return {.ok = false, .reason = std::move(reason)}; }
-
-/**
- * @brief Whether a list holds a value.
- * @param list The list.
- * @param value The value.
- * @return True when it does.
- */
-bool contains(const std::vector<std::string>& list, const std::string& value) {
-  return std::ranges::find(list, value) != list.end();
-}
-
-/**
- * @brief Whether a setting is a winning score the Game Master may set.
- * @param value The setting.
- * @return True for a whole number from 5 to 100.
- */
-bool is_winning_score(const nlohmann::ordered_json& value) {
-  if (!value.is_number()) {
-    return false;
-  }
-  const auto score = value.get<double>();
-  return std::trunc(score) == score && score >= kLowestWinningScore &&
-         score <= kHighestWinningScore;
-}
 
 /**
  * @brief A player's points for their word.
@@ -357,10 +326,11 @@ std::optional<GameReply> MindMatchGame::update_settings(const nlohmann::ordered_
     if (setting.key() != "winningScore") {
       return refused("unknown_setting");
     }
-    if (!is_winning_score(setting.value())) {
+    const auto score = whole_number_in(setting.value(), kLowestWinningScore, kHighestWinningScore);
+    if (!score) {
       return refused("invalid_value");
     }
-    winning_score_ = setting.value().get<int>();
+    winning_score_ = *score;
     changed = true;
   }
   if (changed) {

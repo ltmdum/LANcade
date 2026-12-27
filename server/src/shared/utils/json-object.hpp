@@ -83,6 +83,17 @@ class JsonField {
 [[nodiscard]] double parse_int(const nlohmann::ordered_json* value);
 
 /**
+ * @brief A setting's value when it is a whole number in range, as JavaScript's `Number.isInteger`
+ * and a range check see it.
+ * @param value The value sent.
+ * @param min The least it may be.
+ * @param max The most it may be.
+ * @return It, or nullopt for anything else, such as text or a fraction.
+ */
+[[nodiscard]] std::optional<int> whole_number_in(const nlohmann::ordered_json& value, int min,
+                                                 int max);
+
+/**
  * @brief Reads a JSON array of text, such as a word list or the categories.
  * @param json The JSON.
  * @return The text, in order.

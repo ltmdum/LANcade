@@ -2,7 +2,6 @@
 
 #include <array>
 #include <chrono>
-#include <cmath>
 #include <cstddef>
 #include <nlohmann/json.hpp>
 #include <optional>
@@ -16,6 +15,7 @@
 #include "shared/stores/game-base.hpp"
 #include "shared/stores/player-store.hpp"
 #include "shared/types.hpp"
+#include "shared/utils/contains.hpp"
 #include "shared/utils/json-object.hpp"
 #include "shared/utils/normalize-word.hpp"
 #include "shared/utils/random.hpp"
@@ -32,35 +32,14 @@ namespace {
 constexpr int kDefaultWinningScore = 5;
 
 /// The lowest and highest winning scores the Game Master may set.
-constexpr double kMinWinningScore = 1;
-constexpr double kMaxWinningScore = 50;
+constexpr int kMinWinningScore = 1;
+constexpr int kMaxWinningScore = 50;
 
 /// The lifecycle stage of each match state, in `UndercoverPhase`'s order. An idle match that has
 /// finished a round is between rounds (see get_lifecycle_stage).
 constexpr std::array<LifecycleStage, 6> kStageByPhase{
     LifecycleStage::lobby,   LifecycleStage::playing, LifecycleStage::playing,
     LifecycleStage::playing, LifecycleStage::playing, LifecycleStage::complete};
-
-/**
- * @brief A refusal.
- * @param reason Why.
- * @return It.
- */
-GameReply refused(std::string reason) { return {.ok = false, .reason = std::move(reason)}; }
-
-/**
- * @brief Whether a setting's value is a winning score: a whole number from 1 to 50, as
- * JavaScript's `Number.isInteger` sees it.
- * @param value The value.
- * @return True when it is.
- */
-bool is_winning_score(const nlohmann::ordered_json& value) {
-  if (!value.is_number()) {
-    return false;
-  }
-  const auto number = value.get<double>();
-  return std::trunc(number) == number && number >= kMinWinningScore && number <= kMaxWinningScore;
-}
 
 }  // namespace
 
@@ -155,10 +134,8 @@ StartRoundResult UndercoverEngine::start_round(std::chrono::milliseconds /*durat
     scores_.emplace(player_id, 0);
   }
   round_points_.clear();
-  std::vector<std::string>& used_words = context_.session().remembered[used_words_key_];
-  match_.word =
-      select_random_word(context_.word_lists().common_words(), used_words, context_.random());
-  used_words.push_back(*match_.word);
+  match_.word = draw_unused_word(context_.word_lists().common_words(),
+                                 context_.session().remembered[used_words_key_], context_.random());
   match_.undercover_player_id = pick_random(match_.participants, context_.random());
   context_.on_state_change();
   return {.ok = true, .round_id = match_.id};
@@ -180,7 +157,7 @@ WordReply UndercoverEngine::submit_word(const std::string& player_id, const std:
 
 WordReply UndercoverEngine::handle_reveal_phase(const std::string& player_id,
                                                 const std::string& word) {
-  if (!has_id(match_.participants, player_id)) {
+  if (!contains(match_.participants, player_id)) {
     return {.ok = false, .reason = "not_participant"};
   }
   const std::string command = uppercase_word(word);
@@ -287,10 +264,11 @@ std::optional<GameReply> UndercoverEngine::update_settings(const nlohmann::order
     if (setting.key() != "winningScore") {
       return refused("unknown_setting");
     }
-    if (!is_winning_score(setting.value())) {
+    const auto score = whole_number_in(setting.value(), kMinWinningScore, kMaxWinningScore);
+    if (!score) {
       return refused("invalid_value");
     }
-    winning_score_ = setting.value().get<int>();
+    winning_score_ = *score;
     // An object has each key once, so this is the only change.
     context_.on_state_change();
   }

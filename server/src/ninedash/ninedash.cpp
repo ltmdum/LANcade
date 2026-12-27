@@ -56,10 +56,9 @@ std::optional<WordReply> NineDashGame::validate_submission(
 }
 
 RoundData NineDashGame::generate_round_data() {
-  std::vector<std::string>& used = context().session().remembered[std::string(kUsedWordsKey)];
-  const std::string word =
-      select_random_word(load_nine_letter_words(context().word_lists()), used, context().random());
-  used.push_back(word);
+  const std::string word = draw_unused_word(
+      load_nine_letter_words(context().word_lists()),
+      context().session().remembered[std::string(kUsedWordsKey)], context().random());
   Grid grid = generate_grid(word, context().random());
   source_word_ = std::move(grid.word);
   return {.letter = std::nullopt, .letters = std::move(grid.letters)};

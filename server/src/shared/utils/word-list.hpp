@@ -87,4 +87,16 @@ class WordLists {
 [[nodiscard]] std::string select_random_word(const std::vector<std::string>& words,
                                              std::vector<std::string>& used_words, Random& random);
 
+/**
+ * @brief Draws a word not used yet this session, as `select_random_word` picks it, and
+ * remembers it.
+ * @param words The words to draw from.
+ * @param used_words The words used this session, such as a game's remembered list; it gains the
+ * word drawn.
+ * @param random Where the random number comes from.
+ * @return The word.
+ */
+[[nodiscard]] std::string draw_unused_word(const std::vector<std::string>& words,
+                                           std::vector<std::string>& used_words, Random& random);
+
 }  // namespace lancade

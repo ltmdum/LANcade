@@ -79,6 +79,17 @@ double parse_int(const nlohmann::ordered_json* value) {
   return std::numeric_limits<double>::quiet_NaN();
 }
 
+std::optional<int> whole_number_in(const nlohmann::ordered_json& value, int min, int max) {
+  if (!value.is_number()) {
+    return std::nullopt;
+  }
+  const auto number = value.get<double>();
+  if (std::trunc(number) != number || number < min || number > max) {
+    return std::nullopt;
+  }
+  return static_cast<int>(number);
+}
+
 std::vector<std::string> parse_text_list(std::string_view json) {
   return nlohmann::ordered_json::parse(json).get<std::vector<std::string>>();
 }

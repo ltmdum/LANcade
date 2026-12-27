@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "shared/api.hpp"
+#include "shared/utils/contains.hpp"
 #include "undercovershared/match.hpp"
 
 namespace lancade {
@@ -22,14 +23,14 @@ std::vector<std::string> participants_except(const UndercoverMatch& match,
                                              const std::vector<std::string>& done) {
   std::vector<std::string> left;
   std::ranges::copy_if(match.participants, std::back_inserter(left),
-                       [&done](const std::string& id) { return !has_id(done, id); });
+                       [&done](const std::string& id) { return !contains(done, id); });
   return left;
 }
 
 }  // namespace
 
 WordReply handle_reveal_action(UndercoverMatch& match, const std::string& player_id) {
-  if (has_id(match.revealed_player_ids, player_id)) {
+  if (contains(match.revealed_player_ids, player_id)) {
     return {.ok = false, .reason = "already_revealed"};
   }
   match.revealed_player_ids.push_back(player_id);
@@ -39,10 +40,10 @@ WordReply handle_reveal_action(UndercoverMatch& match, const std::string& player
 
 WordReply handle_ready_action(UndercoverMatch& match, const std::string& player_id,
                               const std::function<void()>& on_all_ready) {
-  if (!has_id(match.revealed_player_ids, player_id)) {
+  if (!contains(match.revealed_player_ids, player_id)) {
     return {.ok = false, .reason = "must_reveal_first"};
   }
-  if (has_id(match.ready_player_ids, player_id)) {
+  if (contains(match.ready_player_ids, player_id)) {
     return {.ok = false, .reason = "already_acted"};
   }
   match.ready_player_ids.push_back(player_id);
