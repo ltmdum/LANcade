@@ -48,17 +48,22 @@ std::size_t count_duplicate_words(const std::vector<std::string>& shown) {
   return duplicates;
 }
 
+/// How many bits JavaScript's shifts take: a shift by n shifts by n modulo 32.
+constexpr std::size_t kJsShiftBits = 32;
+
 /**
  * @brief The clues shown once some civilians show their other clue.
  * @param shown Each player's clue picked at random.
  * @param civilians The civilians.
- * @param mask Which civilians show their other clue, a bit each, in their order.
+ * @param mask Which civilians show their other clue, a bit each, in their order. As Node's
+ * `mask >> i` reads it, civilian i is bit i modulo 32, so from 33 civilians a bit flips every
+ * 32nd civilian.
  * @return The clues shown.
  */
 std::vector<std::string> flip(std::vector<std::string> shown,
-                              const std::vector<Civilian>& civilians, std::uint64_t mask) {
+                              const std::vector<Civilian>& civilians, std::uint32_t mask) {
   for (std::size_t i = 0; i < civilians.size(); ++i) {
-    if (((mask >> i) & 1U) == 1U) {
+    if (((mask >> (i % kJsShiftBits)) & 1U) == 1U) {
       shown.at(civilians[i].index) = civilians[i].other;
     }
   }
@@ -66,10 +71,23 @@ std::vector<std::string> flip(std::vector<std::string> shown,
 }
 
 /**
+ * @brief How many masks Node tries for some civilians: JavaScript's `1 << n`, which shifts by n
+ * modulo 32, and is negative, so none, when that is 31.
+ * @param civilians How many civilians there are.
+ * @return The masks' count.
+ */
+std::uint32_t mask_count(std::size_t civilians) {
+  const std::size_t shift = civilians % kJsShiftBits;
+  return shift == kJsShiftBits - 1 ? 0 : std::uint32_t{1} << shift;
+}
+
+/**
  * @brief The clues to show, as few words twice as can be. The picks are kept when they show no
  * word twice; else each set of civilians showing their other clue is tried, fewest first, then by
  * their mask's value, as Node sorts its masks, and the first set repeating the fewest words wins.
- * As in Node, the time doubles with each civilian when repeats can't all be avoided.
+ * As in Node, the time doubles with each civilian when repeats can't all be avoided, and its
+ * 32-bit masks wrap from 31 civilians: only the sets of the first n modulo 32 are tried, and none
+ * when that is 31.
  * @param picked Each player's clue picked at random.
  * @param civilians The civilians.
  * @return The clues shown.
@@ -78,9 +96,9 @@ std::vector<std::string> fewest_duplicates(const std::vector<std::string>& picke
                                            const std::vector<Civilian>& civilians) {
   std::vector<std::string> best = picked;
   std::size_t best_score = count_duplicate_words(picked);
-  const std::uint64_t mask_count = std::uint64_t{1} << civilians.size();
+  const std::uint32_t masks = mask_count(civilians.size());
   for (std::size_t flips = 1; flips <= civilians.size() && best_score > 0; ++flips) {
-    for (std::uint64_t mask = 1; mask < mask_count && best_score > 0; ++mask) {
+    for (std::uint32_t mask = 1; mask < masks && best_score > 0; ++mask) {
       if (static_cast<std::size_t>(std::popcount(mask)) != flips) {
         continue;
       }
