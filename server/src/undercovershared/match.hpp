@@ -7,7 +7,6 @@
 #include <nlohmann/json.hpp>
 #include <optional>
 #include <string>
-#include <string_view>
 #include <vector>
 
 namespace lancade {
@@ -112,14 +111,6 @@ void to_json(nlohmann::ordered_json& json, const UndercoverVoteRound& round);
 
 /// @copydoc to_json(nlohmann::ordered_json&, const UndercoverVote&)
 void to_json(nlohmann::ordered_json& json, const UndercoverMatchState& match);
-
-/**
- * @brief Whether a list of player IDs holds one, as JavaScript's `includes` or `Set.has`.
- * @param ids The IDs.
- * @param id The ID.
- * @return True when it does.
- */
-[[nodiscard]] bool has_id(const std::vector<std::string>& ids, std::string_view id);
 
 /**
  * @brief Who has voted this vote round: Node's `votedPlayerIds`.

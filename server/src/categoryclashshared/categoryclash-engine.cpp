@@ -22,6 +22,7 @@
 #include "shared/stores/player-store.hpp"
 #include "shared/stores/session-store.hpp"
 #include "shared/types.hpp"
+#include "shared/utils/contains.hpp"
 #include "shared/utils/js-string.hpp"
 #include "shared/utils/json-object.hpp"
 #include "shared/utils/letters.hpp"
@@ -36,13 +37,6 @@ namespace {
 constexpr std::array<LifecycleStage, 4> kStageByPhase{
     LifecycleStage::lobby, LifecycleStage::playing, LifecycleStage::playing,
     LifecycleStage::complete};
-
-/**
- * @brief A refusal.
- * @param reason Why.
- * @return It.
- */
-GameReply refused(std::string reason) { return {.ok = false, .reason = std::move(reason)}; }
 
 /**
  * @brief The category a word is for: `normalizeCategory`.
@@ -61,16 +55,6 @@ std::optional<std::string> normalize_category(const std::optional<std::string>& 
   const auto match = std::ranges::find_if(
       available, [&wanted](const std::string& entry) { return normalize_word(entry) == wanted; });
   return match == available.end() ? std::nullopt : std::optional(*match);
-}
-
-/**
- * @brief Whether a list holds a value.
- * @param list The list.
- * @param value The value.
- * @return True when it does.
- */
-bool contains(const std::vector<std::string>& list, std::string_view value) {
-  return std::ranges::find(list, value) != list.end();
 }
 
 }  // namespace

@@ -3,7 +3,6 @@
 #include <algorithm>
 #include <array>
 #include <chrono>
-#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <nlohmann/json.hpp>
@@ -53,27 +52,6 @@ constexpr std::array<LifecycleStage, 4> kStageByStep{LifecycleStage::lobby, Life
  */
 bool under_way(FiveLetterWordStep step) {
   return step == FiveLetterWordStep::active || step == FiveLetterWordStep::grace;
-}
-
-/**
- * @brief A refused guess.
- * @param reason Why.
- * @return It.
- */
-WordReply refused_word(std::string reason) { return {.ok = false, .reason = std::move(reason)}; }
-
-/**
- * @brief Whether a setting is a grace period the Game Master may set.
- * @param value The setting.
- * @return True for a whole number of seconds from 15 to 300.
- */
-bool is_grace_period(const nlohmann::ordered_json& value) {
-  if (!value.is_number()) {
-    return false;
-  }
-  const auto seconds = value.get<double>();
-  return std::trunc(seconds) == seconds && seconds >= kShortestGracePeriodSeconds &&
-         seconds <= kLongestGracePeriodSeconds;
 }
 
 /**
@@ -211,9 +189,8 @@ StartRoundResult FiveLetterWordGame::start_round(std::chrono::milliseconds /*dur
                                               .grid = {},
                                               .solved = false});
   }
-  std::vector<std::string>& used = context_.session().remembered[std::string(kUsedWordsKey)];
-  std::string target = select_random_word(*answer_words_, used, context_.random());
-  used.push_back(target);
+  std::string target = draw_unused_word(
+      *answer_words_, context_.session().remembered[std::string(kUsedWordsKey)], context_.random());
   match_ = FiveLetterWordMatch{.id = match_.id + 1,
                                .state = FiveLetterWordStep::active,
                                .target_word = std::move(target),
@@ -228,16 +205,16 @@ StartRoundResult FiveLetterWordGame::start_round(std::chrono::milliseconds /*dur
 WordReply FiveLetterWordGame::submit_word(const std::string& player_id, const std::string& word,
                                           const std::optional<std::string>& /*category*/) {
   if (!under_way(match_.state)) {
-    return refused_word("round_not_active");
+    return refused<WordReply>("round_not_active");
   }
   const auto found = match_.player_states.find(player_id);
   if (!context_.player_store().has_player(player_id) || found == match_.player_states.end()) {
-    return refused_word("not_player");
+    return refused<WordReply>("not_player");
   }
   PlayerGameState& player = found->second;
   const std::string guess = uppercase_word(word);
   if (auto reason = refuse_guess(player, guess)) {
-    return refused_word(std::move(*reason));
+    return refused<WordReply>(std::move(*reason));
   }
   GuessResult result = evaluate_guess(guess, match_.target_word);
   player.grid.push_back({.word = guess, .letters = result.letters});
@@ -271,9 +248,10 @@ std::optional<GameReply> FiveLetterWordGame::update_settings(
       hard_mode_ = false;
     }
   }
-  if (const auto* grace = json_field(settings, "gracePeriodSeconds");
-      grace != nullptr && is_grace_period(*grace)) {
-    grace_period_seconds_ = grace->get<int>();
+  if (const auto* grace = json_field(settings, "gracePeriodSeconds")) {
+    grace_period_seconds_ =
+        whole_number_in(*grace, kShortestGracePeriodSeconds, kLongestGracePeriodSeconds)
+            .value_or(grace_period_seconds_);
   }
   context_.on_state_change();
   return GameReply{};

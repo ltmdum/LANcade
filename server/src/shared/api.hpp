@@ -7,6 +7,7 @@
 #include <nlohmann/json.hpp>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "http/response.hpp"
@@ -61,6 +62,19 @@ struct CategoriesReply {
   /// The categories; set only when `ok` is true.
   std::optional<std::vector<std::string>> categories = std::nullopt;
 };
+
+/**
+ * @brief A refusal: any of the replies above, not done, saying why.
+ * @param reason Why, such as `not_voting`.
+ * @return It.
+ */
+template <typename Reply = GameReply>
+[[nodiscard]] Reply refused(std::string reason) {
+  Reply reply;
+  reply.ok = false;
+  reply.reason = std::move(reason);
+  return reply;
+}
 
 /**
  * @brief Writes a reply as JSON.

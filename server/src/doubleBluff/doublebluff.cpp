@@ -14,6 +14,7 @@
 
 #include "plugins/types.hpp"
 #include "shared/api.hpp"
+#include "shared/utils/contains.hpp"
 #include "shared/utils/json-object.hpp"
 #include "shared/utils/normalize-word.hpp"
 #include "shared/utils/random.hpp"
@@ -118,10 +119,10 @@ void DoubleBluffGame::begin_clues() {
 }
 
 WordReply DoubleBluffGame::submit_clue(const std::string& player_id, const std::string& word) {
-  if (!has_id(match().participants, player_id)) {
+  if (!contains(match().participants, player_id)) {
     return {.ok = false, .reason = "not_participant"};
   }
-  if (has_id(submitted_player_ids_, player_id)) {
+  if (contains(submitted_player_ids_, player_id)) {
     return {.ok = false, .reason = "already_submitted"};
   }
   return clue_phase_ == 1 ? submit_first_clue(player_id, word)
@@ -215,7 +216,7 @@ std::vector<std::string> DoubleBluffGame::waiting_on_clues() const {
   std::vector<std::string> waiting;
   std::ranges::copy_if(
       match().participants, std::back_inserter(waiting),
-      [this](const std::string& id) { return !has_id(submitted_player_ids_, id); });
+      [this](const std::string& id) { return !contains(submitted_player_ids_, id); });
   return waiting;
 }
 

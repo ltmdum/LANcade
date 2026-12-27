@@ -12,31 +12,19 @@
 #include "shared/utils/random.hpp"
 
 namespace lancade {
-namespace {
-
-/**
- * @brief A refusal.
- * @param reason Why.
- * @return It.
- */
-CategoryReply refused(std::string reason) {
-  return {.ok = false, .reason = std::move(reason), .category = std::nullopt};
-}
-
-}  // namespace
 
 std::optional<CategoryReply> add_custom_category(std::vector<std::string>& categories,
                                                  const CategoryManagerOptions& options,
                                                  const std::string& name) {
   if (!options.can_change()) {
-    return refused("round_active");
+    return refused<CategoryReply>("round_active");
   }
   std::string trimmed(js_trim(name));
   if (trimmed.empty()) {
-    return refused("empty_name");
+    return refused<CategoryReply>("empty_name");
   }
   if (std::ranges::find(categories, trimmed) != categories.end()) {
-    return refused("duplicate");
+    return refused<CategoryReply>("duplicate");
   }
   categories.push_back(std::move(trimmed));
   return std::nullopt;
@@ -72,17 +60,17 @@ CategoryReply CategoryManager::add_category(const std::string& name) {
 
 std::optional<CategoryReply> CategoryManager::select_category(const std::string& category) {
   if (std::ranges::find(*categories_, category) == categories_->end()) {
-    return refused("unknown_category");
+    return refused<CategoryReply>("unknown_category");
   }
   if (!options_.can_change()) {
-    return refused("round_active");
+    return refused<CategoryReply>("round_active");
   }
   return set_selected(category);
 }
 
 std::optional<CategoryReply> CategoryManager::select_random_category() {
   if (!options_.can_change()) {
-    return refused("round_active");
+    return refused<CategoryReply>("round_active");
   }
   if (categories_->empty()) {
     return CategoryReply{};

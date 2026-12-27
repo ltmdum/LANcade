@@ -45,13 +45,6 @@ constexpr std::array<LifecycleStage, 4> kStageByPhase{
     LifecycleStage::complete};
 
 /**
- * @brief A refusal.
- * @param reason Why.
- * @return It.
- */
-GameReply refused(std::string reason) { return {.ok = false, .reason = std::move(reason)}; }
-
-/**
  * @brief A price that may be empty, as JavaScript writes it.
  * @param value The price, or nullopt.
  * @return Its JSON, or `null`.
@@ -72,24 +65,6 @@ std::optional<double> price_of(const nlohmann::ordered_json& action, std::string
     return std::nullopt;
   }
   return price->get<double>();
-}
-
-/**
- * @brief A setting's value, when it is a whole number in range.
- * @param value The value sent.
- * @param min The least it may be.
- * @param max The most it may be.
- * @return It, or nullopt.
- */
-std::optional<int> whole_number_in(const nlohmann::ordered_json& value, int min, int max) {
-  if (!value.is_number()) {
-    return std::nullopt;
-  }
-  const auto number = value.get<double>();
-  if (std::trunc(number) != number || number < min || number > max) {
-    return std::nullopt;
-  }
-  return static_cast<int>(number);
 }
 
 }  // namespace

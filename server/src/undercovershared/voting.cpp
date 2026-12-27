@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "shared/api.hpp"
+#include "shared/utils/contains.hpp"
 #include "shared/utils/json-object.hpp"
 #include "undercovershared/match.hpp"
 
@@ -36,7 +37,7 @@ std::vector<UndercoverVoteTally> tally_votes(const std::vector<std::string>& par
 
 GameReply validate_and_record_vote(UndercoverMatch& match, const std::string& player_id,
                                    const nlohmann::ordered_json& payload) {
-  if (!has_id(match.participants, player_id)) {
+  if (!contains(match.participants, player_id)) {
     return {.ok = false, .reason = "not_participant"};
   }
   if (std::ranges::find(match.current_votes, player_id, &UndercoverVote::player_id) !=
@@ -47,7 +48,7 @@ GameReply validate_and_record_vote(UndercoverMatch& match, const std::string& pl
   if (!target) {
     return {.ok = false, .reason = "invalid_vote"};
   }
-  if (!has_id(match.participants, *target)) {
+  if (!contains(match.participants, *target)) {
     return {.ok = false, .reason = "invalid_target"};
   }
   if (*target == player_id) {

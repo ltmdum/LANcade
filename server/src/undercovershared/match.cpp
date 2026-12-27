@@ -1,9 +1,7 @@
 #include "undercovershared/match.hpp"
 
-#include <algorithm>
 #include <nlohmann/json.hpp>
 #include <string>
-#include <string_view>
 #include <vector>
 
 #include "shared/utils/json-object.hpp"
@@ -55,10 +53,6 @@ void to_json(nlohmann::ordered_json& json, const UndercoverMatchState& match) {
                            {"winnerIds", match.winner_ids},
                            {"winnerNames", match.winner_names},
                            {"winningScore", match.winning_score}}));
-}
-
-bool has_id(const std::vector<std::string>& ids, std::string_view id) {
-  return std::ranges::find(ids, id) != ids.end();
 }
 
 std::vector<std::string> voted_player_ids(const UndercoverMatch& match) {

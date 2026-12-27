@@ -10,31 +10,10 @@
 #include "shared/api.hpp"
 #include "shared/stores/category-manager.hpp"
 #include "shared/types.hpp"
+#include "shared/utils/contains.hpp"
 #include "shared/utils/random.hpp"
 
 namespace lancade {
-namespace {
-
-/**
- * @brief A refusal.
- * @param reason Why.
- * @return It.
- */
-CategoriesReply refused(std::string reason) {
-  return {.ok = false, .reason = std::move(reason), .categories = std::nullopt};
-}
-
-/**
- * @brief Whether a list holds a value.
- * @param list The list.
- * @param value The value.
- * @return True when it does.
- */
-bool contains(const std::vector<std::string>& list, const std::string& value) {
-  return std::ranges::find(list, value) != list.end();
-}
-
-}  // namespace
 
 MultiCategoryManager::MultiCategoryManager(std::vector<std::string>& categories, Random& random,
                                            CategoryManagerOptions options,
@@ -77,7 +56,7 @@ std::optional<CategoryReply> MultiCategoryManager::select_random_category() { re
 std::optional<CategoriesReply> MultiCategoryManager::select_categories(
     const std::vector<std::string>& categories) {
   if (!options_.can_change()) {
-    return refused("round_active");
+    return refused<CategoriesReply>("round_active");
   }
   std::vector<std::string> offered;
   for (const std::string& category : categories) {
@@ -86,7 +65,7 @@ std::optional<CategoriesReply> MultiCategoryManager::select_categories(
     }
   }
   if (offered.empty()) {
-    return refused("empty");
+    return refused<CategoriesReply>("empty");
   }
   return set_selected(std::move(offered));
 }
@@ -94,7 +73,7 @@ std::optional<CategoriesReply> MultiCategoryManager::select_categories(
 std::optional<CategoriesReply> MultiCategoryManager::select_random_categories(
     std::optional<double> count) {
   if (!options_.can_change()) {
-    return refused("round_active");
+    return refused<CategoriesReply>("round_active");
   }
   const std::size_t chosen =
       selected_categories_.empty() ? default_count_ : selected_categories_.size();
