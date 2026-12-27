@@ -12,6 +12,7 @@
 #include <string>
 #include <string_view>
 #include <system_error>
+#include <utility>
 
 #include "shared/utils/secure-random.hpp"
 
@@ -100,6 +101,13 @@ std::uint16_t random_default_port() {
 }
 
 }  // namespace
+
+SettingLookup table_lookup(SettingTable table) {
+  return [table = std::move(table)](std::string_view name) -> std::optional<std::string> {
+    const auto found = table.find(name);
+    return found == table.end() ? std::nullopt : std::optional(found->second);
+  };
+}
 
 ServerSettings read_server_settings(const SettingLookup& lookup) {
   constexpr std::uint64_t kLastPort = std::numeric_limits<std::uint16_t>::max();

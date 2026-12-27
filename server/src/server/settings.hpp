@@ -5,6 +5,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <functional>
+#include <map>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -14,6 +15,16 @@ namespace lancade {
 /// Looks a setting up by its environment variable name (`HOST`, `PORT`...): the host program's
 /// environment, the app's settings or the firmware's fixed values. Nullopt when it isn't set.
 using SettingLookup = std::function<std::optional<std::string>(std::string_view name)>;
+
+/// The settings that are set, by name, such as the app's settings map.
+using SettingTable = std::map<std::string, std::string, std::less<>>;
+
+/**
+ * @brief A lookup that reads settings from a table.
+ * @param table The settings that are set.
+ * @return The lookup.
+ */
+[[nodiscard]] SettingLookup table_lookup(SettingTable table);
 
 /// The server's settings. An empty value counts as unset, as Node's `||` reads it.
 struct ServerSettings {

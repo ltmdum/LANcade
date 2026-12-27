@@ -47,6 +47,7 @@ if(LANCADE_COVERAGE)
 endif()
 
 add_subdirectory(src)
+add_subdirectory(capi)
 add_subdirectory(desktop)
 add_subdirectory(test-host)
 include(cmake/export.cmake)
