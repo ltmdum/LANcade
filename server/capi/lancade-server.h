@@ -49,9 +49,10 @@ struct lancade_server* lancade_server_start(const struct lancade_setting* settin
                                             struct lancade_callbacks callbacks);
 
 /**
- * @brief Stops a server, waits for its thread to end, so `stopped` has returned, and frees it.
- * Safe from any thread but the server's own, so never from inside its callbacks.
- * @param server The server, which is gone once it returns.
+ * @brief Stops a server and frees it, from any thread. From another thread, it first waits for
+ * the server's thread to end, so `stopped` has returned. From the server's own, such as inside a
+ * callback, it can't wait: it returns at once, and that thread frees the server after `stopped`.
+ * @param server The server, which the caller can't use once it returns.
  */
 void lancade_server_stop(struct lancade_server* server);
 

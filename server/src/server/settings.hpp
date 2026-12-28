@@ -16,7 +16,7 @@ namespace lancade {
 /// environment, the app's settings or the firmware's fixed values. Nullopt when it isn't set.
 using SettingLookup = std::function<std::optional<std::string>(std::string_view name)>;
 
-/// The settings that are set, by name, such as the app's settings map.
+/// The settings that are set, by name, such as an app's settings map.
 using SettingTable = std::map<std::string, std::string, std::less<>>;
 
 /**

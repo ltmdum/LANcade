@@ -1,4 +1,4 @@
-# lancade_capi: the C interface (lancade-server.h) for programs that can't call C++, such as the
+# lancade_capi: the C interface (lancade-server.h) for programs that can't call C++, such as an
 # app's Swift and Kotlin. Its header is plain C; behind it, each server runs on a thread of its own.
 # It's static, for a program to link. LANCADE_CAPI_SHARED makes it a shared library with the
 # server linked in, as CI's android job builds it with the NDK, whose toolchain compiles everything

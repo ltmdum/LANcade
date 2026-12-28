@@ -8,6 +8,7 @@
 #include <condition_variable>
 #include <cstdint>
 #include <functional>
+#include <future>
 #include <mutex>
 #include <nlohmann/json.hpp>
 #include <set>
@@ -154,6 +155,39 @@ TEST_CASE("A server started through C stops from another thread, even at once") 
   std::thread([server] { lancade_server_stop(server); }).join();
 
   CHECK(heard.stopped == std::vector<std::string>{""});
+}
+
+TEST_CASE(
+    "A server started through C stops from its own callback, and its thread frees it once "
+    "stopped returns") {
+  /// What the callbacks share with the test: the server, once started, and what `stopped` said.
+  struct Stopping {
+    std::promise<lancade_server*> server;
+    std::shared_future<lancade_server*> started_server = server.get_future().share();
+    std::promise<void> thread_ended;
+    std::string stopped;
+  } stopping;
+  const std::future<void> thread_ended = stopping.thread_ended.get_future();
+  const lancade_callbacks callbacks{
+      .context = &stopping,
+      .started =
+          [](void* context, const char* /*address*/, std::uint16_t /*port*/,
+             const char* /*player_url*/, const char* /*game_master_url*/) {
+            auto& stopping = *static_cast<Stopping*>(context);
+            lancade_server_stop(stopping.started_server.get());
+          },
+      .log = nullptr,
+      .stopped =
+          [](void* context, const char* error) {
+            auto& stopping = *static_cast<Stopping*>(context);
+            stopping.stopped = error;
+            stopping.thread_ended.set_value_at_thread_exit();
+          },
+  };
+  stopping.server.set_value(start({{"HOST", "127.0.0.1"}, {"PORT", "0"}}, callbacks));
+
+  REQUIRE(thread_ended.wait_for(std::chrono::seconds(10)) == std::future_status::ready);
+  CHECK(stopping.stopped.empty());
 }
 
 TEST_CASE("A server started through C needs none of its callbacks") {
