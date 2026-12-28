@@ -51,8 +51,8 @@ lancade::ServerCallbacks server_callbacks(const lancade_callbacks& callbacks) {
 
 }  // namespace
 
-/// A server the C interface started, and the thread it runs on. Destroying it stops the server
-/// and waits for the thread.
+/// A server the C interface started, and the thread it runs on. Destroying it waits for the
+/// thread, unless the thread frees it itself.
 struct lancade_server {
  public:
   /**
@@ -67,11 +67,15 @@ struct lancade_server {
           if (callbacks.stopped != nullptr) {
             callbacks.stopped(callbacks.context, error.c_str());
           }
+          if (frees_itself_) {
+            const std::unique_ptr<lancade_server> freeing(this);
+          }
         }) {}
 
   ~lancade_server() {
-    server_.stop();
-    thread_.join();
+    if (thread_.joinable()) {
+      thread_.join();
+    }
   }
 
   lancade_server(const lancade_server&) = delete;
@@ -79,8 +83,25 @@ struct lancade_server {
   lancade_server(lancade_server&&) = delete;
   lancade_server& operator=(lancade_server&&) = delete;
 
+  /**
+   * @brief Stops the server. On its own thread, which can't wait for itself, it also leaves that
+   * thread to free the server once `stopped` returns.
+   * @return Whether the caller frees it, which waits for its thread.
+   */
+  bool stop() {
+    server_.stop();
+    if (std::this_thread::get_id() != thread_.get_id()) {
+      return true;
+    }
+    thread_.detach();
+    frees_itself_ = true;
+    return false;
+  }
+
  private:
   lancade::Server server_;
+  /// Whether the thread frees the server once `stopped` returns; only its own thread sets it.
+  bool frees_itself_ = false;
   std::thread thread_;
 };
 
@@ -94,7 +115,9 @@ lancade_server* lancade_server_start(const lancade_setting* settings, size_t set
 }
 
 void lancade_server_stop(lancade_server* server) {
-  const std::unique_ptr<lancade_server> stopping(server);
+  if (server->stop()) {
+    const std::unique_ptr<lancade_server> stopping(server);
+  }
 }
 
 char* lancade_catalogue() {

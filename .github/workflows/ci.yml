@@ -325,9 +325,11 @@ jobs:
       - name: Write the image's size to the job summary
         run: grep 'lancade-chip.bin binary size' "$RUNNER_TEMP/chip-build.log" >> "$GITHUB_STEP_SUMMARY"
 
-  # The library and its C interface as one shared library for each of the app's Android ABIs, from
-  # the source export, as the app's module builds them: the NDK's r27, Ninja, API 24 (the app's
-  # minimum), React Native's libc++ (c++_shared) and 16 KB pages. Compiled and linked, never run.
+  # The library and its C interface linked into one shared library for each of the app's Android
+  # ABIs, from the source export, with the app's settings: the NDK's r27, Ninja, API 24 (the app's
+  # minimum), React Native's libc++ (c++_shared) and 16 KB pages. The app links lancade_capi
+  # statically into its JNI library; a shared library here shows everything links and has load
+  # segments to check. Compiled and linked, never run.
   android:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
