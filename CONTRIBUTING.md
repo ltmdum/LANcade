@@ -1,6 +1,6 @@
 # Contributing to LANcade
 
-Use `npm` (not yarn) and the README's Quick Start tools. `npm run dev` rebuilds and restarts the C++ server on each save and hot-reloads the frontend; `npm test` runs the tests, including the API suite (`api-tests/`) against the C++ test host; `npm run test:coverage` adds coverage and the API suite against Node (`npm run test:node -w api-tests`, which alone writes its shape snapshots). `npm run load -w api-tests` runs the 10-phone test's scripted players against a server (`api-tests/load/README.md`).
+Use `npm` (not yarn) and the README's Quick Start tools. `npm test` runs the tests, the API suite (`api-tests/`) against the C++ test host; `npm run test:coverage` adds coverage and the suite against Node, which alone writes shape snapshots. `npm run load -w api-tests` runs the 10-phone test (`api-tests/load/README.md`).
 
 ## Architecture
 
@@ -11,18 +11,18 @@ Games are plugins. Each game has a server folder (`server/src/<game>/`, engine p
 
 ## Adding a game
 
-`backend/` (Node + Express) is frozen until it's deleted: it takes only fixes, each in both servers with its failing case in the API suite.
+`backend/` takes only fixes, in both servers, each with its failing API-suite case.
 
 ### 1. Server engine
 
-In `server/src/yourgame/yourgame.hpp` and `.cpp`, derive a class from `lancade::Game` (`server/src/plugins/types.hpp`), built from a `GameContext`. It overrides `get_state`, `get_lifecycle_stage`, `join_player`, `get_waiting_on`, `remove_player` and `start_round`, plus whichever others it needs: `submit_word` and `submit_votes` (`not_supported` otherwise), `end_game` (End Game, and running out of players), `update_settings`, `handle_action`, `finish_round`, the category methods (`select_category`, `add_category`, `select_random_category`…) and `get_olympics_result`. An optional method the game lacks returns `std::nullopt`, and the host answers as for a game without it. The destructor replaces `dispose`. Add your state type to `shared/src/types.ts` and its `GameState` union, the source both sides copy, and a C++ struct mirroring it with a `to_json`; `get_state()` returns it without `game` and `games`, which the server adds. The other methods return the payload types in `server/src/shared/api.hpp` (copies of `shared/src/api.ts`: `GameReply`, `WordReply`, `CategoryReply`…), refusing with `ok = false` and a `reason`.
+In `server/src/yourgame/yourgame.hpp` and `.cpp`, derive a class from `lancade::Game` (`server/src/plugins/types.hpp`), built from a `GameContext`. It overrides `get_state`, `get_lifecycle_stage`, `join_player`, `get_waiting_on`, `remove_player` and `start_round`, plus whichever others it needs: `submit_word` and `submit_votes` (`not_supported` otherwise), `end_game` (End Game, and running out of players), `update_settings`, `handle_action`, `finish_round`, the category methods (`select_category`, `add_category`, `select_random_category`…) and `get_olympics_result`. Add your state type to `shared/src/types.ts` and its `GameState` union, and a C++ struct mirroring it with a `to_json`; `get_state()` returns it without `game` and `games`, which the server adds. The other methods return the payload types in `server/src/shared/api.hpp` (mirroring `shared/src/api.ts`: `GameReply`, `WordReply`, `CategoryReply`…), refusing with `ok = false` and a `reason`.
 
-**Time and chance.** Read the time and set timers only through `context.clock()`: `now()`, and `set_timeout`/`set_interval`, which return a `Timer` that cancels when destroyed, so keep them as members. Draw random numbers only from `context.random()` (`next()`, in [0, 1) like `Math.random`, with `shuffle` and `pick_random` in `shared/utils/random.hpp`), never `<random>` or `std::shuffle`. The test host (`lancade-test-server`) moves its clock only on `POST /__test/clock`.
+**Time and chance.** Read the time and set timers only through `context.clock()`: `now()`, `set_timeout` and `set_interval`, whose `Timer` cancels when destroyed (keep it as a member). Draw random numbers only from `context.random()` and `shared/utils/random.hpp`'s `shuffle` and `pick_random`, never `<random>` or `std::shuffle`. The test host moves its clock only on `POST /__test/clock`.
 
-**Lifecycle stage.** `get_lifecycle_stage()` reports one of four stages every game shares (see `GLOSSARY.md`): `lobby`, `playing` (a round, including its voting), `between_rounds` and `complete`. The server and `App.tsx` decide what to show from the stage alone (players see the shared lobby instead of your screen in `lobby`), never from your own phase names. Map phases with an array in your phase enum's order, and test the stage at each step of a real game:
+**Lifecycle stage.** `get_lifecycle_stage()` reports one of four stages every game shares (see `GLOSSARY.md`): `lobby`, `playing` (a round, including its voting), `between_rounds` and `complete`. The server and `App.tsx` decide what to show from the stage alone (players see the shared lobby instead of your screen in `lobby`), never from your own phase names. Map phases as below, and test the stage at each step of a real game:
 
 ```cpp
-/// The lifecycle stage of each phase, in `YourGamePhase`'s order: idle, active, voting, finished.
+/// Each phase's stage, in `YourGamePhase`'s order: idle, active, voting, finished.
 constexpr std::array<LifecycleStage, 4> kStageByPhase{
     LifecycleStage::lobby, LifecycleStage::playing, LifecycleStage::playing, LifecycleStage::complete};
 ```
@@ -36,7 +36,7 @@ constexpr std::array<LifecycleStage, 4> kStageByPhase{
 - If an ejection leaves fewer than `min_players` while the game is underway, the server calls `end_game()` (which must return to the lobby) and awards no medals.
 - The server refuses actions from anyone who isn't a current player or the Game Master before they reach your game.
 
-**Tests.** The game's rules are tested through HTTP in `api-tests/games/yourgame/`, including `get_waiting_on()` in each phase and ejecting someone the game waits on. Catch2 tests in `server/tests/yourgame/` cover only what the API suite can't reach, such as one specific random pick (with a stub `Random`). A renamed or removed test updates its entries in `backend/inventory/`, which CI checks.
+**Tests.** Test the game's rules through HTTP in `api-tests/games/yourgame/`, including `get_waiting_on()` in each phase and ejecting someone the game waits on; Catch2 tests in `server/tests/yourgame/` cover only what the suite can't reach. A renamed or removed test updates `backend/inventory/`, which CI checks.
 
 ### 2. Server plugin
 
@@ -66,7 +66,7 @@ GameDefinition yourgame_definition() {
 
 Optional fields: `min_players` (default 1; Start needs this many), `max_players` (counting waiting players; extra joins get `game_full`), `start_countdown` (3-2-1-GO before the round clock, `kStartCountdown`).
 
-The folder's `CMakeLists.txt` adds its sources (`target_sources(lancade_server PRIVATE plugin.cpp yourgame.cpp)`), and `server/src/CMakeLists.txt` adds the folder. Register the definition in `game_list()` in `server/src/plugins/games.cpp`; add the ID to `KNOWN_GAMES` in `scripts/validate-games-config.js` and `EVERY_GAME` in `api-tests/plugins/games-config.ts`, with a `HOLD_UPS` entry beside it in `waiting-players-helpers.ts` (else no case ejects mid-game) and a round in `api-tests/load/rounds.ts` for the scripted players; enable it in `games.config.json` (`{ "id": "yourgame", "displayName": "Your Game Name" }`; the build fails on unknown IDs or an empty list).
+Add the folder's sources to `lancade_server` in its `CMakeLists.txt`, and the folder to `server/src/CMakeLists.txt`. Register the definition in `game_list()` (`server/src/plugins/games.cpp`); add the ID to `KNOWN_GAMES` in `scripts/validate-games-config.js` and `EVERY_GAME` in `api-tests/plugins/games-config.ts`, with a `HOLD_UPS` entry beside it in `waiting-players-helpers.ts` (else no case ejects mid-game) and a round in `api-tests/load/rounds.ts` for the scripted players; enable it in `games.config.json` (`{ "id": "yourgame", "displayName": "Your Game Name" }`; the build fails on unknown IDs or an empty list).
 
 ### 3. Frontend
 
@@ -95,22 +95,22 @@ Add `docs/games/<gameid>.html` (the How to play sheet's **Full guide ›**), fol
 
 ## Medals
 
-`get_olympics_result()` returns an `OlympicsResult` (`podium`: up to three groups of names, ties sharing a group; `player_count`) or `std::nullopt` before the game ends. The host adds the medals once each time the stage becomes `complete`; later ejections or renames never change them. Build the podium with `build_podium_from_scores(scores)` from `server/src/shared/olympics.hpp`.
+`get_olympics_result()` returns an `OlympicsResult` (`podium`: up to three groups of names, ties sharing a group; `player_count`) or `std::nullopt` before the game ends. The host adds the medals once each time the stage becomes `complete`; later ejections or renames never change them. `build_podium_from_scores(scores)` in `server/src/shared/olympics.hpp` builds the podium.
 
-- `award_medals(podium, player_count)` there and `awardMedals` in `shared/src/olympics.ts`: Olympic tie rules (two tied for gold means no silver; three means no silver or bronze; two tied for silver means no bronze). A rule change updates both, and the cases in `shared/medal-cases.json` that both check.
+- `award_medals(podium, player_count)` there: Olympic tie rules (two tied for gold means no silver; three means no silver or bronze; two tied for silver means no bronze). A rule change updates it, `awardMedals` in `shared/src/olympics.ts` and `shared/medal-cases.json`.
 - `medalEmojiForPodium(podium, playerCount, name)` in `shared/src/olympics.ts`: the emoji to show before a name (`🥇 Alice`), or `''`.
 
 The lobby shows the tally on its medals card; a complete game with `olympics: true` shows `OlympicsMedals` below it. Telepathy is the only game without medals.
 
 ## Shared word pool
 
-Games with `sharesWordPool: true` stop words being reused across games when No repeat words is on. In `context.session()` (`server/src/shared/stores/session-store.hpp`), `word_reuse` (default `true`) says whether it's on and `used_words` (lowercased) holds the words used. While `word_reuse` is `true`, refuse a word already in `used_words` with reason `used_in_previous_game`; after accepting a word, add it. Category games use `refuse_if_used_before` and `remember_used_word` from `categoryclashshared/categoryclash-engine.hpp`. See Quick Fire, Multicat, Last Word Standing or Alphabet Race.
+Games with `sharesWordPool: true` stop words being reused across games when No repeat words is on. In `context.session()` (`server/src/shared/stores/session-store.hpp`), `word_reuse` (default `true`) says whether it's on; `used_words` holds the lowercased words used. While `word_reuse` is `true`, refuse a word already in `used_words` with reason `used_in_previous_game`; after accepting a word, add it. Category games use `categoryclashshared/categoryclash-engine.hpp`'s `refuse_if_used_before` and `remember_used_word`. See Quick Fire, Multicat, Last Word Standing or Alphabet Race.
 
 ## Standards
 
 - Functions under 80 lines; TSX return blocks under 50. Styling in CSS files only.
 - No duplicated code: extract to a shared folder.
-- New functions and classes get a JSDoc (TypeScript) or Doxygen (C++) comment; keep the README current.
+- New functions and classes get a JSDoc/Doxygen comment; keep the README current.
 - New features need tests, and coverage must never drop. Fix bugs and fuzz crashes test-first.
 - Coverage minimums: each `vitest.config.ts` and `server/coverage-minimums.json`. `npm run test:coverage` fails below them and raises them when beaten; commit those. CI only enforces them.
 - [Conventional commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `docs:`…). Changes reach `main` through pull requests, and must pass `npm test` and `npm run build`.
