@@ -1,6 +1,6 @@
 // The contract between the server and its games: lancade::Game, what each game is given when
 // it's created (GameContext), and what the server knows about it (GameDefinition). This
-// Doxygen is the contract's reference until CONTRIBUTING.md describes it.
+// Doxygen is the contract's reference; CONTRIBUTING.md's Adding a game walks through it.
 #pragma once
 
 #include <chrono>

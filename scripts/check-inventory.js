@@ -24,7 +24,8 @@ import { checkInventory } from './inventory.js';
 const API_TESTS = path.join(import.meta.dirname, '..', 'api-tests');
 
 /**
- * Lists the API suite's tests with `vitest list --json`, against Node so every file is listed.
+ * Lists the API suite's tests with `vitest list --json`, for the default server whatever the
+ * caller's `LANCADE_SERVER`: every file but `load/`, which no inventory names.
  * @returns {string} The list.
  */
 function listApiSuite() {
