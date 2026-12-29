@@ -3,6 +3,7 @@ import { once } from 'node:events';
 import path from 'node:path';
 import readline from 'node:readline';
 import { fileURLToPath } from 'node:url';
+import { programPath } from '../../scripts/server-program.js';
 
 /** LANcade's root folder. The server command runs here. */
 export const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -11,7 +12,7 @@ export const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)
 export const NODE_SERVER = 'node backend/dist/test-server.js';
 
 /** The server under test, unless `LANCADE_SERVER` names another: the C++ test host's dev build, which `npm test -w server` builds. */
-export const DEFAULT_SERVER = 'server/build/dev/test-host/lancade-test-server';
+export const DEFAULT_SERVER = programPath('dev', 'test-host/lancade-test-server');
 
 /**
  * Every setting the server reads from its environment. None is inherited from the

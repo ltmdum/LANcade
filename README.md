@@ -35,7 +35,7 @@ npm run build
 npm start
 ```
 
-- `npm start`: the C++ server's release build, `server/build/release/desktop/lancade-server`.
+- `npm start`: the C++ server's release build.
 - `npm run dev`: the C++ server on a random port (3000–3100), rebuilt and restarted on each save, and the frontend on `http://localhost:5173` with hot reload.
 - `npm test`: all tests. CI runs them, and the checks in `.github/workflows/ci.yml`, on every push to any branch.
 - `npm run build` also writes every game's name, tagline, how-to-play lines, icon and player count to `frontend/dist/catalogue.json`.
