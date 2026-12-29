@@ -2,7 +2,7 @@
 
 A LAN-only party game server: everyone in the room plays from their own phone. No accounts, data collection, ads or analytics; nothing leaves your Wi-Fi.
 
-React + TypeScript + Vite + Tailwind frontend and a C++20 server (`server/`), with types shared between them. `backend/`, the Node + Express server the store app still runs, is deprecated and frozen until it's deleted.
+React + TypeScript + Vite + Tailwind frontend and C++20 server share types; `backend/` (Node + Express) is deprecated.
 
 ## Get the Mobile App
 
@@ -27,7 +27,7 @@ The console prints two invite links: players open `/p/<player-key>`, the Game Ma
 
 ## Quick Start
 
-From source. Needs Node.js 18+, CMake 3.28+ and a C++20 compiler (GCC 13, Clang 18, Xcode 26 or Visual Studio 2022); the first build downloads the pinned C++ libraries.
+From source. Needs Node.js 18+, CMake 3.28+ and a C++20 compiler (GCC 13, Clang 18, Xcode 26 or Visual Studio 2022); the first build downloads the C++ libraries.
 
 ```bash
 npm install
@@ -35,8 +35,8 @@ npm run build
 npm start
 ```
 
-- `npm start`: the C++ server's release build.
-- `npm run dev`: the C++ server on a random port (3000–3100), rebuilt and restarted on each save, and the frontend on `http://localhost:5173` with hot reload.
+- `npm start`: the server's release build.
+- `npm run dev`: the server on a random port (3000–3100) and frontend on `http://localhost:5173`, rebuilt or hot-reloaded on each save.
 - `npm test`: all tests. CI runs them, and the checks in `.github/workflows/ci.yml`, on every push to any branch.
 - `npm run build` also writes every game's name, tagline, how-to-play lines, icon and player count to `frontend/dist/catalogue.json`.
 
@@ -93,7 +93,7 @@ Each name links to the game's full guide. `games.config.json` chooses which game
 
 - **LAN only.** The server listens on one private, loopback or 192.0.2.x (a beacon's hotspot) address and rejects requests from anything else. With no private network it refuses to start (`NO_LAN_NETWORK`).
 - **Rate limiting.** 10 failed attempts (wrong invite links, unknown paths, API calls with a bad key) from one IP within 60 seconds block it for 60 seconds (HTTP 429).
-- **Connection limits.** Connections are capped at 16 per IP and 64 in total, and live ones at 5 per IP and 25 in total, with a heartbeat every 30 seconds to clear dead ones.
+- **Connection limits.** Connections are capped at 16 per IP and 64 in total (live ones at 5 and 25); a heartbeat every 30 seconds clears dead ones.
 - **Headers.** The Content-Security-Policy allows scripts, styles, fonts and requests only from the server itself (plus inline `data:` images, and game videos and their stills from `https://ltmdum.github.io`), with no plugins or framing. Also `Referrer-Policy: no-referrer` (links contain keys), `X-Content-Type-Options: nosniff` and `X-Frame-Options: DENY`.
 - **Settings.** The only shared setting outside a game, No repeat words, is written through `PUT /api/game-master/word-reuse`, which accepts only `{ "enabled": true | false }`.
 
