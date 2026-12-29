@@ -625,6 +625,7 @@ jobs:
           subject-path: download/*
 
       # A draft first, so "latest" never points at a release whose files are still uploading.
+      # Tagged bundle-<commit>, as lancade-bundle.tar.gz releases are, so stale-bundles.jq prunes both.
       - name: Publish them as the latest release
         env:
           GH_TOKEN: ${{ github.token }}
