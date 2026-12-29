@@ -2,8 +2,9 @@ name: Package and test a download
 description: >-
   After a desktop job's build and checks: builds the frontend, its catalogue and the shared
   package the API suite reads, packages lancade-server in the download's layout under download/,
-  tests the archive (the API suite with the same build's test host, then lancade-server with no
-  settings), again through the launcher if one is given, and uploads it for 7 days.
+  tests the archive (its VERSION, the API suite with the same build's test host, then
+  lancade-server with no settings), again through the launcher if one is given, and uploads it
+  for 7 days.
 
 inputs:
   program:
@@ -37,7 +38,7 @@ runs:
         PROGRAM: ${{ inputs.program }}
         ARCHIVE: ${{ inputs.archive }}
 
-    - name: Test the archive (the API suite, then lancade-server with no settings)
+    - name: Test the archive (its VERSION, the API suite, then lancade-server with no settings)
       run: node scripts/test-download.js "download/$ARCHIVE" "$TEST_HOST"
       shell: bash
       env:

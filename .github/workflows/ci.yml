@@ -1,7 +1,7 @@
 name: CI
 
 # Every check runs once on every push to any branch, so a branch gets the verdict main would, and
-# a PR shows its branch's run. Only the bundle and publish are limited to main.
+# a PR shows its branch's run. Only publish is limited to main.
 on:
   push:
     branches: ['**']
@@ -46,8 +46,8 @@ jobs:
       - name: Frontend tests with coverage minimums
         run: npm run test:coverage -w frontend
 
-      - name: API suite against Node (every file)
-        run: npm test -w api-tests
+      - name: API suite against Node (every file), while the store app runs it
+        run: npm run test:node -w api-tests
 
       - name: Script tests (the inventory check among them, without Catch2 names)
         run: npm run test:scripts
@@ -437,7 +437,7 @@ jobs:
           done
 
   # The Linux downloads, built in manylinux_2_28 (glibc 2.28, GCC 14) so they run on Ubuntu 22.04,
-  # Debian 12 and Pi OS bookworm, then tested on the runner. Uploaded, not published.
+  # Debian 12 and Pi OS bookworm, then tested on the runner. Uploaded, and published from main.
   desktop-linux:
     name: desktop-linux-${{ matrix.arch }}
     strategy:
@@ -492,7 +492,7 @@ jobs:
           archive: ${{ env.ARCHIVE }}
 
   # The macOS download: one universal binary (arm64 and x86_64) for macOS 13.3 and newer, tested
-  # natively, then its x86_64 half under Rosetta. Uploaded, not published.
+  # natively, then its x86_64 half under Rosetta. Uploaded, and published from main.
   desktop-macos:
     runs-on: macos-26
     timeout-minutes: 15
@@ -541,7 +541,7 @@ jobs:
           launcher: arch -x86_64
 
   # The Windows download, built with MSVC 2022 with the C runtime linked in, so it runs on Windows 10
-  # and newer with nothing installed. Uploaded, not published.
+  # and newer with nothing installed. Uploaded, and published from main.
   desktop-windows:
     runs-on: windows-2022
     timeout-minutes: 15
@@ -589,51 +589,22 @@ jobs:
           test-host: server/build/download/test-host/Release/lancade-test-server.exe
           archive: ${{ env.ARCHIVE }}
 
-  # Every change to main that passes CI becomes the newest beacon bundle, at
-  # https://github.com/ltmdum/LANcade/releases/latest/download/lancade-bundle.tar.gz
-  # Built without any write access, so a bad dependency can't touch releases.
-  bundle:
-    needs: node
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-        with:
-          persist-credentials: false
-
-      - uses: ./.github/actions/setup
-
-      # No dependency's install scripts run; the build doesn't need them.
-      - run: npm ci --ignore-scripts
-
-      - run: npm run build
-
-      - name: Package the runtime bundle
-        run: |
-          npm prune --omit=dev
-          scripts/package-bundle.sh bundle
-
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: bundle
-          path: bundle/
-          retention-days: 1
-
-  # Attests and publishes the bundle once every check job passes. Holds the write
-  # access, and runs no npm.
+  # Every change to main that passes CI becomes the latest release, so each download is at
+  # https://github.com/ltmdum/LANcade/releases/latest/download/<archive>
+  # The desktop jobs build the archives without any write access, so a bad dependency can't touch
+  # releases. This job holds the write access, and runs no npm and builds nothing.
   publish:
-    needs: [node, cpp, sanitizers, i386, fuzz, lint, chip, android, ios, desktop-linux, desktop-macos, desktop-windows, bundle]
+    needs: [node, cpp, sanitizers, i386, fuzz, lint, chip, android, ios, desktop-linux, desktop-macos, desktop-windows]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
       contents: write
-      # Build provenance, which the beacon's signing script checks before it signs.
+      # Build provenance, which `gh attestation verify` and the beacon's signing script check.
       id-token: write
       attestations: write
     concurrency:
-      group: bundle
+      group: publish
       cancel-in-progress: false
 
     steps:
@@ -641,30 +612,31 @@ jobs:
         with:
           persist-credentials: false
 
+      # The four archives, each the desktop job's artifact named after it.
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
-          name: bundle
-          path: bundle
+          pattern: lancade-server-*
+          merge-multiple: true
+          path: download
 
-      # Proves the bundle was built here, from main, so a swapped one can't be signed.
+      # Proves each archive was built here, from main, so a swapped one can't pass as LANcade's.
       - uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2.4.0
         with:
-          subject-path: bundle/lancade-bundle.tar.gz
+          subject-path: download/*
 
       # A draft first, so "latest" never points at a release whose files are still uploading.
-      - name: Publish it as the latest release
+      - name: Publish them as the latest release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="bundle-$(git rev-parse --short HEAD)"
-          gh release create "$TAG" bundle/lancade-bundle.tar.gz bundle/lancade-bundle.tar.gz.sha256 \
-            --target "$GITHUB_SHA" --title "Beacon bundle $(git rev-parse --short HEAD)" \
-            --notes "LANcade $(git rev-parse --short HEAD), built from main for LANcade beacons." --draft
-          gh release edit "$TAG" --draft=false --latest
+          COMMIT=$(git rev-parse --short HEAD)
+          gh release create "bundle-$COMMIT" download/* --target "$GITHUB_SHA" --title "LANcade $COMMIT" \
+            --notes "LANcade $COMMIT, built from main: lancade-server for Linux, macOS and Windows." --draft
+          gh release edit "bundle-$COMMIT" --draft=false --latest
 
-      # Beacons only install signed bundles, so the two newest signed ones stay too:
+      # Beacons only install signed releases, so the two newest signed ones stay too:
       # one to update to and one to fall back on. scripts/stale-bundles.jq picks the rest.
-      - name: Keep the ten newest bundles and the two newest signed ones
+      - name: Keep the ten newest releases and the two newest signed ones
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

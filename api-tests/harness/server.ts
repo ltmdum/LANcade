@@ -7,8 +7,11 @@ import { fileURLToPath } from 'node:url';
 /** LANcade's root folder. The server command runs here. */
 export const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
-/** The server under test, unless `LANCADE_SERVER` names another start command. */
-export const DEFAULT_SERVER = 'node backend/dist/test-server.js';
+/** Node's test server, which the suite also runs against until `backend/` is deleted (`npm run test:node`). */
+export const NODE_SERVER = 'node backend/dist/test-server.js';
+
+/** The server under test, unless `LANCADE_SERVER` names another: the C++ test host's dev build, which `npm test -w server` builds. */
+export const DEFAULT_SERVER = 'server/build/dev/test-host/lancade-test-server';
 
 /**
  * Every setting the server reads from its environment. None is inherited from the
@@ -68,9 +71,9 @@ export async function startServer(env: Record<string, string> = {}, command = se
 
 /**
  * The server under test's start command.
- * @returns `LANCADE_SERVER`, or Node's test server.
+ * @returns `LANCADE_SERVER`, or the C++ test host.
  */
-function serverCommand(): string {
+export function serverCommand(): string {
   return process.env.LANCADE_SERVER || DEFAULT_SERVER;
 }
 

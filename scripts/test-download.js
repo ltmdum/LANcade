@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 
 /**
- * Tests a download as a person runs it. Extracts the archive, runs the API suite against the
- * same build's test host placed beside lancade-server (the suite needs its virtual clock), then
- * starts the archive's lancade-server with no settings but PORT=0, so it finds its files from its
- * own folder and listens on the LAN address it picks, and fetches the player page.
+ * Tests a download as a person runs it. Extracts the archive, checks its VERSION names the commit
+ * checked out, runs the API suite against the same build's test host placed beside lancade-server
+ * (the suite needs its virtual clock), then starts the archive's lancade-server with no settings
+ * but PORT=0, so it finds its files from its own folder and listens on the LAN address it picks,
+ * and fetches the player page.
  *
  *   node scripts/test-download.js <archive> <test host> [launcher...]
  *
@@ -25,6 +26,20 @@ const WINDOWS = process.platform === 'win32';
 const STARTUP_TIMEOUT_MS = 10_000;
 /** The settings a person leaves unset, so the server picks its address and finds its files. */
 const UNSET = ['HOST', 'STATIC_DIR', 'WORDS_DATA_DIR', 'DOCS_DIR', 'GAMES_CONFIG_PATH'];
+/** A download's VERSION, as the Pi reads it: `<short commit> <commit date, ISO 8601 with its offset>`. */
+const VERSION = /^([0-9a-f]{7,40}) \d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:Z|[+-]\d{2}:\d{2})\n$/;
+
+/**
+ * Checks a download's VERSION file names the commit it was built from, in the format the Pi reads.
+ * @param {string} text The file's text.
+ * @param {string} head The full hash of the commit checked out.
+ * @throws When the format is wrong or it names another commit.
+ */
+export function checkVersion(text, head) {
+  const commit = VERSION.exec(text)?.[1];
+  if (!commit) throw new Error(`VERSION isn't "<short commit> <commit date>": ${JSON.stringify(text)}`);
+  if (!head.startsWith(commit)) throw new Error(`VERSION names ${commit}, but the checkout is ${head}.`);
+}
 
 /**
  * Waits for a server's startup lines, echoing each line it prints.
@@ -98,6 +113,8 @@ async function main([archive, testHost, ...launcher]) {
   const tar = WINDOWS ? path.join(process.env.SystemRoot, 'System32', 'tar.exe') : 'tar';
   run(tar, ['-xf', path.resolve(archive), '-C', dir]);
   const folder = path.join(dir, 'lancade');
+  const head = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: ROOT, encoding: 'utf-8' }).stdout.trim();
+  checkVersion(fs.readFileSync(path.join(folder, 'VERSION'), 'utf-8'), head);
   const host = path.join(folder, path.basename(testHost));
   if (/\s/.test(host)) throw new Error(`LANCADE_SERVER can't hold a path with spaces: ${host}`);
   fs.copyFileSync(testHost, host);

@@ -1,7 +1,7 @@
 import { VitestSnapshotEnvironment } from 'vitest/snapshot';
 
 /**
- * The snapshot files of a run with `LANCADE_SERVER` set, which only compares with
+ * The snapshot files of a run against any server but Node's, which only compares with
  * them: snapshots are only ever written from Node.
  */
 class CompareOnly extends VitestSnapshotEnvironment {
@@ -27,7 +27,7 @@ class CompareOnly extends VitestSnapshotEnvironment {
  * @param filepath The file.
  */
 function refuse(filepath: string): never {
-  throw new Error(`Snapshots are only written from Node: run without LANCADE_SERVER to write ${filepath}.`);
+  throw new Error(`Snapshots are only written from Node: run "npm run test:node -w api-tests" to write ${filepath}.`);
 }
 
 export default new CompareOnly();

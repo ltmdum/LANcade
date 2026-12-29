@@ -2,7 +2,7 @@
 
 A LAN-only party game server: everyone in the room plays from their own phone. No accounts, data collection, ads or analytics; nothing leaves your Wi-Fi.
 
-React + TypeScript + Vite + Tailwind frontend, Node + Express + TypeScript backend, with types shared between them.
+React + TypeScript + Vite + Tailwind frontend and a C++20 server (`server/`), with types shared between them. `backend/`, the Node + Express server the store app still runs, is deprecated and frozen until it's deleted.
 
 ## Get the Mobile App
 
@@ -11,9 +11,23 @@ The easiest way to host: the app runs the server on your phone in one tap.
 - **[Apple App Store](https://apps.apple.com/us/app/lancade-server/id6794334690)**
 - **[Google Play](https://play.google.com/store/apps/details?id=com.lancade.app)**
 
+## Host from a computer
+
+Each build of `main` is published with `lancade-server` for Linux (x86_64 and arm64; Ubuntu 22.04, Debian 12, Raspberry Pi OS bookworm or newer), macOS 13.3 or newer (Apple silicon and Intel) and Windows 10 or newer (x86_64). They need no Node or compiler. Download with `curl`, not a browser, so macOS and Windows don't block the unsigned program:
+
+```bash
+curl -LO https://github.com/ltmdum/LANcade/releases/latest/download/lancade-server-linux-x86_64.tar.gz
+tar -xzf lancade-server-linux-x86_64.tar.gz
+lancade/lancade-server
+```
+
+The others, at the same address under their own names, are `lancade-server-linux-arm64.tar.gz`, `lancade-server-macos.tar.gz` and `lancade-server-windows-x86_64.zip`. On Windows the commands are `curl.exe -LO` (PowerShell's `curl` is another command), `tar -xf` and `.\lancade\lancade-server.exe`. `gh attestation verify <file> -R ltmdum/LANcade` checks a download was built by this repo's CI from `main`. Beacons install the Linux arm64 download once it's signed (`lancade-server-linux-arm64.tar.gz.minisig`).
+
+The console prints two invite links: players open `/p/<player-key>`, the Game Master opens `/gm/<game-master-key>`.
+
 ## Quick Start
 
-Needs Node.js 18+, CMake 3.28+ and a C++20 compiler (GCC 13, Clang 18, Xcode 26 or Visual Studio 2022) for the C++ server in `server/`.
+From source. Needs Node.js 18+, CMake 3.28+ and a C++20 compiler (GCC 13, Clang 18, Xcode 26 or Visual Studio 2022); the first build downloads the pinned C++ libraries.
 
 ```bash
 npm install
@@ -21,9 +35,8 @@ npm run build
 npm start
 ```
 
-The console prints two invite links: players open `/p/<player-key>`, the Game Master opens `/gm/<game-master-key>`.
-
-- `npm run dev`: backend on a random port (3000–3100) and frontend on `http://localhost:5173`, with hot reload.
+- `npm start`: the C++ server's release build, `server/build/release/desktop/lancade-server`.
+- `npm run dev`: the C++ server on a random port (3000–3100), rebuilt and restarted on each save, and the frontend on `http://localhost:5173` with hot reload.
 - `npm test`: all tests. CI runs them, and the checks in `.github/workflows/ci.yml`, on every push to any branch.
 - `npm run build` also writes every game's name, tagline, how-to-play lines, icon and player count to `frontend/dist/catalogue.json`.
 
@@ -70,21 +83,18 @@ Each name links to the game's full guide. `games.config.json` chooses which game
 | `PORT` | random 3000–3100 | Listening port, e.g. `PORT=3000 npm start`. Set one your firewall allows. |
 | `KEY_LENGTH` | `8` (min `6`) | Length of the access keys. |
 | `CLIENT_GRACE_MS` | `5000` | Wait after the timer ends for a client that never reports in. |
-| `HTTPS_REQUIRED` | `false` | Require HTTPS, with `HTTPS_KEY_PATH` / `HTTPS_CERT_PATH` (default `certs/lan-key.pem`, `certs/lan-cert.pem`). |
 | `FIRST_PLAYER_GAME_MASTER` | `false` | Let the first player become Game Master when no Game Master has connected, for a host device nobody runs the Game Master page on. |
 | `RESET_WHEN_EMPTY_MS` | `600000` | With `FIRST_PLAYER_GAME_MASTER=true`, how long the server can be empty before the session starts afresh (same player link). |
 | `OFFLINE_HOST` | `false` | For a host whose network has no internet: serves the guides and videos from `docs/` (or `DOCS_DIR`) at `/docs`, hides links that need the internet, and links to the app page for later. |
 
-CI publishes each build of `main` as a release, `lancade-bundle.tar.gz`, packaged by `scripts/package-bundle.sh` and attested with its build provenance. Beacons install only releases signed with `lancade-bundle.tar.gz.minisig`.
-
-For HTTPS without browser warnings, use [mkcert](https://github.com/FiloSottile/mkcert): `mkcert -install`, then `mkcert -key-file certs/lan-key.pem -cert-file certs/lan-cert.pem <lan-ip> localhost 127.0.0.1`, and trust the mkcert root CA on each device.
+`lancade-server` reads `frontend/dist`, `data/words`, `docs` and `games.config.json` from the nearest folder at or above it that holds `games.config.json`: the repo, or a download's `lancade/` folder. `STATIC_DIR`, `WORDS_DATA_DIR`, `DOCS_DIR` and `GAMES_CONFIG_PATH` name others.
 
 ## Security
 
 - **LAN only.** The server listens on one private, loopback or 192.0.2.x (a beacon's hotspot) address and rejects requests from anything else. With no private network it refuses to start (`NO_LAN_NETWORK`).
 - **Rate limiting.** 10 failed attempts (wrong invite links, unknown paths, API calls with a bad key) from one IP within 60 seconds block it for 60 seconds (HTTP 429).
-- **Connection limits.** Live connections are capped at 5 per IP and 25 in total, with a heartbeat every 30 seconds to clear dead ones.
-- **Headers.** The Content-Security-Policy allows scripts, styles, fonts and requests only from the server itself (plus inline `data:` images, and game videos and their stills from `https://ltmdum.github.io`), with no plugins or framing. Also `Referrer-Policy: no-referrer` (links contain keys), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, and HSTS with HTTPS.
+- **Connection limits.** Connections are capped at 16 per IP and 64 in total, and live ones at 5 per IP and 25 in total, with a heartbeat every 30 seconds to clear dead ones.
+- **Headers.** The Content-Security-Policy allows scripts, styles, fonts and requests only from the server itself (plus inline `data:` images, and game videos and their stills from `https://ltmdum.github.io`), with no plugins or framing. Also `Referrer-Policy: no-referrer` (links contain keys), `X-Content-Type-Options: nosniff` and `X-Frame-Options: DENY`.
 - **Settings.** The only shared setting outside a game, No repeat words, is written through `PUT /api/game-master/word-reuse`, which accepts only `{ "enabled": true | false }`.
 
 ## Privacy, feedback and licence
