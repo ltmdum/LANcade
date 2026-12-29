@@ -3,5 +3,5 @@
   "ignore": ["build/"],
   "ext": "cpp,hpp,in,txt,json,cmake",
   "signal": "SIGTERM",
-  "exec": "cmake --preset dev && cmake --build --preset dev --target lancade-server && build/dev/desktop/lancade-server"
+  "exec": "cmake --preset dev && cmake --build --preset dev --target lancade-server && node ../scripts/server-program.js dev desktop/lancade-server"
 }

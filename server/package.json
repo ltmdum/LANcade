@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "nodemon",
     "build": "cmake --workflow --preset release",
-    "start": "build/release/desktop/lancade-server",
+    "start": "node ../scripts/server-program.js release desktop/lancade-server",
     "export": "cmake --workflow --preset export",
     "test": "cmake --workflow --preset dev",
     "test:coverage": "cmake -E rm -rf build/coverage/profiles && cmake --workflow --preset coverage && cd ../api-tests && LANCADE_SERVER=server/build/coverage/test-host/lancade-test-server vitest run && node ../scripts/check-cpp-coverage.js",
