@@ -8,7 +8,7 @@ import { programPath } from '../../scripts/server-program.js';
 /** LANcade's root folder. The server command runs here. */
 export const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
-/** Node's test server, which the suite also runs against until `backend/` is deleted (`npm run test:node`). */
+/** Node's test server, which `npm run test:node` runs the suite against. */
 export const NODE_SERVER = 'node backend/dist/test-server.js';
 
 /** The server under test, unless `LANCADE_SERVER` names another: the C++ test host's dev build, which `npm test -w server` builds. */
