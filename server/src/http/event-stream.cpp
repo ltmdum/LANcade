@@ -20,7 +20,8 @@ class EventStream::Shared {
  public:
   /**
    * @brief Queues an event, unless the stream is inert. When it would take the backlog past its
-   * limit, it replaces the events still unsent: each event supersedes the ones before it.
+   * limit, it replaces the events still unsent: each event supersedes the ones before it. An
+   * event over the limit on its own ends the stream instead.
    * @param pieces The event's bytes, in pieces.
    */
   void queue_event(std::initializer_list<std::string_view> pieces) {
@@ -29,6 +30,10 @@ class EventStream::Shared {
     }
     if (!fits(pieces)) {
       backlog_.clear();
+      if (!fits(pieces)) {
+        end();
+        return;
+      }
     }
     append(pieces);
   }

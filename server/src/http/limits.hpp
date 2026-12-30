@@ -41,7 +41,7 @@ inline constexpr std::chrono::seconds kStallLimit{60};
 inline constexpr std::size_t kFileChunk = std::size_t{16} * 1024;
 
 /// The most bytes an event stream holds unsent, while the phone reads slower than events come;
-/// an event that would pass it replaces them.
+/// an event that would pass it replaces them, and one over it on its own ends the stream.
 inline constexpr std::size_t kEventBacklogLimit = std::size_t{64} * 1024;
 
 /// How often an open event stream sends a `:heartbeat` comment, from when it opens.

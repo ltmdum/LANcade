@@ -190,6 +190,25 @@ TEST_CASE(
   CHECK(reply(written).body == std::string(kOpening) + "event: state\ndata: 2\n\n");
 }
 
+TEST_CASE("An event over 64 KB on its own ends its stream at once, unsent") {
+  std::vector<EventStream> opened;
+  int closes = 0;
+  const Router router = events_router(opened, closes);
+  FakeClient client(router);
+  std::string written = client.send(kOpen);
+  const std::string data(kEventBacklogLimit - std::string_view("event: e\ndata: \n\n").size() + 1,
+                         'a');
+
+  opened.at(0).send("e", data);
+  // The phone reads nothing, but the driver ticks the connection when its deadline is due.
+  client.connection().tick(client.now());
+  const int closes_unread = closes;
+  written += client.drain();
+
+  CHECK(closes_unread == 1);
+  CHECK(reply(written).body == kOpening);
+}
+
 TEST_CASE("A stream wakes its connection's driver when an event or its end is ready to write") {
   std::vector<EventStream> opened;
   int closes = 0;
