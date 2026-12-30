@@ -163,30 +163,31 @@ TEST_CASE("A stream whose phone stops reading ends 60 s after its last write, no
   CHECK(closes == 1);
 }
 
-TEST_CASE("A stream holds 64 KB of unsent events, and one byte more ends it at once") {
+TEST_CASE(
+    "A stream 64 KB behind skips heartbeats, and the next event replaces the unsent ones, so the "
+    "phone gets the newest; closed unread, its on_close is due at once") {
   std::vector<EventStream> opened;
   int closes = 0;
   const Router router = events_router(opened, closes);
-  FakeClient at(router);
-  FakeClient past(router);
-  std::string at_written = at.send(kOpen);
-  std::string past_written = past.send(kOpen);
+  FakeClient client(router);
+  std::string written = client.send(kOpen);
   const std::string data(kEventBacklogLimit - std::string_view("event: e\ndata: \n\n").size(), 'a');
 
   opened.at(0).send("e", data);
-  opened.at(1).send("e", data + "a");
-  // The phones read nothing, but the driver ticks the connection when its deadline is due.
-  const auto due = past.connection().deadline();
-  past.connection().tick(past.now());
-  const int closes_unread = closes;
+  // The phone reads nothing, but the driver ticks the connection when its deadline is due.
+  client.connection().tick(client.now() + kHeartbeatInterval);
+  opened.at(0).send("state", "2");
+  const int closes_behind = closes;
   opened.at(0).close();
-  at_written += at.drain();
-  past_written += past.drain();
+  const auto due = client.connection().deadline();
+  client.connection().tick(client.now());
+  const int closes_unread = closes;
+  written += client.drain();
 
-  CHECK(due.value_or(TimePoint::max()) <= past.now());
+  CHECK(closes_behind == 0);
+  CHECK(due.value_or(TimePoint::max()) <= client.now());
   CHECK(closes_unread == 1);
-  CHECK(reply(at_written).body == std::string(kOpening) + "event: e\ndata: " + data + "\n\n");
-  CHECK(reply(past_written).body == kOpening);
+  CHECK(reply(written).body == std::string(kOpening) + "event: state\ndata: 2\n\n");
 }
 
 TEST_CASE("A stream wakes its connection's driver when an event or its end is ready to write") {

@@ -19,28 +19,25 @@ namespace lancade::http {
 class EventStream::Shared {
  public:
   /**
-   * @brief Queues bytes to send, unless the stream is inert. Ends it instead, dropping its
-   * backlog, when the backlog would pass its limit.
-   * @param pieces The bytes, in pieces.
+   * @brief Queues an event, unless the stream is inert. When it would take the backlog past its
+   * limit, it replaces the events still unsent: each event supersedes the ones before it.
+   * @param pieces The event's bytes, in pieces.
    */
-  void queue(std::initializer_list<std::string_view> pieces) {
+  void queue_event(std::initializer_list<std::string_view> pieces) {
     if (inert_) {
       return;
     }
-    std::size_t size = backlog_.size();
-    for (const std::string_view piece : pieces) {
-      size += piece.size();
+    if (!fits(pieces)) {
+      backlog_.clear();
     }
-    if (size > kEventBacklogLimit) {
-      backlog_ = {};
-      end();
-      return;
-    }
-    for (const std::string_view piece : pieces) {
-      backlog_ += piece;
-    }
-    if (std::exchange(waiting_, false)) {
-      wake();
+    append(pieces);
+  }
+
+  /// Queues a heartbeat comment, unless its backlog is full. Only an open stream's body sends one.
+  void queue_heartbeat() {
+    constexpr std::string_view kHeartbeat = ":heartbeat\n\n";
+    if (fits({kHeartbeat})) {
+      append({kHeartbeat});
     }
   }
 
@@ -94,7 +91,7 @@ class EventStream::Shared {
 
   /**
    * @brief Whether it takes no more events.
-   * @return True once closed, past its backlog limit, or ended.
+   * @return True once closed or ended.
    */
   [[nodiscard]] bool inert() const { return inert_; }
 
@@ -105,6 +102,32 @@ class EventStream::Shared {
   [[nodiscard]] bool closed() const { return closed_; }
 
  private:
+  /**
+   * @brief Whether bytes fit in the backlog.
+   * @param pieces The bytes, in pieces.
+   * @return True if the backlog stays within its limit with them.
+   */
+  [[nodiscard]] bool fits(std::initializer_list<std::string_view> pieces) const {
+    std::size_t size = backlog_.size();
+    for (const std::string_view piece : pieces) {
+      size += piece.size();
+    }
+    return size <= kEventBacklogLimit;
+  }
+
+  /**
+   * @brief Adds bytes to the backlog, waking the connection if it waits for them.
+   * @param pieces The bytes, in pieces.
+   */
+  void append(std::initializer_list<std::string_view> pieces) {
+    for (const std::string_view piece : pieces) {
+      backlog_ += piece;
+    }
+    if (std::exchange(waiting_, false)) {
+      wake();
+    }
+  }
+
   /// Tells the connection there is new work, once its body has started.
   void wake() const {
     if (wake_) {
@@ -112,8 +135,8 @@ class EventStream::Shared {
     }
   }
 
-  /// Bytes queued and not yet pulled, starting with the opening newline.
-  std::string backlog_{"\n"};
+  /// Bytes queued and not yet pulled.
+  std::string backlog_;
   std::function<void()> on_close_;
   std::function<void()> wake_;
   /// Whether the last pull found nothing, so the connection waits for a wake.
@@ -142,7 +165,12 @@ class EventStream::Body final : public BodySource {
 
   [[nodiscard]] std::optional<std::uint64_t> length() const override { return std::nullopt; }
 
-  bool pull(std::string& out) override { return shared_->take(out); }
+  bool pull(std::string& out) override {
+    if (!std::exchange(opened_, true)) {
+      out += '\n';
+    }
+    return shared_->take(out);
+  }
 
   void stop() noexcept override { shared_->drop(); }
 
@@ -162,7 +190,7 @@ class EventStream::Body final : public BodySource {
 
   void tick(TimePoint now) override {
     if (!shared_->inert() && now >= next_heartbeat_) {
-      shared_->queue({":heartbeat\n\n"});
+      shared_->queue_heartbeat();
       while (next_heartbeat_ <= now) {
         next_heartbeat_ += kHeartbeatInterval;
       }
@@ -177,12 +205,14 @@ class EventStream::Body final : public BodySource {
   /// When the body started, and when the next heartbeat is due.
   TimePoint started_;
   TimePoint next_heartbeat_;
+  /// Whether the body's opening newline is written.
+  bool opened_ = false;
 };
 
 EventStream::EventStream() : shared_(std::make_shared<Shared>()) {}
 
 void EventStream::send(std::string_view name, std::string_view data) const {
-  shared_->queue({"event: ", name, "\ndata: ", data, "\n\n"});
+  shared_->queue_event({"event: ", name, "\ndata: ", data, "\n\n"});
 }
 
 void EventStream::close() const { shared_->end(); }

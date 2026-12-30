@@ -12,7 +12,7 @@ class Response;
 /// A handle on one event stream: its copies share it. A handler makes one, answers with
 /// `Response::event_stream(stream)`, and keeps a copy to send events with. The body opens with a
 /// newline, carries each event sent, and a `:heartbeat` comment every 30 s, until the stream
-/// ends: closed here, past its 64 KB backlog, or the phone left. Then the handle goes inert.
+/// ends: closed here, or the phone left. Then the handle goes inert.
 class EventStream {
  public:
   /// A new stream, not yet answering a request.
@@ -20,7 +20,8 @@ class EventStream {
 
   /**
    * @brief Queues an event: `event: <name>`, `data: <data>` and a blank line. Does nothing once
-   * the stream has ended. Ends it instead when its unsent backlog would pass 64 KB.
+   * the stream has ended. Replaces the events still unsent when they would pass 64 KB: each
+   * event supersedes the ones before it, so a phone that reads slowly gets the newest.
    * @param name The event's name, one line.
    * @param data Its data, one line, such as JSON as `dump()` writes it.
    */
