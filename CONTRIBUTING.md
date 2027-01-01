@@ -1,6 +1,6 @@
 # Contributing to LANcade
 
-Use `npm` (not yarn) and the README's Quick Start tools. `npm test` runs the tests, the API suite (`api-tests/`) against the C++ test host; `npm run test:coverage` adds coverage and the scripted players' test. A change to a payload's shape updates its snapshots in the same commit (`npx vitest run -u` in `api-tests/`). `npm run load -w api-tests` runs the 10-phone test (`api-tests/load/README.md`).
+Use `npm` (not yarn) and the README's Quick Start tools. `npm test` runs the tests and the API suite (`api-tests/`) on the C++ test host; `npm run test:coverage` adds coverage and the scripted players. Commit shape snapshots with the change (`npx vitest run -u` in `api-tests/`). `api-tests/load/` holds the 10-phone test.
 
 ## Architecture
 
@@ -64,7 +64,7 @@ GameDefinition yourgame_definition() {
 
 Optional fields: `min_players` (default 1; Start needs this many), `max_players` (counting waiting players; extra joins get `game_full`), `start_countdown` (3-2-1-GO before the round clock, `kStartCountdown`).
 
-Add the folder's sources to `lancade_server` in its `CMakeLists.txt`, and the folder to `server/src/CMakeLists.txt`. Register the definition in `game_list()` (`server/src/plugins/games.cpp`); add the ID to `EVERY_GAME` in `api-tests/plugins/games-config.ts`, with a `HOLD_UPS` entry beside it in `waiting-players-helpers.ts` (else no case ejects mid-game) and a round in `api-tests/load/rounds.ts` for the scripted players; enable it in `games.config.json` at the same place (`{ "id": "yourgame", "displayName": "Your Game Name" }`; a Catch2 test checks the order, and the server refuses to start on unknown IDs or an empty list).
+Add the folder's sources to `lancade_server` in its `CMakeLists.txt`, and the folder to `server/src/CMakeLists.txt`. Register the definition in `game_list()` (`server/src/plugins/games.cpp`) and enable it in the same order in `games.config.json` (`{ "id": "yourgame", "displayName": "Your Game Name" }`; a Catch2 test checks it, and the server rejects unknown IDs or an empty list); add the ID to `EVERY_GAME` in `api-tests/plugins/games-config.ts`, with a `HOLD_UPS` entry beside it in `waiting-players-helpers.ts` (else no case ejects mid-game) and a round in `api-tests/load/rounds.ts` for the scripted players.
 
 ### 3. Frontend
 
