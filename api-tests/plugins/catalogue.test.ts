@@ -22,7 +22,7 @@ describe('game catalogue', () => {
     expect(quickFire?.minPlayers).toBe(1);
     expect(quickFire).not.toHaveProperty('maxPlayers');
     expect(games.find((game) => game.id === 'telepathy')).toMatchObject({ minPlayers: 2, maxPlayers: 20 });
-    // The shape check ignores text, so the whole catalogue is frozen here, as both servers write it.
+    // The shape check ignores text, so the whole catalogue is kept here.
     expect(games).toMatchSnapshot();
   });
 

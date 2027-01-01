@@ -1,6 +1,6 @@
 # Contributing to LANcade
 
-Use `npm` (not yarn) and the README's Quick Start tools. `npm test` runs the tests, the API suite (`api-tests/`) against the C++ test host; `npm run test:coverage` adds coverage and the suite against Node, which alone writes shape snapshots. `npm run load -w api-tests` runs the 10-phone test (`api-tests/load/README.md`).
+Use `npm` (not yarn) and the README's Quick Start tools. `npm test` runs the tests, the API suite (`api-tests/`) against the C++ test host; `npm run test:coverage` adds coverage and the scripted players' test. A change to a payload's shape updates its snapshots in the same commit (`npx vitest run -u` in `api-tests/`). `npm run load -w api-tests` runs the 10-phone test (`api-tests/load/README.md`).
 
 ## Architecture
 
@@ -10,8 +10,6 @@ Games are plugins. Each game has a server folder (`server/src/<game>/`, engine p
 - Games never depend on each other. Code two games need goes in a shared folder, not copied.
 
 ## Adding a game
-
-`backend/` takes only fixes, in both servers, each with its failing API-suite case.
 
 ### 1. Server engine
 
@@ -36,7 +34,7 @@ constexpr std::array<LifecycleStage, 4> kStageByPhase{
 - If an ejection leaves fewer than `min_players` while the game is underway, the server calls `end_game()` (which must return to the lobby) and awards no medals.
 - The server refuses actions from anyone who isn't a current player or the Game Master before they reach your game.
 
-**Tests.** Test the game's rules through HTTP in `api-tests/games/yourgame/`, including `get_waiting_on()` in each phase and ejecting someone the game waits on; Catch2 tests in `server/tests/yourgame/` cover only what the suite can't reach. A renamed or removed test updates `backend/inventory/`, which CI checks.
+**Tests.** Test the game's rules through HTTP in `api-tests/games/yourgame/`, including `get_waiting_on()` in each phase and ejecting someone the game waits on; Catch2 tests in `server/tests/yourgame/` cover only what the suite can't reach.
 
 ### 2. Server plugin
 
@@ -66,7 +64,7 @@ GameDefinition yourgame_definition() {
 
 Optional fields: `min_players` (default 1; Start needs this many), `max_players` (counting waiting players; extra joins get `game_full`), `start_countdown` (3-2-1-GO before the round clock, `kStartCountdown`).
 
-Add the folder's sources to `lancade_server` in its `CMakeLists.txt`, and the folder to `server/src/CMakeLists.txt`. Register the definition in `game_list()` (`server/src/plugins/games.cpp`); add the ID to `KNOWN_GAMES` in `scripts/validate-games-config.js` and `EVERY_GAME` in `api-tests/plugins/games-config.ts`, with a `HOLD_UPS` entry beside it in `waiting-players-helpers.ts` (else no case ejects mid-game) and a round in `api-tests/load/rounds.ts` for the scripted players; enable it in `games.config.json` (`{ "id": "yourgame", "displayName": "Your Game Name" }`; the build fails on unknown IDs or an empty list).
+Add the folder's sources to `lancade_server` in its `CMakeLists.txt`, and the folder to `server/src/CMakeLists.txt`. Register the definition in `game_list()` (`server/src/plugins/games.cpp`); add the ID to `EVERY_GAME` in `api-tests/plugins/games-config.ts`, with a `HOLD_UPS` entry beside it in `waiting-players-helpers.ts` (else no case ejects mid-game) and a round in `api-tests/load/rounds.ts` for the scripted players; enable it in `games.config.json` at the same place (`{ "id": "yourgame", "displayName": "Your Game Name" }`; a Catch2 test checks the order, and the server refuses to start on unknown IDs or an empty list).
 
 ### 3. Frontend
 

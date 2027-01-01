@@ -1,5 +1,0 @@
-{
-  "selectRandomWord > starts the word list afresh once every word has been used": [
-    "catch2: Once every secret word has been used, the list starts afresh"
-  ]
-}
