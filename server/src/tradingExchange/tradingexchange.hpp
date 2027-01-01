@@ -85,7 +85,7 @@ void to_json(nlohmann::ordered_json& json, const TradingExchangeTrade& trade);
 void to_json(nlohmann::ordered_json& json, const TradingExchangeLeaderboardEntry& entry);
 
 /**
- * @brief Writes it as JSON, in the order Node sends it.
+ * @brief Writes it as JSON.
  * @param json Where.
  * @param state It.
  */

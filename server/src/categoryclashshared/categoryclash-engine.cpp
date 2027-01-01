@@ -39,7 +39,7 @@ constexpr std::array<LifecycleStage, 4> kStageByPhase{
     LifecycleStage::complete};
 
 /**
- * @brief The category a word is for: `normalizeCategory`.
+ * @brief The category a word is for.
  * @param category The category sent, if any.
  * @param available The round's categories: at least one, as a round of a game with categories
  * always has.
@@ -466,7 +466,7 @@ WordReply CategoryClashEngine::refuse_as_duplicate(const std::string& player_id,
 
 void CategoryClashEngine::accept_word(const std::string& player_id, const std::string& raw_word,
                                       const std::string& key, const std::string& category) {
-  // The same 16 hex digits as a player's ID: Node makes both with crypto.randomBytes(8).
+  // The same 16 hex digits as a player's ID, from 8 secure random bytes.
   std::string word_id = create_player_id();
   round_.accepted_words.push_back({.id = word_id,
                                    .word = raw_word,

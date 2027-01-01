@@ -6,7 +6,7 @@
 namespace lancade {
 
 /**
- * @brief Last Word Standing's definition: its id, name, catalogue text as Node has it, players
+ * @brief Last Word Standing's definition: its id, name, catalogue text, players
  * and pre-round countdown.
  * @return It.
  */

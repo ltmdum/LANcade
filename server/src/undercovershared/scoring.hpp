@@ -24,7 +24,7 @@ struct RoundOutcome {
  * @param match The round, with its agent.
  * @param scores The totals, to which the round's points are added.
  * @param agent_guessed_correctly Whether the agent, voted out, guessed the word; nullopt when
- * the vote put out a civilian (Node's `agentWasCaught` false, with no guess).
+ * the vote put out a civilian.
  * @return The outcome.
  */
 RoundOutcome compute_round_outcome(const UndercoverMatch& match, UndercoverScores& scores,

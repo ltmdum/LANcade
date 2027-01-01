@@ -33,7 +33,7 @@ const ROUTE_PATTERNS: [RegExp, string][] = [
   [new RegExp(`^${LOCAL_DOCS_PATH}/.`), `${LOCAL_DOCS_PATH}/*`],
 ];
 
-/** Routes outside the parity contract, whose replies no shape records. */
+/** Routes outside the API contract, whose replies no shape records. */
 const UNRECORDED = new Set(['POST /__test/clock']);
 
 /**

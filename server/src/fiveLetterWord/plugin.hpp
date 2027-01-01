@@ -6,7 +6,7 @@
 namespace lancade {
 
 /**
- * @brief 5 Letter Word's definition: its id, name and catalogue text as Node has it.
+ * @brief 5 Letter Word's definition: its id, name and catalogue text.
  * @return It.
  */
 [[nodiscard]] GameDefinition fiveletterword_definition();

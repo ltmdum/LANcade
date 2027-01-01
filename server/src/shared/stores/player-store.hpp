@@ -33,7 +33,7 @@ struct JoinPlayerResult {
 };
 
 /**
- * @brief Whether two names are the same in any case, as Node compares them with `toLowerCase`.
+ * @brief Whether two names are the same once lowercased, as JavaScript's `toLowerCase` does.
  * @param a A name.
  * @param b Another.
  * @return True when they are.

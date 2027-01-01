@@ -13,8 +13,7 @@
 
 namespace lancade {
 
-/// Chooses several categories from a list it shares: `createMultiCategoryManager`. It starts on
-/// the list's first few.
+/// Chooses several categories from a list it shares. It starts on the list's first few.
 class MultiCategoryManager final : public AnyCategoryManager {
  public:
   /**
@@ -57,8 +56,7 @@ class MultiCategoryManager final : public AnyCategoryManager {
   /// @copydoc AnyCategoryManager::select_random_categories
   /// Different ones, as many as a count above 0 asks (its whole part, at most every category);
   /// without one, as many as are chosen, or the default count when none are. Refuses during a
-  /// round (`round_active`). The list always holds the built-in categories, so Node's `empty`
-  /// refusal for a list with none is left out.
+  /// round (`round_active`), never as `empty`: the list always holds the built-in categories.
   std::optional<CategoriesReply> select_random_categories(std::optional<double> count) override;
 
  private:

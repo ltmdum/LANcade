@@ -157,7 +157,7 @@ bool TradingExchangeGame::remove_player(const std::string& player_id) {
   std::erase(match_.participants, player_id);
   match_.orders.erase(player_id);
   clear_auto_submit_timer(player_id);
-  // As Node: an ejected player who sent auction orders still counts as having sent them.
+  // An ejected player who sent auction orders still counts as having sent them.
   if (match_.state == TradingExchangePhase::auction &&
       match_.auction_submitted_ids.size() >= match_.participants.size()) {
     end_auction();
@@ -235,7 +235,7 @@ std::optional<GameReply> TradingExchangeGame::update_settings(
     return refused("game_active");
   }
   bool changed = false;
-  // As Node, settings before a refused one stay changed.
+  // Settings before a refused one stay changed.
   for (const auto& setting : settings.items()) {
     std::optional<int> value;
     if (setting.key() == "cardsPerPlayer") {

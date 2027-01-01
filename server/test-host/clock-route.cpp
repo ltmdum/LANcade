@@ -19,8 +19,7 @@ namespace lancade {
 namespace {
 
 /**
- * @brief Reads `advanceMs` as Node's route does: a number that `Number.isSafeInteger` accepts,
- * from zero up.
+ * @brief Reads `advanceMs`: a number that `Number.isSafeInteger` accepts, from zero up.
  * @param body The request's body.
  * @return How far to move, or nullopt when it isn't such a number.
  */

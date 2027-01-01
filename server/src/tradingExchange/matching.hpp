@@ -27,9 +27,8 @@ struct MatchResult {
 };
 
 /**
- * @brief The auction's matching (`matchAuction`): pairs the highest bid with the lowest offer,
- * earliest first among equal prices, until they no longer cross. Each pair trades at the
- * midpoint of its prices.
+ * @brief The auction's matching: pairs the highest bid with the lowest offer, earliest first among
+ * equal prices, until they no longer cross. Each pair trades at the midpoint of its prices.
  * @param bids Every bid.
  * @param offers Every offer.
  * @return The trades, in the order paired.
@@ -38,8 +37,8 @@ struct MatchResult {
                                                      std::vector<OrderEntry> offers);
 
 /**
- * @brief A new bid against the resting offers (`matchBidAgainstOffers`): it trades with the
- * lowest offer at or below it, the earliest of equal ones, at that offer's price.
+ * @brief A new bid against the resting offers: it trades with the lowest offer at or below it, the
+ * earliest of equal ones, at that offer's price.
  * @param bid The bid's price.
  * @param bidder_id Who bid; their own offer is never matched.
  * @param offers The resting offers.
@@ -49,8 +48,8 @@ struct MatchResult {
     double bid, const std::string& bidder_id, const std::vector<OrderEntry>& offers);
 
 /**
- * @brief A new offer against the resting bids (`matchOfferAgainstBids`): it trades with the
- * highest bid at or above it, the earliest of equal ones, at that bid's price.
+ * @brief A new offer against the resting bids: it trades with the highest bid at or above it, the
+ * earliest of equal ones, at that bid's price.
  * @param offer The offer's price.
  * @param offerer_id Who offered; their own bid is never matched.
  * @param bids The resting bids.

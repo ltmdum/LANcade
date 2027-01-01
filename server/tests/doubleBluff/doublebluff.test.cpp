@@ -76,7 +76,7 @@ std::vector<std::string> shown_clues(Lobby& lobby, const std::vector<std::string
  * civilians' first clues are the same; every other clue differs.
  * @param civilians How many civilians play.
  * @param flipped The civilians, from 0, whose other clue the search shows.
- * @return Each player's clue shown, and the clues Node shows.
+ * @return Each player's clue shown, and the clues expected.
  */
 std::pair<std::vector<std::string>, std::vector<std::string>> crowd_clues(
     std::size_t civilians, const std::set<std::size_t>& flipped) {
@@ -122,7 +122,7 @@ TEST_CASE("Only as many civilians as needed show their other clue to clear a rep
 }
 
 TEST_CASE("From 31 civilians the clues shown are Node's, whose 32-bit masks wrap") {
-  // What Node 20 shows. `1 << 31` is negative: no set of civilians is tried, and the repeat stays.
+  // In JavaScript `1 << 31` is negative: no set of civilians is tried, and the repeat stays.
   const auto [shown_31, node_31] = crowd_clues(31, {});
   CHECK(shown_31 == node_31);
   // `1 << 33` is 2: only the first civilian is tried, and `mask >> 32` flips the 33rd with them.

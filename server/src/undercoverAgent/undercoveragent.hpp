@@ -29,7 +29,7 @@ struct UndercoverAgentClues {
   std::optional<std::string> current_turn_player_id = std::nullopt;
   /// Each player's clues, in the order they first gave one.
   std::vector<UndercoverSubmission> submissions;
-  /// Always empty: Node never adds to it.
+  /// Always empty: nothing adds to it.
   std::vector<std::string> used_words;
   std::vector<std::string> round_submitted_player_ids;
 };

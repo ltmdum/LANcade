@@ -21,10 +21,9 @@ struct CategoryManagerOptions {
   std::function<bool()> can_change;
 };
 
-/// What a category game asks of its category manager, whichever kind it is: Node's
-/// `CategoryManager | MultiCategoryManager`. A method one kind lacks gives nullopt, so the game
-/// lacks it too, as Node's engine copies only the methods its manager has. Each kind says which
-/// it lacks, so every method is pure.
+/// What a category game asks of its category manager, whichever kind it is. A method one kind
+/// lacks gives nullopt, so the game lacks it too. Each kind says which it lacks, so every method
+/// is pure.
 class AnyCategoryManager {
  public:
   AnyCategoryManager() = default;
@@ -85,7 +84,7 @@ class AnyCategoryManager {
 
 /**
  * @brief Adds a custom category to the list every category game offers, for a manager to choose:
- * the part of `addCategory` both kinds of manager share.
+ * the part both kinds of manager share.
  * @param categories The categories offered.
  * @param options Whether the game lets the choice change now.
  * @param name The category.
@@ -96,8 +95,8 @@ std::optional<CategoryReply> add_custom_category(std::vector<std::string>& categ
                                                  const CategoryManagerOptions& options,
                                                  const std::string& name);
 
-/// Chooses one category from a list it shares, or one of its own: `createCategoryManager`. It
-/// starts on the list's first, or `General` for an empty list.
+/// Chooses one category from a list it shares, or one of its own. It starts on the list's first,
+/// or `General` for an empty list.
 class CategoryManager final : public AnyCategoryManager {
  public:
   /**
@@ -111,9 +110,8 @@ class CategoryManager final : public AnyCategoryManager {
                   CategoryManagerOptions options);
 
   /**
-   * @brief A manager on a list of its own, which starts empty, choosing `General`: Node's
-   * `createCategoryManager({ categories: [] })`, for a game offering no categories. A custom
-   * category added to it stays in its list.
+   * @brief A manager on a list of its own, which starts empty, choosing `General`, for a game
+   * offering no categories. A custom category added to it stays in its list.
    * @param random Where random choices come from. It must outlive the manager.
    * @param options What to call on a change, and whether one is allowed.
    */

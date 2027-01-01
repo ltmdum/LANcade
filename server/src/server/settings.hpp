@@ -26,7 +26,7 @@ using SettingTable = std::map<std::string, std::string, std::less<>>;
  */
 [[nodiscard]] SettingLookup table_lookup(SettingTable table);
 
-/// The server's settings. An empty value counts as unset, as Node's `||` reads it.
+/// The server's settings. An empty value counts as unset.
 struct ServerSettings {
   /// `HOST`: the address to listen on, or nullopt to pick the LAN address.
   std::optional<std::string> explicit_host;

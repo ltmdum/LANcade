@@ -13,8 +13,8 @@ namespace {
 
 using Categories = std::vector<std::string>;
 
-/// A manager of four categories, three chosen at first, drawing 0 every time: Node's shuffle
-/// then deals A, B, C, D as B, C, D, A.
+/// A manager of four categories, three chosen at first, drawing 0 every time: the shuffle then
+/// deals A, B, C, D as B, C, D, A.
 struct Manager {
   Categories categories{"A", "B", "C", "D"};
   testing::FakeRandom random{{0.0}};

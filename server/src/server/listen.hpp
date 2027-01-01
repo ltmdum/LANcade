@@ -50,9 +50,9 @@ struct InviteLinks {
                                        const ServerContext& context);
 
 /**
- * @brief The three lines a host program prints once the server listens, as Node's server prints
- * them: `Listening on http://<address>:<port>`, `Player URL: <link>` and
- * `Game Master URL: <link>`. The API suite and the scripted players read the links from them.
+ * @brief The three lines a host program prints once the server listens:
+ * `Listening on http://<address>:<port>`, `Player URL: <link>` and `Game Master URL: <link>`.
+ * The API suite and the scripted players read the links from them.
  * @param links Where it listens, and the invite links.
  * @return The lines, without line ends.
  */

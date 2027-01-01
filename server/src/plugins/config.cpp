@@ -17,7 +17,7 @@ namespace lancade {
 namespace {
 
 /**
- * @brief Reads one entry of the config's `games`, as Node's `normalizeEntry` does.
+ * @brief Reads one entry of the config's `games`.
  * @param entry The entry.
  * @return Its id.
  * @throws std::runtime_error When it isn't an object with a text `id`.
@@ -49,7 +49,7 @@ std::string joined(const std::vector<std::string>& parts) {
 }
 
 /**
- * @brief Reads the config file, as Node's `loadGamesConfig` does.
+ * @brief Reads the config file.
  * @param files Where files are read.
  * @param path Its path.
  * @return Its text, or nullopt when nothing is there.
@@ -95,11 +95,10 @@ std::vector<std::string> load_games_config(const http::FileSource& files, const 
     }
     log(LogLevel::warn, "GAMES_CONFIG_PATH set but file not found: " + path);
   }
-  // Node finds games.config.json from its own source folder. A C++ program can be built,
-  // downloaded or flashed anywhere, so it falls back on the copy built in (LANcade#23): the
-  // desktop program runs from any folder, the firmware passes no path and gets every game, and
-  // the app always passes its free or all-games config. An edited games.config.json takes
-  // effect here only after a rebuild.
+  // A program can be built, downloaded or flashed anywhere, so it falls back on the copy built in
+  // (LANcade#23): the desktop program runs from any folder, the firmware passes no path and gets
+  // every game, and the app always passes its free or all-games config. An edited
+  // games.config.json takes effect here only after a rebuild.
   return parse_games_config(kBuiltInGamesConfig);
 }
 

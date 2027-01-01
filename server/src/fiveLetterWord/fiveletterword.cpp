@@ -316,7 +316,7 @@ void FiveLetterWordGame::solved(PlayerGameState& player) {
   }
   match_.winner_id = player.player_id;
   if (all_done()) {
-    // As in Node, anyone who ran out of guesses before stays out of the finish order.
+    // Anyone who ran out of guesses before stays out of the finish order.
     match_.state = FiveLetterWordStep::finished;
   } else {
     match_.state = FiveLetterWordStep::grace;

@@ -30,7 +30,7 @@ std::unique_ptr<http::Listener> open_listener(asio::io_context& io, const http::
 InviteLinks invite_links(const http::Listener& listener, const std::string& address,
                          const ServerContext& context) {
   const std::uint16_t port = listener.endpoint().port();
-  // As Node prints it, even for an IPv6 address: no brackets.
+  // No brackets, even for an IPv6 address.
   const std::string base = "http://" + address + ":" + std::to_string(port);
   return {address, port, base + "/p/" + context.player_key(),
           base + "/gm/" + context.game_master_role().key()};

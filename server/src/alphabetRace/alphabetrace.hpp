@@ -63,8 +63,7 @@ struct AlphabetRaceMatchState {
 struct AlphabetRaceMatch : AlphabetRaceMatchState {
   /// Each vote on the word, by voter, in the order cast: true to reject it.
   nlohmann::ordered_map<std::string, bool> votes_by_player;
-  /// The players with a word rejected on this letter. Node counts each penalty down per letter
-  /// from 1, so it lasts the rest of the letter.
+  /// The players with a word rejected on this letter: each penalty lasts the rest of the letter.
   std::set<std::string, std::less<>> penalized;
 };
 
@@ -112,20 +111,18 @@ class AlphabetRaceGame final : public Game {
   /// @copydoc Game::start_round
   /// Starts a race with the players there, on the letters shuffled and the chosen category;
   /// refused while one is on. The host starts one only with 2 or more players and a positive
-  /// duration, so Node's `invalid_duration` and `no_players`, and a word with nobody to vote
-  /// on it, never come.
+  /// duration, so a word always has someone to vote on it.
   StartRoundResult start_round(std::chrono::milliseconds duration) override;
 
   /// @copydoc Game::submit_word
   /// A racing player's word, refused unless it starts with the letter, then put to the vote.
-  /// A race always has a letter, so Node's `no_letter` never comes.
+  /// A race always has a letter.
   WordReply submit_word(const std::string& player_id, const std::string& word,
                         const std::optional<std::string>& category) override;
 
   /// @copydoc Game::submit_votes
   /// `accept` or `reject`, given as is or as `decision`, from anyone racing but the word's
-  /// player. Once all have voted, the vote is settled. A vote is always on a word, so Node's
-  /// `no_word` never comes.
+  /// player. Once all have voted, the vote is settled. A vote is always on a word.
   GameReply submit_votes(const std::string& player_id,
                          const nlohmann::ordered_json& votes) override;
 

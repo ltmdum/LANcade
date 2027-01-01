@@ -32,8 +32,8 @@ namespace lancade {
                                                std::optional<std::filesystem::path> root);
 
 /**
- * @brief Prints what the server says, as Node prints it: the three startup lines and info on
- * stdout, warnings and errors on stderr, a line each.
+ * @brief Prints what the server says: the three startup lines and info on stdout, warnings and
+ * errors on stderr, a line each.
  * @param out Where stdout goes.
  * @param err Where stderr goes.
  * @return The callbacks. They print nothing on stopping: the host program prints the error

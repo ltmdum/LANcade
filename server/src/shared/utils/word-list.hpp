@@ -13,9 +13,9 @@
 
 namespace lancade {
 
-/// The word lists games read, owned by the server and reached through each game's context, in
-/// place of Node's module-level cache. The common words are built in; the others are read from
-/// `WORDS_DATA_DIR` the first time a game asks for them, then kept for the server's life.
+/// The word lists games read, owned by the server and reached through each game's context. The
+/// common words are built in; the others are read from `WORDS_DATA_DIR` the first time a game
+/// asks for them, then kept for the server's life.
 class WordLists {
  public:
   /**

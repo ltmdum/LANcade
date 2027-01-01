@@ -312,7 +312,7 @@ describe('undercoverAgent', () => {
       expect(ended).toMatchObject({ state: 'finished', winnerIds: [first.agent], winnerNames: [THREE_PLAYERS[ids.indexOf(first.agent)]] });
       expect(ended.scores).toEqual({ [first.agent]: 4, [caught]: 1, [other]: 1 });
       expect((await getState(server)).lifecycleStage).toBe('complete');
-      // Node bug: every round starts from an empty match, so the match ID is 1 in every round.
+      // Bug: every round starts from an empty match, so the match ID is 1 in every round.
       expect(ended.id).toBe(1);
     });
   });

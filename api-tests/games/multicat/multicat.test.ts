@@ -114,7 +114,7 @@ describe('multicat', () => {
     const alpha = `${letter}lpha`;
 
     await giveWords(server, [[ada, alpha, first]]);
-    // Node bug: the session's used words already hold the player's own word for the category, so
+    // Bug: the session's used words already hold the player's own word for the category, so
     // giving it again is refused as used in a previous game, though it was used in this one.
     expect(await submitWord(server, ada, alpha, first)).toEqual(refusal('used_in_previous_game', { blockedWord: alpha.toLowerCase() }));
     expect((await put(server, '/api/game-master/word-reuse', { key: server.gameMasterKey, enabled: false })).status).toBe(200);

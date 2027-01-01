@@ -1,6 +1,6 @@
 // The C++ copies of shared/src/api.ts that games answer with: a game's replies, and how the
-// routes send them. A game's own extra fields (such as Last Word Standing's `matchId`) are optional
-// members, added by the port of the game that sends them.
+// routes send them. A game's own extra fields (such as an Undercover game's `role`) are optional
+// members.
 #pragma once
 
 #include <cstdint>

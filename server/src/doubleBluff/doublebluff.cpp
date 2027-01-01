@@ -55,9 +55,9 @@ constexpr std::size_t kJsShiftBits = 32;
  * @brief The clues shown once some civilians show their other clue.
  * @param shown Each player's clue picked at random.
  * @param civilians The civilians.
- * @param mask Which civilians show their other clue, a bit each, in their order. As Node's
- * `mask >> i` reads it, civilian i is bit i modulo 32, so from 33 civilians a bit flips every
- * 32nd civilian.
+ * @param mask Which civilians show their other clue, a bit each, in their order. In
+ * JavaScript's `mask >> i`, civilian i is bit i modulo 32, so from 33 civilians a bit flips
+ * every 32nd civilian.
  * @return The clues shown.
  */
 std::vector<std::string> flip(std::vector<std::string> shown,
@@ -71,7 +71,7 @@ std::vector<std::string> flip(std::vector<std::string> shown,
 }
 
 /**
- * @brief How many masks Node tries for some civilians: JavaScript's `1 << n`, which shifts by n
+ * @brief How many masks are tried for some civilians: JavaScript's `1 << n`, which shifts by n
  * modulo 32, and is negative, so none, when that is 31.
  * @param civilians How many civilians there are.
  * @return The masks' count.
@@ -84,10 +84,9 @@ std::uint32_t mask_count(std::size_t civilians) {
 /**
  * @brief The clues to show, as few words twice as can be. The picks are kept when they show no
  * word twice; else each set of civilians showing their other clue is tried, fewest first, then by
- * their mask's value, as Node sorts its masks, and the first set repeating the fewest words wins.
- * As in Node, the time doubles with each civilian when repeats can't all be avoided, and its
- * 32-bit masks wrap from 31 civilians: only the sets of the first n modulo 32 are tried, and none
- * when that is 31.
+ * their mask's value, and the first set repeating the fewest words wins. The time doubles with
+ * each civilian when repeats can't all be avoided, and the 32-bit masks wrap from 31 civilians:
+ * only the sets of the first n modulo 32 are tried, and none when that is 31.
  * @param picked Each player's clue picked at random.
  * @param civilians The civilians.
  * @return The clues shown.

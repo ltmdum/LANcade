@@ -57,8 +57,7 @@ struct MindMatchSubmission {
 };
 
 /// `MindMatchClaim`: a claim that two words mean the same, so their players match, put to
-/// everyone's vote. Node always sends `involvedPlayers` and never `abandonedMutual`, so they are
-/// written and left out as Node does.
+/// everyone's vote. `involvedPlayers` is always sent and `abandonedMutual` never is.
 struct MindMatchClaim {
   std::string claimant_id;
   std::string claimant_name;
@@ -127,14 +126,14 @@ void to_json(nlohmann::ordered_json& json, const MindMatchRoundResult& result);
 /// @copydoc to_json(nlohmann::ordered_json&, const MindMatchPrompt&)
 void to_json(nlohmann::ordered_json& json, const MindMatchRoundState& round);
 
-/// A claim sent while claiming (Node's `PendingClaim`), settled once everyone offered one acts.
+/// A claim sent while claiming, settled once everyone offered one acts.
 struct MindMatchPendingClaim {
   std::string claimant_id;
   /// The word claimed, as sent.
   std::string target_word;
 };
 
-/// The round as the game holds it (Node's `Round`): the words, by player, whatever the step.
+/// The round as the game holds it: the words, by player, whatever the step.
 struct MindMatchRound {
   std::int64_t id = 0;
   MindMatchRoundStep state = MindMatchRoundStep::idle;

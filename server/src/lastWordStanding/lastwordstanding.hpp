@@ -163,13 +163,13 @@ class LastWordStandingGame final : public Game {
   /// @copydoc Game::start_round
   /// Starts a match with the players there, shuffled, on the chosen category; refused while one
   /// is played. The host starts one only with 2 or more players and a positive duration, so
-  /// Node's `invalid_duration` and `no_players`, and a solo match won at once, never come.
+  /// a match is never won at once by a lone player.
   StartRoundResult start_round(std::chrono::milliseconds duration) override;
 
   /// @copydoc Game::submit_word
   /// The current player's word, refused unless it starts with the turn's letter and is new to
   /// the match, then put to the vote; `READY` from a revived player while they're brought back.
-  /// The current player of a turn is always still in, so Node's `eliminated` never comes.
+  /// The current player of a turn is always still in.
   WordReply submit_word(const std::string& player_id, const std::string& word,
                         const std::optional<std::string>& category) override;
 

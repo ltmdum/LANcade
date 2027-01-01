@@ -186,8 +186,8 @@ describe('fiveletterword', () => {
     expect((await submitWord(server, ada, 'MAPLE')).status).toBe(200);
   });
 
-  // Node doesn't refuse a start mid-round: it answers 200 and counts down, and then
-  // the game refuses the start, with nothing broadcast to clear the countdown.
+  // A start mid-round gets 200 and a countdown, and then the game refuses it, with
+  // nothing broadcast to clear the countdown.
   it('answers a start mid-round, yet the round carries on unchanged once its countdown ends', async () => {
     const { server, ids: [ada] } = await openLobby(['Ada', 'Bo']);
     await startRound(server);
