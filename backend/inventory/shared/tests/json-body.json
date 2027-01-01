@@ -1,5 +1,0 @@
-{
-  "jsonBody > refuses compressed request bodies": [
-    "shared/json-body.test.ts > jsonBody > refuses a compressed body with 415"
-  ]
-}

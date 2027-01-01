@@ -8,11 +8,11 @@ import { programPath } from '../../scripts/server-program.js';
 /** LANcade's root folder. The server command runs here. */
 export const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
-/** Node's test server, which `npm run test:node` runs the suite against. */
-export const NODE_SERVER = 'node backend/dist/test-server.js';
-
 /** The server under test, unless `LANCADE_SERVER` names another: the C++ test host's dev build, which `npm test -w server` builds. */
 export const DEFAULT_SERVER = programPath('dev', 'test-host/lancade-test-server');
+
+/** The desktop program's release build, which `npm start` runs: a server on real time, for the scripted players' test. */
+export const REAL_TIME_SERVER = programPath('release', 'desktop/lancade-server');
 
 /**
  * Every setting the server reads from its environment. None is inherited from the
@@ -63,7 +63,7 @@ const running = new Set<ChildProcess>();
  * Start a fresh server on a free loopback port, and read its address and keys
  * from its three startup lines. It stops after the test.
  * @param env The test's own settings, such as `WORDS_DATA_DIR` or `FIRST_PLAYER_GAME_MASTER`.
- * @param command Its start command, when it isn't the server under test: Node's real-time server is `node backend/dist/server.js`.
+ * @param command Its start command, when it isn't the server under test, such as `REAL_TIME_SERVER`.
  * @returns The running server.
  */
 export async function startServer(env: Record<string, string> = {}, command = serverCommand()): Promise<TestServer> {

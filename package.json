@@ -5,7 +5,6 @@
   "type": "module",
   "workspaces": [
     "shared",
-    "backend",
     "server",
     "frontend",
     "api-tests"
@@ -13,12 +12,11 @@
   "scripts": {
     "dev": "concurrently \"npm run dev -w server\" \"npm run dev -w frontend\"",
     "build": "npm run build:js && npm run build -w server",
-    "build:js": "node scripts/validate-games-config.js && npm run build -w shared && npm run build -w backend && npm run build -w api-tests && npm run build -w frontend && node backend/dist/write-catalogue.js frontend/dist/catalogue.json",
+    "build:js": "npm run build -w shared && npm run build -w api-tests && npm run build -w frontend",
     "start": "npm run start -w server",
-    "test": "npm run test -w backend && npm run test -w server && npm run test -w frontend && npm run test -w api-tests && npm run test:scripts",
-    "test:coverage": "npm run test:coverage -w backend && npm run test:coverage -w server && npm run test:coverage -w frontend && npm run test:node -w api-tests && npm run test:scripts",
-    "test:scripts": "vitest run --dir scripts",
-    "validate-config": "node scripts/validate-games-config.js"
+    "test": "npm run test -w server && npm run test -w frontend && npm run test -w api-tests && npm run test:scripts",
+    "test:coverage": "npm run test:coverage -w server && npm run test:coverage -w frontend && npm run test:load -w api-tests && npm run test:scripts",
+    "test:scripts": "vitest run --dir scripts"
   },
   "dependencies": {
     "canvas-confetti": "^1.9.4"

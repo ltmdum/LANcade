@@ -66,7 +66,7 @@ export interface JoinPlayerResponse {
   waiting: boolean;
 }
 
-/** `GET /api/catalogue`, and the build's `catalogue.json`. */
+/** `GET /api/catalogue`, and the C interface's `catalogue()`. */
 export interface CatalogueResponse {
   games: GameCatalogueEntry[];
 }

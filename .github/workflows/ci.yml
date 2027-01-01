@@ -37,19 +37,16 @@ jobs:
       - name: Check the guides' screenshots and demo videos are shrunk (reads headers, no ffmpeg)
         run: node scripts/check-media.js
 
-      - name: Build (validate config, compile all packages, the C++ server's release build with GCC 13)
+      - name: Build (compile all packages, the C++ server's release build with GCC 13)
         run: npm run build
-
-      - name: Backend tests with coverage minimums
-        run: npm run test:coverage -w backend
 
       - name: Frontend tests with coverage minimums
         run: npm run test:coverage -w frontend
 
-      - name: API suite against Node (every file), while the store app runs it
-        run: npm run test:node -w api-tests
+      - name: The scripted players' test against the release build's lancade-server, on real time
+        run: npm run test:load -w api-tests
 
-      - name: Script tests (the inventory check among them, without Catch2 names)
+      - name: Script tests
         run: npm run test:scripts
 
   # Clang 18's source-based coverage of server/src/ and server/capi/: Catch2 and every server
@@ -78,11 +75,6 @@ jobs:
       # suite against the coverage build's test host, then the merged minimums.
       - name: Catch2, the API suite and the coverage minimums (npm run test:coverage -w server)
         run: npm run test:coverage -w server
-
-      - name: Check every backend test file has an inventory, and each case maps to API-suite or Catch2 tests or is dropped
-        run: |
-          server/build/coverage/tests/lancade_tests --list-tests --verbosity quiet > "$RUNNER_TEMP/catch2-tests.txt"
-          node scripts/check-inventory.js --strict --catch2 "$RUNNER_TEMP/catch2-tests.txt"
 
       # The export the app and the firmware compile, built from a copy outside the checkout in a
       # network namespace, so it can only use what it carries. Ubuntu's AppArmor keeps

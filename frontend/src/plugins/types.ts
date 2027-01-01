@@ -25,7 +25,7 @@ export interface GameComponentProps {
  * Configuration for a game plugin.
  */
 export interface GamePluginConfig {
-  /** Unique identifier for the game (must match backend) */
+  /** Unique identifier for the game (must match the server's) */
   id: string;
   /** Human-readable name for display */
   name: string;

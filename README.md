@@ -2,7 +2,7 @@
 
 A LAN-only party game server: everyone in the room plays from their own phone. No accounts, data collection, ads or analytics; nothing leaves your Wi-Fi.
 
-React + TypeScript + Vite + Tailwind frontend and C++20 server share types; `backend/` (Node + Express) is deprecated.
+React + TypeScript + Vite + Tailwind frontend and C++20 server share types.
 
 ## Get the Mobile App
 
@@ -38,7 +38,6 @@ npm start
 - `npm start`: the server's release build.
 - `npm run dev`: the server on a random port (3000–3100) and frontend on `http://localhost:5173`, rebuilt or hot-reloaded on each save.
 - `npm test`: all tests. CI runs them, and the checks in `.github/workflows/ci.yml`, on every push to any branch.
-- `npm run build` also writes every game's name, tagline, how-to-play lines, icon and player count to `frontend/dist/catalogue.json`.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the architecture and how to add a game.
 

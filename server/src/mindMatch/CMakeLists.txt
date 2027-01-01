@@ -1,10 +1,10 @@
 target_sources(lancade_server PRIVATE mindmatch.cpp plugin.cpp)
 
-# backend/src/mindMatch/prompts.json becomes the header mindMatch/prompts.hpp, built in: an array
-# with each prompt's word its own string literal, as MSVC refuses a literal over 16 KB and the
-# file is over 100 KB. Each prompt is a flat object, so a regular expression finds them all at
-# once, where string(JSON) on the whole file for each would take seconds; the count checks it.
-set(prompts_json ${PROJECT_SOURCE_DIR}/../backend/src/mindMatch/prompts.json)
+# prompts.json becomes the header mindMatch/prompts.hpp, built in: an array with each prompt's
+# word its own string literal, as MSVC refuses a literal over 16 KB and the file is over 100 KB.
+# Each prompt is a flat object, so a regular expression finds them all at once, where
+# string(JSON) on the whole file for each would take seconds; the count checks it.
+set(prompts_json ${CMAKE_CURRENT_SOURCE_DIR}/prompts.json)
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${prompts_json})
 file(READ ${prompts_json} json)
 string(JSON LANCADE_PROMPT_COUNT LENGTH "${json}")

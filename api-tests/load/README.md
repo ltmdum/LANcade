@@ -36,4 +36,4 @@ Each row of the CSV is one of these measures:
 
 Each laptop writes `<start time>-<tag>.csv` as it goes (`time,pass,game,measure,player,ms,detail`), then `<start time>-<tag>-summary.txt`: the count, 95th percentile and maximum of each measure against LANcade-beacon#4's thresholds, the errors, and the verdict. Moves pass within 250 ms at the 95th percentile and 1 s at most, page loads within 5 s and video starts within 2 s. `npm run load` prints the summary, and fails when its verdict does.
 
-The API suite's Node run (`npm run test:node -w api-tests`) runs only `load.test.ts`: a short run against a local Node server. Runs against any other server leave `load/` out.
+`npm run test:load -w api-tests` runs only `load.test.ts`: a short run against the desktop program's release build. The rest of the API suite leaves `load/` out.

@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import net from 'node:net';
 import { afterEach, describe, it, expect } from 'vitest';
-import { fixtureDir, startServer } from '../harness/index.js';
+import { fixtureDir, REAL_TIME_SERVER, startServer } from '../harness/index.js';
 import { EVERY_GAME, gamesConfig } from '../plugins/games-config.js';
 import { runLoad } from './run.js';
 
@@ -74,8 +74,8 @@ async function countingProxy(base: string, dropPage?: number): Promise<{ base: s
 
 describe('the scripted players', () => {
   it('play every game the server offers, timing moves, page loads and video starts, into a CSV and its summary', async () => {
-    // The test server's clock moves only when a case moves it: the scripted players play on real time.
-    const server = await startServer({ OFFLINE_HOST: 'true', STATIC_DIR: fixtureDir(STATIC_FILES) }, 'node backend/dist/server.js');
+    // The test host's clock moves only when a case moves it: the scripted players play on real time.
+    const server = await startServer({ OFFLINE_HOST: 'true', STATIC_DIR: fixtureDir(STATIC_FILES) }, REAL_TIME_SERVER);
     // Both runs share this process, and so its connections, as one laptop's 5 players do.
     const proxy = await countingProxy(server.base);
     const playerUrl = `${proxy.base}/p/${server.playerKey}`;
@@ -102,7 +102,7 @@ describe('the scripted players', () => {
   }, 180_000);
 
   it('carry on after a page load fails, leaving no event stream open, and say why it failed', async () => {
-    const server = await startServer({ OFFLINE_HOST: 'true', STATIC_DIR: fixtureDir(STATIC_FILES) }, 'node backend/dist/server.js');
+    const server = await startServer({ OFFLINE_HOST: 'true', STATIC_DIR: fixtureDir(STATIC_FILES) }, REAL_TIME_SERVER);
     // The first game's reload is pages 5 to 8: the 6th fails while the other 3 open new streams, which
     // with the 4 the next reload opens would pass the 5 the server allows a device.
     const proxy = await countingProxy(server.base, 6);
@@ -122,7 +122,7 @@ describe('the scripted players', () => {
   it('time no video the server under test does not serve, and say so in the summary', async () => {
     // Without OFFLINE_HOST, the catalogue's videos are on GitHub Pages.
     const config = gamesConfig({ games: [{ id: 'telepathy' }] });
-    const server = await startServer({ STATIC_DIR: fixtureDir(STATIC_FILES), GAMES_CONFIG_PATH: config }, 'node backend/dist/server.js');
+    const server = await startServer({ STATIC_DIR: fixtureDir(STATIC_FILES), GAMES_CONFIG_PATH: config }, REAL_TIME_SERVER);
 
     const { csvPath, summary } = await runLoad({
       playerUrl: `${server.base}/p/${server.playerKey}`, gameMasterUrl: `${server.base}/gm/${server.gameMasterKey}`,

@@ -1,10 +1,9 @@
 name: Package and test a download
 description: >-
-  After a desktop job's build and checks: builds the frontend, its catalogue and the shared
-  package the API suite reads, packages lancade-server in the download's layout under download/,
-  tests the archive (its VERSION, the API suite with the same build's test host, then
-  lancade-server with no settings), again through the launcher if one is given, and uploads it
-  for 7 days.
+  After a desktop job's build and checks: builds the frontend and the shared package the API
+  suite reads, packages lancade-server in the download's layout under download/, tests the
+  archive (its VERSION, the API suite with the same build's test host, then lancade-server with
+  no settings), again through the launcher if one is given, and uploads it for 7 days.
 
 inputs:
   program:
@@ -27,7 +26,7 @@ runs:
     - run: npm ci
       shell: bash
 
-    - name: Build the frontend, its catalogue and the shared package the API suite reads
+    - name: Build the frontend and the shared package the API suite reads
       run: npm run build:js
       shell: bash
 
