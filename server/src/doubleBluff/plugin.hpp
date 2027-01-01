@@ -6,8 +6,7 @@
 namespace lancade {
 
 /**
- * @brief Double Bluff's definition: its id, name, catalogue text as Node has it, and fewest
- * players.
+ * @brief Double Bluff's definition: its id, name, catalogue text, and fewest players.
  * @return It.
  */
 [[nodiscard]] GameDefinition doublebluff_definition();

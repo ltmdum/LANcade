@@ -93,7 +93,7 @@ struct FiveLetterWordFinish {
   std::optional<std::size_t> solved_at_row = std::nullopt;
 };
 
-/// The round as the game holds it (Node's `Match`).
+/// The round as the game holds it.
 struct FiveLetterWordMatch {
   std::int64_t id = 0;
   FiveLetterWordStep state = FiveLetterWordStep::idle;

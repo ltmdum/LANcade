@@ -312,7 +312,7 @@ void AlphabetRaceGame::reject_word() {
   match_.penalized.insert(match_.submitted_by.value_or(""));
   clear_submission();
   match_.state = AlphabetRacePhase::racing;
-  // Node lifts them only in a race of 2 or more, which every race is.
+  // The penalties lift once at most one racer can send.
   const auto can_send = std::ranges::count_if(match_.participants, [this](const std::string& id) {
     return !match_.penalized.contains(id);
   });

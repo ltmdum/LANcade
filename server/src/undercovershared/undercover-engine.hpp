@@ -18,7 +18,7 @@
 
 namespace lancade {
 
-/// The Undercover engine: the part of `createGame` that Undercover Agent and Double Bluff share.
+/// The Undercover engine: the part of the game that Undercover Agent and Double Bluff share.
 /// A round starts in the reveal, where each participant sees their role and says when they are
 /// ready; then each game takes clues its own way; then everyone votes, again after a tie. An
 /// agent voted out guesses the word. Points add up over rounds until someone reaches the

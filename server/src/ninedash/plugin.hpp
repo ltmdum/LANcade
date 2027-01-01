@@ -6,8 +6,7 @@
 namespace lancade {
 
 /**
- * @brief Nine Dash's definition: its id, name, catalogue text as Node has it, and pre-round
- * countdown.
+ * @brief Nine Dash's definition: its id, name, catalogue text, and pre-round countdown.
  * @return It.
  */
 [[nodiscard]] GameDefinition ninedash_definition();

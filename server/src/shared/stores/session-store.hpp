@@ -26,7 +26,7 @@ struct Session {
   /// `fiveletterword:used-words` or `mindmatch:used-prompts` (prompt ids written as text).
   std::map<std::string, std::vector<std::string>, std::less<>> remembered;
   /// The categories every category game offers: the built-in ones, then the custom ones added
-  /// this session (Node's module-level `categories`, which `clearCustomCategories` cut back).
+  /// this session.
   std::vector<std::string> categories = built_in_categories();
 };
 

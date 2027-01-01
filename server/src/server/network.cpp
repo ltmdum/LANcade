@@ -42,7 +42,7 @@ namespace {
 constexpr int kLargestTrustedPrefix = 22;
 
 /**
- * @brief Counts the 1-bits in a dotted-decimal netmask, as Node's `netmaskToCidr` does.
+ * @brief Counts the 1-bits in a dotted-decimal netmask.
  * @param netmask The netmask, such as `255.255.255.0`.
  * @return Its prefix length, such as 24; 0 unless it has four parts.
  */

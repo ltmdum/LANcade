@@ -69,7 +69,7 @@ describe('tradingexchange', () => {
     expect(await exchangeState(server)).toMatchObject({ state: 'auction', auctionSubmittedIds: [ids[0]] });
   });
 
-  // Node doesn't refuse a start mid-game: it answers 200, and then the game refuses the start.
+  // A start mid-game gets 200, and then the game refuses it.
   it('answers a start mid-game, yet the game carries on unchanged', async () => {
     const server = await startServer();
     const { exchange } = await openAuction(server, ['Ada', 'Bo']);

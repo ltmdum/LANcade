@@ -12,7 +12,7 @@ namespace lancade {
 inline constexpr std::string_view kAlphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
 /**
- * @brief A letter from A to Z, each as likely: `randomLetter`.
+ * @brief A letter from A to Z, each as likely.
  * @param random Where the random number comes from.
  * @return The letter, uppercase.
  */

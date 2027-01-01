@@ -32,7 +32,7 @@ void to_json(nlohmann::ordered_json& json, const MedalCounts& counts);
  * @brief Awards medals from a podium, by Olympic tie rules: two tied for gold means no silver,
  * three means no silver or bronze, and two tied for silver means no bronze. Fewer than two
  * players win no silver, and fewer than three no bronze. `shared/medal-cases.json` holds the
- * cases both servers check.
+ * cases both sides check.
  * @param podium The names in first, second and third place, each place a group of tied players.
  * @param player_count How many players played.
  * @return Each winner's medals, in the order they were awarded.

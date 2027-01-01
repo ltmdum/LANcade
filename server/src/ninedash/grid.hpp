@@ -22,10 +22,9 @@ struct Grid {
 inline constexpr std::size_t kGridSize = 9;
 
 /**
- * @brief `generateGrid`: jumbles a word's letters into tiles. A shuffle that leaves them spelling
- * the word in order is shuffled again, ten times at most.
- * @param word The source word, in any case. Node's default, a random word, is left out: the game
- * always gives one.
+ * @brief Jumbles a word's letters into tiles. A shuffle that leaves them spelling the word in
+ * order is shuffled again, ten times at most.
+ * @param word The source word, in any case: the game always gives one.
  * @param random Where the shuffles' random numbers come from.
  * @return The grid.
  */

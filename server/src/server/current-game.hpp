@@ -14,8 +14,8 @@ namespace lancade {
 void cancel_pending_start(ServerContext& ctx);
 
 /**
- * @brief Makes a game the current one: a fresh instance, replacing the current game. Node also
- * answers false for an id no enabled game has; every caller here passes an enabled game's.
+ * @brief Makes a game the current one: a fresh instance, replacing the current game. Every
+ * caller passes an enabled game's id.
  * @param ctx The server's context.
  * @param game_id An enabled game's id.
  */

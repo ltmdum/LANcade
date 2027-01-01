@@ -9,8 +9,8 @@
 
 namespace lancade {
 
-/// Where games get random numbers, as `Math.random` gives them, so ported code and stubs carry
-/// over unchanged. Game code builds every pick on `next()`, never on `std::shuffle` or the
+/// Where games get random numbers, as `Math.random` gives them, so a stub picks the same on
+/// every platform. Game code builds every pick on `next()`, never on `std::shuffle` or the
 /// `<random>` distributions, which give different results under libstdc++ and libc++.
 class Random {
  public:
@@ -43,8 +43,8 @@ class RealRandom final : public Random {
 };
 
 /**
- * @brief Shuffles a list in place, as Node's Fisher–Yates loops do: from the last item down, each
- * swaps with one at or before it, picked by `random`, so a stub gives the same order as in Node.
+ * @brief Shuffles a list in place, Fisher–Yates: from the last item down, each swaps with one at
+ * or before it, picked by `random`, so a stub gives the same order everywhere.
  * @param items The list.
  * @param random Where the random numbers come from.
  */

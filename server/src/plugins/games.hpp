@@ -8,8 +8,7 @@
 namespace lancade {
 
 /**
- * @brief Every game the server is built with, in games.ts's order, which is the catalogue's
- * order.
+ * @brief Every game the server is built with, in the catalogue's order.
  * @return Their definitions.
  */
 [[nodiscard]] const std::vector<GameDefinition>& game_list();

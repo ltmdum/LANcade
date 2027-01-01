@@ -113,11 +113,10 @@ class GameContext {
   std::function<void()> on_state_change_;
 };
 
-/// A game: what the server calls, and all it calls. It keeps `BaseGame`'s method names in
-/// `snake_case`. The required methods are pure virtual. `submit_word` and `submit_votes`
-/// refuse with `not_supported` unless overridden. Every other method is optional: the default
-/// returns nullopt, meaning the game doesn't have it, and the host answers as Node does when a
-/// game lacks it. The destructor replaces `dispose`: timers cancel as their handles go.
+/// A game: what the server calls, and all it calls. The required methods are pure virtual.
+/// `submit_word` and `submit_votes` refuse with `not_supported` unless overridden. Every other
+/// method is optional: the default returns nullopt, meaning the game doesn't have it. Destroying
+/// a game cancels its timers, as their handles go.
 class Game {
  public:
   Game() = default;

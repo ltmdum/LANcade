@@ -36,7 +36,7 @@ namespace {
 using GameHandler = http::Response (*)(ServerContext&, Game&, const http::Request&);
 
 /**
- * @brief A round's length as Node reads `durationMs` with `parseInt`.
+ * @brief A round's length: `durationMs` as `parseInt` reads it.
  * @param value The value sent, or null when missing.
  * @return The length, or nullopt unless it is above zero.
  */

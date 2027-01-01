@@ -9,8 +9,8 @@
 namespace lancade {
 
 /**
- * @brief `loadNineLetterWords`: the common nine-letter words a round's source word is picked
- * from, so none is obscure: `answer-words-9.json`.
+ * @brief The common nine-letter words a round's source word is picked from, so none is obscure:
+ * `answer-words-9.json`.
  * @param lists The server's word lists.
  * @return The words, uppercase. They last as long as the lists.
  */

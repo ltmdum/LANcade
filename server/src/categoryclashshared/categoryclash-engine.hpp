@@ -93,7 +93,7 @@ struct CategoryClashRoundState {
   std::vector<std::string> winner_names;
 };
 
-/// `WordEntry` in categoryclash-engine.ts: a word accepted this round, as the engine keeps it.
+/// A word accepted this round, as the engine keeps it.
 struct AcceptedWord {
   std::string id;
   /// The word as given, trimmed.
@@ -140,7 +140,7 @@ struct CategoryClashRound {
   std::vector<AcceptedWord> accepted_words;
   /// Every word each player gave, accepted or not.
   std::map<std::string, std::vector<Submission>, std::less<>> submissions_by_player;
-  /// Who has voted, in the order they voted (`votesByPlayer`'s keys).
+  /// Who has voted, in the order they voted.
   std::vector<std::string> voter_ids;
   std::optional<PlayerResults> results_by_player = std::nullopt;
   std::vector<std::string> winner_ids;
@@ -201,10 +201,10 @@ void remember_used_word(Session& session, std::string_view word);
  */
 void forget_used_word(Session& session, std::string_view word);
 
-/// The Category Clash engine (`createCategoryClashEngine`): a timed round in which players give
-/// words starting with the round's letter, then everyone who gave a word votes; a word half the
-/// voters vote out scores nothing, and the highest score wins. A game derives from it, giving
-/// its category manager, and overrides the hooks that are Node's strategy and options.
+/// The Category Clash engine: a timed round in which players give words starting with the round's
+/// letter, then everyone who gave a word votes; a word half the voters vote out scores nothing,
+/// and the highest score wins. A game derives from it, giving its category manager, and
+/// overrides its hooks.
 class CategoryClashEngine : public Game {
  public:
   /// @copydoc Game::get_state

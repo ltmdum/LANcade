@@ -49,7 +49,7 @@ struct TelepathyGameState {
 };
 
 /**
- * @brief Writes the loss as JSON, in the order Node sends it.
+ * @brief Writes the loss as JSON.
  * @param json Where.
  * @param details The loss.
  */

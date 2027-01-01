@@ -6,7 +6,7 @@
 namespace lancade {
 
 /**
- * @brief Mind Match's definition: its id, name, catalogue text as Node has it, and players.
+ * @brief Mind Match's definition: its id, name, catalogue text, and players.
  * @return It.
  */
 [[nodiscard]] GameDefinition mindmatch_definition();

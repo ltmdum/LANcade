@@ -6,8 +6,7 @@
 namespace lancade {
 
 /**
- * @brief Alphabet Race's definition: its id, name, catalogue text as Node has it, players and
- * pre-round countdown.
+ * @brief Alphabet Race's definition: its id, name, catalogue text, players and pre-round countdown.
  * @return It.
  */
 [[nodiscard]] GameDefinition alphabetrace_definition();

@@ -6,8 +6,7 @@
 namespace lancade {
 
 /**
- * @brief Undercover Agent's definition: its id, name, catalogue text as Node has it, and fewest
- * players.
+ * @brief Undercover Agent's definition: its id, name, catalogue text, and fewest players.
  * @return It.
  */
 [[nodiscard]] GameDefinition undercoveragent_definition();

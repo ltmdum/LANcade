@@ -13,11 +13,11 @@
 namespace lancade {
 
 /**
- * @brief Reads a config's game ids, checking it as Node does: an object with a `games` array,
+ * @brief Reads a config's game ids, checking it is an object with a `games` array,
  * each entry an object with a text `id`. An entry's `displayName` is accepted and ignored.
  * @param text The config's text.
  * @return The ids, in the config's order.
- * @throws std::runtime_error Saying what is wrong, in Node's words.
+ * @throws std::runtime_error Saying what is wrong.
  */
 [[nodiscard]] std::vector<std::string> parse_games_config(std::string_view text);
 

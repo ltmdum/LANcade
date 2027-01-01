@@ -244,8 +244,8 @@ describe('alphabetrace', () => {
     expect(race).toMatchObject({ winnerIds: [ada, bo], scores: { [ada]: 13, [bo]: 13 } });
   });
 
-  // Node doesn't refuse a start mid-race: it answers 200 and counts down, and then
-  // the game refuses the start, with nothing broadcast to clear the countdown.
+  // A start mid-race gets 200 and a countdown, and then the game refuses it, with
+  // nothing broadcast to clear the countdown.
   it('answers a start mid-race, yet the race carries on unchanged once its countdown ends', async () => {
     const server = await startServer();
     const { ids: [ada], race } = await startRace(server, ['Ada', 'Bo']);

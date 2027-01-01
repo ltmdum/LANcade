@@ -8,8 +8,7 @@
 
 namespace lancade::testing {
 
-/// A random source that gives the numbers a test chooses, in order, then the last one forever:
-/// what `vi.spyOn(Math, 'random')` does in Node's tests.
+/// A random source that gives the numbers a test chooses, in order, then the last one forever.
 class FakeRandom final : public Random {
  public:
   /**

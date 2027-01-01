@@ -1,6 +1,5 @@
 // What every Undercover game's match holds: the phases, the votes and the scores that Undercover
-// Agent and Double Bluff share. Node's slices of a match (`RevealSlice`, `VoteSlice`, ...) are
-// this one struct, which each game's match is built around.
+// Agent and Double Bluff share, in one struct each game's match is built around.
 #pragma once
 
 #include <cstdint>
@@ -42,8 +41,8 @@ struct UndercoverVoteRound {
   std::optional<std::string> target_player_id = std::nullopt;
 };
 
-/// The part of Node's `Match` that both games keep, as the shared code changes it. A fresh
-/// match is the lobby's.
+/// The part of a match that both games keep, as the shared code changes it. A fresh match is the
+/// lobby's.
 struct UndercoverMatch {
   std::int64_t id = 0;
   UndercoverPhase state = UndercoverPhase::idle;
@@ -58,8 +57,8 @@ struct UndercoverMatch {
   /// The vote rounds finished this round.
   std::vector<UndercoverVoteRound> vote_rounds;
   int current_vote_round = 0;
-  /// This vote round's votes, in the order cast: Node's `currentVotes`, whose voters are its
-  /// `votedPlayerIds`, since each player votes once a vote round.
+  /// This vote round's votes, in the order cast. Their voters are the state's `votedPlayerIds`,
+  /// since each player votes once a vote round.
   std::vector<UndercoverVote> current_votes;
   bool winner_is_undercover = false;
   /// Why the round ended; nullopt until it has.
@@ -113,7 +112,7 @@ void to_json(nlohmann::ordered_json& json, const UndercoverVoteRound& round);
 void to_json(nlohmann::ordered_json& json, const UndercoverMatchState& match);
 
 /**
- * @brief Who has voted this vote round: Node's `votedPlayerIds`.
+ * @brief Who has voted this vote round: `votedPlayerIds`.
  * @param match The match.
  * @return Their IDs, in the order they voted.
  */

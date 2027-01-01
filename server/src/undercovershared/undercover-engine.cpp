@@ -126,7 +126,7 @@ bool UndercoverEngine::remove_player(const std::string& player_id) {
 StartRoundResult UndercoverEngine::start_round(std::chrono::milliseconds /*duration*/) {
   match_ = UndercoverMatch{};
   clear_clues();
-  // As in Node, which starts from a fresh match each round: the ID is 1 in every round.
+  // Bug: each round starts from a fresh match, so the ID is 1 in every round.
   match_.id += 1;
   match_.state = UndercoverPhase::reveal;
   match_.participants = context_.player_store().get_player_ids();

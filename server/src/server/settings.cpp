@@ -38,7 +38,7 @@ constexpr std::chrono::milliseconds kDefaultClientGrace{5000};
 /// `KEY_LENGTH` when it isn't set.
 constexpr std::uint64_t kDefaultKeyLength = 8;
 
-/// `RESET_WHEN_EMPTY_MS` when it isn't set: ten minutes, Node's `RESET_WHEN_EMPTY_AFTER_MS`.
+/// `RESET_WHEN_EMPTY_MS` when it isn't set: ten minutes.
 constexpr std::chrono::milliseconds kResetWhenEmptyAfter{std::chrono::minutes{10}};
 
 /**

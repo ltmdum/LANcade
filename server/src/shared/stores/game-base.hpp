@@ -26,7 +26,7 @@ struct BaseState {
 void to_json(nlohmann::ordered_json& json, const BaseState& state);
 
 /**
- * @brief The base state now: `buildBaseState`.
+ * @brief The base state now.
  * @param context The game's context: its clock and players.
  * @param settings The game's categories, offered and chosen. A game without categories offers
  * none, with `General` chosen.
